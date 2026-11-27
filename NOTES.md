@@ -31,7 +31,7 @@ Updated: 2026-11-28
 Only unresolved work is listed here. Confirmed fixes and completed cleanup are intentionally omitted to keep this file short. Do not delete or change the permanent instructions above.
 
 ## Check after latest deployment
-- [ ] Re-open Admin > Users List, Withdrawal Requests, and Deleted Users; confirm no pagination TypeError. Live errors continued after earlier pagination hardening, so compare the actual FTP-deployed PHP files with the repository if they recur. FTP workflow uses the secret `FTP_SERVER_DIR` as the destination; verify it points to the live admin site root.
+- [ ] Re-open Admin > Users List, Withdrawal Requests, and Deleted Users after the shared sidebar fix; confirm no pagination TypeError. Root cause found: `includes/leftbar.php` overwrote the pagination `$page` variable with the current filename. Renamed it to `$currentAdminPage`; live verification remains pending.
 - [ ] Re-open Site Settings (`admin/site-settings.php`) and confirm no new `$msg` warning. The live log named this file; `admin/settings.php` is the separate App Settings page.
 - [ ] Check the live `logs/error.log` for new entries after testing. The PHP logger write test succeeded. Hosting-generated 502/504 errors may require the hosting control panel's server logs.
 - [ ] Test admin login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, and withdrawals on phone/tablet. No PHP lint, staging test, or full smoke test has been performed here.
@@ -65,3 +65,8 @@ Only unresolved work is listed here. Confirmed fixes and completed cleanup are i
 - New entries show `$msg` warning in `admin/site-settings.php:88`, pagination TypeErrors in `users-list.php`, `withdrawal-requests.php`, and `deleted-users.php`.
 - Fixed the exact `admin/site-settings.php` file named by the log by initializing `$msg` before rendering. Earlier initialization had been applied to the separate `admin/settings.php` page, which was not the file in this log.
 - Hardened `admin/deleted-users.php` pagination as well. All three pagination pages still require owner live verification after deployment; if they error again, compare deployed FTP files and `FTP_SERVER_DIR` with the actual live document root.
+
+
+### Pagination issue root cause (2026-11-28)
+- Found the actual collision in `includes/leftbar.php`: it assigned `basename($_SERVER['PHP_SELF'])` to `$page`, overwriting the integer pagination variable in each included admin page. Pagination links then attempted string-minus-integer arithmetic.
+- Renamed the sidebar variable to `$currentAdminPage` and updated its active-menu comparisons. Verified repository source no longer assigns the sidebar filename to `$page`; live smoke test after deployment is still required.
