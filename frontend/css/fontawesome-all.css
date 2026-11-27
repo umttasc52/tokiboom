@@ -428,15 +428,7 @@ readers do not read off random characters that represent icons */
   content: "\f236"; }
 
 .fa-beer:before {
-  content: "\f0fc"; }
-
-.fa-behance:before {
-  content: "\f1b4"; }
-
-.fa-behance-square:before {
-  content: "\f1b5"; }
-
-.fa-bell:before {
+  content: "\f0fc"; }.fa-bell:before {
   content: "\f0f3"; }
 
 .fa-bell-slash:before {
@@ -473,15 +465,7 @@ readers do not read off random characters that represent icons */
   content: "\f517"; }
 
 .fa-blind:before {
-  content: "\f29d"; }
-
-.fa-blogger:before {
-  content: "\f37c"; }
-
-.fa-blogger-b:before {
-  content: "\f37d"; }
-
-.fa-bluetooth:before {
+  content: "\f29d"; }.fa-bluetooth:before {
   content: "\f293"; }
 
 .fa-bluetooth-b:before {
@@ -935,12 +919,7 @@ readers do not read off random characters that represent icons */
   content: "\f1c0"; }
 
 .fa-deaf:before {
-  content: "\f2a4"; }
-
-.fa-delicious:before {
-  content: "\f1a5"; }
-
-.fa-deploydog:before {
+  content: "\f2a4"; }.fa-deploydog:before {
   content: "\f38e"; }
 
 .fa-deskpro:before {
@@ -974,18 +953,8 @@ readers do not read off random characters that represent icons */
   content: "\f527"; }
 
 .fa-dice-two:before {
-  content: "\f528"; }
-
-.fa-digg:before {
-  content: "\f1a6"; }
-
-.fa-digital-ocean:before {
-  content: "\f391"; }
-
-.fa-discord:before {
-  content: "\f392"; }
-
-.fa-discourse:before {
+  content: "\f528"; }.fa-digital-ocean:before {
+  content: "\f391"; }.fa-discourse:before {
   content: "\f393"; }
 
 .fa-divide:before {
@@ -1028,18 +997,7 @@ readers do not read off random characters that represent icons */
   content: "\f019"; }
 
 .fa-draft2digital:before {
-  content: "\f396"; }
-
-.fa-dribbble:before {
-  content: "\f17d"; }
-
-.fa-dribbble-square:before {
-  content: "\f397"; }
-
-.fa-dropbox:before {
-  content: "\f16b"; }
-
-.fa-drupal:before {
+  content: "\f396"; }.fa-drupal:before {
   content: "\f1a9"; }
 
 .fa-dumbbell:before {
@@ -1142,21 +1100,7 @@ readers do not read off random characters that represent icons */
   content: "\f1fb"; }
 
 .fa-eye-slash:before {
-  content: "\f070"; }
-
-.fa-facebook:before {
-  content: "\f09a"; }
-
-.fa-facebook-f:before {
-  content: "\f39e"; }
-
-.fa-facebook-messenger:before {
-  content: "\f39f"; }
-
-.fa-facebook-square:before {
-  content: "\f082"; }
-
-.fa-fast-backward:before {
+  content: "\f070"; }.fa-fast-backward:before {
   content: "\f049"; }
 
 .fa-fast-forward:before {
@@ -1247,12 +1191,7 @@ readers do not read off random characters that represent icons */
   content: "\f11e"; }
 
 .fa-flask:before {
-  content: "\f0c3"; }
-
-.fa-flickr:before {
-  content: "\f16e"; }
-
-.fa-flipboard:before {
+  content: "\f0c3"; }.fa-flipboard:before {
   content: "\f44d"; }
 
 .fa-fly:before {
@@ -1412,18 +1351,7 @@ readers do not read off random characters that represent icons */
   content: "\f3aa"; }
 
 .fa-google-play:before {
-  content: "\f3ab"; }
-
-.fa-google-plus:before {
-  content: "\f2b3"; }
-
-.fa-google-plus-g:before {
-  content: "\f0d5"; }
-
-.fa-google-plus-square:before {
-  content: "\f0d4"; }
-
-.fa-google-wallet:before {
+  content: "\f3ab"; }.fa-google-wallet:before {
   content: "\f1ee"; }
 
 .fa-graduation-cap:before {
@@ -1451,15 +1379,7 @@ readers do not read off random characters that represent icons */
   content: "\f3ae"; }
 
 .fa-h-square:before {
-  content: "\f0fd"; }
-
-.fa-hacker-news:before {
-  content: "\f1d4"; }
-
-.fa-hacker-news-square:before {
-  content: "\f3af"; }
-
-.fa-hand-holding:before {
+  content: "\f0fd"; }.fa-hand-holding:before {
   content: "\f4bd"; }
 
 .fa-hand-holding-heart:before {
@@ -1619,12 +1539,7 @@ readers do not read off random characters that represent icons */
   content: "\f129"; }
 
 .fa-info-circle:before {
-  content: "\f05a"; }
-
-.fa-instagram:before {
-  content: "\f16d"; }
-
-.fa-internet-explorer:before {
+  content: "\f05a"; }.fa-internet-explorer:before {
   content: "\f26b"; }
 
 .fa-ioxhost:before {
@@ -1673,15 +1588,7 @@ readers do not read off random characters that represent icons */
   content: "\f11c"; }
 
 .fa-keycdn:before {
-  content: "\f3ba"; }
-
-.fa-kickstarter:before {
-  content: "\f3bb"; }
-
-.fa-kickstarter-k:before {
-  content: "\f3bc"; }
-
-.fa-kiwi-bird:before {
+  content: "\f3ba"; }.fa-kiwi-bird:before {
   content: "\f535"; }
 
 .fa-korvue:before {
@@ -1730,21 +1637,8 @@ readers do not read off random characters that represent icons */
   content: "\f1cd"; }
 
 .fa-lightbulb:before {
-  content: "\f0eb"; }
-
-.fa-line:before {
-  content: "\f3c0"; }
-
-.fa-link:before {
-  content: "\f0c1"; }
-
-.fa-linkedin:before {
-  content: "\f08c"; }
-
-.fa-linkedin-in:before {
-  content: "\f0e1"; }
-
-.fa-linode:before {
+  content: "\f0eb"; }.fa-link:before {
+  content: "\f0c1"; }.fa-linode:before {
   content: "\f2b8"; }
 
 .fa-linux:before {
@@ -1835,33 +1729,15 @@ readers do not read off random characters that represent icons */
   content: "\f22b"; }
 
 .fa-mars-stroke-v:before {
-  content: "\f22a"; }
-
-.fa-mastodon:before {
-  content: "\f4f6"; }
-
-.fa-maxcdn:before {
+  content: "\f22a"; }.fa-maxcdn:before {
   content: "\f136"; }
 
 .fa-medapps:before {
-  content: "\f3c6"; }
-
-.fa-medium:before {
-  content: "\f23a"; }
-
-.fa-medium-m:before {
-  content: "\f3c7"; }
-
-.fa-medkit:before {
+  content: "\f3c6"; }.fa-medkit:before {
   content: "\f0fa"; }
 
 .fa-medrt:before {
-  content: "\f3c8"; }
-
-.fa-meetup:before {
-  content: "\f2e0"; }
-
-.fa-meh:before {
+  content: "\f3c8"; }.fa-meh:before {
   content: "\f11a"; }
 
 .fa-memory:before {
@@ -1985,15 +1861,7 @@ readers do not read off random characters that represent icons */
   content: "\f247"; }
 
 .fa-object-ungroup:before {
-  content: "\f248"; }
-
-.fa-odnoklassniki:before {
-  content: "\f263"; }
-
-.fa-odnoklassniki-square:before {
-  content: "\f264"; }
-
-.fa-old-republic:before {
+  content: "\f248"; }.fa-old-republic:before {
   content: "\f510"; }
 
 .fa-opencart:before {
@@ -2048,12 +1916,7 @@ readers do not read off random characters that represent icons */
   content: "\f540"; }
 
 .fa-paste:before {
-  content: "\f0ea"; }
-
-.fa-patreon:before {
-  content: "\f3d9"; }
-
-.fa-pause:before {
+  content: "\f0ea"; }.fa-pause:before {
   content: "\f04c"; }
 
 .fa-pause-circle:before {
@@ -2078,12 +1941,7 @@ readers do not read off random characters that represent icons */
   content: "\f295"; }
 
 .fa-percentage:before {
-  content: "\f541"; }
-
-.fa-periscope:before {
-  content: "\f3da"; }
-
-.fa-phabricator:before {
+  content: "\f541"; }.fa-phabricator:before {
   content: "\f3db"; }
 
 .fa-phoenix-framework:before {
@@ -2123,18 +1981,7 @@ readers do not read off random characters that represent icons */
   content: "\f4d3"; }
 
 .fa-pills:before {
-  content: "\f484"; }
-
-.fa-pinterest:before {
-  content: "\f0d2"; }
-
-.fa-pinterest-p:before {
-  content: "\f231"; }
-
-.fa-pinterest-square:before {
-  content: "\f0d3"; }
-
-.fa-plane:before {
+  content: "\f484"; }.fa-plane:before {
   content: "\f072"; }
 
 .fa-play:before {
@@ -2198,12 +2045,7 @@ readers do not read off random characters that represent icons */
   content: "\f12e"; }
 
 .fa-python:before {
-  content: "\f3e2"; }
-
-.fa-qq:before {
-  content: "\f1d6"; }
-
-.fa-qrcode:before {
+  content: "\f3e2"; }.fa-qrcode:before {
   content: "\f029"; }
 
 .fa-question:before {
@@ -2216,12 +2058,7 @@ readers do not read off random characters that represent icons */
   content: "\f458"; }
 
 .fa-quinscape:before {
-  content: "\f459"; }
-
-.fa-quora:before {
-  content: "\f2c4"; }
-
-.fa-quote-left:before {
+  content: "\f459"; }.fa-quote-left:before {
   content: "\f10d"; }
 
 .fa-quote-right:before {
@@ -2252,18 +2089,7 @@ readers do not read off random characters that represent icons */
   content: "\f1b8"; }
 
 .fa-red-river:before {
-  content: "\f3e3"; }
-
-.fa-reddit:before {
-  content: "\f1a1"; }
-
-.fa-reddit-alien:before {
-  content: "\f281"; }
-
-.fa-reddit-square:before {
-  content: "\f1a2"; }
-
-.fa-redo:before {
+  content: "\f3e3"; }.fa-redo:before {
   content: "\f01e"; }
 
 .fa-redo-alt:before {
@@ -2273,12 +2099,7 @@ readers do not read off random characters that represent icons */
   content: "\f25d"; }
 
 .fa-rendact:before {
-  content: "\f3e4"; }
-
-.fa-renren:before {
-  content: "\f18b"; }
-
-.fa-reply:before {
+  content: "\f3e4"; }.fa-reply:before {
   content: "\f3e5"; }
 
 .fa-reply-all:before {
@@ -2459,42 +2280,21 @@ readers do not read off random characters that represent icons */
   content: "\f54c"; }
 
 .fa-skyatlas:before {
-  content: "\f216"; }
-
-.fa-skype:before {
-  content: "\f17e"; }
-
-.fa-slack:before {
+  content: "\f216"; }.fa-slack:before {
   content: "\f198"; }
 
 .fa-slack-hash:before {
   content: "\f3ef"; }
 
 .fa-sliders-h:before {
-  content: "\f1de"; }
-
-.fa-slideshare:before {
-  content: "\f1e7"; }
-
-.fa-smile:before {
+  content: "\f1de"; }.fa-smile:before {
   content: "\f118"; }
 
 .fa-smoking:before {
   content: "\f48d"; }
 
 .fa-smoking-ban:before {
-  content: "\f54d"; }
-
-.fa-snapchat:before {
-  content: "\f2ab"; }
-
-.fa-snapchat-ghost:before {
-  content: "\f2ac"; }
-
-.fa-snapchat-square:before {
-  content: "\f2ad"; }
-
-.fa-snowflake:before {
+  content: "\f54d"; }.fa-snowflake:before {
   content: "\f2dc"; }
 
 .fa-sort:before {
@@ -2522,24 +2322,14 @@ readers do not read off random characters that represent icons */
   content: "\f163"; }
 
 .fa-sort-up:before {
-  content: "\f0de"; }
-
-.fa-soundcloud:before {
-  content: "\f1be"; }
-
-.fa-space-shuttle:before {
+  content: "\f0de"; }.fa-space-shuttle:before {
   content: "\f197"; }
 
 .fa-speakap:before {
   content: "\f3f3"; }
 
 .fa-spinner:before {
-  content: "\f110"; }
-
-.fa-spotify:before {
-  content: "\f1bc"; }
-
-.fa-square:before {
+  content: "\f110"; }.fa-square:before {
   content: "\f0c8"; }
 
 .fa-square-full:before {
@@ -2558,18 +2348,7 @@ readers do not read off random characters that represent icons */
   content: "\f089"; }
 
 .fa-staylinked:before {
-  content: "\f3f5"; }
-
-.fa-steam:before {
-  content: "\f1b6"; }
-
-.fa-steam-square:before {
-  content: "\f1b7"; }
-
-.fa-steam-symbol:before {
-  content: "\f3f6"; }
-
-.fa-step-backward:before {
+  content: "\f3f5"; }.fa-step-backward:before {
   content: "\f048"; }
 
 .fa-step-forward:before {
@@ -2621,15 +2400,7 @@ readers do not read off random characters that represent icons */
   content: "\f551"; }
 
 .fa-studiovinari:before {
-  content: "\f3f8"; }
-
-.fa-stumbleupon:before {
-  content: "\f1a4"; }
-
-.fa-stumbleupon-circle:before {
-  content: "\f1a3"; }
-
-.fa-subscript:before {
+  content: "\f3f8"; }.fa-subscript:before {
   content: "\f12c"; }
 
 .fa-subway:before {
@@ -2693,18 +2464,7 @@ readers do not read off random characters that represent icons */
   content: "\f1ba"; }
 
 .fa-teamspeak:before {
-  content: "\f4f9"; }
-
-.fa-telegram:before {
-  content: "\f2c6"; }
-
-.fa-telegram-plane:before {
-  content: "\f3fe"; }
-
-.fa-tencent-weibo:before {
-  content: "\f1d5"; }
-
-.fa-terminal:before {
+  content: "\f4f9"; }.fa-terminal:before {
   content: "\f120"; }
 
 .fa-text-height:before {
@@ -2819,27 +2579,8 @@ readers do not read off random characters that represent icons */
   content: "\f553"; }
 
 .fa-tty:before {
-  content: "\f1e4"; }
-
-.fa-tumblr:before {
-  content: "\f173"; }
-
-.fa-tumblr-square:before {
-  content: "\f174"; }
-
-.fa-tv:before {
-  content: "\f26c"; }
-
-.fa-twitch:before {
-  content: "\f1e8"; }
-
-.fa-twitter:before {
-  content: "\f099"; }
-
-.fa-twitter-square:before {
-  content: "\f081"; }
-
-.fa-typo3:before {
+  content: "\f1e4"; }.fa-tv:before {
+  content: "\f26c"; }.fa-typo3:before {
   content: "\f42b"; }
 
 .fa-uber:before {
@@ -3002,24 +2743,8 @@ readers do not read off random characters that represent icons */
   content: "\f03d"; }
 
 .fa-video-slash:before {
-  content: "\f4e2"; }
-
-.fa-vimeo:before {
-  content: "\f40a"; }
-
-.fa-vimeo-square:before {
-  content: "\f194"; }
-
-.fa-vimeo-v:before {
-  content: "\f27d"; }
-
-.fa-vine:before {
-  content: "\f1ca"; }
-
-.fa-vk:before {
-  content: "\f189"; }
-
-.fa-vnv:before {
+  content: "\f4e2"; }.fa-vine:before {
+  content: "\f1ca"; }.fa-vnv:before {
   content: "\f40b"; }
 
 .fa-volleyball-ball:before {
@@ -3044,24 +2769,11 @@ readers do not read off random characters that represent icons */
   content: "\f555"; }
 
 .fa-warehouse:before {
-  content: "\f494"; }
-
-.fa-weibo:before {
-  content: "\f18a"; }
-
-.fa-weight:before {
+  content: "\f494"; }.fa-weight:before {
   content: "\f496"; }
 
 .fa-weixin:before {
-  content: "\f1d7"; }
-
-.fa-whatsapp:before {
-  content: "\f232"; }
-
-.fa-whatsapp-square:before {
-  content: "\f40c"; }
-
-.fa-wheelchair:before {
+  content: "\f1d7"; }.fa-wheelchair:before {
   content: "\f193"; }
 
 .fa-whmcs:before {
@@ -3095,15 +2807,7 @@ readers do not read off random characters that represent icons */
   content: "\f514"; }
 
 .fa-won-sign:before {
-  content: "\f159"; }
-
-.fa-wordpress:before {
-  content: "\f19a"; }
-
-.fa-wordpress-simple:before {
-  content: "\f411"; }
-
-.fa-wpbeginner:before {
+  content: "\f159"; }.fa-wpbeginner:before {
   content: "\f297"; }
 
 .fa-wpexplorer:before {
@@ -3119,15 +2823,7 @@ readers do not read off random characters that represent icons */
   content: "\f497"; }
 
 .fa-xbox:before {
-  content: "\f412"; }
-
-.fa-xing:before {
-  content: "\f168"; }
-
-.fa-xing-square:before {
-  content: "\f169"; }
-
-.fa-y-combinator:before {
+  content: "\f412"; }.fa-y-combinator:before {
   content: "\f23b"; }
 
 .fa-yahoo:before {
@@ -3137,24 +2833,11 @@ readers do not read off random characters that represent icons */
   content: "\f413"; }
 
 .fa-yandex-international:before {
-  content: "\f414"; }
-
-.fa-yelp:before {
-  content: "\f1e9"; }
-
-.fa-yen-sign:before {
+  content: "\f414"; }.fa-yen-sign:before {
   content: "\f157"; }
 
 .fa-yoast:before {
-  content: "\f2b1"; }
-
-.fa-youtube:before {
-  content: "\f167"; }
-
-.fa-youtube-square:before {
-  content: "\f431"; }
-
-.sr-only {
+  content: "\f2b1"; }.sr-only {
   border: 0;
   clip: rect(0, 0, 0, 0);
   height: 1px;
