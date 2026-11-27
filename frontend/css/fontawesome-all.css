@@ -159,30 +159,7 @@
 :root .fa-flip-horizontal,
 :root .fa-flip-vertical {
   -webkit-filter: none;
-          filter: none; }
-
-.fa-stack {
-  display: inline-block;
-  height: 2em;
-  line-height: 2em;
-  position: relative;
-  vertical-align: middle;
-  width: 2em; }
-
-.fa-stack-1x,
-.fa-stack-2x {
-  left: 0;
-  position: absolute;
-  text-align: center;
-  width: 100%; }
-
-.fa-stack-1x {
-  line-height: inherit; }
-
-.fa-stack-2x {
-  font-size: 2em; }
-
-.fa-inverse {
+          filter: none; }.fa-inverse {
   color: #fff; }
 
 /* Font Awesome uses the Unicode Private Use Area (PUA) to ensure screen
@@ -2333,15 +2310,7 @@ readers do not read off random characters that represent icons */
   content: "\f0c8"; }
 
 .fa-square-full:before {
-  content: "\f45c"; }
-
-.fa-stack-exchange:before {
-  content: "\f18d"; }
-
-.fa-stack-overflow:before {
-  content: "\f16c"; }
-
-.fa-star:before {
+  content: "\f45c"; }.fa-star:before {
   content: "\f005"; }
 
 .fa-star-half:before {
