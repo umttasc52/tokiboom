@@ -31,8 +31,8 @@ Updated: 2026-11-28
 Only unresolved work is listed here. Confirmed fixes and completed cleanup are intentionally omitted to keep this file short. Do not delete or change the permanent instructions above.
 
 ## Check after latest deployment
-- [ ] Re-open Admin > Users List and Admin > Withdrawal Requests; confirm no pagination TypeError. The live log showed repeated `string - int` errors, so the latest pagination hardening still needs live verification. If it recurs, compare the actual FTP-deployed PHP files and workflow target/path with the repository.
-- [ ] Re-open App Settings and confirm no new `$msg` warning. The earlier log entry may be historical; check only new timestamps.
+- [ ] Re-open Admin > Users List, Withdrawal Requests, and Deleted Users; confirm no pagination TypeError. Live errors continued after earlier pagination hardening, so compare the actual FTP-deployed PHP files with the repository if they recur. FTP workflow uses the secret `FTP_SERVER_DIR` as the destination; verify it points to the live admin site root.
+- [ ] Re-open Site Settings (`admin/site-settings.php`) and confirm no new `$msg` warning. The live log named this file; `admin/settings.php` is the separate App Settings page.
 - [ ] Check the live `logs/error.log` for new entries after testing. The PHP logger write test succeeded. Hosting-generated 502/504 errors may require the hosting control panel's server logs.
 - [ ] Test admin login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, and withdrawals on phone/tablet. No PHP lint, staging test, or full smoke test has been performed here.
 
