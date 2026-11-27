@@ -107,3 +107,23 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - Android repository `Config.java` currently defines `API_URL` as `https://ibrahimodeh.com/codecanyon/CandyMatch3`, while the recorded current live site is `https://mobilprof.gt.tc`. Verify which API base URL the installed APK actually uses before deploying endpoint changes; do not assume the repository URL and live backend are already aligned.
 - Implement and test the server-side session/claim table and transactional endpoint after compatibility is confirmed.
 - Add replay, wrong-user, expired-session, wrong-level, zero/negative/oversized amount, and concurrent-claim tests.
+
+
+## Registration email uniqueness — issue 2 started (2026-11-28)
+
+### Confirmed findings
+- `api/register.php` normalizes email to lowercase and checks for an existing email before insertion, but the check and insert are not protected against concurrent requests.
+- The checked-in schema `DATABASE/CandyMatch3.sql` defines a non-unique `idx_users_email` index. A unique database constraint is required to close the race reliably.
+- The live database has not been inspected for duplicate email rows. Do not run the unique-index migration until the duplicate report is reviewed and any conflicts are reconciled with the user.
+- Registration now catches MySQL duplicate-key errors (SQLSTATE 23000 / error 1062) and returns the existing `This email is already used!` message instead of a generic 500. The existing pre-insert check remains for the normal path.
+- Removed a redundant duplicate error-logger include from `api/register.php`.
+
+### Migration
+- Added `DATABASE/upgrade-user-email-unique.sql` with a duplicate-email preflight query and the index conversion from `idx_users_email` to unique `uq_users_email`.
+- First back up the live database, run the preflight query, reconcile duplicate accounts safely, then run the ALTER statement. Do not merge accounts or delete user data automatically.
+
+### Validation still required
+- Confirm Android registration handles the duplicate-email response string correctly.
+- Run the duplicate report against the live database; this has not been done.
+- Apply the unique-index migration only after backup and duplicate reconciliation.
+- Test simultaneous same-email registration: exactly one account should be created; the other request should receive the duplicate-email response.
