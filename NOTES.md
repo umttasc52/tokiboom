@@ -133,3 +133,12 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - Owner ran the temporary admin-only test page and provided a screenshot showing the test marker was written to and verified in `logs/error.log`.
 - Live PHP logger behavior and log-file write access are confirmed by this test. The temporary test endpoint has been removed after verification.
 - `logs/.htaccess` denies direct web access on Apache-compatible hosting. The test does not verify hosting-generated 502/504 errors; those still require hosting-side Apache/Nginx/PHP-FPM logs.
+
+## Live error.log review — 2026-11-28
+
+Owner shared the live `logs/error.log` screenshot. Entries seen (27-Nov-2026, America/New_York):
+- `leftbar.php:11`: `appName()` undefined, 3 occurrences. Fixed in repository by removing the sidebar's dependency on page-defined `appName()`; sidebar now safely reads the app name from the database with an escaped `Admin` fallback.
+- `settings.php:88`: `$msg` undefined, 2 occurrences. Fixed by initializing `$msg = ''` before handling/rendering settings.
+- `users-list.php:6` and `withdrawal-requests.php:6`: `Unsupported operand types: string - int`. Current `main` code casts the page query parameter to int before pagination arithmetic, so the exact logged expression does not reproduce in the current repository version. The logged line numbers correspond to the live deployed version at that time; verify after deployment and inspect the current live file if it recurs.
+- `LOGGER_SELF_TEST...` in `logger-self-test.php:14` is the intentional harmless test warning and confirms the logger; the temporary test page has already been removed.
+- Changes from this review: sidebar fallback fix and settings message initialization. Awaiting FTP workflow completion and live smoke test.
