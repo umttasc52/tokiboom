@@ -31,9 +31,9 @@ Updated: 2026-11-28
 Only unresolved work is listed here. Completed fixes are removed from this checklist. Permanent instructions above must remain unchanged.
 
 ## High priority — reward security / migration
-- [ ] **Apply reward security SQL:** back up the live database, then run `DATABASE/upgrade-game-reward-security.sql` in the live database and confirm `game_reward_attempts` and `game_reward_ledger` exist. New endpoints return service unavailable until the tables exist.
-- [ ] **Owner live verification:** after deployment and migration, inspect the new reward tables/endpoints and verify legacy `api/points.php` and `api/userLevel.php` return HTTP 410 without changing user balance or level. No live DB/API request has been performed from this workspace.
-- [ ] **Game reward app integration:** Android calls and response handling are written step-by-step in `APP.md` APP-003. Do not edit Android source until user moves to app phase.
+- [ ] **Apply reward security SQL:** back up the live database, then run `DATABASE/upgrade-game-reward-security.sql` and confirm `game_reward_attempts` and `game_reward_ledger` exist. New endpoints return service unavailable until tables exist.
+- [ ] **Owner live verification:** after deployment and migration, verify legacy `api/points.php` and `api/userLevel.php` return HTTP 410 without changing balance/level; test the new API only after migration. No live DB/API request has been performed here.
+- [ ] **Game reward app integration:** new start/claim endpoints and ordered client steps are in `APP.md` APP-003. Android source is unchanged; wait until user starts app phase.
 
 ## Other backend items
 - [ ] **Email uniqueness:** back up DB, run duplicate-email preflight, manually reconcile any duplicates, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
