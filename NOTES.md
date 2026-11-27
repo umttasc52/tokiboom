@@ -37,7 +37,8 @@ Only unresolved work is listed here. Completed fixes are removed from this check
 - [ ] **Email uniqueness:** back up DB, run duplicate-email preflight, manually reconcile any duplicates, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
 - [ ] **Withdrawal accounting:** add immutable balance/withdrawal audit history and concurrency protection; inspect live schema/data and back up before migration.
 - [ ] **Initial admin setup:** replace username-only first-password setup with one-time setup secret or explicit setup flag; coordinate with live install.
-- [ ] Validate and length-limit app/site settings and validate email/URL inputs server-side.
+- [x] Landing page settings (`admin/site-settings.php`): server-side trim/type checks, name/about/email limits, email validation, optional HTTP(S) URL validation and length limits added. Live form tests still pending.
+- [ ] Apply the same validation review to remaining app/admin settings fields; inspect their storage limits and validation rules before changing them.
 - [ ] Standardize API method/input/status validation while preserving existing Android response formats.
 - [ ] Verify Android contract before correcting `api/appUpdate.php` version response.
 - [ ] Define safe retention/refund behavior for user deletion and related pending payments/notifications.
