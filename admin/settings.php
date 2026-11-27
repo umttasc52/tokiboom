@@ -72,7 +72,6 @@ if(isset($_POST['submit']))
 		$query = $dbh -> prepare($sql);
 		$query->execute();
 		$result=$query->fetch(PDO::FETCH_OBJ);
-		$cnt=1;	
 ?>
     <div id="wrapper">
         <?php include('../includes/leftbar.php');?>
