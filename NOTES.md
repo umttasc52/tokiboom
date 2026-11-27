@@ -21,7 +21,7 @@
 8. Hata oluşursa ayrıntıyı güvenli şekilde `logs/error.log` içine kaydet; ziyaretçiye hassas teknik detay gösterme. Sunucu/PHP dışında oluşan 502/504 hataları için hosting error loglarını da kontrol et.
 9. Yapılan işin sonunda kısa şekilde ne değiştiğini, hangi commit/dağıtımın oluştuğunu ve test edilip edilmediğini bildir. Başarısız veya doğrulanmamış işleri başarı gibi sunma.
 10. Kullanıcı yeni bir çalışma kuralı verdiğinde bu bölüme ekle; mevcut kuralları sessizce kaldırma.
-11. Şu an yalnızca admin paneli test ediliyor. Kullanıcı sayısı yalnızca proje sahibi (tek kişi); gerçek kullanıcılar yok ve APK dağıtılmış/aktif kullanıcı cihazında test edilmiş değil. Admin paneli için proje sahibinin oluşturduğu test hesabını kullan. Gerçek kullanıcı akışları, APK entegrasyonu veya canlı kullanıcı davranışı varmış gibi varsayım yapma; bu durum değişirse kullanıcıdan gelen bilgiyle notları güncelle. Android tarafında istenen değişiklikleri şimdilik `APP.md` içinde kaydet; kullanıcı açıkça istemedikçe Android kaynak kodunu değiştirme veya APK yayımlandığını söyleme.
+11. Şu an yalnızca proje sahibi admin panelini test ediyor; gerçek kullanıcılar yok ve APK dağıtılmış/aktif durumda değil. Admin/backend düzeltmelerine devam et ve admin sayfalarını proje sahibinin test hesabıyla şimdi kontrol et; admin testleri APK beklemez. Android tarafında yapılması gerekenleri adım adım `APP.md` içine kaydet. Kullanıcı uygulama tarafına geçtiğini söyleyince APP.md listesinden sırayla uygula; bu admin aşamasında Android kaynak kodunu değiştirme veya APK yayımlandığını söyleme.
 
 ---
 
@@ -34,10 +34,10 @@ Only unresolved work is listed here. Confirmed fixes and completed cleanup are i
 
 - [ ] Re-open Site Settings (`admin/site-settings.php`) and confirm no new `$msg` warning. The latest screenshot contained the old warning; check only for new entries after the fix.
 - [ ] Check the live `logs/error.log` for new entries after testing. The PHP logger write test succeeded. Hosting-generated 502/504 errors may require the hosting control panel's server logs.
-- [ ] **Admin panel full smoke test deferred:** owner requested to perform the remaining admin checks when an active APK is provided. Until then, do not mark the full admin/app workflow verified. No PHP lint, staging test, or full smoke test has been performed here.
+- [ ] **Admin panel smoke test:** continue admin-only checks now with the owner’s test account; this does not depend on an APK. Check remaining admin pages and mark each tested only after owner confirmation. No PHP lint, staging test, or full smoke test has been performed here.
 
 ## High priority — backend
-- [ ] **Game reward integrity (current task):** `api/points.php` accepts client-supplied points and adds them to balance; `api/userLevel.php` accepts client points, increments level and balance on every authenticated request, and has no one-time claim/idempotency. Android calculates win/reward locally and posts to `userLevel.php`. Design a server-owned reward/claim protocol and migration; do not disable/change legacy endpoints until an active APK is supplied and compatibility is tested. See `APP.md` APP-003.
+- [ ] **Game reward integrity (current task):** `api/points.php` accepts client-supplied points and adds them to balance; `api/userLevel.php` accepts client points, increments level and balance on every authenticated request, and has no one-time claim/idempotency. Android calculates win/reward locally and posts to `userLevel.php`. Reward security needs an Android protocol change. Record the backend/API work and step-by-step Android migration in `APP.md`; do not begin Android changes during the admin phase. Implement and test the integrated reward change when the user moves to app work. See `APP.md` APP-003.
 - [ ] **Email uniqueness:** registration checks duplicates but the live DB unique constraint is not confirmed. Back up DB, run duplicate-email preflight, reconcile manually, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
 - [ ] **Withdrawal accounting:** add immutable balance/withdrawal audit history and concurrency protection; review live schema/data and backup before migration.
 - [ ] **Initial admin setup:** replace username-only first-password setup with a one-time setup secret or explicit setup flag, coordinated with the live installation.
