@@ -27,7 +27,8 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 
 - Validate and length-limit all app/site settings; validate email and URL fields server-side before saving.
 - Add consistent input/method checks and HTTP status codes across API endpoints while preserving the Android app's legacy response format.
-- Review user deletion for related payments/notifications and define a safe retention/refund policy before adding cascading deletes.
+- `api/appUpdate.php` reads `versionName` without checking whether it was sent and currently builds the update response using the submitted version instead of clearly returning the configured server version; verify the Android response contract before correcting it.
+- Review user deletion for related pending payments/notifications; define a safe retention/refund policy before adding cascading deletes.
 - Consider a transactional point ledger for every balance change (user, delta, reason, actor, timestamp, reference).
 - Review duplicate legacy assets and unused CSS/JS before deleting anything; verify actual page references first.
 - Consolidate repeated admin layout/query helpers and improve mobile responsiveness after functional/security fixes.
