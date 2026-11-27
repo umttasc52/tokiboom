@@ -141,4 +141,4 @@ Owner shared the live `logs/error.log` screenshot. Entries seen (27-Nov-2026, Am
 - `settings.php:88`: `$msg` undefined, 2 occurrences. Fixed by initializing `$msg = ''` before handling/rendering settings.
 - `users-list.php:6` and `withdrawal-requests.php:6`: `Unsupported operand types: string - int`. Current `main` code casts the page query parameter to int before pagination arithmetic, so the exact logged expression does not reproduce in the current repository version. The logged line numbers correspond to the live deployed version at that time; verify after deployment and inspect the current live file if it recurs.
 - `LOGGER_SELF_TEST...` in `logger-self-test.php:14` is the intentional harmless test warning and confirms the logger; the temporary test page has already been removed.
-- Changes from this review: sidebar fallback fix and settings message initialization. Awaiting FTP workflow completion and live smoke test.
+- Changes from this review: sidebar fallback fix and settings message initialization. FTP workflows completed successfully (runs 46080587027 and 46080590767); live admin-page smoke test by the owner is still pending.
