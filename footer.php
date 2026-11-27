@@ -18,10 +18,6 @@
                             </li>
                             <li class="media">
                                 <i class="fas fa-square"></i>
-                                <div class="media-body">Buy this app code from <a class="turquoise" href="https://weebket.com/author-products/IbrahimOdeh">Here</a></div>
-                            </li>
-                            <li class="media">
-                                <i class="fas fa-square"></i>
                                 <div class="media-body">Read our <a class="turquoise" href="terms-conditions.php">Terms & Conditions</a>, <a class="turquoise" href="privacy-policy.php">Privacy Policy</a></div>
                             </li>
                         </ul>
