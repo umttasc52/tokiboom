@@ -65,9 +65,7 @@ if(isset($_POST['submit']))
     <link rel="stylesheet" href="assets/fonts/font-awesome.min.css">
     <link rel="stylesheet" href="assets/fonts/ionicons.min.css">
     <link rel="stylesheet" href="assets/fonts/fontawesome5-overrides.min.css">
-    <link rel="stylesheet" href="assets/css/-Login-form-Page-BS4-.css">
-    <link rel="stylesheet" href="assets/css/Login-Form-Clean.css">
-</head>
+    </head>
 
 <body>
     <?php
@@ -134,9 +132,7 @@ if(isset($_POST['submit']))
             </footer>
         </div>
     </div>
-    <script src="assets/bootstrap/js/bootstrap.min.js"></script>
-    <script src="assets/js/theme.js"></script>
-</body>
+    </body>
 
 </html>
 
