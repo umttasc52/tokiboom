@@ -1,0 +1,102 @@
+<?php
+require_once __DIR__ . '/../includes/error-logger.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/user-auth.php';
+require_once __DIR__ . '/../includes/game-reward.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    app_game_reward_json(['error' => 'POST required']);
+    exit;
+}
+$email = strtolower(trim((string)($_POST['email'] ?? '')));
+$password = (string)($_POST['password'] ?? '');
+$token = strtolower(trim((string)($_POST['attempt_token'] ?? '')));
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+    http_response_code(400);
+    app_game_reward_json(['error' => 'Invalid claim request']);
+    exit;
+}
+
+try {
+    $dbh->beginTransaction();
+    $user = app_auth_user($dbh, $email, $password, true, true);
+    if (!$user) {
+        $dbh->rollBack();
+        http_response_code(401);
+        app_game_reward_json(['error' => 'Authentication failed']);
+        exit;
+    }
+    $tokenHash = hash('sha256', $token);
+    $find = $dbh->prepare('SELECT id,level,reward_points,status,(expires_at > UTC_TIMESTAMP()) AS is_valid,TIMESTAMPDIFF(SECOND,started_at,UTC_TIMESTAMP()) AS elapsed FROM game_reward_attempts WHERE user_id=:uid AND token_hash=:token FOR UPDATE');
+    $find->execute(['uid' => $user->id, 'token' => $tokenHash]);
+    $attempt = $find->fetch(PDO::FETCH_OBJ);
+    if (!$attempt || $attempt->status !== 'started') {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Reward attempt not found or already claimed']);
+        exit;
+    }
+    if ((int)$attempt->is_valid !== 1) {
+        $dbh->prepare("UPDATE game_reward_attempts SET status='expired' WHERE id=:id")->execute(['id' => $attempt->id]);
+        $dbh->commit();
+        http_response_code(410);
+        app_game_reward_json(['error' => 'Reward attempt expired']);
+        exit;
+    }
+    if ((int)$attempt->elapsed < 15) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Attempt duration too short']);
+        exit;
+    }
+    $level = (int)$attempt->level;
+    if ((int)$user->level !== $level || $level < 1 || $level > 70) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Level does not match current progression']);
+        exit;
+    }
+    $points = (int)$attempt->reward_points;
+    if ($points !== app_game_reward_points($level)) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Reward policy mismatch']);
+        exit;
+    }
+    $balanceText = (string)$user->mocions;
+    if (!preg_match('/^\d{1,15}$/', $balanceText)) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Account balance requires review']);
+        exit;
+    }
+    $balanceBefore = (int)$balanceText;
+    $balanceAfter = $balanceBefore + $points;
+    $updateUser = $dbh->prepare('UPDATE users SET level=:next_level,mocions=:balance WHERE id=:id AND level=:current_level');
+    $updateUser->execute(['next_level' => (string)($level + 1), 'balance' => (string)$balanceAfter, 'id' => $user->id, 'current_level' => (string)$level]);
+    if ($updateUser->rowCount() !== 1) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Account progression changed; retry login']);
+        exit;
+    }
+    $ledger = $dbh->prepare('INSERT INTO game_reward_ledger(user_id,attempt_id,level,points,balance_before,balance_after,created_at) VALUES(:uid,:attempt,:level,:points,:before,:after,UTC_TIMESTAMP())');
+    $ledger->execute(['uid' => $user->id, 'attempt' => $attempt->id, 'level' => $level, 'points' => $points, 'before' => $balanceBefore, 'after' => $balanceAfter]);
+    $mark = $dbh->prepare("UPDATE game_reward_attempts SET status='claimed',claimed_at=UTC_TIMESTAMP() WHERE id=:id AND status='started'");
+    $mark->execute(['id' => $attempt->id]);
+    if ($mark->rowCount() !== 1) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Reward already claimed']);
+        exit;
+    }
+    $dbh->commit();
+    app_game_reward_json(['status' => 'success', 'level' => $level + 1, 'points' => $points, 'balance' => $balanceAfter]);
+} catch (Throwable $e) {
+    if ($dbh->inTransaction()) $dbh->rollBack();
+    error_log('Game reward claim failed: ' . $e->getMessage());
+    http_response_code(503);
+    app_game_reward_json(['error' => 'Reward service unavailable; database migration may be required']);
+}
