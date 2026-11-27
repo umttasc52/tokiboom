@@ -65,3 +65,5 @@ Updated: 2026-11-28
 - Android Gradle build and manual profile/achievement/reward test remain required.
 - Before SQL changes, back up the live database.
 - Smoke-test admin login, user edit, notifications, feedback pagination, settings, profile/login, achievements, game reward, and withdrawal flows after deployment.
+
+7. Removed the legacy **BUY IT NOW** CodeCanyon promotional link from `includes/leftbar.php`; no purchase, payment, or game logic was changed by this menu cleanup.
