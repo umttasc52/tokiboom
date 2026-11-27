@@ -1,4 +1,4 @@
-         <link rel="stylesheet" href="assets/css/admin-responsive.css?v=1">
+         <link rel="stylesheet" href="assets/css/admin-responsive.css?v=2">
          <?php
          
          $page = basename($_SERVER['PHP_SELF']);
