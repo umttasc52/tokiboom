@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/error-logger.php';
+require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';
 require_once __DIR__.'/../includes/user-auth.php';
 
