@@ -28,5 +28,6 @@ jobs:
             **/.git*
             **/.git*/**
             **/.github/**
+            **/.deploy-trigger
             **/README*
             **/DATABASE/**
