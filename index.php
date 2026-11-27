@@ -48,15 +48,6 @@ $sql = "SELECT * from frontend;";
     <meta name="description" content="Free mobile app to earn money from scratching cards.">
     <meta name="author" content="Ibrahim">
 
-    <!-- OG Meta Tags to improve the way the post looks when you share the page on LinkedIn, Facebook, Google+ -->
-	<meta property="og:site_name" content="<?php echo htmlentities($result->name);?>" /> <!-- website name -->
-	<meta property="og:site" content="" /> <!-- website link -->
-	<meta property="og:title" content="<?php echo htmlentities($result->name);?>"/> <!-- title shown in the actual shared post -->
-	<meta property="og:description" content="Free mobile app to earn money from scratching cards." /> <!-- description shown in the actual shared post -->
-	<meta property="og:image" content="" /> <!-- image link, make sure it's jpg -->
-	<meta property="og:url" content="" /> <!-- where do you want your post to link to -->
-	<meta property="og:type" content="article" />
-
     <!-- Website Title -->
     <title><?php echo htmlentities($result->name);?></title>
     
@@ -127,20 +118,7 @@ $sql = "SELECT * from frontend;";
                     <a class="nav-link page-scroll" href="#contact">CONTACT</a>
                 </li>
             </ul>
-            <span class="nav-item social-icons">
-                <span class="fa-stack">
-                    <a href="<?php echo htmlentities($result->facebook);?>">
-                        <i class="fas fa-circle fa-stack-2x"></i>
-                        <i class="fab fa-facebook-f fa-stack-1x"></i>
-                    </a>
-                </span>
-                <span class="fa-stack">
-                    <a href="<?php echo htmlentities($result->twitter);?>">
-                        <i class="fas fa-circle fa-stack-2x"></i>
-                        <i class="fab fa-twitter fa-stack-1x"></i>
-                    </a>
-                </span>
-            </span>
+            
         </div>
     </nav> <!-- end of navbar -->
     <!-- end of navigation -->
@@ -394,37 +372,6 @@ $sql = "SELECT * from frontend;";
     </div> <!-- end of tabs -->
     <!-- end of features -->
 
-
-    <!-- Video -->
-    <div id="preview" class="basic-1">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <h2>PREVIEW</h2>
-                    <div class="p-heading p-large">Watch the video</div>
-                </div> <!-- end of col -->
-            </div> <!-- end of row -->
-            <div class="row">
-                <div class="col-lg-12">
-
-                    <!-- Video Preview -->
-                    <div class="image-container">
-                        <div class="video-wrapper">
-                            <a class="popup-youtube" href="<?php echo htmlentities($result->youtubeLink);?>" data-effect="fadeIn">
-                                <img class="img-fluid" src="frontend/images/video-frame.jpg" alt="video-frame">
-                                <span class="video-play-button">
-                                    <span></span>
-                                </span>
-                            </a>
-                        </div> <!-- end of video-wrapper -->
-                    </div> <!-- end of image-container -->
-                    <!-- end of video preview -->
-
-                </div> <!-- end of col -->
-            </div> <!-- end of row -->
-        </div> <!-- end of container -->
-    </div> <!-- end of basic-1 -->
-    <!-- end of video -->
 
     <!-- Screenshots -->
     <div class="slider-2">
