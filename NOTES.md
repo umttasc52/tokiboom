@@ -30,12 +30,15 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - `api/appUpdate.php` reads `versionName` without checking whether it was sent and currently builds the update response using the submitted version instead of clearly returning the configured server version; verify the Android response contract before correcting it.
 - Review user deletion for related pending payments/notifications; define a safe retention/refund policy before adding cascading deletes.
 - Consider a transactional point ledger for every balance change (user, delta, reason, actor, timestamp, reference).
-- Review duplicate legacy assets and unused CSS/JS before deleting anything; verify actual page references first.
-- Consolidate repeated admin layout/query helpers and improve mobile responsiveness after functional/security fixes.
+- Consolidate repeated PHP layout/query helpers after functional/security fixes. Responsive styles and shared navigation scripts are in place; real-device smoke testing remains.
 
 ## Admin UI
 
-- Added a shared responsive stylesheet for the admin panel, mobile off-canvas navigation, and a Profile/Settings dropdown action to reload stylesheet URLs with a cache-busting query. Verify key admin pages on actual phone/tablet widths after deployment.
+- Added shared responsive admin styles, mobile off-canvas navigation, and a Profile/Settings CSS refresh action.
+- Shared Bootstrap/navigation scripts now load through `includes/leftbar.php`; duplicate page-level loads and login-only stylesheets were removed from admin pages.
+- Simplified `admin/assets/js/theme.js` by removing unused collapse/fixed-nav handlers and keeping sidebar toggles plus the dashboard scroll-to-top behavior.
+- Removed repository `.DS_Store` metadata, an empty header image, an unused login layout stylesheet, and a duplicate background image. Remaining shared favicon and font assets are retained where referenced.
+- Verify key admin pages on actual phone/tablet widths after deployment.
 
 ## Deployment and validation
 
