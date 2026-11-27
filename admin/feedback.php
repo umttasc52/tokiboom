@@ -35,9 +35,7 @@ if(strlen($_SESSION['alogin']) == 0)
     <link rel="stylesheet" href="assets/fonts/font-awesome.min.css">
     <link rel="stylesheet" href="assets/fonts/ionicons.min.css">
     <link rel="stylesheet" href="assets/fonts/fontawesome5-overrides.min.css">
-    <link rel="stylesheet" href="assets/css/-Login-form-Page-BS4-.css">
-    <link rel="stylesheet" href="assets/css/Login-Form-Clean.css">
-</head>
+    </head>
 
 <body id="page-top">
     <div id="wrapper">
@@ -194,9 +192,7 @@ if($query->rowCount() > 0)
             </footer>
         </div><a class="border rounded d-inline scroll-to-top" href="#page-top"><i class="fas fa-angle-up"></i></a>
     </div>
-    <script src="assets/bootstrap/js/bootstrap.min.js"></script>
-    <script src="assets/js/theme.js"></script>
-</body>
+    </body>
 
 </html>
 
