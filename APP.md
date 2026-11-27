@@ -32,22 +32,23 @@ This file lives in the **VOPNIRA-admin** repository as a shared backlog for Andr
 - **Validation:** Test achievement Set/Get against staging and verify invalid/expired authentication is rejected; ensure credentials are not logged.
 
 ### APP-003 — Secure game reward and level claims
-- **Status:** App currently has no working/active APK. Admin/backend phase only; Android changes are deferred and documented below. User will move to app work later, then implement these steps sequentially. Do not wait for an APK to continue admin-only work.
+- **Status:** Backend reward security endpoints are prepared; Android integration is deferred because the app currently has no working/active APK. Admin/backend work proceeds now; app-side steps are implemented in order when the user moves to the app phase. The SQL migration still must be applied before the new endpoints can operate.
 - **Backend findings:**
   - `api/points.php` accepts client-submitted points (1–1,000,000) and adds them to `users.mocions` after email/password authentication. No one-time claim or idempotency exists.
   - `api/userLevel.php` accepts client points (including 0), increments `users.level` and adds points on every authenticated request; repeated calls can repeatedly advance/reward.
 - **Android call flow:** `GameView.java` locally determines win by score and launches `GameOverActivity`; `Levels.java` holds level/reward values on-device; `GameOverActivity.java` sends email, password, and points to `USER_LEVEL_URL` after the win confirmation. The server currently receives a client assertion of victory, not verifiable gameplay.
-- **Proposed direction:** server-owned reward table/curve; authenticated game-attempt record with expiry; unique claim reference per attempt; transactionally enforce one claim and update level/balance; audit/ledger row. Define retry behavior so a lost response can safely retry without duplicate credit.
+- **Backend implementation (admin repo):** added `api/gameRewardStart.php` and `api/gameRewardClaim.php`; server computes the existing 70-level reward curve (`level + 9`), issues a random 20-minute attempt token (only its SHA-256 hash is stored), allows one claim per user/level, enforces a 15-second minimum attempt duration, updates balance+level in a transaction, and writes an audit ledger. Added `DATABASE/upgrade-game-reward-security.sql` for attempt and ledger tables. Apply a live DB backup and then this migration before using the new endpoints.
+- **Legacy endpoint status:** `api/points.php` and `api/userLevel.php` now return HTTP 410 and no longer modify balance/level. This deliberately stops the replayable reward vulnerability; the old app reward flow will not work until Android is updated to the new API. No active APK exists currently.
 - **Security limitation:** issuing a nonce/token alone cannot prove an offline match-3 game was genuinely completed. For stronger anti-cheat, the server must validate game state/move events or adopt an explicit limited anti-cheat policy (e.g. rate limits, server-owned progression/reward caps). Do not promise complete cheat prevention with client-side score alone.
-- **Compatibility gate:** do not remove or change existing `points.php` / `userLevel.php` contracts until the active APK is supplied, call sites are confirmed, and an updated APK is built and tested. Android source and APK remain unchanged/unreleased.
+- **Compatibility gate:** backend legacy reward endpoints are already disabled. Android source and APK remain unchanged/unreleased. New endpoints are not usable until the SQL migration is applied and the Android client is integrated.
 - **Implementation sequence for the future app phase:**
-  1. Confirm the app's real API base URL and map every callsite for `points.php` and `userLevel.php`.
-  2. Agree on a server-owned reward/level contract and compatibility strategy.
-  3. Implement backend attempt/claim tables and server-side reward calculation with expiry, uniqueness, transactions, and safe retries.
-  4. Update Android client to use the new contract and avoid sending trusted reward totals/passwords where possible.
-  5. Build and test the APK; verify duplicate/replay, expired claims, invalid auth, rollback, and progression.
-  6. Only after the updated app is tested, retire or restrict legacy reward endpoints.
-- **Current admin phase:** Do not modify Android source or claim APK testing. Any backend change that would break the existing app contract stays queued until the app phase.
+  1. Confirm the real API base URL and callsites; current `Config.java` URL differs from the recorded live site.
+  2. Apply `DATABASE/upgrade-game-reward-security.sql` to the live DB after backup and verify both tables exist.
+  3. Update Android to POST email/password to `api/gameRewardStart.php` before starting the level; parse and retain `attempt_token` and server-provided level/points.
+  4. After local win, POST email/password/attempt_token to `api/gameRewardClaim.php`; show success only from the JSON success response and server-returned points/level.
+  5. Handle 409 active/claimed attempts, 410 expired attempts, auth failures, and safe retry after a lost response; do not call old `points.php` or `userLevel.php`.
+  6. Build and test APK; verify replay, expiry, invalid auth, simultaneous claim, transaction rollback, and progression.
+- **Current admin phase:** Android source is not modified. The backend has stopped the insecure legacy endpoints; migration and live DB checks remain admin/backend work. The new app calls and response handling are documented for the future app phase.
 - **Validation:** staging DB migration; valid/invalid auth; claim expiry; duplicate/replay claim; concurrent claim; failed transaction rollback; retry after response loss; level/reward progression; legacy app compatibility.
 
 ## Change history
