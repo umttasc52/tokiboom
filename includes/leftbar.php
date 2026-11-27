@@ -20,7 +20,6 @@
                     <li class="nav-item"><a class="nav-link <?php echo ($page == "withdrawal-requests.php" ? "active" : "")?>" href="withdrawal-requests.php"><i class="fa fa-money"></i><span>Withdrawal Requests</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($page == "notifications.php" ? "active" : "")?>" href="notifications.php"><i class="fa fa-bell-o"></i><span>Notifications</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($page == "deleted-users.php" ? "active" : "")?>" href="deleted-users.php"><i class="fa fa-user-times"></i><span>Deleted Users</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="https://codecanyon.net/user/ibrahimodeh/portfolio"><i class="far fa-gem"></i><span><strong>• BUY IT NOW </strong>(Thieves will suspended on play store)</span></a></li>
                 </ul>
                 <div class="text-center d-none d-md-inline"><button class="btn rounded-circle border-0" id="sidebarToggle" type="button"></button></div>
             </div>
