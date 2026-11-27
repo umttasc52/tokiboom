@@ -3,18 +3,24 @@
 Updated: 2026-11-28
 
 ## Current deployment status
-- Admin fixes were reviewed and are being deployed to the live admin site from `main` as explicitly requested.
+- Admin fixes and the Verify Purchase retirement have been committed to `main`; the FTP workflow is configured to deploy main pushes. The live FTP workflow completion and live behavior have not been independently confirmed.
 - Live `includes/config.php` was not changed. Database credentials, secret values, and live settings were not touched.
-- The FTP workflow deploys on pushes to `main`; it uses FTP port 21. FTP transport is unencrypted. Confirm FTPS/SFTP support with hosting before changing the workflow.
+- The FTP workflow uses FTP port 21; transport is unencrypted. Confirm FTPS/SFTP support with hosting before changing the workflow.
 - This file is repository documentation. The current FTP workflow excludes README files and DATABASE contents from deployment.
-- Android source changes are on `audit/game-integration`; merging the admin repo does not publish/update the installed Android app. A separate Android build/release is required.
+- Android source was not changed or released. Remaining Android Verify Purchase cleanup is tracked in `APP.md`; admin/backend changes do not publish a new Android APK.
 
 ## Fixed in this deployment
-1. `admin/edit-user.php`: added duplicate-email validation before updating a user, preventing this admin form from creating an email collision.
-2. `admin/dashboard.php`: escaped the highest-balance user's name before rendering, preventing stored user-controlled markup/script injection in this dashboard output.
+1. `admin/edit-user.php`: added duplicate-email validation before updating a user.
+2. `admin/dashboard.php`: escaped the highest-balance user's name before rendering to prevent stored markup/script injection in that dashboard output.
 3. `admin/notifications.php`: changed pagination count to `COUNT(*)`, validates and bounds page input, clamps the page, orders newest first, binds LIMIT/OFFSET as integers, and fixes row numbering/navigation.
 4. `admin/feedback.php`: same pagination improvements; uses newest-first order and correct page-offset row numbering.
-5. Android repo branch `audit/game-integration`, `GameActivity.java`: achievement Set request now includes the stored password because `api/achievements.php` authenticates email + password. This change is not part of the admin FTP deployment and still needs Android build/release.
+5. **Verify Purchase retired:** removed the Verify Purchase item from `includes/leftbar.php`, deleted `admin/verify-purchase.php`, and removed the CodeCanyon purchase-code and app-registration checks from `api/profile.php`. Profile endpoint still authenticates the user and enforces account status. This removes the external license calls from normal profile requests.
+6. Android achievement Set request: a proposed password-field edit was reverted; Android source on `main` remains unchanged. See `APP.md` for the pending contract review.
+
+## Verify Purchase retirement notes
+- Relevant admin commits: `cf07571429b3bc7cb65fdd42225722600f77c70a` (menu), `7bf70ffad9ea97629b2619f1c643d116bd56d87e` (profile API), `ce07f053b21f2bc3e2bb798ca4bf20f876067778` (page deletion).
+- The admin table's legacy `purchaseCode`, `api_key`, and `app_url` columns were not dropped. They are no longer used by the removed page/profile gate; no live database schema migration was performed.
+- Android still contains a now-obsolete `Not Verified` dialog/response branch and app query parameter. These are recorded in `APP.md` and have not been edited in Android.
 
 ## High-priority findings still open (not fixed in this deployment)
 
@@ -51,10 +57,11 @@ Updated: 2026-11-28
 4. Harden withdrawal transitions/refunds and concurrent requests.
 5. Clean duplicate emails before adding unique index; fix registration race.
 6. Add validation and test pagination/forms.
-7. Test admin and game flows, then release Android separately.
+7. Complete APP-001 Android cleanup, build, and release separately.
 
 ## Validation
 - PHP lint and full staging smoke tests could not be run in the previous environment because the repository could not be cloned (GitHub network resolution failed). Do not treat deployment as proof that every flow is tested.
-- Android Gradle build and manual achievement/reward test remain required.
+- This Verify Purchase removal has not yet been validated with PHP lint or live/staging smoke tests.
+- Android Gradle build and manual profile/achievement/reward test remain required.
 - Before SQL changes, back up the live database.
-- Smoke-test login, user edit, notifications, feedback pagination, settings, achievements, game reward and withdrawal flows after deployment.
+- Smoke-test admin login, user edit, notifications, feedback pagination, settings, profile/login, achievements, game reward, and withdrawal flows after deployment.
