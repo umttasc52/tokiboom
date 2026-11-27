@@ -20,25 +20,9 @@ if(strlen($_SESSION['alogin']) == 0)
 	    echo htmlentities($result->name);
     }
     
-    $sql ="SELECT SUM(mocions) as total_points FROM users";
-    $query = $dbh -> prepare($sql);
-    $query->execute();
-	$result=$query->fetch(PDO::FETCH_OBJ);
-	
-	if($query->rowCount() > 0)
-	{
-	    $totalPoints = $result->total_points;
-	}
-	
-	function setTopUser($dbh, $data)
-    {
-        $sql = "SELECT id, name, CAST(`mocions` AS UNSIGNED) AS points FROM users ORDER BY points DESC LIMIT 1;";
-        $query = $dbh -> prepare($sql);
-        $query->execute();
-        $results=$query->fetch(PDO::FETCH_OBJ);
-        
-        return $results ? ($results->$data ?? '') : '';
-    }
+    $totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->fetchColumn();
+    $topUserQuery = $dbh->query("SELECT id, name FROM users ORDER BY CAST(`mocions` AS UNSIGNED) DESC LIMIT 1");
+    $topUser = $topUserQuery->fetch(PDO::FETCH_OBJ) ?: null;
     
     function getPaidChart($status, $dbh)
     {
@@ -129,12 +113,10 @@ $bg=(int)$query->fetchColumn();
                         </div>
 <?php 
 $reciver = 'Admin';
-$sql1 ="SELECT id from feedback where reciver = (:reciver)";
-$query1 = $dbh -> prepare($sql1);;
-$query1-> bindParam(':reciver', $reciver, PDO::PARAM_STR);
-$query1->execute();
-$results1=$query1->fetchAll(PDO::FETCH_OBJ);
-$regbd=$query1->rowCount();
+$sql1 = "SELECT COUNT(*) FROM feedback WHERE reciver = :reciver";
+$query1 = $dbh->prepare($sql1);
+$query1->execute(['reciver' => $reciver]);
+$regbd = (int)$query1->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-success py-2">
@@ -152,12 +134,10 @@ $regbd=$query1->rowCount();
                         </div>
 <?php 
 $reciver = 'Admin';
-$sql12 ="SELECT id from notification where notireciver = (:reciver)";
-$query12 = $dbh -> prepare($sql12);;
-$query12-> bindParam(':reciver', $reciver, PDO::PARAM_STR);
-$query12->execute();
-$results12=$query12->fetchAll(PDO::FETCH_OBJ);
-$regbd2=$query12->rowCount();
+$sql12 = "SELECT COUNT(*) FROM notification WHERE notireciver = :reciver";
+$query12 = $dbh->prepare($sql12);
+$query12->execute(['reciver' => $reciver]);
+$regbd2 = (int)$query12->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-info py-2">
@@ -178,11 +158,10 @@ $regbd2=$query12->rowCount();
                             </div>
                         </div>
 <?php 
-$sql6 ="SELECT id from payments ";
-$query6 = $dbh -> prepare($sql6);;
+$sql6 = "SELECT COUNT(*) FROM payments";
+$query6 = $dbh->prepare($sql6);
 $query6->execute();
-$results6=$query6->fetchAll(PDO::FETCH_OBJ);
-$query=$query6->rowCount();
+$query = (int)$query6->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-warning py-2">
@@ -222,8 +201,8 @@ $query=$query6->rowCount();
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
                                             <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Best User</span></div>
-                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo admin_h(setTopUser($dbh, "name")); ?></span></div>
-                                            <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="document.location='edit-user.php?edit=<?php echo setTopUser($dbh, "id"); ?>'">View Details</button>
+                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo admin_h($topUser->name ?? ''); ?></span></div>
+                                            <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="document.location='edit-user.php?edit=<?php echo (int)($topUser->id ?? 0); ?>'">View Details</button>
                                         </div>
                                         <div class="col-auto"><i class="fa fa-user fa-2x text-gray-300"></i></div>
                                     </div>
