@@ -32,10 +32,31 @@ try {
     $find = $dbh->prepare('SELECT id,level,reward_points,status,(expires_at > UTC_TIMESTAMP()) AS is_valid,TIMESTAMPDIFF(SECOND,started_at,UTC_TIMESTAMP()) AS elapsed FROM game_reward_attempts WHERE user_id=:uid AND token_hash=:token FOR UPDATE');
     $find->execute(['uid' => $user->id, 'token' => $tokenHash]);
     $attempt = $find->fetch(PDO::FETCH_OBJ);
-    if (!$attempt || $attempt->status !== 'started') {
+    if (!$attempt) {
         $dbh->rollBack();
         http_response_code(409);
-        app_game_reward_json(['error' => 'Reward attempt not found or already claimed']);
+        app_game_reward_json(['error' => 'Reward attempt not found']);
+        exit;
+    }
+    if ($attempt->status === 'claimed') {
+        // Idempotent retry: return the prior result without crediting again.
+        $prior = $dbh->prepare('SELECT points,balance_after,level FROM game_reward_ledger WHERE attempt_id=:attempt LIMIT 1');
+        $prior->execute(['attempt' => $attempt->id]);
+        $ledgerRow = $prior->fetch(PDO::FETCH_OBJ);
+        if (!$ledgerRow) {
+            $dbh->rollBack();
+            http_response_code(409);
+            app_game_reward_json(['error' => 'Claim audit record missing']);
+            exit;
+        }
+        $dbh->commit();
+        app_game_reward_json(['status' => 'success', 'level' => (int)$ledgerRow->level + 1, 'points' => (int)$ledgerRow->points, 'balance' => (int)$ledgerRow->balance_after, 'replayed' => true]);
+        exit;
+    }
+    if ($attempt->status !== 'started') {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Reward attempt is not claimable']);
         exit;
     }
     if ((int)$attempt->is_valid !== 1) {
