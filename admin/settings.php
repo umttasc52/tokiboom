@@ -3,6 +3,7 @@ require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
 error_reporting(E_ALL & ~E_NOTICE);
+$msg = ''; // Always initialize the settings feedback message before rendering.
 
 if(strlen($_SESSION['alogin'])==0)
 	{	
