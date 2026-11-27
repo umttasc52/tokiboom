@@ -66,7 +66,7 @@ try {
         app_game_reward_json(['error' => 'Reward attempt expired']);
         exit;
     }
-    if ((int)$attempt->elapsed < 15) {
+    if ((int)$attempt->elapsed < 60) {
         $dbh->rollBack();
         http_response_code(409);
         app_game_reward_json(['error' => 'Attempt duration too short']);
