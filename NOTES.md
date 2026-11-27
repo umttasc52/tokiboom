@@ -28,122 +28,48 @@
 # VOPNIRA Admin — Remaining Issues
 Updated: 2026-11-28
 
-This file contains only outstanding admin/backend work. Resolved items and old change-by-change notes are intentionally omitted to keep it concise. Android follow-ups remain in `APP.md`.
+Only unresolved work and items requiring live verification are listed here. Completed fix history and temporary test details are intentionally removed to keep this file concise. Preserve the permanent work instructions above.
 
-## High priority
+## Check after latest deployment
 
-### Reward integrity — requires Android + backend coordination
-- `api/points.php` trusts the client-supplied points amount; a modified client can repeatedly add points.
-- `api/userLevel.php` trusts client-supplied points and increments level on each request; requests can be replayed and a zero-point request can still level up.
-- Replace with server-calculated rewards and one-time, idempotent game-session claims. Keep current endpoints compatible until the Android client is updated and tested; do not disable them abruptly.
+- **Users List pagination:** Live log showed repeated `Unsupported operand types: string - int` in `users-list.php`. Pagination input and offset were hardened in the latest commit. Open the live Users List and verify; if the error recurs, compare the deployed PHP file with GitHub and verify the FTP target/path.
+- **Withdrawal Requests pagination:** Same defensive pagination change was applied. Verify the live page opens and paginates without a new error.
+- **App Settings:** `$msg` initialization fix was deployed, but the latest screenshot still contained an older `site-settings.php:88` log entry. Open the page and inspect only new log entries to confirm it no longer recurs.
+- **Sidebar app name:** Removed the undefined `appName()` dependency from `includes/leftbar.php`; verify the live admin pages show the app name correctly and no new undefined-function entry appears.
+- PHP logger write test passed on live site. Logger records PHP-side errors; hosting-generated 502/504 errors still require hosting Apache/Nginx/PHP-FPM logs.
 
-### Registration / email uniqueness
-- `api/register.php` checks email before insert; simultaneous registrations can race.
-- The database email index is currently non-unique. Inspect and reconcile duplicate live emails before adding a unique constraint, then handle duplicate-key errors cleanly.
+## High priority — backend/security
+
+### Game reward integrity (Android + backend)
+- `api/points.php` and `api/userLevel.php` trust client-supplied points/reward and can be replayed.
+- Design server-owned, expiring, one-time game claims with transaction/idempotency. Do not break legacy endpoints until Android client contract is updated and tested.
+- Confirm actual API base URL: Android `Config.java` currently points to `https://ibrahimodeh.com/codecanyon/CandyMatch3`, while current site is `https://mobilprof.gt.tc`. Verify deployed APK/backend pairing before changes.
+
+### Email uniqueness
+- Registration pre-check and insert can race; DB email index is non-unique.
+- Back up live DB, run duplicate-email preflight, reconcile manually, then apply `DATABASE/upgrade-user-email-unique.sql` unique index. Do not merge/delete accounts automatically.
+- Confirm Android handles duplicate-email response and test concurrent same-email registration.
 
 ### Withdrawal accounting
-- Admin status action now only allows Pending → Paid; paid requests cannot be returned to Pending or deleted through the panel.
-- Pending deletion is labeled and handled as a refund.
-- Still needed: immutable withdrawal/balance audit history, consistent cancel/archive behavior, and database-level protection against concurrent duplicate requests. Review live schema/data before migration.
+- Add immutable balance/withdrawal audit history, safe cancel/archive policy, and database-level protection against concurrent duplicate requests.
+- Review live schema/data and take backup before migration.
 
 ### Initial admin setup
-- A blank admin password still permits first-password setup using the admin username alone. Production setup should require a one-time setup secret or explicit setup flag, coordinated with the live installation.
+- Blank admin password still permits first-password setup using admin username alone. Add one-time setup secret or explicit setup flag, coordinated with live installation.
 
 ## Medium priority
 
-- Validate and length-limit all app/site settings; validate email and URL fields server-side before saving.
-- Add consistent input/method checks and HTTP status codes across API endpoints while preserving the Android app's legacy response format.
-- `api/appUpdate.php` reads `versionName` without checking whether it was sent and currently builds the update response using the submitted version instead of clearly returning the configured server version; verify the Android response contract before correcting it.
-- Review user deletion for related pending payments/notifications; define a safe retention/refund policy before adding cascading deletes.
-- Consider a transactional point ledger for every balance change (user, delta, reason, actor, timestamp, reference).
-- Consolidate repeated PHP layout/query helpers after functional/security fixes. Responsive styles and shared navigation scripts are in place; real-device smoke testing remains.
+- Validate and length-limit site/app settings; validate email and URL fields server-side.
+- Add consistent API method/input checks and HTTP status codes while preserving legacy Android response formats.
+- Review `api/appUpdate.php` version response against Android contract before correcting it.
+- Define safe retention/refund behavior for related payments/notifications before changing user deletion.
+- Consider transactional point ledger for every balance change.
+- Consolidate repeated PHP layout/query helpers after functional/security work.
 
-## Admin UI
+## Validation / operations
 
-- Added shared responsive admin styles, mobile off-canvas navigation, and a Profile/Settings CSS refresh action.
-- Shared Bootstrap/navigation scripts now load through `includes/leftbar.php`; duplicate page-level loads and login-only stylesheets were removed from admin pages.
-- Simplified `admin/assets/js/theme.js` by removing unused collapse/fixed-nav handlers and keeping sidebar toggles plus the dashboard scroll-to-top behavior.
-- Removed unused PHP helpers/counters and changed dashboard feedback/notification/withdrawal totals to `COUNT(*)`; the best-user query now runs once instead of twice.
-- Removed repository `.DS_Store` metadata, an empty header image, unused login/Ionicons styles, an unreferenced FontAwesome OTF, and duplicate background image. Shared favicon and required font assets remain where referenced.
-- Verify key admin pages on actual phone/tablet widths after deployment.
-
-## Deployment and validation
-
-- `includes/config.php` is not tracked in the repository; do not add live credentials or secret values to Git.
-- FTP deployment workflow is configured for pushes to `main`, but live completion and live behavior must be checked separately. FTP port 21 is unencrypted; confirm FTPS/SFTP support with hosting.
-- PHP lint and staging/live smoke tests have not been completed in this environment. After deployment, test admin login/profile/password, user edit/status/delete, notifications and feedback pagination, settings, profile/login/achievement APIs, game rewards, and withdrawals.
-- Back up the live database and test migrations on staging before changing indexes or accounting tables.
-- Android source and APK were not changed or released during this admin audit. See `APP.md` for remaining Android tasks.
-
-
-## Error logging (2026-11-28)
-
-- Added `includes/error-logger.php` to capture PHP warnings/notices, uncaught exceptions, and fatal shutdown errors without exposing stack details to visitors.
-- Admin pages that load `includes/admin-security.php` now register the central logger automatically.
-- Added the logger to tracked `api/*.php` endpoints, including withdrawal and app-settings APIs, so API-side gateway/backend exceptions can be recorded too.
-- Log target: `logs/error.log`; `logs/.htaccess` denies direct web access. The PHP/FTP account must have write permission to the `logs` directory/file.
-- The logger records PHP-side failures only. Reverse-proxy/hosting-generated HTTP 502/504 errors may occur before PHP starts; check the hosting control panel's Apache/Nginx/PHP-FPM error logs for those.
-- After deployment, deliberately verify that a harmless PHP test error is recorded, then remove the test. Do not log passwords, payment secrets, or request bodies.
-
-
-## Reward integrity — investigation started (2026-11-28)
-
-### Confirmed findings
-- `api/points.php` authenticates the user but then trusts POST `points` and adds any integer from 1 to 1,000,000 directly to `users.mocions`. Authentication alone does not prove that the reward was earned; repeated calls can mint points.
-- `api/userLevel.php` authenticates the user but trusts POST `points`, adds that value to the balance, and increments `users.level` on every accepted request. It currently accepts zero points, so a replay/zero-value request can still increase the level.
-- Android's `GameOverActivity` calls `userLevel.php` after a locally detected win and sends the points from the client. Android `Levels.java` defines level reward values locally (level 1 starts at 10 points and increases by level). The backend currently does not verify the level completed or a one-time game claim.
-- Android `Config.java` declares `USER_POINTS` for `api/points.php`; call sites still need a full-project search. Do not assume this endpoint is unused just because no call was found in the first inspected screens.
-- Both endpoints had a duplicated `require_once error-logger.php` line. Removed the redundant duplicate while investigating; this does not change reward behavior.
-
-### Safe implementation plan
-1. Trace every Android call site and confirm the deployed app/API base URL before changing endpoint behavior. Keep Android source untouched until the user approves the coordinated client update.
-2. Design a server-owned game session/claim flow: backend issues an unpredictable session/claim ID tied to user and current level; backend stores expiry and status; reward and next level are calculated from server-side level/reward rules; claim is accepted once in a DB transaction with a unique constraint/idempotency key.
-3. Do not accept client-supplied reward amount or next level as authoritative. Client may report game outcome, but a purely local game can still be modified; strong validation requires server-verifiable game state or a realistic anti-cheat policy.
-4. Migrate Android to the new start/claim contract and test against staging. Only then retire or restrict the legacy `points.php` and `userLevel.php` paths. Avoid abruptly breaking the currently installed app.
-5. Before schema changes, inspect the live database structure and existing levels/balances, take a backup, and test the migration. Never put live DB credentials in Git.
-
-### Still pending
-- Full Android project search for `USER_POINTS`, `points.php`, and `userLevel.php` call sites.
-- Confirm the actual API base URL used by the installed/live Android app versus repository configuration.
-- Android repository `Config.java` currently defines `API_URL` as `https://ibrahimodeh.com/codecanyon/CandyMatch3`, while the recorded current live site is `https://mobilprof.gt.tc`. Verify which API base URL the installed APK actually uses before deploying endpoint changes; do not assume the repository URL and live backend are already aligned.
-- Implement and test the server-side session/claim table and transactional endpoint after compatibility is confirmed.
-- Add replay, wrong-user, expired-session, wrong-level, zero/negative/oversized amount, and concurrent-claim tests.
-
-
-## Registration email uniqueness — issue 2 started (2026-11-28)
-
-### Confirmed findings
-- `api/register.php` normalizes email to lowercase and checks for an existing email before insertion, but the check and insert are not protected against concurrent requests.
-- The checked-in schema `DATABASE/CandyMatch3.sql` defines a non-unique `idx_users_email` index. A unique database constraint is required to close the race reliably.
-- The live database has not been inspected for duplicate email rows. Do not run the unique-index migration until the duplicate report is reviewed and any conflicts are reconciled with the user.
-- Registration now catches MySQL duplicate-key errors (SQLSTATE 23000 / error 1062) and returns the existing `This email is already used!` message instead of a generic 500. The existing pre-insert check remains for the normal path.
-- Removed a redundant duplicate error-logger include from `api/register.php`.
-
-### Migration
-- Added `DATABASE/upgrade-user-email-unique.sql` with a duplicate-email preflight query and the index conversion from `idx_users_email` to unique `uq_users_email`.
-- First back up the live database, run the preflight query, reconcile duplicate accounts safely, then run the ALTER statement. Do not merge accounts or delete user data automatically.
-
-### Validation still required
-- Confirm Android registration handles the duplicate-email response string correctly.
-- Run the duplicate report against the live database; this has not been done.
-- Apply the unique-index migration only after backup and duplicate reconciliation.
-- Test simultaneous same-email registration: exactly one account should be created; the other request should receive the duplicate-email response.
-
-### Logger self-test completed (2026-11-28)
-- Owner ran the temporary admin-only test page and provided a screenshot showing the test marker was written to and verified in `logs/error.log`.
-- Live PHP logger behavior and log-file write access are confirmed by this test. The temporary test endpoint has been removed after verification.
-- `logs/.htaccess` denies direct web access on Apache-compatible hosting. The test does not verify hosting-generated 502/504 errors; those still require hosting-side Apache/Nginx/PHP-FPM logs.
-
-## Live error.log review — 2026-11-28
-
-Owner shared the live `logs/error.log` screenshot. Entries seen (27-Nov-2026, America/New_York):
-- `leftbar.php:11`: `appName()` undefined, 3 occurrences. Fixed in repository by removing the sidebar's dependency on page-defined `appName()`; sidebar now safely reads the app name from the database with an escaped `Admin` fallback.
-- `settings.php:88`: `$msg` undefined, 2 occurrences. Fixed by initializing `$msg = ''` before handling/rendering settings.
-- `users-list.php:6` and `withdrawal-requests.php:6`: `Unsupported operand types: string - int`. Current `main` code casts the page query parameter to int before pagination arithmetic, so the exact logged expression does not reproduce in the current repository version. The logged line numbers correspond to the live deployed version at that time; verify after deployment and inspect the current live file if it recurs.
-- `LOGGER_SELF_TEST...` in `logger-self-test.php:14` is the intentional harmless test warning and confirms the logger; the temporary test page has already been removed.
-- Changes from this review: sidebar fallback fix and settings message initialization. FTP workflows completed successfully (runs 46080587027 and 46080590767); live admin-page smoke test by the owner is still pending.
-
-### Pagination TypeError recurrence — 2026-11-28
-- Owner supplied a newer live `error.log` screenshot showing four more `Unsupported operand types: string - int` entries for `users-list.php:6` at 18:10:18–18:10:21 (America/New_York), after the earlier logged occurrence.
-- The repository's earlier code already cast `page` to int, but live errors persisted. Hardened both `admin/users-list.php` and `admin/withdrawal-requests.php`: validate the query value as a scalar integer string, fall back to page 1 for invalid input, clamp to >=1, and explicitly cast the calculated offset.
-- This source change alone cannot prove why the deployed live PHP still logged a string subtraction (possibly the live file was an older version or deployment target differs). Confirm workflow success and test the live pages. If the error recurs after the deployment, inspect hosting FTP target/path and compare the actual deployed PHP file.
+- Live DB backup and staging migration tests required before index/accounting schema changes.
+- Confirm hosting supports FTPS/SFTP; FTP port 21 is unencrypted.
+- Run admin test-account smoke checks: login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, withdrawals, and phone/tablet layout.
+- PHP lint/staging tests and broader API smoke tests remain outstanding.
+- Android source and APK remain unchanged/not released; see `APP.md`.
