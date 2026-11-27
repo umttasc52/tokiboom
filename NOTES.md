@@ -28,52 +28,30 @@
 # VOPNIRA Admin — Open Items
 Updated: 2026-11-28
 
-Only unresolved work is listed here. Confirmed fixes and completed cleanup are intentionally omitted to keep this file short. Do not delete or change the permanent instructions above.
+Only unresolved work is listed here. Completed fixes are removed from this checklist. Permanent instructions above must remain unchanged.
 
-## Check after latest deployment
+## High priority — reward security / migration
+- [ ] **Apply reward security SQL:** back up the live database, then run `DATABASE/upgrade-game-reward-security.sql` in the live database and confirm `game_reward_attempts` and `game_reward_ledger` exist. New endpoints return service unavailable until the tables exist.
+- [ ] **Owner live verification:** after deployment and migration, inspect the new reward tables/endpoints and verify legacy `api/points.php` and `api/userLevel.php` return HTTP 410 without changing user balance or level. No live DB/API request has been performed from this workspace.
+- [ ] **Game reward app integration:** Android calls and response handling are written step-by-step in `APP.md` APP-003. Do not edit Android source until user moves to app phase.
 
-- [ ] Re-open Site Settings (`admin/site-settings.php`) and confirm no new `$msg` warning. The latest screenshot contained the old warning; check only for new entries after the fix.
-- [ ] Check the live `logs/error.log` for new entries after testing. The PHP logger write test succeeded. Hosting-generated 502/504 errors may require the hosting control panel's server logs.
-- [ ] **Admin panel smoke test:** continue admin-only checks now with the owner’s test account; this does not depend on an APK. Check remaining admin pages and mark each tested only after owner confirmation. No PHP lint, staging test, or full smoke test has been performed here.
-
-## High priority — backend
-- [ ] **Game reward integrity (current task):** `api/points.php` accepts client-supplied points and adds them to balance; `api/userLevel.php` accepts client points, increments level and balance on every authenticated request, and has no one-time claim/idempotency. Android calculates win/reward locally and posts to `userLevel.php`. Reward security needs an Android protocol change. Record the backend/API work and step-by-step Android migration in `APP.md`; do not begin Android changes during the admin phase. Implement and test the integrated reward change when the user moves to app work. See `APP.md` APP-003.
-- [ ] **Email uniqueness:** registration checks duplicates but the live DB unique constraint is not confirmed. Back up DB, run duplicate-email preflight, reconcile manually, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
-- [ ] **Withdrawal accounting:** add immutable balance/withdrawal audit history and concurrency protection; review live schema/data and backup before migration.
-- [ ] **Initial admin setup:** replace username-only first-password setup with a one-time setup secret or explicit setup flag, coordinated with the live installation.
-
-## Medium priority — backend
-- [ ] Validate and length-limit app/site settings; validate email/URL inputs server-side.
-- [ ] Standardize API method/input/status validation while preserving legacy Android response formats.
+## Other backend items
+- [ ] **Email uniqueness:** back up DB, run duplicate-email preflight, manually reconcile any duplicates, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
+- [ ] **Withdrawal accounting:** add immutable balance/withdrawal audit history and concurrency protection; inspect live schema/data and back up before migration.
+- [ ] **Initial admin setup:** replace username-only first-password setup with one-time setup secret or explicit setup flag; coordinate with live install.
+- [ ] Validate and length-limit app/site settings and validate email/URL inputs server-side.
+- [ ] Standardize API method/input/status validation while preserving existing Android response formats.
 - [ ] Verify Android contract before correcting `api/appUpdate.php` version response.
 - [ ] Define safe retention/refund behavior for user deletion and related pending payments/notifications.
-- [ ] Consider a transactional points ledger (user, delta, reason, actor, timestamp, reference).
 - [ ] Confirm hosting supports FTPS/SFTP; FTP port 21 is unencrypted.
 
-## Android coordination (do not edit Android source without explicit request)
-- [ ] Full Android call-site search for `USER_POINTS`, `points.php`, and `userLevel.php`.
-- [ ] Confirm actual API base URL used by the app. Android repo `Config.java` currently lists `https://ibrahimodeh.com/codecanyon/CandyMatch3`, while the recorded site is `https://mobilprof.gt.tc`; verify before API changes.
-- [ ] Coordinate and test server-issued reward claims with Android. Android source/APK has not been changed or released.
+## Admin live checks
+- [ ] Check `admin/site-settings.php` for new `$msg` warnings after the fix; use only fresh log timestamps.
+- [ ] Continue admin-only smoke tests with owner test account: login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, withdrawals, and mobile layout. APK is not required for these admin checks.
+- [ ] Check live `logs/error.log` after tests. Hosting-generated 502/504 may require hosting control-panel logs.
 
 ## Safety / deployment
 - `includes/config.php` is not tracked; never commit live credentials or secrets.
 - Back up live DB and test migrations on staging before changing indexes/accounting tables.
-- Successful FTP workflow is not proof of live behavior; verify workflow completion and perform live smoke tests separately.
-- Current testing is owner-only with a test account; no real users and no distributed APK.
-
-### Latest error.log screenshot (27-Nov-2026 18:13–18:14 America/New_York)
-- New entries show `$msg` warning in `admin/site-settings.php:88`, pagination TypeErrors in `users-list.php`, `withdrawal-requests.php`, and `deleted-users.php`.
-- Fixed the exact `admin/site-settings.php` file named by the log by initializing `$msg` before rendering. Earlier initialization had been applied to the separate `admin/settings.php` page, which was not the file in this log.
-- Hardened `admin/deleted-users.php` pagination as well. All three pagination pages still require owner live verification after deployment; if they error again, compare deployed FTP files and `FTP_SERVER_DIR` with the actual live document root.
-
-
-### Pagination issue root cause (2026-11-28)
-- Found the actual collision in `includes/leftbar.php`: it assigned `basename($_SERVER['PHP_SELF'])` to `$page`, overwriting the integer pagination variable in each included admin page. Pagination links then attempted string-minus-integer arithmetic.
-- Renamed the sidebar variable to `$currentAdminPage` and updated its active-menu comparisons. Verified repository source no longer assigns the sidebar filename to `$page`; live smoke test after deployment is still required.
-
-
-### Game reward integrity audit — 2026-11-28
-- `api/points.php`: validates a positive client-supplied `points` value (up to 1,000,000), then adds it to `users.mocions` after email/password authentication. No server-issued claim or idempotency key.
-- `api/userLevel.php`: accepts client-supplied `points` (including 0), increments `users.level` by one and adds submitted points to balance for every authenticated call. Repeated calls can repeatedly advance level/reward.
-- Android audit: `GameView.java` locally checks score and launches the win screen; `Levels.java` stores reward values locally; `GameOverActivity.java` posts email/password/points to `USER_LEVEL_URL` after the win dialog. This is client-asserted game completion, not server-verifiable completion.
-- Safe direction: define server-authoritative reward amounts and a one-time, expiring claim/session with DB uniqueness + transaction; however, a claim token alone does not prove an offline game was honestly completed. Stronger validation requires server-verifiable game events/logic or a clear anti-cheat policy. Keep existing endpoints compatible until an active APK is provided and tested.
+- Successful FTP workflow is not proof of live behavior; verify workflow completion and perform live checks separately.
+- Testing is owner-only; no real users and no active/distributed APK.
