@@ -25,7 +25,7 @@ function appName($dbh)
 if (isset($_POST['submit'])) {
     admin_verify_csrf();
 
-    $fieldNames = ['name', 'about', 'email', 'playStore', 'youtubeLink', 'facebook', 'instagram', 'twitter'];
+    $fieldNames = ['name', 'about', 'email', 'playStore'];
     $values = [];
     $errors = [];
 
@@ -51,11 +51,7 @@ if (isset($_POST['submit'])) {
     }
 
     $urlFields = [
-        'playStore' => 'Play Store',
-        'youtubeLink' => 'YouTube',
-        'facebook' => 'Facebook',
-        'instagram' => 'Instagram',
-        'twitter' => 'Twitter'
+        'playStore' => 'Play Store'
     ];
 
     foreach ($urlFields as $field => $label) {
@@ -78,8 +74,7 @@ if (isset($_POST['submit'])) {
         $msg = implode(' ', array_unique($errors));
     } else {
         $sql = "UPDATE frontend SET name=:name, email=:email, playStore=:playStore,
-                youtubeLink=:youtubeLink, about=:about, facebook=:facebook,
-                instagram=:instagram, twitter=:twitter WHERE id=1";
+                about=:about WHERE id=1";
         $query = $dbh->prepare($sql);
         foreach ($values as $field => $value) {
             $query->bindValue(':' . $field, $value, PDO::PARAM_STR);
@@ -107,7 +102,7 @@ $query = $dbh->prepare("SELECT * FROM frontend WHERE id=1");
 $query->execute();
 $result = $query->fetch(PDO::FETCH_OBJ);
 if (!$result) {
-    $result = (object) array_fill_keys(['name','about','email','playStore','youtubeLink','facebook','instagram','twitter'], '');
+    $result = (object) array_fill_keys(['name','about','email','playStore'], '');
 }
 $fieldValue = function ($field) use ($result, $formValues) {
     $value = array_key_exists($field, $formValues) ? $formValues[$field] : ($result->$field ?? '');
@@ -153,34 +148,6 @@ $fieldValue = function ($field) use ($result, $formValues) {
                                     <div class="mb-3">
                                         <label class="form-label"><strong>Play Store Link (optional)</strong></label>
                                         <input class="form-control" type="url" name="playStore" maxlength="2048" value="<?php echo $fieldValue('playStore'); ?>">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col">
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>Facebook Link (optional)</strong></label>
-                                        <input class="form-control" type="url" name="facebook" maxlength="2048" value="<?php echo $fieldValue('facebook'); ?>">
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>YouTube Link (optional)</strong></label>
-                                        <input class="form-control" type="url" name="youtubeLink" maxlength="2048" value="<?php echo $fieldValue('youtubeLink'); ?>">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col">
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>Instagram Link (optional)</strong></label>
-                                        <input class="form-control" type="url" name="instagram" maxlength="2048" value="<?php echo $fieldValue('instagram'); ?>">
-                                    </div>
-                                </div>
-                                <div class="col">
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>Twitter Link (optional)</strong></label>
-                                        <input class="form-control" type="url" name="twitter" maxlength="2048" value="<?php echo $fieldValue('twitter'); ?>">
                                     </div>
                                 </div>
                             </div>
