@@ -83,3 +83,26 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - Log target: `logs/error.log`; `logs/.htaccess` denies direct web access. The PHP/FTP account must have write permission to the `logs` directory/file.
 - The logger records PHP-side failures only. Reverse-proxy/hosting-generated HTTP 502/504 errors may occur before PHP starts; check the hosting control panel's Apache/Nginx/PHP-FPM error logs for those.
 - After deployment, deliberately verify that a harmless PHP test error is recorded, then remove the test. Do not log passwords, payment secrets, or request bodies.
+
+
+## Reward integrity — investigation started (2026-11-28)
+
+### Confirmed findings
+- `api/points.php` authenticates the user but then trusts POST `points` and adds any integer from 1 to 1,000,000 directly to `users.mocions`. Authentication alone does not prove that the reward was earned; repeated calls can mint points.
+- `api/userLevel.php` authenticates the user but trusts POST `points`, adds that value to the balance, and increments `users.level` on every accepted request. It currently accepts zero points, so a replay/zero-value request can still increase the level.
+- Android's `GameOverActivity` calls `userLevel.php` after a locally detected win and sends the points from the client. Android `Levels.java` defines level reward values locally (level 1 starts at 10 points and increases by level). The backend currently does not verify the level completed or a one-time game claim.
+- Android `Config.java` declares `USER_POINTS` for `api/points.php`; call sites still need a full-project search. Do not assume this endpoint is unused just because no call was found in the first inspected screens.
+- Both endpoints had a duplicated `require_once error-logger.php` line. Removed the redundant duplicate while investigating; this does not change reward behavior.
+
+### Safe implementation plan
+1. Trace every Android call site and confirm the deployed app/API base URL before changing endpoint behavior. Keep Android source untouched until the user approves the coordinated client update.
+2. Design a server-owned game session/claim flow: backend issues an unpredictable session/claim ID tied to user and current level; backend stores expiry and status; reward and next level are calculated from server-side level/reward rules; claim is accepted once in a DB transaction with a unique constraint/idempotency key.
+3. Do not accept client-supplied reward amount or next level as authoritative. Client may report game outcome, but a purely local game can still be modified; strong validation requires server-verifiable game state or a realistic anti-cheat policy.
+4. Migrate Android to the new start/claim contract and test against staging. Only then retire or restrict the legacy `points.php` and `userLevel.php` paths. Avoid abruptly breaking the currently installed app.
+5. Before schema changes, inspect the live database structure and existing levels/balances, take a backup, and test the migration. Never put live DB credentials in Git.
+
+### Still pending
+- Full Android project search for `USER_POINTS`, `points.php`, and `userLevel.php` call sites.
+- Confirm the actual API base URL used by the installed/live Android app versus repository configuration.
+- Implement and test the server-side session/claim table and transactional endpoint after compatibility is confirmed.
+- Add replay, wrong-user, expired-session, wrong-level, zero/negative/oversized amount, and concurrent-claim tests.
