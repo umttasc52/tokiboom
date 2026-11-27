@@ -48,3 +48,13 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - PHP lint and staging/live smoke tests have not been completed in this environment. After deployment, test admin login/profile/password, user edit/status/delete, notifications and feedback pagination, settings, profile/login/achievement APIs, game rewards, and withdrawals.
 - Back up the live database and test migrations on staging before changing indexes or accounting tables.
 - Android source and APK were not changed or released during this admin audit. See `APP.md` for remaining Android tasks.
+
+
+## Error logging (2026-11-28)
+
+- Added `includes/error-logger.php` to capture PHP warnings/notices, uncaught exceptions, and fatal shutdown errors without exposing stack details to visitors.
+- Admin pages that load `includes/admin-security.php` now register the central logger automatically.
+- Added the logger to tracked `api/*.php` endpoints, including withdrawal and app-settings APIs, so API-side gateway/backend exceptions can be recorded too.
+- Log target: `logs/error.log`; `logs/.htaccess` denies direct web access. The PHP/FTP account must have write permission to the `logs` directory/file.
+- The logger records PHP-side failures only. Reverse-proxy/hosting-generated HTTP 502/504 errors may occur before PHP starts; check the hosting control panel's Apache/Nginx/PHP-FPM error logs for those.
+- After deployment, deliberately verify that a harmless PHP test error is recorded, then remove the test. Do not log passwords, payment secrets, or request bodies.
