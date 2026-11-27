@@ -47,7 +47,6 @@ else{
                         </div>
                         
 <?php 
-$reciver = 'Admin';
 $results_per_page = 20;
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
 $page = ($page !== false && $page !== null && $page > 0) ? $page : 1;
@@ -71,7 +70,7 @@ $results = $query->fetchAll(PDO::FETCH_OBJ);
 $cnt = $page_first_result + 1;
 ?>
 <?php
-if($query->rowCount() > 0)
+if($results)
 {
 foreach($results as $result)
 {				
