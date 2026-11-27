@@ -179,20 +179,20 @@ $sql = "SELECT * from frontend;";
 <div>&nbsp;</div>
 <div><span data-darkreader-inline-color=""><strong>TABLE OF CONTENTS</strong></span></div>
 <div>&nbsp;</div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#infocollect" data-custom-class="link"><span data-darkreader-inline-color="">1. WHAT INFORMATION DO WE COLLECT?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#infouse" data-custom-class="link"><span data-darkreader-inline-color="">2. HOW DO WE USE YOUR INFORMATION?</span></a></div>
-<div><span data-darkreader-inline-color=""><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#infoshare" data-custom-class="link">3. WILL YOUR INFORMATION BE SHARED WITH ANYONE?</a></span></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#sociallogins" data-custom-class="link"><span data-darkreader-inline-color="">4. HOW DO WE HANDLE YOUR SOCIAL LOGINS?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#3pwebsites" data-custom-class="link"><span data-darkreader-inline-color="">5. WHAT IS OUR STANCE ON THIRD-PARTY WEBSITES?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#inforetain" data-custom-class="link"><span data-darkreader-inline-color="">6. HOW LONG DO WE KEEP YOUR INFORMATION?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#infosafe" data-custom-class="link"><span data-darkreader-inline-color="">7. HOW DO WE KEEP YOUR INFORMATION SAFE?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#infominors" data-custom-class="link"><span data-darkreader-inline-color="">8. DO WE COLLECT INFORMATION FROM MINORS?</span></a></div>
-<div><span data-darkreader-inline-color=""><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#privacyrights" data-custom-class="link">9. WHAT ARE YOUR PRIVACY RIGHTS?</a></span></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#DNT" data-custom-class="link"><span data-darkreader-inline-color="">10. CONTROLS FOR DO-NOT-TRACK FEATURES</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#caresidents" data-custom-class="link"><span data-darkreader-inline-color="">11. DO CALIFORNIA RESIDENTS HAVE SPECIFIC PRIVACY RIGHTS?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#policyupdates" data-custom-class="link"><span data-darkreader-inline-color="">12. DO WE MAKE UPDATES TO THIS NOTICE?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#contact" data-custom-class="link"><span data-darkreader-inline-color="">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</span></a></div>
-<div><a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#request" data-custom-class="link"><span data-darkreader-inline-color="">14. HOW CAN YOU REVIEW, UPDATE OR DELETE THE DATA WE COLLECT FROM YOU?</span></a></div>
+<div><a href="#infocollect" data-custom-class="link"><span data-darkreader-inline-color="">1. WHAT INFORMATION DO WE COLLECT?</span></a></div>
+<div><a href="#infouse" data-custom-class="link"><span data-darkreader-inline-color="">2. HOW DO WE USE YOUR INFORMATION?</span></a></div>
+<div><span data-darkreader-inline-color=""><a href="#infoshare" data-custom-class="link">3. WILL YOUR INFORMATION BE SHARED WITH ANYONE?</a></span></div>
+<div><a href="#sociallogins" data-custom-class="link"><span data-darkreader-inline-color="">4. HOW DO WE HANDLE YOUR SOCIAL LOGINS?</span></a></div>
+<div><a href="#3pwebsites" data-custom-class="link"><span data-darkreader-inline-color="">5. WHAT IS OUR STANCE ON THIRD-PARTY WEBSITES?</span></a></div>
+<div><a href="#inforetain" data-custom-class="link"><span data-darkreader-inline-color="">6. HOW LONG DO WE KEEP YOUR INFORMATION?</span></a></div>
+<div><a href="#infosafe" data-custom-class="link"><span data-darkreader-inline-color="">7. HOW DO WE KEEP YOUR INFORMATION SAFE?</span></a></div>
+<div><a href="#infominors" data-custom-class="link"><span data-darkreader-inline-color="">8. DO WE COLLECT INFORMATION FROM MINORS?</span></a></div>
+<div><span data-darkreader-inline-color=""><a href="#privacyrights" data-custom-class="link">9. WHAT ARE YOUR PRIVACY RIGHTS?</a></span></div>
+<div><a href="#DNT" data-custom-class="link"><span data-darkreader-inline-color="">10. CONTROLS FOR DO-NOT-TRACK FEATURES</span></a></div>
+<div><a href="#caresidents" data-custom-class="link"><span data-darkreader-inline-color="">11. DO CALIFORNIA RESIDENTS HAVE SPECIFIC PRIVACY RIGHTS?</span></a></div>
+<div><a href="#policyupdates" data-custom-class="link"><span data-darkreader-inline-color="">12. DO WE MAKE UPDATES TO THIS NOTICE?</span></a></div>
+<div><a href="#contact" data-custom-class="link"><span data-darkreader-inline-color="">13. HOW CAN YOU CONTACT US ABOUT THIS NOTICE?</span></a></div>
+<div><a href="#request" data-custom-class="link"><span data-darkreader-inline-color="">14. HOW CAN YOU REVIEW, UPDATE OR DELETE THE DATA WE COLLECT FROM YOU?</span></a></div>
 <div>&nbsp;</div>
 <div id="infocollect"><span data-darkreader-inline-color=""><span id="control" data-darkreader-inline-color=""><strong>1. WHAT INFORMATION DO WE COLLECT?</strong></span></span></div>
 <div><span data-custom-class="heading_2" data-darkreader-inline-color=""><strong><u><br /></u></strong><strong>Personal information you disclose to us</strong></span></div>
@@ -207,7 +207,7 @@ $sql = "SELECT * from frontend;";
 <div>&nbsp;</div>
 <div><span data-darkreader-inline-color=""><strong>Personal Information Provided by You.</strong>&nbsp;We collect&nbsp;names;&nbsp;email addresses;&nbsp;usernames;&nbsp;billing addresses;&nbsp;and other similar information.</span></div>
 <div>&nbsp;</div>
-<div><span data-darkreader-inline-color=""><strong>Social Media Login Data.&nbsp;</strong>We may provide you with the option to register with us using your existing social media account details, like your Facebook, Twitter or other social media account. If you choose to register in this way, we will collect the information described in the section called "<a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#sociallogins" data-custom-class="link">HOW DO WE HANDLE YOUR SOCIAL LOGINS?</a>" below.</span></div>
+<div><span data-darkreader-inline-color=""><strong>Social Media Login Data.&nbsp;</strong>We may provide you with the option to register with us using your existing social media account details, like your Facebook, Twitter or other social media account. If you choose to register in this way, we will collect the information described in the section called "<a href="#sociallogins" data-custom-class="link">HOW DO WE HANDLE YOUR SOCIAL LOGINS?</a>" below.</span></div>
 <div>&nbsp;</div>
 <div><span data-darkreader-inline-color="">All personal information that you provide to us must be true, complete and accurate, and you must notify us of any changes to such personal information.</span></div>
 <div><span data-custom-class="heading_2" data-darkreader-inline-color=""><strong><u><br /></u></strong><strong>Information automatically collected</strong></span></div>
@@ -264,7 +264,7 @@ $sql = "SELECT * from frontend;";
 <div>&nbsp;</div>
 <div><span data-darkreader-inline-color="">We use the information we collect or receive:</span></div>
 <ul>
-<li><span data-darkreader-inline-color=""><strong>To facilitate account creation and logon process.</strong>&nbsp;If you choose to link your account with us to a third-party account (such as your Google or Facebook account), we use the information you allowed us to collect from those third parties to facilitate account creation and logon process for the performance of the contract.&nbsp;See the section below headed "<a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#sociallogins" data-custom-class="link">HOW DO WE HANDLE YOUR SOCIAL LOGINS?</a>" for further information.</span></li>
+<li><span data-darkreader-inline-color=""><strong>To facilitate account creation and logon process.</strong>&nbsp;If you choose to link your account with us to a third-party account (such as your Google or Facebook account), we use the information you allowed us to collect from those third parties to facilitate account creation and logon process for the performance of the contract.&nbsp;See the section below headed "<a href="#sociallogins" data-custom-class="link">HOW DO WE HANDLE YOUR SOCIAL LOGINS?</a>" for further information.</span></li>
 </ul>
 <div>&nbsp;</div>
 <ul>
@@ -316,7 +316,7 @@ $sql = "SELECT * from frontend;";
 </ul>
 <div>&nbsp;</div>
 <ul>
-<li><span data-darkreader-inline-color=""><strong>To send you marketing and promotional communications.</strong>&nbsp;We and/or our third-party marketing partners may use the personal information you send to us for our marketing purposes, if this is in accordance with your marketing preferences. For example, when expressing an interest in obtaining information about us or our&nbsp;App, subscribing to marketing or otherwise contacting us, we will collect personal information from you. You can opt-out of our marketing emails at any time (see the "<a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#privacyrights" data-custom-class="link">WHAT ARE YOUR PRIVACY RIGHTS?</a>" below).</span></li>
+<li><span data-darkreader-inline-color=""><strong>To send you marketing and promotional communications.</strong>&nbsp;We and/or our third-party marketing partners may use the personal information you send to us for our marketing purposes, if this is in accordance with your marketing preferences. For example, when expressing an interest in obtaining information about us or our&nbsp;App, subscribing to marketing or otherwise contacting us, we will collect personal information from you. You can opt-out of our marketing emails at any time (see the "<a href="#privacyrights" data-custom-class="link">WHAT ARE YOUR PRIVACY RIGHTS?</a>" below).</span></li>
 </ul>
 <div>&nbsp;</div>
 <ul>
@@ -401,7 +401,7 @@ $sql = "SELECT * from frontend;";
 <div>&nbsp;</div>
 <div><span data-darkreader-inline-color=""><strong><em>In Short:</em></strong><em>&nbsp;&nbsp;In some regions, such as the European Economic Area (EEA) and United Kingdom (UK), you have rights that allow you greater access to and control over your personal information.&nbsp;You may review, change, or terminate your account at any time.</em></span></div>
 <div>&nbsp;</div>
-<div><span data-darkreader-inline-color="">In some regions (like the EEA and UK), you have certain rights under applicable data protection laws. These may include the right (i) to request access and obtain a copy of your personal information, (ii) to request rectification or erasure; (iii) to restrict the processing of your personal information; and (iv) if applicable, to data portability. In certain circumstances, you may also have the right to object to the processing of your personal information. To make such a request, please use the&nbsp;<a href="https://ibrahimodeh.com/codecanyon/RewardsBirdGame/privacy_policy.php#contact" data-custom-class="link">contact details</a>&nbsp;provided below. We will consider and act upon any request in accordance with applicable data protection laws.</span></div>
+<div><span data-darkreader-inline-color="">In some regions (like the EEA and UK), you have certain rights under applicable data protection laws. These may include the right (i) to request access and obtain a copy of your personal information, (ii) to request rectification or erasure; (iii) to restrict the processing of your personal information; and (iv) if applicable, to data portability. In certain circumstances, you may also have the right to object to the processing of your personal information. To make such a request, please use the&nbsp;<a href="#contact" data-custom-class="link">contact details</a>&nbsp;provided below. We will consider and act upon any request in accordance with applicable data protection laws.</span></div>
 <div>&nbsp;</div>
 <div><span data-darkreader-inline-color="">If we are relying on your consent to process your personal information, you have the right to withdraw your consent at any time. Please note however that this will not affect the lawfulness of the processing before its withdrawal, nor will it affect the processing of your personal information conducted in reliance on lawful processing grounds other than consent.</span></div>
 <div><span data-darkreader-inline-color="">&nbsp;</span></div>
