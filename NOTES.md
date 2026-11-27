@@ -60,3 +60,8 @@ Only unresolved work is listed here. Confirmed fixes and completed cleanup are i
 - Back up live DB and test migrations on staging before changing indexes/accounting tables.
 - Successful FTP workflow is not proof of live behavior; verify workflow completion and perform live smoke tests separately.
 - Current testing is owner-only with a test account; no real users and no distributed APK.
+
+### Latest error.log screenshot (27-Nov-2026 18:13–18:14 America/New_York)
+- New entries show `$msg` warning in `admin/site-settings.php:88`, pagination TypeErrors in `users-list.php`, `withdrawal-requests.php`, and `deleted-users.php`.
+- Fixed the exact `admin/site-settings.php` file named by the log by initializing `$msg` before rendering. Earlier initialization had been applied to the separate `admin/settings.php` page, which was not the file in this log.
+- Hardened `admin/deleted-users.php` pagination as well. All three pagination pages still require owner live verification after deployment; if they error again, compare deployed FTP files and `FTP_SERVER_DIR` with the actual live document root.
