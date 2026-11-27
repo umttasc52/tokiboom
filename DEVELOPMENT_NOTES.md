@@ -67,3 +67,6 @@ Audit branches:
 - Android Gradle build and manual achievement flow test.
 - Test register/login, disabled account, achievements, game win/reward, withdrawal request/refund, admin user edit, and mobile admin layout.
 - Back up live database before any SQL migration.
+
+## Additional fixes in audit branch
+4. `admin/notifications.php` and `admin/feedback.php`: replaced full-table fetches used for pagination counts with `COUNT(*)`, bounded/validated page input, clamped page numbers, used descending newest-first ordering, and bound LIMIT/OFFSET as integers. Feedback now starts the row numbering at the current page offset. Previous navigation is enabled only when a prior page exists.
