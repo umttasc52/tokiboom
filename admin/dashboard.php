@@ -226,7 +226,7 @@ $query=$query6->rowCount();
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
                                             <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Best User</span></div>
-                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo setTopUser($dbh, "name"); ?></span></div>
+                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo admin_h(setTopUser($dbh, "name")); ?></span></div>
                                             <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="document.location='edit-user.php?edit=<?php echo setTopUser($dbh, "id"); ?>'">View Details</button>
                                         </div>
                                         <div class="col-auto"><i class="fa fa-user fa-2x text-gray-300"></i></div>

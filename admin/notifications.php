@@ -51,51 +51,28 @@ else{
                         
 <?php 
 $reciver = 'Admin';
-$results_per_page = 20; 
+$results_per_page = 20;
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+$page = ($page !== false && $page !== null && $page > 0) ? $page : 1;
 
-$page = $_GET["page"];
-    
-if (!isset ($_GET['page']) ) {  
-    $page = 1;  
-} else {  
-    $page = $_GET['page'];  
-}
-    
-$sql01 = "SELECT * FROM notification order by id ASC";
-$query01 = $dbh -> prepare($sql01);
-$query01->execute();
-$results01 = $query01->fetchAll(PDO::FETCH_OBJ);
+$countStmt = $dbh->prepare('SELECT COUNT(*) FROM notification');
+$countStmt->execute();
+$number_of_result = (int)$countStmt->fetchColumn();
+$number_of_page = max(1, (int)ceil($number_of_result / $results_per_page));
+$page = min($page, $number_of_page);
+$page_first_result = ($page - 1) * $results_per_page;
+$second_last = max(1, $number_of_page - 1);
+$adjacents = 2;
+$next_page = min($page + 1, $number_of_page);
 
-$number_of_result = $query01->rowCount();  
-    
-$number_of_page = ceil($number_of_result / $results_per_page);
-$page_first_result = ($page-1) * $results_per_page;
-$second_last = $number_of_page - 1;
-$adjacents = "2";
-$next_page = $page + 1;
-
-$sql = "SELECT * FROM notification ORDER BY id DESC LIMIT :page_first_result, :results_per_page";
+$sql = 'SELECT * FROM notification ORDER BY id DESC LIMIT :page_first_result, :results_per_page';
 $query = $dbh->prepare($sql);
-$query->bindParam(':page_first_result', $page_first_result, PDO::PARAM_INT);
-$query->bindParam(':results_per_page', $results_per_page, PDO::PARAM_INT);
+$query->bindValue(':page_first_result', $page_first_result, PDO::PARAM_INT);
+$query->bindValue(':results_per_page', $results_per_page, PDO::PARAM_INT);
 $query->execute();
 $results = $query->fetchAll(PDO::FETCH_OBJ);
-$cnt = 1;
-?>		
-                        <div class="card-body">
-                            <div class="row">
-                            </div>
-                            <div class="table-responsive table mt-2" id="dataTable" role="grid" aria-describedby="dataTable_info">
-                                <table class="table my-0" id="dataTable">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>noti. Type</th>
-                                            <th>noti. User</th>
-                                            <th>Time</th>	
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+$cnt = $page_first_result + 1;
+?>
 <?php
 if($query->rowCount() > 0)
 {
@@ -119,7 +96,7 @@ foreach($results as $result)
  <!-- PHP -->
     <p></p><ul class="pagination">
 
-    <li class="page-item disabled"><a class="page-link" href="#" aria-label="Previous"><span aria-hidden="true">«</span></a></li>
+    <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>"><a class="page-link" <?php if($page > 1) { echo "href='?page=".($page-1)."'"; } ?> aria-label="Previous"><span aria-hidden="true">«</span></a></li>
 <?php
 
     if ($number_of_page <= 10){ 
