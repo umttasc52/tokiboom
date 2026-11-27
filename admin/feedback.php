@@ -52,46 +52,28 @@ if(strlen($_SESSION['alogin']) == 0)
 <?php
 $reciver = 'Admin';
 $results_per_page = 50;
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+$page = ($page !== false && $page !== null && $page > 0) ? $page : 1;
 
-$page = isset($_GET["page"]) ? $_GET["page"] : 1;
-
-$sql01 = "SELECT * FROM feedback WHERE reciver = :reciver ORDER BY id ASC";
-$query01 = $dbh->prepare($sql01);
-$query01->bindParam(':reciver', $reciver, PDO::PARAM_STR);
-$query01->execute();
-$results01 = $query01->fetchAll(PDO::FETCH_OBJ);
-
-$number_of_result = $query01->rowCount();
-
-$number_of_page = ceil($number_of_result / $results_per_page);
+$countStmt = $dbh->prepare('SELECT COUNT(*) FROM feedback WHERE reciver = :reciver');
+$countStmt->execute(['reciver' => $reciver]);
+$number_of_result = (int)$countStmt->fetchColumn();
+$number_of_page = max(1, (int)ceil($number_of_result / $results_per_page));
+$page = min($page, $number_of_page);
 $page_first_result = ($page - 1) * $results_per_page;
-$second_last = $number_of_page - 1;
+$second_last = max(1, $number_of_page - 1);
 $adjacents = 2;
-$next_page = $page + 1;
+$next_page = min($page + 1, $number_of_page);
 
-$sql = "SELECT * FROM feedback WHERE reciver = :reciver ORDER BY id ASC LIMIT :page_first_result, :results_per_page";
+$sql = 'SELECT * FROM feedback WHERE reciver = :reciver ORDER BY id DESC LIMIT :page_first_result, :results_per_page';
 $query = $dbh->prepare($sql);
-$query->bindParam(':page_first_result', $page_first_result, PDO::PARAM_INT);
-$query->bindParam(':results_per_page', $results_per_page, PDO::PARAM_INT);
-$query->bindParam(':reciver', $reciver, PDO::PARAM_STR);
+$query->bindValue(':reciver', $reciver, PDO::PARAM_STR);
+$query->bindValue(':page_first_result', $page_first_result, PDO::PARAM_INT);
+$query->bindValue(':results_per_page', $results_per_page, PDO::PARAM_INT);
 $query->execute();
 $results = $query->fetchAll(PDO::FETCH_OBJ);
-$cnt = 1;
+$cnt = $page_first_result + 1;
 ?>
-                        <div class="card-body">
-                            <div class="row">
-                            </div>
-                            <div class="table-responsive table mt-2" id="dataTable" role="grid" aria-describedby="dataTable_info">
-                                <table class="table my-0" id="dataTable">
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>User Email</th>
-                                            <th>Title</th>
-                                            <th>Feedback Message</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
 <?php
 if($query->rowCount() > 0)
 {
@@ -115,7 +97,7 @@ if($query->rowCount() > 0)
  <!-- PHP -->
     <p></p><ul class="pagination">
 
-    <li class="page-item disabled"><a class="page-link" href="#" aria-label="Previous"><span aria-hidden="true">«</span></a></li>
+    <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>"><a class="page-link" <?php if($page > 1) { echo "href='?page=".($page-1)."'"; } ?> aria-label="Previous"><span aria-hidden="true">«</span></a></li>
 <?php
 
     if ($number_of_page <= 10){ 
