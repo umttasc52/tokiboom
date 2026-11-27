@@ -31,8 +31,8 @@ Updated: 2026-11-28
 Only unresolved work is listed here. Confirmed fixes and completed cleanup are intentionally omitted to keep this file short. Do not delete or change the permanent instructions above.
 
 ## Check after latest deployment
-- [ ] Re-open Admin > Users List, Withdrawal Requests, and Deleted Users after the shared sidebar fix; confirm no pagination TypeError. Root cause found: `includes/leftbar.php` overwrote the pagination `$page` variable with the current filename. Renamed it to `$currentAdminPage`; live verification remains pending.
-- [ ] Re-open Site Settings (`admin/site-settings.php`) and confirm no new `$msg` warning. The live log named this file; `admin/settings.php` is the separate App Settings page.
+
+- [ ] Re-open Site Settings (`admin/site-settings.php`) and confirm no new `$msg` warning. The latest screenshot contained the old warning; check only for new entries after the fix.
 - [ ] Check the live `logs/error.log` for new entries after testing. The PHP logger write test succeeded. Hosting-generated 502/504 errors may require the hosting control panel's server logs.
 - [ ] Test admin login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, and withdrawals on phone/tablet. No PHP lint, staging test, or full smoke test has been performed here.
 
