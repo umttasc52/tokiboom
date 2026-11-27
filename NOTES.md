@@ -1,69 +1,41 @@
-# VOPNIRA Admin / Game Notes
+# VOPNIRA Admin — Remaining Issues
 
 Updated: 2026-11-28
 
-## Current deployment status
-- Admin fixes and the Verify Purchase retirement have been committed to `main`; the FTP workflow is configured to deploy main pushes. The live FTP workflow completion and live behavior have not been independently confirmed.
-- Live `includes/config.php` was not changed. Database credentials, secret values, and live settings were not touched.
-- The FTP workflow uses FTP port 21; transport is unencrypted. Confirm FTPS/SFTP support with hosting before changing the workflow.
-- This file is repository documentation. The current FTP workflow excludes README files and DATABASE contents from deployment.
-- Android source was not changed or released. Remaining Android Verify Purchase cleanup is tracked in `APP.md`; admin/backend changes do not publish a new Android APK.
+This file contains only outstanding admin/backend work. Resolved items and old change-by-change notes are intentionally omitted to keep it concise. Android follow-ups remain in `APP.md`.
 
-## Fixed in this deployment
-1. `admin/edit-user.php`: added duplicate-email validation before updating a user.
-2. `admin/dashboard.php`: escaped the highest-balance user's name before rendering to prevent stored markup/script injection in that dashboard output.
-3. `admin/notifications.php`: changed pagination count to `COUNT(*)`, validates and bounds page input, clamps the page, orders newest first, binds LIMIT/OFFSET as integers, and fixes row numbering/navigation.
-4. `admin/feedback.php`: same pagination improvements; uses newest-first order and correct page-offset row numbering.
-5. **Verify Purchase retired:** removed the Verify Purchase item from `includes/leftbar.php`, deleted `admin/verify-purchase.php`, and removed the CodeCanyon purchase-code and app-registration checks from `api/profile.php`. Profile endpoint still authenticates the user and enforces account status. This removes the external license calls from normal profile requests.
-6. Android achievement Set request: a proposed password-field edit was reverted; Android source on `main` remains unchanged. See `APP.md` for the pending contract review.
+## High priority
 
-## Verify Purchase retirement notes
-- Relevant admin commits: `cf07571429b3bc7cb65fdd42225722600f77c70a` (menu), `7bf70ffad9ea97629b2619f1c643d116bd56d87e` (profile API), `ce07f053b21f2bc3e2bb798ca4bf20f876067778` (page deletion).
-- The admin table's legacy `purchaseCode`, `api_key`, and `app_url` columns were not dropped. They are no longer used by the removed page/profile gate; no live database schema migration was performed.
-- Android still contains a now-obsolete `Not Verified` dialog/response branch and app query parameter. These are recorded in `APP.md` and have not been edited in Android.
+### Reward integrity — requires Android + backend coordination
+- `api/points.php` trusts the client-supplied points amount; a modified client can repeatedly add points.
+- `api/userLevel.php` trusts client-supplied points and increments level on each request; requests can be replayed and a zero-point request can still level up.
+- Replace with server-calculated rewards and one-time, idempotent game-session claims. Keep current endpoints compatible until the Android client is updated and tested; do not disable them abruptly.
 
-## High-priority findings still open (not fixed in this deployment)
+### Registration / email uniqueness
+- `api/register.php` checks email before insert; simultaneous registrations can race.
+- The database email index is currently non-unique. Inspect and reconcile duplicate live emails before adding a unique constraint, then handle duplicate-key errors cleanly.
 
-### P0/P1 — Client-controlled rewards
-- `api/points.php` accepts a client-provided points amount and adds it to the balance (up to 1,000,000 per request); repeated requests can be replayed/farmed.
-- `api/userLevel.php` accepts client points and increments level per request. The Android game calls it after a win, but a modified client can call/replay it.
-- Proper fix requires server-authoritative reward calculation and one-time/idempotent game-session claims (server-issued session/nonce, validation and limits), plus a coordinated Android update. Do not simply disable the current endpoint; the game relies on it.
+### Withdrawal accounting
+- Admin status action now only allows Pending → Paid; paid requests cannot be returned to Pending or deleted through the panel.
+- Pending deletion is labeled and handled as a refund.
+- Still needed: immutable withdrawal/balance audit history, consistent cancel/archive behavior, and database-level protection against concurrent duplicate requests. Review live schema/data before migration.
 
-### P1 — Registration/email uniqueness
-- Registration uses SELECT-before-INSERT, which can race.
-- Database email index is non-unique. Check and reconcile duplicate emails in live DB before adding a unique constraint; no destructive migration was performed.
+### Initial admin setup
+- A blank admin password still permits first-password setup using the admin username alone. Production setup should require a one-time setup secret or explicit setup flag, coordinated with the live installation.
 
-### P1 — Withdrawals
-- Admin can move Paid back to Pending; status transitions need restriction and audit history.
-- Deleting pending requests refunds points, while deleting paid requests does not. Prefer audited cancel/archive actions and an immutable ledger.
-- Concurrent duplicate withdrawals need database-level locking/constraints after schema and existing data are checked.
+## Medium priority
 
-### P1 — First admin setup
-- If the stored admin password is blank, the login flow permits first-password setup by username. Production setup should require a one-time secret/setup flag. Not changed because live initialization must be coordinated.
+- Validate and length-limit all app/site settings; validate email and URL fields server-side before saving.
+- Add consistent input/method checks and HTTP status codes across API endpoints while preserving the Android app's legacy response format.
+- Review user deletion for related payments/notifications and define a safe retention/refund policy before adding cascading deletes.
+- Consider a transactional point ledger for every balance change (user, delta, reason, actor, timestamp, reference).
+- Review duplicate legacy assets and unused CSS/JS before deleting anything; verify actual page references first.
+- Consolidate repeated admin layout/query helpers and improve mobile responsiveness after functional/security fixes.
 
-### P2 — Remaining improvements
-- Validate settings/site-settings fields by type, length, and URL.
-- Prevent duplicate admin usernames in profile changes.
-- Record balance changes in a transactional point ledger (user, delta, reason, admin, timestamp, reference).
-- Add API method/input/row checks and stable HTTP status codes while preserving legacy Android response compatibility.
-- Review Android loading-dialog error paths.
-- Consolidate legacy admin page layout and improve mobile responsiveness.
-- Dashboard counts can be consolidated; distinguish pending from paid withdrawals.
+## Deployment and validation
 
-## Recommended next steps
-1. Back up live database and verify staging environment.
-2. Design ledger/audit schema with safe migration.
-3. Implement server-authoritative, one-time reward claims and update Android together.
-4. Harden withdrawal transitions/refunds and concurrent requests.
-5. Clean duplicate emails before adding unique index; fix registration race.
-6. Add validation and test pagination/forms.
-7. Complete APP-001 Android cleanup, build, and release separately.
-
-## Validation
-- PHP lint and full staging smoke tests could not be run in the previous environment because the repository could not be cloned (GitHub network resolution failed). Do not treat deployment as proof that every flow is tested.
-- This Verify Purchase removal has not yet been validated with PHP lint or live/staging smoke tests.
-- Android Gradle build and manual profile/achievement/reward test remain required.
-- Before SQL changes, back up the live database.
-- Smoke-test admin login, user edit, notifications, feedback pagination, settings, profile/login, achievements, game reward, and withdrawal flows after deployment.
-
-7. Removed the legacy **BUY IT NOW** CodeCanyon promotional link from `includes/leftbar.php`; no purchase, payment, or game logic was changed by this menu cleanup.
+- `includes/config.php` is not tracked in the repository; do not add live credentials or secret values to Git.
+- FTP deployment workflow is configured for pushes to `main`, but live completion and live behavior must be checked separately. FTP port 21 is unencrypted; confirm FTPS/SFTP support with hosting.
+- PHP lint and staging/live smoke tests have not been completed in this environment. After deployment, test admin login/profile/password, user edit/status/delete, notifications and feedback pagination, settings, profile/login/achievement APIs, game rewards, and withdrawals.
+- Back up the live database and test migrations on staging before changing indexes or accounting tables.
+- Android source and APK were not changed or released during this admin audit. See `APP.md` for remaining Android tasks.
