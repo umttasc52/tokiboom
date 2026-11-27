@@ -129,8 +129,7 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - Apply the unique-index migration only after backup and duplicate reconciliation.
 - Test simultaneous same-email registration: exactly one account should be created; the other request should receive the duplicate-email response.
 
-### Logger self-test in progress (2026-11-28)
-- Added temporary admin-only `admin/logger-self-test.php` to create one harmless PHP user warning and verify the marker is actually present in `logs/error.log`.
-- The test requires an authenticated admin session and a valid CSRF token; it does not touch the database or user/payment data.
-- After the owner runs the test and confirms the result, remove this temporary test page immediately. Do not leave diagnostic endpoints deployed permanently.
-- Repository inspection confirms the logger sets `error_log` to `logs/error.log` and `logs/.htaccess` denies direct web access on Apache-compatible hosting. Hosting filesystem permissions and live PHP behavior remain unverified until the test is run on the site.
+### Logger self-test completed (2026-11-28)
+- Owner ran the temporary admin-only test page and provided a screenshot showing the test marker was written to and verified in `logs/error.log`.
+- Live PHP logger behavior and log-file write access are confirmed by this test. The temporary test endpoint has been removed after verification.
+- `logs/.htaccess` denies direct web access on Apache-compatible hosting. The test does not verify hosting-generated 502/504 errors; those still require hosting-side Apache/Nginx/PHP-FPM logs.
