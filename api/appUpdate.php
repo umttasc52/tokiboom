@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/error-logger.php';
 include('../includes/config.php');
 
 $appVersion = $_POST['versionName'];
