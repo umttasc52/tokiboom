@@ -30,6 +30,17 @@ This file lives in the **VOPNIRA-admin** repository as a shared backlog for Andr
 - **Security note:** Prefer authenticated session/token handling over sending a raw account password.
 - **Validation:** Test achievement Set/Get against staging and verify invalid/expired authentication is rejected; ensure credentials are not logged.
 
+### APP-003 — Secure game reward and level claims
+- **Status:** Audited; protocol design required; not implemented. Wait for an active APK before changing legacy reward endpoints or testing the full app flow.
+- **Backend findings:**
+  - `api/points.php` accepts client-submitted points (1–1,000,000) and adds them to `users.mocions` after email/password authentication. No one-time claim or idempotency exists.
+  - `api/userLevel.php` accepts client points (including 0), increments `users.level` and adds points on every authenticated request; repeated calls can repeatedly advance/reward.
+- **Android call flow:** `GameView.java` locally determines win by score and launches `GameOverActivity`; `Levels.java` holds level/reward values on-device; `GameOverActivity.java` sends email, password, and points to `USER_LEVEL_URL` after the win confirmation. The server currently receives a client assertion of victory, not verifiable gameplay.
+- **Proposed direction:** server-owned reward table/curve; authenticated game-attempt record with expiry; unique claim reference per attempt; transactionally enforce one claim and update level/balance; audit/ledger row. Define retry behavior so a lost response can safely retry without duplicate credit.
+- **Security limitation:** issuing a nonce/token alone cannot prove an offline match-3 game was genuinely completed. For stronger anti-cheat, the server must validate game state/move events or adopt an explicit limited anti-cheat policy (e.g. rate limits, server-owned progression/reward caps). Do not promise complete cheat prevention with client-side score alone.
+- **Compatibility gate:** do not remove or change existing `points.php` / `userLevel.php` contracts until the active APK is supplied, call sites are confirmed, and an updated APK is built and tested. Android source and APK remain unchanged/unreleased.
+- **Validation:** staging DB migration; valid/invalid auth; claim expiry; duplicate/replay claim; concurrent claim; failed transaction rollback; retry after response loss; level/reward progression; legacy app compatibility.
+
 ## Change history
 - **2026-11-28:** Created this file in the admin repository at the user's direction. Android follow-up items belong here; admin changes belong in `NOTES.md`.
 - **2026-11-28:** Verify Purchase was inspected. The admin menu/page and backend CodeCanyon/app-registration gate were removed from admin repo `main`; remaining Android cleanup is recorded as APP-001. No Android source was changed.
