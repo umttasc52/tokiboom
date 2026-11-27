@@ -34,10 +34,10 @@ Only unresolved work is listed here. Confirmed fixes and completed cleanup are i
 
 - [ ] Re-open Site Settings (`admin/site-settings.php`) and confirm no new `$msg` warning. The latest screenshot contained the old warning; check only for new entries after the fix.
 - [ ] Check the live `logs/error.log` for new entries after testing. The PHP logger write test succeeded. Hosting-generated 502/504 errors may require the hosting control panel's server logs.
-- [ ] Test admin login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, and withdrawals on phone/tablet. No PHP lint, staging test, or full smoke test has been performed here.
+- [ ] **Admin panel full smoke test deferred:** owner requested to perform the remaining admin checks when an active APK is provided. Until then, do not mark the full admin/app workflow verified. No PHP lint, staging test, or full smoke test has been performed here.
 
 ## High priority — backend
-- [ ] **Game reward integrity:** `api/points.php` and `api/userLevel.php` trust client reward values and can be replayed. Coordinate backend and Android; design server-issued, expiring, one-time claims with transaction/idempotency. Do not break legacy endpoints until the updated Android client is tested.
+- [ ] **Game reward integrity (current task):** `api/points.php` accepts client-supplied points and adds them to balance; `api/userLevel.php` accepts client points, increments level and balance on every authenticated request, and has no one-time claim/idempotency. Android calculates win/reward locally and posts to `userLevel.php`. Design a server-owned reward/claim protocol and migration; do not disable/change legacy endpoints until an active APK is supplied and compatibility is tested. See `APP.md` APP-003.
 - [ ] **Email uniqueness:** registration checks duplicates but the live DB unique constraint is not confirmed. Back up DB, run duplicate-email preflight, reconcile manually, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
 - [ ] **Withdrawal accounting:** add immutable balance/withdrawal audit history and concurrency protection; review live schema/data and backup before migration.
 - [ ] **Initial admin setup:** replace username-only first-password setup with a one-time setup secret or explicit setup flag, coordinated with the live installation.
@@ -70,3 +70,10 @@ Only unresolved work is listed here. Confirmed fixes and completed cleanup are i
 ### Pagination issue root cause (2026-11-28)
 - Found the actual collision in `includes/leftbar.php`: it assigned `basename($_SERVER['PHP_SELF'])` to `$page`, overwriting the integer pagination variable in each included admin page. Pagination links then attempted string-minus-integer arithmetic.
 - Renamed the sidebar variable to `$currentAdminPage` and updated its active-menu comparisons. Verified repository source no longer assigns the sidebar filename to `$page`; live smoke test after deployment is still required.
+
+
+### Game reward integrity audit — 2026-11-28
+- `api/points.php`: validates a positive client-supplied `points` value (up to 1,000,000), then adds it to `users.mocions` after email/password authentication. No server-issued claim or idempotency key.
+- `api/userLevel.php`: accepts client-supplied `points` (including 0), increments `users.level` by one and adds submitted points to balance for every authenticated call. Repeated calls can repeatedly advance level/reward.
+- Android audit: `GameView.java` locally checks score and launches the win screen; `Levels.java` stores reward values locally; `GameOverActivity.java` posts email/password/points to `USER_LEVEL_URL` after the win dialog. This is client-asserted game completion, not server-verifiable completion.
+- Safe direction: define server-authoritative reward amounts and a one-time, expiring claim/session with DB uniqueness + transaction; however, a claim token alone does not prove an offline game was honestly completed. Stronger validation requires server-verifiable game events/logic or a clear anti-cheat policy. Keep existing endpoints compatible until an active APK is provided and tested.
