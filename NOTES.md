@@ -104,5 +104,6 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 ### Still pending
 - Full Android project search for `USER_POINTS`, `points.php`, and `userLevel.php` call sites.
 - Confirm the actual API base URL used by the installed/live Android app versus repository configuration.
+- Android repository `Config.java` currently defines `API_URL` as `https://ibrahimodeh.com/codecanyon/CandyMatch3`, while the recorded current live site is `https://mobilprof.gt.tc`. Verify which API base URL the installed APK actually uses before deploying endpoint changes; do not assume the repository URL and live backend are already aligned.
 - Implement and test the server-side session/claim table and transactional endpoint after compatibility is confirmed.
 - Add replay, wrong-user, expired-session, wrong-level, zero/negative/oversized amount, and concurrent-claim tests.
