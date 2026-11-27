@@ -37,6 +37,7 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - Added shared responsive admin styles, mobile off-canvas navigation, and a Profile/Settings CSS refresh action.
 - Shared Bootstrap/navigation scripts now load through `includes/leftbar.php`; duplicate page-level loads and login-only stylesheets were removed from admin pages.
 - Simplified `admin/assets/js/theme.js` by removing unused collapse/fixed-nav handlers and keeping sidebar toggles plus the dashboard scroll-to-top behavior.
+- Removed unused PHP helpers/counters and changed dashboard feedback/notification/withdrawal totals to `COUNT(*)`; the best-user query now runs once instead of twice.
 - Removed repository `.DS_Store` metadata, an empty header image, unused login/Ionicons styles, an unreferenced FontAwesome OTF, and duplicate background image. Shared favicon and required font assets remain where referenced.
 - Verify key admin pages on actual phone/tablet widths after deployment.
 
