@@ -33,6 +33,10 @@ This file contains only outstanding admin/backend work. Resolved items and old c
 - Review duplicate legacy assets and unused CSS/JS before deleting anything; verify actual page references first.
 - Consolidate repeated admin layout/query helpers and improve mobile responsiveness after functional/security fixes.
 
+## Admin UI
+
+- Added a shared responsive stylesheet for the admin panel, mobile off-canvas navigation, and a Profile/Settings dropdown action to reload stylesheet URLs with a cache-busting query. Verify key admin pages on actual phone/tablet widths after deployment.
+
 ## Deployment and validation
 
 - `includes/config.php` is not tracked in the repository; do not add live credentials or secret values to Git.
