@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../includes/error-logger.php';
-require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';require_once __DIR__.'/../includes/user-auth.php';
 $email=strtolower(trim((string)($_POST['email']??'')));$password=(string)($_POST['password']??'');$raw=(string)($_POST['points']??'');
 if(!filter_var($email,FILTER_VALIDATE_EMAIL)||$password===''||!preg_match('/^\d{1,7}$/',$raw)||(int)$raw<1||(int)$raw>1000000){http_response_code(400);echo 'Invalid points';exit;}
