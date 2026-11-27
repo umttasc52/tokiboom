@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/error-logger.php';
+require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';require_once __DIR__.'/../includes/user-auth.php';
 $email=strtolower(trim((string)($_POST['user']??'')));$password=(string)($_POST['password']??'');$title=trim((string)($_POST['title']??''));$message=trim((string)($_POST['message']??''));
 if(!filter_var($email,FILTER_VALIDATE_EMAIL)||$password===''||$title===''||$message===''||strlen($title)>100||strlen($message)>500){http_response_code(400);echo 'Invalid feedback';exit;}
