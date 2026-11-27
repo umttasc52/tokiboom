@@ -8,7 +8,21 @@
         <nav class="navbar navbar-dark align-items-start sidebar sidebar-dark accordion bg-gradient-primary p-0">
             <div class="container-fluid d-flex flex-column p-0"><a class="navbar-brand d-flex justify-content-center align-items-center sidebar-brand m-0" href="#">
                     <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-globe-americas"></i></div>
-                    <div class="sidebar-brand-text mx-3"><span><?php appName($dbh); ?></span></div>
+                    <div class="sidebar-brand-text mx-3"><span><?php
+                        $sidebarAppName = 'Admin';
+                        if (isset($dbh) && $dbh instanceof PDO) {
+                            try {
+                                $sidebarNameQuery = $dbh->query('SELECT name FROM frontend LIMIT 1');
+                                $sidebarName = $sidebarNameQuery ? $sidebarNameQuery->fetchColumn() : false;
+                                if (is_string($sidebarName) && trim($sidebarName) !== '') {
+                                    $sidebarAppName = trim($sidebarName);
+                                }
+                            } catch (Throwable $sidebarNameError) {
+                                error_log('Sidebar app name lookup failed: ' . $sidebarNameError->getMessage());
+                            }
+                        }
+                        echo htmlspecialchars($sidebarAppName, ENT_QUOTES, 'UTF-8');
+                    ?></span></div>
                 </a>
                 <hr class="sidebar-divider my-0">
                 <ul class="navbar-nav text-light" id="accordionSidebar">
