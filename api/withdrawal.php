@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';require_once __DIR__.'/../includes/user-auth.php';
 $email=strtolower(trim((string)($_POST['email']??'')));$password=(string)($_POST['password']??'');$method=trim((string)($_POST['method']??''));
 if(!filter_var($email,FILTER_VALIDATE_EMAIL)||$password===''||$method===''||strlen($method)>200){echo 'Sorry, your email or password is incorrect';exit;}
