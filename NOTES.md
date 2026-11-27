@@ -30,10 +30,8 @@ Updated: 2026-11-28
 
 Only unresolved work is listed here. Completed fixes are removed from this checklist. Permanent instructions above must remain unchanged.
 
-## High priority — reward security / migration
-- [ ] **Apply reward security SQL:** back up the live database, then run `DATABASE/upgrade-game-reward-security.sql` and confirm `game_reward_attempts` and `game_reward_ledger` exist. New endpoints return service unavailable until tables exist.
+## High priority — reward security / live verification
 - [ ] **Owner live verification:** after deployment and migration, verify legacy `api/points.php` and `api/userLevel.php` return HTTP 410 without changing balance/level; test the new API only after migration. No live DB/API request has been performed here.
-- [ ] **Game reward app integration:** new start/claim endpoints and ordered client steps are in `APP.md` APP-003. Android source is unchanged; wait until user starts app phase.
 
 ## Other backend items
 - [ ] **Email uniqueness:** back up DB, run duplicate-email preflight, manually reconcile any duplicates, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
