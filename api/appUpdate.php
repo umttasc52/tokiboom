@@ -7,7 +7,6 @@ $sql = "SELECT * from settings;";
 		$query = $dbh -> prepare($sql);
 		$query->execute();
 		$result=$query->fetch(PDO::FETCH_OBJ);
-		$cnt=1;	
 		
 		$SqlAppVersion = $result->appVersion;
 		
