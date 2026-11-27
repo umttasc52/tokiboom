@@ -14,7 +14,7 @@
                         <ul class="list-unstyled li-space-lg">
                             <li class="media">
                                 <i class="fas fa-square"></i>
-                                <div class="media-body">Developed By <a class="turquoise" href="https://ibrahimodeh.com">ibrahimodeh.com</a></div>
+                                <div class="media-body">Developed By VOPNIRA</div>
                             </li>
                             <li class="media">
                                 <i class="fas fa-square"></i>
@@ -61,7 +61,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-12">
-                    <p class="p-small"><a href="https://ibrahimodeh.com">Copyright © Ibrahim Odeh 2022</a></p>
+                    <p class="p-small">Copyright © VOPNIRA 2022</p>
                 </div> <!-- end of col -->
             </div> <!-- enf of row -->
         </div> <!-- end of container -->
