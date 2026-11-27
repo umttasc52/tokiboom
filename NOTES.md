@@ -21,6 +21,7 @@
 8. Hata oluşursa ayrıntıyı güvenli şekilde `logs/error.log` içine kaydet; ziyaretçiye hassas teknik detay gösterme. Sunucu/PHP dışında oluşan 502/504 hataları için hosting error loglarını da kontrol et.
 9. Yapılan işin sonunda kısa şekilde ne değiştiğini, hangi commit/dağıtımın oluştuğunu ve test edilip edilmediğini bildir. Başarısız veya doğrulanmamış işleri başarı gibi sunma.
 10. Kullanıcı yeni bir çalışma kuralı verdiğinde bu bölüme ekle; mevcut kuralları sessizce kaldırma.
+11. Şu an yalnızca admin paneli test ediliyor. Kullanıcı sayısı yalnızca proje sahibi (tek kişi); gerçek kullanıcılar yok ve APK dağıtılmış/aktif kullanıcı cihazında test edilmiş değil. Admin paneli için proje sahibinin oluşturduğu test hesabını kullan. Gerçek kullanıcı akışları, APK entegrasyonu veya canlı kullanıcı davranışı varmış gibi varsayım yapma; bu durum değişirse kullanıcıdan gelen bilgiyle notları güncelle. Android tarafında istenen değişiklikleri şimdilik `APP.md` içinde kaydet; kullanıcı açıkça istemedikçe Android kaynak kodunu değiştirme veya APK yayımlandığını söyleme.
 
 ---
 
