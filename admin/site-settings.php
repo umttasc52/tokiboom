@@ -57,7 +57,7 @@ if (isset($_POST['submit'])) {
     foreach ($urlFields as $field => $label) {
         $url = $values[$field];
         if ($url === '') {
-            continue; // Social/profile links are optional.
+            continue; // The Play Store link is optional.
         }
         if (strlen($url) > 2048 || !filter_var($url, FILTER_VALIDATE_URL)) {
             $errors[] = $label . ' bağlantısı geçerli bir URL olmalıdır (en fazla 2048 karakter).';
