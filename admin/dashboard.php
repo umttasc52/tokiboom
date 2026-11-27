@@ -96,9 +96,6 @@ if(strlen($_SESSION['alogin']) == 0)
     <link rel="stylesheet" href="assets/fonts/font-awesome.min.css">
     <link rel="stylesheet" href="assets/fonts/ionicons.min.css">
     <link rel="stylesheet" href="assets/fonts/fontawesome5-overrides.min.css">
-    <link rel="stylesheet" href="assets/css/-Login-form-Page-BS4-.css">
-    <link rel="stylesheet" href="assets/css/Login-Form-Clean.css">
-    
     <!-- Website Logo -->
     <link href="assets/img/favicon.ico" rel="icon">
 </head>
@@ -281,8 +278,6 @@ $query=$query6->rowCount();
     </div>
     
     <!-- JavaScript -->
-    <script src="assets/bootstrap/js/bootstrap.min.js"></script>
-    <script src="assets/js/theme.js"></script>
     <script src="assets/js/chart.min.js"></script>
     <script src="assets/js/bs-init.js"></script>
 </body>
