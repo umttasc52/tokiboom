@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';
 $name=trim((string)($_POST['name']??''));$email=strtolower(trim((string)($_POST['email']??'')));$password=(string)($_POST['password']??'');$device=trim((string)($_POST['deviceinfo']??''));
 if($name===''||strlen($name)>50||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($email)>50||strlen($password)<6||strlen($device)>120){http_response_code(400);echo 'Invalid registration details';exit;}
