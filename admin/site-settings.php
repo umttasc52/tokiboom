@@ -2,6 +2,7 @@
 require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
+$msg = ''; // Initialize site settings feedback message.
 error_reporting(E_ALL & ~E_NOTICE);
 
 if(strlen($_SESSION['alogin'])==0)
