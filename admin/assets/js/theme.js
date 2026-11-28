@@ -2,7 +2,8 @@
   "use strict";
 
   var sidebar = document.querySelector(".sidebar");
-  var sidebarToggles = document.querySelectorAll("#sidebarToggle, #sidebarToggleTop");\n  var sidebarOverlay = document.getElementById("sidebarOverlay");
+  var sidebarToggles = document.querySelectorAll("#sidebarToggle, #sidebarToggleTop");
+  var sidebarOverlay = document.getElementById("sidebarOverlay");
   var isOpen = function () { return document.body.classList.contains("sidebar-toggled"); };
 
   function setSidebarOpen(open, focusToggle) {
