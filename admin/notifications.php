@@ -2,195 +2,58 @@
 require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
-error_reporting(E_ALL & ~E_NOTICE);
-if(strlen($_SESSION['alogin'])==0)
-	{	
-header('location:index.php');
-}
-else{
-    
-    function appName($dbh)
-    {
-        $sql = "SELECT * from frontend;";
-		$query = $dbh -> prepare($sql);
-		$query->execute();
-		$result=$query->fetch(PDO::FETCH_OBJ);
-		
-	    echo htmlentities($result->name);
-    }
-	
- ?>
- 
- 
-<!DOCTYPE html>
-<html>
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <title>Notifications - <?php appName($dbh); ?></title>
-    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
-    <link rel="stylesheet" href="assets/fonts/font-awesome.min.css">
-    <link rel="stylesheet" href="assets/fonts/fontawesome5-overrides.min.css">
-    </head>
-
-<body id="page-top">
-    <div id="wrapper">
-        <?php include('../includes/leftbar.php'); ?>
-                <div class="container-fluid">
-                    <h3 class="text-dark mb-4">Notifications</h3>
-                    <div class="card shadow">
-                        <div class="card-header py-3">
-                            <p class="text-primary m-0 fw-bold">Latest Notifications</p>
-                        </div>
-                        
-<?php 
-$results_per_page = 20;
+$perPage = 25;
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
-$page = ($page !== false && $page !== null && $page > 0) ? $page : 1;
-
-$countStmt = $dbh->prepare('SELECT COUNT(*) FROM notification');
-$countStmt->execute();
-$number_of_result = (int)$countStmt->fetchColumn();
-$number_of_page = max(1, (int)ceil($number_of_result / $results_per_page));
-$page = min($page, $number_of_page);
-$page_first_result = ($page - 1) * $results_per_page;
-$second_last = max(1, $number_of_page - 1);
-$adjacents = 2;
-$next_page = min($page + 1, $number_of_page);
-
-$sql = 'SELECT * FROM notification ORDER BY id DESC LIMIT :page_first_result, :results_per_page';
-$query = $dbh->prepare($sql);
-$query->bindValue(':page_first_result', $page_first_result, PDO::PARAM_INT);
-$query->bindValue(':results_per_page', $results_per_page, PDO::PARAM_INT);
-$query->execute();
-$results = $query->fetchAll(PDO::FETCH_OBJ);
-$cnt = $page_first_result + 1;
+$page = is_int($page) && $page > 0 ? $page : 1;
+$total = (int)$dbh->query('SELECT COUNT(*) FROM notification')->fetchColumn();
+$totalPages = max(1, (int)ceil($total / $perPage));
+$page = min($page, $totalPages);
+$offset = ($page - 1) * $perPage;
+$stmt = $dbh->prepare('SELECT id, notitype, notiuser, time FROM notification ORDER BY id DESC LIMIT :offset, :limit');
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->execute();
+$rows = $stmt->fetchAll(PDO::FETCH_OBJ);
 ?>
-<?php
-if($results)
-{
-foreach($results as $result)
-{				
-?>	
-<tr>
-											<td><?php echo htmlentities($cnt); ?></td>
-                                            <td><?php echo htmlentities($result->notitype); ?></td>
-                                            <td><?php echo htmlentities($result->notiuser); ?></td>
-                                            <td><?php echo htmlentities($result->time); ?></td>
-										</tr>
-										<?php $cnt=$cnt+1; } } ?>
-                                    </tbody>
-                                    <tfoot>
-                                        <tr></tr>
-                                    </tfoot>
-                                </table>
-                            </div>
-<!-- pagination -->
- <!-- PHP -->
-    <p></p><ul class="pagination">
-
-    <li class="page-item <?php echo $page <= 1 ? 'disabled' : ''; ?>"><a class="page-link" <?php if($page > 1) { echo "href='?page=".($page-1)."'"; } ?> aria-label="Previous"><span aria-hidden="true">«</span></a></li>
-<?php
-
-    if ($number_of_page <= 10){ 
-    for($counter = 1; $counter<= $number_of_page; $counter++) 
-    {  
-        
-        if ($page == $counter) {
-	   echo "<li class='page-item active'><a class='page-link'>$counter</a></li>";	
-		} else {
-		    echo '<li class="page-item"><a class="page-link" href="?page='.$counter.'">'.$counter.' </a></li>';
-		}
-    }
-    }elseif($number_of_page > 10){
-		
-	if($page <= 4) {			
-	 for ($counter = 1; $counter < 8; $counter++){		 
-			if ($counter == $page) {
-		   echo "<li class='page-item active'><a class='page-link'>$counter</a></li>";
-				}else{
-           echo '<li class="page-item"><a class="page-link" href="?page='.$counter.'">'.$counter.' </a></li>';
-				}
-        }
-		echo "<li class='page-item'><a class='page-link'>...</a></li>";
-		echo "<li class='page-item'><a class='page-link' href='?page=$second_last'>$second_last</a></li>";
-		echo "<li class='page-item'><a class='page-link' href='?page=$number_of_page'>$number_of_page</a></li>";
-		}
-		
-		elseif($page > 4 && $page < $number_of_page - 4) {		 
-		echo "<li class='page-item'><a class='page-link' href='?page=1'>1</a></li>";
-		echo "<li class='page-item'><a class='page-link' href='?page=2'>2</a></li>";
-        echo "<li class='page-item'><a class='page-link'>...</a></li>";
-        for ($counter = $page - $adjacents; $counter <= $page + $adjacents; $counter++) {			
-           if ($counter == $page) {
-		   echo "<li class='page-item active'><a class='page-link'>$counter</a></li>";	
-				}else{
-           echo '<li class="page-item"><a class="page-link" href="?page='.$counter.'">'.$counter.' </a></li>';
-				}                  
-       }
-       echo "<li class='page-item'><a class='page-link'>...</a></li>";
-	   echo "<li class='page-item'><a class='page-link' href='?page=$second_last'>$second_last</a></li>";
-	   echo "<li class='page-item'><a class='page-link' href='?page=$number_of_page'>$number_of_page</a></li>";      
-            }
-		
-		else {
-        echo "<li class='page-item'><a class='page-link' href='?page=1'>1</a></li>";
-		echo "<li class='page-item'><a class='page-link' href='?page=2'>2</a></li>";
-        echo "<li class='page-item'><a class='page-link'>...</a></li>";
-
-        for ($counter = $number_of_page - 6; $counter <= $number_of_page; $counter++) {
-          if ($counter == $page) {
-		  echo "<li class='page-item active'><a class='page-link'>$counter</a></li>";		
-				}else{
-           echo '<li class="page-item"><a class="page-link" href="?page='.$counter.'">'.$counter.' </a></li>';
-				}                   
-                }
-            }
-    
-    }
-    
-    ?>
-    
-    <li class="page-item" <?php if($page >= $number_of_page){ echo "class='disabled'"; } ?>>
-	<a class="page-link" <?php if($page < $number_of_page) { echo "href='?page=$next_page'"; } ?>>Next</a>
-	</li>
-    
-    <li class="page-item"><a class="page-link" href="?page=<?php echo $number_of_page; ?>" aria-label="Next"><span aria-hidden="true">»</span></a></li>
-    </ul>
-    
-    <strong>Page <?php echo $page." of ".$number_of_page; ?></strong>  
-                             </div>
-                        </div>
-                    
-                </div>
-            </div>
-                             </div>
-                        </div>
-                    
-                </div>
-            </div>
-            
-            
-                <!--End: content -->
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Footer -->
-            <footer class="bg-white sticky-footer">
-                <div class="container my-auto">
-                    <div class="text-center my-auto copyright"><span><a href="https://ibrahimodeh.com">Copyright © IbrahimOdeh 2021-<?php echo date('Y'); ?></a></span></div>
-                </div>
-            </footer>
-        </div><a class="border rounded d-inline scroll-to-top" href="#page-top"><i class="fas fa-angle-up"></i></a>
-    </div>
-    </body>
-
-</html>
-
-<?php } ?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notifications - <?php echo admin_h(admin_app_name($dbh)); ?></title>
+<link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
+</head>
+<body id="page-top">
+<div id="wrapper">
+<?php include __DIR__.'/../includes/leftbar.php'; ?>
+<main class="container-fluid">
+<h3 class="text-dark mb-4">Notifications</h3>
+<div class="card shadow">
+<div class="card-header"><strong>Latest notifications</strong></div>
+<div class="card-body">
+<div class="table-responsive">
+<table class="table table-striped table-hover align-middle">
+<thead><tr><th>#</th><th>Type</th><th>User</th><th>Date</th></tr></thead>
+<tbody>
+<?php if (!$rows): ?>
+<tr><td colspan="4" class="text-center text-muted">No notifications found.</td></tr>
+<?php else: foreach ($rows as $index => $row): ?>
+<tr><td><?php echo (int)($offset + $index + 1); ?></td><td><?php echo admin_h($row->notitype); ?></td><td><?php echo admin_h($row->notiuser); ?></td><td><?php echo admin_h($row->time); ?></td></tr>
+<?php endforeach; endif; ?>
+</tbody>
+</table>
+</div>
+<nav aria-label="Notification pages" class="d-flex justify-content-between align-items-center">
+<a class="btn btn-outline-primary btn-sm <?php echo $page <= 1 ? 'disabled' : ''; ?>" href="?page=<?php echo max(1, $page - 1); ?>" <?php echo $page <= 1 ? 'aria-disabled="true" tabindex="-1"' : ''; ?>>Previous</a>
+<span>Page <?php echo $page; ?> of <?php echo $totalPages; ?></span>
+<a class="btn btn-outline-primary btn-sm <?php echo $page >= $totalPages ? 'disabled' : ''; ?>" href="?page=<?php echo min($totalPages, $page + 1); ?>" <?php echo $page >= $totalPages ? 'aria-disabled="true" tabindex="-1"' : ''; ?>>Next</a>
+</nav>
+</div></div>
+</main>
+<footer class="bg-white sticky-footer"><div class="container my-auto"><div class="text-center my-auto copyright">VOPNIRA Admin</div></div></footer>
+</div>
+<script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/theme.js"></script>
+</body></html>
