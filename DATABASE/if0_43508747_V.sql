@@ -62,7 +62,7 @@ CREATE TABLE `deleteduser` (
 CREATE TABLE `feedback` (
   `id` int(11) NOT NULL,
   `sender` varchar(50) NOT NULL,
-  `reciver` varchar(50) NOT NULL,
+  `receiver` varchar(50) NOT NULL,
   `title` varchar(100) NOT NULL,
   `feedbackdata` varchar(500) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -218,7 +218,7 @@ ALTER TABLE `deleteduser`
 --
 ALTER TABLE `feedback`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_feedback_reciver` (`reciver`);
+  ADD KEY `idx_feedback_receiver` (`receiver`);
 
 --
 -- Tablo için indeksler `frontend`
@@ -268,8 +268,7 @@ ALTER TABLE `settings`
 -- Tablo için indeksler `users`
 --
 ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_users_email` (`email`);
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Dökümü yapılmış tablolar için AUTO_INCREMENT değeri
@@ -279,7 +278,7 @@ ALTER TABLE `users`
 -- Tablo için AUTO_INCREMENT değeri `admin`
 --
 ALTER TABLE `admin`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- Tablo için AUTO_INCREMENT değeri `deleteduser`
@@ -297,7 +296,7 @@ ALTER TABLE `feedback`
 -- Tablo için AUTO_INCREMENT değeri `frontend`
 --
 ALTER TABLE `frontend`
-  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(10) NOT NULL AUTO_INCREMENT;
 
 --
 -- Tablo için AUTO_INCREMENT değeri `game_reward_attempts`
@@ -327,7 +326,7 @@ ALTER TABLE `payments`
 -- Tablo için AUTO_INCREMENT değeri `settings`
 --
 ALTER TABLE `settings`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- Tablo için AUTO_INCREMENT değeri `users`
