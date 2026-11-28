@@ -7,21 +7,6 @@ $msg = '';
 $msgType = 'success';
 $formValues = [];
 
-error_reporting(E_ALL & ~E_NOTICE);
-
-if (empty($_SESSION['alogin'])) {
-    header('Location: index.php');
-    exit;
-}
-
-function appName($dbh)
-{
-    $query = $dbh->prepare("SELECT name FROM frontend WHERE id=1");
-    $query->execute();
-    $result = $query->fetch(PDO::FETCH_OBJ);
-    echo htmlentities($result->name ?? '', ENT_QUOTES, 'UTF-8');
-}
-
 if (isset($_POST['submit'])) {
     admin_verify_csrf();
 
@@ -103,7 +88,7 @@ if (isset($_POST['submit'])) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <title>Site Settings - <?php appName($dbh); ?></title>
+    <title>Site Settings - <?php echo admin_h(admin_app_name($dbh)); ?></title>
     <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,500,600,700,800,900">
     <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
