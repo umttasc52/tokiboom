@@ -87,7 +87,7 @@ try {
         exit;
     }
     $balanceText = (string)$user->mocions;
-    if (!preg_match('/^\d{1,15}$/', $balanceText)) {
+    if (!preg_match('/^\d{1,18}$/', $balanceText)) {
         $dbh->rollBack();
         http_response_code(409);
         app_game_reward_json(['error' => 'Account balance requires review']);
