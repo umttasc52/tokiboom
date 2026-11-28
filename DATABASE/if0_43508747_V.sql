@@ -250,7 +250,9 @@ INSERT INTO `settings` (`id`, `withName`, `withMethod`, `withNote`, `pointsConv`
 (1, 'PayPal', 'PayPal', '* You need to have account in PayPal to use it.', '10000 points = $1.0', '10000', '1.0.0', '15');
 
 ALTER TABLE `admin`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_admin_username` (`username`),
+  ADD UNIQUE KEY `uq_admin_email` (`email`);
 
 --
 -- Tablo için indeksler `deleteduser`
