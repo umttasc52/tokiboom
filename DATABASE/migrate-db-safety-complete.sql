@@ -40,7 +40,7 @@ SET @bad_settings_numeric := (
 SET @safe_numeric_conversion := IF(@bad_users_numeric=0 AND @bad_payments_numeric=0 AND @bad_settings_numeric=0,1,0);
 
 SET @sql := IF(@safe_numeric_conversion=1,
- 'UPDATE users SET mocions=CAST(TRIM(mocions) AS UNSIGNED),level=CASE WHEN level IS NULL OR TRIM(level)="" THEN 1 ELSE CAST(TRIM(level) AS UNSIGNED) END',
+ 'UPDATE users SET mocions=CAST(TRIM(mocions) AS UNSIGNED),level=CASE WHEN level IS NULL OR LENGTH(TRIM(level))=0 THEN 1 ELSE CAST(TRIM(level) AS UNSIGNED) END',
  'SELECT ''WARNING: user balance/level conversion skipped because invalid values exist'' AS migration_note');
 PREPARE db_stmt FROM @sql; EXECUTE db_stmt; DEALLOCATE PREPARE db_stmt;
 
@@ -50,7 +50,7 @@ SET @sql := IF(@safe_numeric_conversion=1,
 PREPARE db_stmt FROM @sql; EXECUTE db_stmt; DEALLOCATE PREPARE db_stmt;
 
 SET @sql := IF(@safe_numeric_conversion=1,
- 'UPDATE settings SET withMin=CASE WHEN withMin IS NULL OR TRIM(withMin)="" THEN NULL ELSE CAST(TRIM(withMin) AS UNSIGNED) END,giftPoints=CAST(TRIM(giftPoints) AS UNSIGNED)',
+ 'UPDATE settings SET withMin=CASE WHEN withMin IS NULL OR LENGTH(TRIM(withMin))=0 THEN NULL ELSE CAST(TRIM(withMin) AS UNSIGNED) END,giftPoints=CAST(TRIM(giftPoints) AS UNSIGNED)',
  'SELECT ''WARNING: settings numeric conversion skipped because invalid values exist'' AS migration_note');
 PREPARE db_stmt FROM @sql; EXECUTE db_stmt; DEALLOCATE PREPARE db_stmt;
 
