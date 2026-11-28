@@ -41,8 +41,16 @@ Bu bölümde yalnızca henüz tamamlanmamış işler tutulur. Tamamlanan işler 
 - [ ] **Kullanıcı silme ve iade davranışı:** Kullanıcı silindiğinde bekleyen ödemeler ve bildirimler için güvenli saklama/iade politikasını belirle.
 - [ ] **Güvenli dosya aktarımı:** Hosting'in FTPS/SFTP destekleyip desteklemediğini doğrula. FTP 21. port şifrelenmemiş aktarım yapar.
 
-## Admin paneli — canlı testler
-- [ ] **Log dosyasına yazma iznini doğrula:** `logs/error.log` içindeki `[Log initialized]` satırı yalnızca başlangıç mesajıdır; sunucunun dosyaya yazabildiğini kanıtlamaz. Kontrollü bir admin hatasıyla veya hosting izinlerini inceleyerek doğrula. `777` izni verme. Admin testlerinden sonra logu kontrol et. Hosting kaynaklı 502/504 hataları için hosting kontrol panelindeki hata kayıtları gerekebilir.
+## Admin paneli — proje sahibinin test sonucu
+- [x] Admin giriş/çıkış ve ayarlar: tüm kontroller başarılı.
+- [x] Uygulama ayarları: geçerli değerleri kaydetme başarılı; geçersiz minimum çekim değeri ve boş alan kontrolleri başarılı.
+- [x] Para çekme talepleri listesi açılıyor.
+- [x] Kullanıcı listesi açılıyor.
+- [x] Admin profil/parola işlemleri başarılı.
+- [x] `logs/error.log` kontrol edildi; yeni hata kaydı görülmedi.
+- [ ] Para çekme onay/red akışı, aktif uygulama ve kullanıcı bulunmadığı için test edilemedi.
+- [ ] Bildirim ve geri bildirim akışlarının bazıları aktif uygulama/kullanıcı olmadığı için test edilemedi.
+- [ ] Log dosyasına sunucunun yazma izni, yalnızca başlangıç satırından kesinleşmez. İleride kontrollü hata oluştuğunda loga eklenip eklenmediğini doğrula; `777` izni verme. Hosting kaynaklı 502/504 için hosting hata kayıtlarını kontrol et.
 
 ## Güvenlik ve dağıtım
 - `includes/config.php` Git tarafından izlenmiyor; canlı kimlik bilgilerini veya gizli anahtarları asla commit etme.
