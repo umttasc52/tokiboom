@@ -26,7 +26,7 @@
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "notifications.php" ? "active" : "")?>" href="notifications.php"><i class="fa fa-bell-o"></i><span>Notifications</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "deleted-users.php" ? "active" : "")?>" href="deleted-users.php"><i class="fa fa-user-times"></i><span>Deleted Users</span></a></li>
                 </ul>
-                <div class="text-center d-none d-md-inline"><button class="btn rounded-circle border-0" id="sidebarToggle" type="button" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="adminSidebar"></button></div>
+                <div class="text-center d-none d-md-inline"><button class="btn rounded-circle border-0" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="adminSidebar"><i class="fas fa-angle-left" aria-hidden="true"></i></button></div>
             </div>
         </nav>
         <button type="button" class="sidebar-overlay" id="sidebarOverlay" aria-label="Close sidebar" hidden></button>
