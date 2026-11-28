@@ -199,6 +199,22 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
  KEY idx_admin_audit_entity (entity_type,entity_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Backfill historical game rewards idempotently. Legacy withdrawals are imported as
+-- informational history because their original before/after balances cannot be reconstructed.
+INSERT IGNORE INTO account_ledger
+(user_id,event_type,direction,amount,balance_before,balance_after,reference_type,reference_id,idempotency_key,actor,reason,created_at)
+SELECT user_id,'game_reward','credit',points,balance_before,balance_after,'game_reward_attempt',attempt_id,
+       CONCAT('game-reward:',attempt_id),'migration','Existing game reward ledger imported',created_at
+FROM game_reward_ledger;
+
+INSERT IGNORE INTO account_ledger
+(user_id,event_type,direction,amount,reference_type,reference_id,idempotency_key,actor,reason)
+SELECT user_id,
+       CASE WHEN confirm=1 THEN 'withdrawal_paid' WHEN confirm=2 THEN 'withdrawal_rejected' ELSE 'withdrawal_request' END,
+       'info',mocions,'payment',id,CONCAT('legacy-payment:',id),'migration',
+       'Legacy payment row retained; historical balance movement was not reconstructed'
+FROM payments;
+
 -- POST-FLIGHT: inspect resulting definitions/indexes and confirm migration_note warnings are absent.
 SHOW COLUMNS FROM users;
 SHOW INDEX FROM users;
