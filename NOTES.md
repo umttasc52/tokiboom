@@ -31,14 +31,15 @@
 
 Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
-## 0. Veritabanı düzeltmeleri — branch durumu
+## 0. Veritabanı düzeltmeleri — güncel durum
 
-- Branch: `maintenance/db-safety-step1-2` (main'e merge/deploy edilmedi).
-- `DATABASE/if0_43508747_V.sql` temiz kurulum şeması güncellendi: e-posta alanları 254 ASCII karakter, users/admin e-posta ve admin kullanıcı adı unique, puan/çekim alanları sayısal, payment durumları 0=pending / 1=paid / 2=rejected, payment satırlarında user_id ve kullanıcı/durum indexi.
-- `account_ledger` bakiye hareket defteri ve `admin_audit_log` admin işlem kaydı eklendi. Ödül, çekim, iade ve admin bakiye değişiklikleri yeni kodda transaction ve idempotency kaydıyla tutuluyor.
-- Tek seferlik tam geçiş dosyası: `DATABASE/migrate-db-safety-complete.sql`. Eski `migrate-schema-alignment.sql` kaldırıldı; iki farklı migration dosyasının karıştırılması önlendi.
-- Migration canlı DB'de çalıştırılmadı. Hosting'e buradan bağlanıp yedek alamıyorum; uygulamadan önce tam DB export'u repo dışında al ve migration sonrası SHOW çıktılarıyla sonucu doğrula.
-- Eski SQL dosyasının Git geçmişindeki hassas blob'u ayrıca ele alınmalı; temiz çalışma ağacı geçmişi otomatik temizlemez.
+- Önceki DB safety branch `maintenance/db-safety-step1-2` PR #2 ile `main` dalına birleştirildi. Yeni NOTES denetim düzeltmeleri `maintenance/notes-audit-fixes` dalında hazırlanıyor.
+- Kullanıcı `DATABASE/migrate-db-safety-complete.sql` dosyasını canlı phpMyAdmin'de çalıştırdı; ekran görüntüsü **106 sorgunun başarılı tamamlandığını** gösteriyor. SQL migration adımı tamamlandı.
+- Kullanıcının son yüklediği 2026-11-28 SQL export'u `DATABASE/latest-schema-2026-11-28.sql` olarak eklendi. Admin parola hash'i içeren admin INSERT satırı ve sunucu/veritabanı kimlikleri repo kopyasından çıkarıldı.
+- Yeni boş DB için `DATABASE/if0_43508747_V.sql` temiz kurulum şemasıdır. `latest-schema-2026-11-28.sql` son export'tan üretilen şema snapshot'ıdır; mevcut/live DB üzerine içe aktarılmamalıdır.
+- Admin satırı gerekiyorsa private `DATABASE/restore-admin.sql` akışını kullan; parola değiştir. Gerçek yedekleri Git dışında tut.
+- Migration başarılı import edilmiş olsa da çekim/ödül/red/iade/hesap silme uygulama smoke testleri henüz tamamlanmadı. Import mesajı tek başına tüm PHP akışlarının canlıda test edildiği anlamına gelmez.
+- Eski hassas SQL blob'u Git geçmişinde kalmış olabilir; çalışma ağacından dosya çıkarmak geçmişi temizlemez. History rewrite ve parola/anahtar döndürme ayrı güvenlik işi olarak kalır.
 
 ## 1. Proje durumu
 
@@ -69,7 +70,7 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 - Kullanıcı bakiyesi admin tarafından değiştirildiğinde gerekçe zorunlu ve credit/debit ledger + audit log yazılıyor.
 - Admin/API kullanıcı silme, bekleyen çekim varken engelleniyor; ödeme ve ledger geçmişi korunuyor.
 - Mevcut kullanıcı bakiyeleri unified ledger'a opening-balance snapshot olarak kaydedilir; eski hareketler uydurulmaz. Oyun reward ledger ve ödeme geçmişi idempotent aktarılır. Eski withdrawal kayıtlarında before/after bakiye bilinmediğinden yalnızca `info` geçmişi olarak tutulur.
-- **Açık kalan tek P0 adımı:** canlı DB yedeği sonrası migration'ı uygulamak ve test hesabıyla yeni çekim/ödül/red akışını doğrulamak.
+- **Kalan P0 adımı:** migration kullanıcı tarafından başarıyla içe aktarıldı (106 sorgu). Test hesabıyla yeni çekim/ödül/red/iade akışını smoke test et ve sonucu kaydet.
 
 ### P1 — SQL şeması ve form uyumsuzlukları
 
@@ -80,28 +81,28 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 - payments.user_id eklendi; sender e-posta snapshot'ı korunuyor, kullanıcı email değişse de çekim kaydı bağlantısı kaybolmuyor.
 - settings/site-settings kayıt satırı yoksa başarı mesajı verilmiyor; Points Convert formatı Android'in mevcut metin protokolüne göre doğrulanıyor.
 - Admin profil e-posta limit/duplicate kontrolü ve gerçek işlem sonucu düzeltildi.
-- Canlı DB migration/post-flight doğrulaması yapılmadı. Android kaynak kodundaki limit/API uyumu `APP.md` içinde kalır.
+- Canlı DB migration import'u kullanıcı tarafından başarıyla tamamlandı; yüklenen son SQL snapshot'ı beklenen kolon/index/ledger yapısını içeriyor. Uygulama smoke testleri ve Android kaynak kodundaki limit/API uyumu `APP.md` içinde kalır.
 
 ### P1 — Admin güvenliği ve HTML hataları
 
-- [ ] **Feedback tablosu:** `admin/feedback.php` içinde sonuçlar `<tr><td>` olarak üretiliyor; bunlardan önce uygun `<table>`, `<thead>`, `<tbody>` açılışları görünmüyor, fakat kapanış etiketleri var. Geçerli tablo ve boş durum markup'ı oluştur.
-- [ ] **Notifications tablosu:** `admin/notifications.php` için eksik/uygunsuz tablo açılışlarını düzelt; HTML etiketlerini eşleştir.
-- [ ] **Logout CSRF:** `includes/leftbar.php` logout bağlantısı GET ile `admin/logout.php` çağırıyor. `admin/logout.php` POST/CSRF doğrulaması yapmadan oturumu kapatıyor. CSRF token'lı POST formu yap ve yalnızca POST kabul et.
-- [ ] **Login username varsayılanı:** `admin/login.php` username alanı varsayılan `admin` ile dolduruluyor. Boş varsayılanı tercih et.
+- [x] **Feedback tablosu:** `admin/feedback.php` yeniden düzenlendi; geçerli table/thead/tbody, responsive wrapper ve boş durum eklendi.
+- [x] **Notifications tablosu:** `admin/notifications.php` yeniden düzenlendi; geçerli table/thead/tbody, responsive wrapper ve boş durum eklendi.
+- [x] **Logout CSRF:** `includes/leftbar.php` logout artık CSRF token'lı POST formu; `admin/logout.php` yalnız POST + oturum + CSRF doğrulamasıyla kapatıyor.
+- [x] **Login username varsayılanı:** `admin/login.php` kullanıcı adı alanı boş başlıyor.
 - [ ] **SQL dump geçmişindeki hassas içerik:** Çalışma ağacındaki dump sanitize edildi; ancak eski commitlerde orijinal hassas içerik kalmış olabilir. Gerçek DB yedeğini repo dışında tut; repo erişimi genişlediyse admin parolasını yenile ve gerekirse erişim token/anahtarlarını döndür. Git geçmişini temizleme (history rewrite) tüm klonlar/Actions etkisi değerlendirilmeden yapılmamalı. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
 
 ### P2 — Kod bakımı, arayüz ve dayanıklılık
 
-- [ ] **Tek oturum kontrolü:** `feedback.php`, `notifications.php`, `dashboard.php`, `settings.php` zaten `admin_require_login()` çağırıyor; ardından eski session kontrolü/redirect wrapper'ı da bulunuyor. Tek kontrol kullan, redirect sonrası `exit`.
-- [ ] **Ortak appName helper:** Birçok admin sayfasında `appName()` aynı/benzer şekilde tekrar tanımlanıyor. Tek ortak helper'a taşı; HTML kaçış ve hata durumunu standartlaştır.
-- [ ] **Font Awesome yükleri:** Eski admin sayfalarında `fontawesome-all.min.css`, `font-awesome.min.css`, `fontawesome5-overrides.min.css` birlikte yükleniyor. Tek uyumlu paket seç ve ikonları test et.
+- [x] **Tek oturum kontrolü:** feedback/notifications/dashboard/settings sayfaları tek `admin_require_login()` kullanacak şekilde sadeleştirildi; site-settings'teki tekrar kontrol kaldırıldı.
+- [x] **Ortak appName helper:** `admin_app_name()` `includes/admin-security.php` içine alındı; dashboard/settings/site-settings/profile/users-list/withdrawal-requests/edit-user/deleted-users/feedback/notifications ve sidebar ortak helper kullanıyor; çıktı HTML escape ediliyor ve DB hata durumunda güvenli `Admin` fallback/logging var.
+- [x] **Font Awesome yükleri:** kontrol edilen admin sayfalarında çakışan `font-awesome.min.css` ve `fontawesome5-overrides.min.css` kaldırıldı; `fontawesome-all.min.css` tek paket olarak bırakıldı. Görsel ikon testi tarayıcıda ayrıca yapılmalı.
 - [ ] **Ortak sayfa şablonu:** Eski admin sayfalarındaki iç içe HTML kapanışları, inline CSS ve inline `onclick` kullanımlarını sadeleştir; ortak layout ve erişilebilir form/button yapısı kullan.
-- [ ] **Mobil sidebar doğrulaması:** `includes/leftbar.php` inline davranış ve `admin/assets/js/theme.js` toggle kodu birlikte çalışıyor. Overlay dışına tıklama/ESC ile kapatma ve klavye erişimini gerçek mobil/desktop tarayıcıda test et; gerekiyorsa tek modülde birleştir.
-- [ ] **Responsive tablolar:** `admin/assets/css/admin-responsive.css` genel `table{min-width:560px}` kuralı kullanıyor. `.table-responsive` içinde yatay kaydırma beklenen olabilir; gerçek küçük ekranda kırpılma/taşma kontrolü yap ve yalnız sorunlu sayfalarda selectorları daralt.
-- [ ] **Grafik JS dayanıklılığı:** `admin/assets/js/bs-init.js` doğrudan `Chart` ve `JSON.parse` çağırıyor. Chart.js yokluğu, bozuk JSON veya eksik canvas durumlarını güvenli ele al.
-- [ ] **Dil tutarlılığı:** Admin sayfalarında Türkçe/İngilizce karışık metinler var; tek dil ve tutarlı terminolojiye getir.
-- [ ] **Hata yönetimi:** Bazı sayfalar `error_reporting(E_ALL & ~E_NOTICE)` ile notice'ları bastırıyor. Üretimde hassas hata gösterme; güvenli loglama kullan. Test ortamında uyarıları görünür tut.
-- [ ] **Cache-busting:** `includes/leftbar.php` içinde `admin-responsive.css?v=2` sabit sürümü kullanılıyor. CSS/JS güncellemesinde cache invalidation yöntemini sistematik hale getir.
+- [x] **Mobil sidebar kodu:** `admin/assets/js/theme.js` tek kontrol sahibi; gerçek overlay butonu, ESC ile kapatma, focus dönüşü ve aria-controls/expanded eklendi. [ ] Gerçek mobil/desktop tarayıcıda görsel ve klavye testi yapılmalı.
+- [x] **Responsive tablolar:** genel tablo min-width kaldırıldı; 560px minimum yalnız `.table-responsive table` için uygulanıyor. [ ] Küçük ekranlarda gerçek görünüm kontrolü yapılmalı.
+- [x] **Grafik JS dayanıklılığı:** Chart.js yokluğu, eksik dataset ve bozuk JSON/config try/catch ile güvenli ele alınıyor.
+- [ ] **Dil tutarlılığı:** Admin genelinde Türkçe/İngilizce karışıklığı sürüyor; tüm panel için tek dil seçilip kalan sayfalarda toplu UI metin revizyonu ve tarayıcı kontrolü yapılmalı.
+- [x] **Hata yönetimi:** denetlenen admin sayfalarından `E_NOTICE` bastırma kaldırıldı; `includes/error-logger.php` display_errors kapatıp log_errors açıyor ve exception/fatal logluyor. [ ] Hostingte log dosyası yazma izni kontrollü hata ile doğrulanmalı; `777` verme.
+- [x] **Cache-busting:** `includes/leftbar.php` admin-responsive.css ve theme.js için `filemtime()` query parametresi kullanıyor; manuel sürüm artırma gereği kaldırıldı.
 
 ## 4. SQL dump incelemesi — 2026-11-28
 
@@ -109,7 +110,7 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 - [x] E-posta, site ayarı, puan/çekim veri tipleri ve unique indeksler temiz şemaya işlendi.
 - [x] Payment durumları ve user_id, account_ledger/admin_audit_log şeması eklendi.
 - [x] Tek tam migration hazırlandı: `DATABASE/migrate-db-safety-complete.sql`.
-- [ ] Canlı DB'de yedek + migration + post-flight doğrulaması yapılmalı. Ekran görüntüsündeki eski canlı şema, migration sonrası doğrulama yerine geçmez.
+- [x] Canlı DB migration kullanıcı tarafından başarıyla import edildi (106 sorgu). Son yüklenen SQL snapshot'ı beklenen yeni şema ve indexleri içeriyor. [ ] Canlı uygulama akışları test edilmeli.
 - [ ] Eski hassas SQL blob'u Git geçmişinde kalmış olabilir; history cleanup/credential rotation ayrı güvenlik işi.
 
 ## 5. Proje sahibinin admin test kayıtları
@@ -132,20 +133,35 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 
 ## 6. Son doğrulama sırası
 
-- [ ] Canlı DB'nin tam export'unu repo dışında sakla.
-- [ ] Tek migration dosyasını `DATABASE/migrate-db-safety-complete.sql` çalıştır; numeric/duplicate uyarısı varsa ilgili dönüşüm tamamlanmamış sayılır, hatalı veriyi otomatik silme.
+- [x] Kullanıcı son DB export'unu paylaştı; gerçek yedek yine repo dışında saklanmalı (yedek konumu doğrulanmadı).
+- [x] `DATABASE/migrate-db-safety-complete.sql` kullanıcı tarafından çalıştırıldı; phpMyAdmin 106 sorgu başarılı bildirdi.
 - [ ] Migration sonrası SHOW COLUMNS/SHOW INDEX sonuçlarında users.email ve admin identity unique, numeric balance/withdrawal kolonları, payments.user_id indexi ve ledger/audit tablolarını doğrula.
 - [ ] Test hesabıyla kayıt/login, admin profile/settings, çekim talebi, paid, reject/refund, admin balance adjustment ve hesap silme engelini smoke test et.
-- [ ] PHP lint çalıştır; GitHub Actions sonucu ve canlı smoke testini ayrı raporla.
+- [ ] PHP/JS lint workflow sonucunu doğrula; canlı smoke testini ayrı raporla.
 - [ ] Android reward entegrasyonunu yalnız kullanıcı app aşamasına geçtiğinde `APP.md` sırasıyla yap.
 
 
-## Live DB schema check from phpMyAdmin screenshots (2026-11-28)
-- User confirmed the site/app are inactive and only owner/test account exists; no real user data assumed.
-- Screenshot shows duplicate normalized-email preflight returned zero rows.
-- Live `users` schema shown as email `VARCHAR(50)` and indexes PRIMARY + non-unique `idx_users_email`; no unique email index yet in the shown preflight.
-- Live `frontend` columns shown match the dump baseline: name 50, email 100, playStore 100, about 100.
-- Live `deleteduser.email` and `notification.notiuser/notireciver` screenshot baseline is VARCHAR(50); the migration widens non-indexed email fields and keeps indexed `notireciver` at 50 for old-server index safety.
-- Live feedback table uses `receiver`; clean schema and current PHP code now also use `receiver`. The old original dump/code typo was `reciver`; migration does not rename the live column.
-- Live `payments.sender` screenshot baseline is VARCHAR(50) with a sender/confirm index. The new migration drops that email-based index, widens sender to 254 ASCII characters and adds an indexed `payments.user_id`/status link; not yet applied live.
-- Screenshots show successful SQL result panels, but do not conclusively show the post-flight column values after ALTER. Do not claim migration applied unless post-flight output confirms it.
+## Live DB schema check and migration result (2026-11-28)
+
+- The earlier phpMyAdmin screenshots were taken before the migration and showed old widths/indexes: users.email VARCHAR(50) with a non-unique email index; frontend name/email/playStore/about limits 50/100/100/100; deleteduser/notification email limits 50; payments.sender VARCHAR(50) and old sender/confirm index.
+- The owner subsequently imported `DATABASE/migrate-db-safety-complete.sql`. phpMyAdmin reported: **import completed successfully, 106 queries executed**.
+- The owner then supplied the latest database export. Its schema shows the updated 254-character ASCII email fields, unique users email index, unique admin identity indexes, expanded frontend fields, numeric balances/payment amount, payments.user_id with user/status index, and account_ledger/admin_audit_log tables. This export is preserved as the sanitized `DATABASE/latest-schema-2026-11-28.sql`.
+- Migration execution and schema snapshot are now recorded as completed. The next verification is application-level smoke testing of reward, withdrawal, paid/reject/refund, admin adjustment, and account deletion behavior. No live application flow has been claimed as tested.
+- The exported admin row contained a password hash; it was omitted from the repository snapshot. The live admin account remains managed separately; do not expose the original raw export or hash.
+
+## 7. NOTES audit and implementation — 2026-11-28
+
+Changes prepared on `maintenance/notes-audit-fixes` (not yet merged/deployed at time of this note):
+- Feedback and notifications pages rebuilt with valid responsive table structure, headings, safe escaped content, pagination, and explicit empty states.
+- Logout changed from GET link to POST + CSRF; logout endpoint rejects other methods and unauthenticated requests.
+- Admin login username no longer prefilled.
+- Shared `admin_app_name()` helper added; duplicate per-page app-name database queries removed from checked admin pages and sidebar.
+- Redundant auth wrappers and notice suppression removed from checked admin pages.
+- Checked pages now load a single Font Awesome stylesheet.
+- Sidebar uses a real overlay button, Escape close, focus return and ARIA state; manual browser test remains.
+- Responsive table minimum width scoped to `.table-responsive`.
+- Chart initialization now safely handles missing Chart.js and invalid JSON/config.
+- CSS/JS cache-busting uses `filemtime()`.
+- CI workflow includes Node syntax checks for the admin JavaScript.
+- Latest user SQL export was added as sanitized `DATABASE/latest-schema-2026-11-28.sql`; admin hash row and server/database names were removed.
+- Remaining work: verify CI, manually test admin flows and responsive sidebar, finish whole-panel language consistency, and keep secrets/history cleanup as a separate controlled task.

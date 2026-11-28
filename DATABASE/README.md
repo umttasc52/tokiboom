@@ -16,3 +16,12 @@
 - Verify the post-flight column/index output and both `account_ledger` and `admin_audit_log` tables. This SQL is not automatically run by FTP deployment.
 
 Always keep the real database backup outside Git. Do not run both the clean schema import and the migration against the same database.
+
+
+## Latest schema snapshot (2026-11-28)
+
+- `latest-schema-2026-11-28.sql` was created from the owner's newest database export after the database migration.
+- This snapshot contains the current table definitions, indexes, and the default frontend/settings seed rows. It is a **schema snapshot / clean-import source**, not an update script for an already populated database. Do not import it over the live database; use it only to create a new empty database.
+- The original export contained an admin row with a password hash. That row was intentionally removed from the repository copy. Restore/create the admin account separately using the private `restore-admin.sql` workflow, then change its password.
+- Server/database identifiers in the export header were redacted. Keep future raw exports and full backups outside Git.
+- The owner confirmed that `migrate-db-safety-complete.sql` imported successfully (106 queries). This does not replace application smoke tests for withdrawals, refunds, rewards, and account deletion.

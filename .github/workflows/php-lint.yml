@@ -19,3 +19,8 @@ jobs:
       - name: Lint all PHP files
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Check admin JavaScript syntax
+        run: |
+          node --check admin/assets/js/theme.js
+          node --check admin/assets/js/bs-init.js

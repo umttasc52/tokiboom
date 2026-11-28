@@ -3,10 +3,7 @@ require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
 
-function appName($dbh) {
-    $row = $dbh->query('SELECT name FROM frontend WHERE id=1')->fetch();
-    echo admin_h($row->name ?? 'Admin');
-}
+
 
 $message = '';
 $error = '';
@@ -70,7 +67,7 @@ if (!$admin) {
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin Profile - <?php appName($dbh); ?></title>
+<title>Admin Profile - <?php echo admin_h(admin_app_name($dbh)); ?></title>
 <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css"></head>
 <body><div id="wrapper"><?php include('../includes/leftbar.php'); ?>
