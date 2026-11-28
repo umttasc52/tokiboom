@@ -8,6 +8,7 @@
 
   function setSidebarOpen(open, focusToggle) {
     if (!sidebar) return;
+    if (sidebarOverlay) sidebarOverlay.hidden = !open;
     document.body.classList.toggle("sidebar-toggled", open);
     sidebar.classList.toggle("toggled", open);
     sidebarToggles.forEach(function (toggle) {
