@@ -159,5 +159,5 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 - Cleaned `DATABASE/if0_43508747_V.sql`: removed all INSERT/data rows (including admin credential hash, admin email, frontend/site config and settings seed values), exporter host/timestamp/database metadata, and data-dependent AUTO_INCREMENT seed values.
 - Aligned feedback recipient column to the actual phpMyAdmin schema `feedback.receiver` (the old dump/code misspelling was `reciver`). Updated `api/feedback.php` and `admin/feedback.php` to use `receiver`.
 - Removed redundant non-unique `idx_users_email` from schema because `uq_users_email` already supports email lookups.
-- The schema-only SQL contains 10 CREATE TABLE statements and no INSERT statements. It is schema-only; it does not seed admin login or site settings. Set those separately after import.
+- The cleaned SQL contains 10 CREATE TABLE statements and retains only the safe `frontend` and `settings` seed rows. It contains no admin credential/hash or user/activity rows. A fresh admin login must be created/set separately after import.
 - Current cleaned schema file in repository is on `maintenance/db-safety-step1-2`; it has not been merged or deployed.
