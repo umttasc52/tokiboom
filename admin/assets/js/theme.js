@@ -2,7 +2,7 @@
   "use strict";
 
   var sidebar = document.querySelector(".sidebar");
-  var sidebarToggles = document.querySelectorAll("#sidebarToggle, #sidebarToggleTop");
+  var sidebarToggles = document.querySelectorAll("#sidebarToggle, #sidebarToggleTop");\n  var sidebarOverlay = document.getElementById("sidebarOverlay");
   var isOpen = function () { return document.body.classList.contains("sidebar-toggled"); };
 
   function setSidebarOpen(open, focusToggle) {
@@ -17,18 +17,12 @@
 
   if (sidebar) {
     sidebarToggles.forEach(function (toggle) {
-      toggle.setAttribute("aria-controls", "accordionSidebar");
+      toggle.setAttribute("aria-controls", "adminSidebar");
       toggle.setAttribute("aria-expanded", "false");
       toggle.addEventListener("click", function () { setSidebarOpen(!isOpen(), false); });
     });
 
-    document.addEventListener("click", function (event) {
-      if (window.innerWidth >= 768 || !isOpen()) return;
-      var target = event.target;
-      if (target === document.body || (target && target.matches && target.matches("body:before"))) {
-        setSidebarOpen(false, false);
-      }
-    });
+    if (sidebarOverlay) sidebarOverlay.addEventListener("click", function () { setSidebarOpen(false, true); });
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && isOpen()) setSidebarOpen(false, true);
