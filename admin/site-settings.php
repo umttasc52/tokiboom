@@ -167,4 +167,3 @@ $fieldValue = function ($field) use ($result, $formValues) {
 </div>
 </body>
 </html>
-<?php } ?>
