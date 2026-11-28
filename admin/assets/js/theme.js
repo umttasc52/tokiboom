@@ -14,7 +14,12 @@
     sidebarToggles.forEach(function (toggle) {
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
     });
-    if (!open && focusToggle && sidebarToggles[0]) sidebarToggles[0].focus();
+    if (!open && focusToggle) {
+      var visibleToggle = Array.prototype.find.call(sidebarToggles, function (toggle) {
+        return toggle.getClientRects().length > 0;
+      });
+      if (visibleToggle) visibleToggle.focus();
+    }
   }
 
   if (sidebar) {
