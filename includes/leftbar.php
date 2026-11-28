@@ -22,8 +22,8 @@
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "site-settings.php" ? "active" : "")?>" href="site-settings.php"><i class="fa fa-cog"></i><span>Site Settings</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "users-list.php" ? "active" : "")?>" href="users-list.php"><i class="fas fa-table"></i><span>Users List</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "feedback.php" ? "active" : "")?>" href="feedback.php"><i class="fa fa-edit"></i><span>Users Feedback</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "withdrawal-requests.php" ? "active" : "")?>" href="withdrawal-requests.php"><i class="fa fa-money"></i><span>Withdrawal Requests</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "notifications.php" ? "active" : "")?>" href="notifications.php"><i class="fa fa-bell-o"></i><span>Notifications</span></a></li>
+                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "withdrawal-requests.php" ? "active" : "")?>" href="withdrawal-requests.php"><i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>Withdrawal Requests</span></a></li>
+                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "notifications.php" ? "active" : "")?>" href="notifications.php"><i class="fas fa-bell" aria-hidden="true"></i><span>Notifications</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "deleted-users.php" ? "active" : "")?>" href="deleted-users.php"><i class="fa fa-user-times"></i><span>Deleted Users</span></a></li>
                 </ul>
                 <div class="text-center d-none d-md-inline"><button class="btn rounded-circle border-0" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="adminSidebar"><i class="fas fa-angle-left" aria-hidden="true"></i></button></div>
