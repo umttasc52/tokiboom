@@ -118,10 +118,12 @@ if (isset($_POST['submit'])) {
 
 <body>
     <?php
-		$sql = "SELECT * from settings;";
-		$query = $dbh -> prepare($sql);
-		$query->execute();
-		$result=$query->fetch(PDO::FETCH_OBJ);
+        $query = $dbh->prepare('SELECT * FROM settings WHERE id=1 LIMIT 1');
+        $query->execute();
+        $result = $query->fetch(PDO::FETCH_OBJ);
+        if (!$result) {
+            $result = (object) ['withName'=>'','withMethod'=>'','pointsConv'=>'','withNote'=>'','withMin'=>'','appVersion'=>''];
+        }
 ?>
     <div id="wrapper">
         <?php include('../includes/leftbar.php');?>
