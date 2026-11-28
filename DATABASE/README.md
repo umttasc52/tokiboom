@@ -12,7 +12,7 @@
 - It normalizes payment status to 0=pending, 1=paid, 2=rejected. Rejected requests are retained; future rejection/refund credits the user's balance and records a ledger event.
 - It adds `payments.user_id`; `payments.sender` remains an email snapshot for display/history.
 - Numeric conversion is gated. If migration emits a WARNING, the affected numeric conversion/index step was skipped; inspect the preflight rows and correct the data before enabling finance flows.
-- Existing payment rows are backfilled as informational history because their original balance-before/after values cannot be reconstructed reliably. No historical balance movement is invented.
+- Existing user balances are captured as opening-balance snapshots; previous movements are not fabricated. Existing game reward ledger rows are imported idempotently. Existing payment rows are informational history because their original balance-before/after values cannot be reconstructed reliably.
 - Verify the post-flight column/index output and both `account_ledger` and `admin_audit_log` tables. This SQL is not automatically run by FTP deployment.
 
 Always keep the real database backup outside Git. Do not run both the clean schema import and the migration against the same database.
