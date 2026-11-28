@@ -33,75 +33,75 @@ Son kod/SQL incelemesi: 2026-11-28
 
 ## 1. Proje durumu
 
-- Admin/backend deposu: \`VOPNIRA-admin\`, \`main\` dalı.
+- Admin/backend deposu: `VOPNIRA-admin`, `main` dalı.
 - Canlı site: https://mobilprof.gt.tc
 - Android deposu: https://github.com/umttasc52/VOPNIRA
 - Proje sahibi admin panelini test ediyor; gerçek kullanıcı yok ve APK aktif/yayımlanmış değil.
-- Admin/backend çalışmaları devam eder. Android kaynak kodu bu aşamada değiştirilmez; uygulama işleri \`APP.md\` içinde tutulur.
+- Admin/backend çalışmaları devam eder. Android kaynak kodu bu aşamada değiştirilmez; uygulama işleri `APP.md` içinde tutulur.
 - Commit/push GitHub Actions FTP dağıtımını tetikler. Workflow başarısı canlı testin yerine geçmez.
 
 ## 2. Kodda doğrulanan mevcut durum / açık iş listesinden çıkarılanlar
 
-- \`api/points.php\` ve \`api/userLevel.php\` kodları artık HTTP 410 döndürüyor ve eski istemci puan/seviye yazma akışını kapatıyor. **Bu kod değişikliği tamamlanmış olduğu için eski endpoint'leri kapatma işi açık listeden çıkarıldı.**
-- Yeni ödül akışının Android entegrasyonu ve canlı DB uygulaması henüz tamamlanmış sayılmaz. Uygulama adımları \`APP.md\` içindedir; canlı DB ve canlı endpoint doğrulaması yapılmadı.
-- \`DATABASE/if0_43508747_V.sql\` dump'ında \`game_reward_attempts\` ve \`game_reward_ledger\` tabloları ile ilgili unique/index tanımları mevcut. Bu, dump dosyasının şemasıdır; canlı veritabanında aynı şemanın bulunduğunu tek başına kanıtlamaz.
-- \`DATABASE\` dizininde şu an yalnızca \`.gitkeep\` ve \`if0_43508747_V.sql\` bulundu. \`upgrade-user-email-unique.sql\` ve \`upgrade-game-reward-security.sql\` dosyaları bu dizinde bulunmuyor. Önceki notlarda bu dosyalara referans verilmişti; mevcut depoda bulunmadıkları için uygulanmış/varmış gibi kabul edilmemeli.
+- `api/points.php` ve `api/userLevel.php` kodları artık HTTP 410 döndürüyor ve eski istemci puan/seviye yazma akışını kapatıyor. **Bu kod değişikliği tamamlanmış olduğu için eski endpoint'leri kapatma işi açık listeden çıkarıldı.**
+- Yeni ödül akışının Android entegrasyonu ve canlı DB uygulaması henüz tamamlanmış sayılmaz. Uygulama adımları `APP.md` içindedir; canlı DB ve canlı endpoint doğrulaması yapılmadı.
+- `DATABASE/if0_43508747_V.sql` dump'ında `game_reward_attempts` ve `game_reward_ledger` tabloları ile ilgili unique/index tanımları mevcut. Bu, dump dosyasının şemasıdır; canlı veritabanında aynı şemanın bulunduğunu tek başına kanıtlamaz.
+- `DATABASE` dizininde şu an yalnızca `.gitkeep` ve `if0_43508747_V.sql` bulundu. `upgrade-user-email-unique.sql` ve `upgrade-game-reward-security.sql` dosyaları bu dizinde bulunmuyor. Önceki notlarda bu dosyalara referans verilmişti; mevcut depoda bulunmadıkları için uygulanmış/varmış gibi kabul edilmemeli.
 
 ## 3. Öncelikli açık işler
 
 ### P0 — Finansal kayıt güvenliği ve tutarlılığı
 
-- [ ] **Bakiye/çekim ledger sistemi:** SQL dump'ında yalnızca oyun ödülleri için \`game_reward_ledger\` var. Kullanıcı bakiyesi, çekim talebi, iade, admin puan düzeltmesi ve ödeme için uçtan uca değiştirilemez muhasebe/audit defteri yok. Finansal işlemleri transaction, satır kilidi, idempotency ve denetim kaydıyla tasarla.
-- [ ] **Çekim red/iade akışı:** \`admin/withdrawal-requests.php\` bekleyen talebi silip kullanıcının puanını geri yazıyor. Silmek yerine kalıcı reddedildi/iade edildi durumu, zaman, admin kimliği, neden ve ledger kaydı tut.
-- [ ] **Ödeme işaretleme audit'i:** “Mark paid” yalnızca \`payments.confirm\` alanını güncelliyor; kim/ne zaman ödedi, işlem referansı ve denetim kaydı saklanmıyor. Ödeme geçmişini audit/ledger ile ilişkilendir.
-- [ ] **Admin puan düzenlemesi:** \`admin/edit-user.php\` kullanıcı \`mocions\` bakiyesini doğrudan değiştiriyor. Gerekçe ve ledger kaydı olmadan bakiye değişikliğine izin verme.
-- [ ] **Kullanıcı silme ve bağlı kayıtlar:** \`admin/users-list.php\` kullanıcı e-postasını \`deleteduser\` tablosuna yazıp \`users\` satırını siliyor; \`payments\` ve \`notification\` kayıtlarını kapsamlı biçimde ele almıyor. Bekleyen çekim, ödeme geçmişi, bildirim ve kullanıcı silme/anonimleştirme politikasını belirle; gerekli işlemleri transaction içinde uygula.
-- [ ] **Ödeme durumlarının normalize edilmesi:** Dump'ta \`payments.confirm\` nullable \`varchar(10)\`. Admin ekranı NULL/0 dışındaki değerleri Pending gibi gösterebilir; ancak paid güncellemesi \`WHERE confirm=0\`, silme/iade ise \`WHERE confirm=0\` şartına bağlı. NULL veya eski farklı değerler UI'da bekliyor görünürken güncellenemeyebilir/silinmeyebilir. Eski veriyi kontrol et, durumları normalize et ve güvenli şema/işlem koşulları oluştur.
+- [ ] **Bakiye/çekim ledger sistemi:** SQL dump'ında yalnızca oyun ödülleri için `game_reward_ledger` var. Kullanıcı bakiyesi, çekim talebi, iade, admin puan düzeltmesi ve ödeme için uçtan uca değiştirilemez muhasebe/audit defteri yok. Finansal işlemleri transaction, satır kilidi, idempotency ve denetim kaydıyla tasarla.
+- [ ] **Çekim red/iade akışı:** `admin/withdrawal-requests.php` bekleyen talebi silip kullanıcının puanını geri yazıyor. Silmek yerine kalıcı reddedildi/iade edildi durumu, zaman, admin kimliği, neden ve ledger kaydı tut.
+- [ ] **Ödeme işaretleme audit'i:** “Mark paid” yalnızca `payments.confirm` alanını güncelliyor; kim/ne zaman ödedi, işlem referansı ve denetim kaydı saklanmıyor. Ödeme geçmişini audit/ledger ile ilişkilendir.
+- [ ] **Admin puan düzenlemesi:** `admin/edit-user.php` kullanıcı `mocions` bakiyesini doğrudan değiştiriyor. Gerekçe ve ledger kaydı olmadan bakiye değişikliğine izin verme.
+- [ ] **Kullanıcı silme ve bağlı kayıtlar:** `admin/users-list.php` kullanıcı e-postasını `deleteduser` tablosuna yazıp `users` satırını siliyor; `payments` ve `notification` kayıtlarını kapsamlı biçimde ele almıyor. Bekleyen çekim, ödeme geçmişi, bildirim ve kullanıcı silme/anonimleştirme politikasını belirle; gerekli işlemleri transaction içinde uygula.
+- [ ] **Ödeme durumlarının normalize edilmesi:** Dump'ta `payments.confirm` nullable `varchar(10)`. Admin ekranı NULL/0 dışındaki değerleri Pending gibi gösterebilir; ancak paid güncellemesi `WHERE confirm=0`, silme/iade ise `WHERE confirm=0` şartına bağlı. NULL veya eski farklı değerler UI'da bekliyor görünürken güncellenemeyebilir/silinmeyebilir. Eski veriyi kontrol et, durumları normalize et ve güvenli şema/işlem koşulları oluştur.
 
 ### P1 — SQL şeması ve form uyumsuzlukları
 
-- [ ] **Site ayarları kolon uzunlukları:** Dump'ta \`frontend.name\` varchar(50), \`about\` varchar(100), \`email\` varchar(100), \`playStore\` varchar(100). \`admin/site-settings.php\` ise sırasıyla 80, 500, 254 ve 2048 karaktere kadar kabul ediyor. DB sınırlarını güvenli migration ile form/API sınırlarıyla eşleştir; canlı veriyi yedekle ve taşma/kesilme davranışını test et.
-- [ ] **E-posta benzersizliği:** Dump'ta \`users.email\` üzerinde yalnızca normal index var, UNIQUE değil. \`DATABASE/upgrade-user-email-unique.sql\` mevcut değil. Önce duplicate kontrol sorgusu ve yedek; kayıtları elle uzlaştır; sonra migration dosyasını oluşturup test et. Kullanıcıları otomatik silme/birleştirme.
-- [ ] **Kullanıcı e-posta uzunluğu:** Dump'ta \`users.email\` varchar(50), admin edit formu da 50 karakter sınırı kullanıyor. E-posta standartları ve uygulama API'siyle uyumunu değerlendir; şema ve tüm istemci/server limitlerini birlikte değiştir.
-- [ ] **Bakiye ve çekim tutarlarının veri tipi:** \`users.mocions\` ve \`payments.mocions\` varchar(50) olarak tutuluyor. Bunlar sayısal bakiye/puan alanları; negatif, biçimsiz değer, taşma ve SQL sayısal toplamlarında tutarsızlık riski var. Mevcut veriyi doğrulayıp güvenli sayısal tip/ledger geçiş planı oluştur; canlı migration öncesi yedek al.
-- [ ] **Oyun ödülü migration tutarlılığı:** SQL dump'ında reward attempt/ledger tabloları var fakat \`DATABASE/upgrade-game-reward-security.sql\` dosyası mevcut dizin listesinde yok. Dump ile migration kaynağını eşleştir; canlı DB'de tablo/index varlığını yedek sonrası doğrula. Yeni API'leri canlıda kullanmadan önce APP.md'deki entegrasyon kapısını takip et.
-- [ ] **API durum kodları ve doğrulama:** Android'in mevcut çağrılarıyla backend HTTP status, HTTP method, giriş doğrulama ve response formatlarını karşılaştır. Eski Android uyumluluğunu bozmadan ortak standart oluştur; Android'e dokunulacak işler \`APP.md\` içinde kalır.
-- [ ] **Profil güncelleme sonucu:** \`admin/profile.php\` içindeki \`rowCount() >= 0\` her zaman true; gerçek DB işlem sonucunu doğrulamadan başarı mesajı gösterebilir. Ayrıca profil e-postası için benzersizlik ve DB limitlerini kontrol et.
-- [ ] **Ayar kayıtlarının varlığı:** \`admin/settings.php\` ve \`admin/site-settings.php\` \`WHERE id=1\` ile güncelliyor, fakat satır bulunmadığında da başarı mesajı gösterebilir. Başlangıç kaydını doğrula ve DB sonucu/affected rows'a göre mesaj üret.
-- [ ] **Points Convert doğrulaması:** \`admin/settings.php\` Points Convert alanı yalnızca boşluk/uzunluk kontrolünden geçiyor; beklenen biçim ve aralık doğrulanmıyor. Android/backend'in tükettiği formatla uyumunu belirle.
-- [ ] **Admin profil e-posta/username:** \`admin/profile.php\` admin username/e-mail güncellemesinde duplicate kontrolünü ve DB kolon uzunluklarını doğru ele al; gerçek işlem başarısını kontrol et.
+- [ ] **Site ayarları kolon uzunlukları:** Dump'ta `frontend.name` varchar(50), `about` varchar(100), `email` varchar(100), `playStore` varchar(100). `admin/site-settings.php` ise sırasıyla 80, 500, 254 ve 2048 karaktere kadar kabul ediyor. DB sınırlarını güvenli migration ile form/API sınırlarıyla eşleştir; canlı veriyi yedekle ve taşma/kesilme davranışını test et.
+- [ ] **E-posta benzersizliği:** Dump'ta `users.email` üzerinde yalnızca normal index var, UNIQUE değil. `DATABASE/upgrade-user-email-unique.sql` mevcut değil. Önce duplicate kontrol sorgusu ve yedek; kayıtları elle uzlaştır; sonra migration dosyasını oluşturup test et. Kullanıcıları otomatik silme/birleştirme.
+- [ ] **Kullanıcı e-posta uzunluğu:** Dump'ta `users.email` varchar(50), admin edit formu da 50 karakter sınırı kullanıyor. E-posta standartları ve uygulama API'siyle uyumunu değerlendir; şema ve tüm istemci/server limitlerini birlikte değiştir.
+- [ ] **Bakiye ve çekim tutarlarının veri tipi:** `users.mocions` ve `payments.mocions` varchar(50) olarak tutuluyor. Bunlar sayısal bakiye/puan alanları; negatif, biçimsiz değer, taşma ve SQL sayısal toplamlarında tutarsızlık riski var. Mevcut veriyi doğrulayıp güvenli sayısal tip/ledger geçiş planı oluştur; canlı migration öncesi yedek al.
+- [ ] **Oyun ödülü migration tutarlılığı:** SQL dump'ında reward attempt/ledger tabloları var fakat `DATABASE/upgrade-game-reward-security.sql` dosyası mevcut dizin listesinde yok. Dump ile migration kaynağını eşleştir; canlı DB'de tablo/index varlığını yedek sonrası doğrula. Yeni API'leri canlıda kullanmadan önce APP.md'deki entegrasyon kapısını takip et.
+- [ ] **API durum kodları ve doğrulama:** Android'in mevcut çağrılarıyla backend HTTP status, HTTP method, giriş doğrulama ve response formatlarını karşılaştır. Eski Android uyumluluğunu bozmadan ortak standart oluştur; Android'e dokunulacak işler `APP.md` içinde kalır.
+- [ ] **Profil güncelleme sonucu:** `admin/profile.php` içindeki `rowCount() >= 0` her zaman true; gerçek DB işlem sonucunu doğrulamadan başarı mesajı gösterebilir. Ayrıca profil e-postası için benzersizlik ve DB limitlerini kontrol et.
+- [ ] **Ayar kayıtlarının varlığı:** `admin/settings.php` ve `admin/site-settings.php` `WHERE id=1` ile güncelliyor, fakat satır bulunmadığında da başarı mesajı gösterebilir. Başlangıç kaydını doğrula ve DB sonucu/affected rows'a göre mesaj üret.
+- [ ] **Points Convert doğrulaması:** `admin/settings.php` Points Convert alanı yalnızca boşluk/uzunluk kontrolünden geçiyor; beklenen biçim ve aralık doğrulanmıyor. Android/backend'in tükettiği formatla uyumunu belirle.
+- [ ] **Admin profil e-posta/username:** `admin/profile.php` admin username/e-mail güncellemesinde duplicate kontrolünü ve DB kolon uzunluklarını doğru ele al; gerçek işlem başarısını kontrol et.
 
 ### P1 — Admin güvenliği ve HTML hataları
 
-- [ ] **Feedback tablosu:** \`admin/feedback.php\` içinde sonuçlar \`<tr><td>\` olarak üretiliyor; bunlardan önce uygun \`<table>\`, \`<thead>\`, \`<tbody>\` açılışları görünmüyor, fakat kapanış etiketleri var. Geçerli tablo ve boş durum markup'ı oluştur.
-- [ ] **Notifications tablosu:** \`admin/notifications.php\` için eksik/uygunsuz tablo açılışlarını düzelt; HTML etiketlerini eşleştir.
-- [ ] **Logout CSRF:** \`includes/leftbar.php\` logout bağlantısı GET ile \`admin/logout.php\` çağırıyor. \`admin/logout.php\` POST/CSRF doğrulaması yapmadan oturumu kapatıyor. CSRF token'lı POST formu yap ve yalnızca POST kabul et.
-- [ ] **Login username varsayılanı:** \`admin/login.php\` username alanı varsayılan \`admin\` ile dolduruluyor. Boş varsayılanı tercih et.
-- [ ] **SQL dump hassas verisi:** \`DATABASE/if0_43508747_V.sql\` admin e-posta/account metadata'sı ve parola hash'i içeriyor; ayrıca hosting/veritabanı tanımlayıcıları bulunuyor. Depo şu an private olsa da bu dosyayı gerçek yedek gibi repo içinde tutmak yerine schema-only/sanitized örnek olarak temizle veya repo dışı yedekle. Depo erişimi genişlediyse/harici paylaşıldıysa admin parolasını yenilemeyi değerlendir. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
+- [ ] **Feedback tablosu:** `admin/feedback.php` içinde sonuçlar `<tr><td>` olarak üretiliyor; bunlardan önce uygun `<table>`, `<thead>`, `<tbody>` açılışları görünmüyor, fakat kapanış etiketleri var. Geçerli tablo ve boş durum markup'ı oluştur.
+- [ ] **Notifications tablosu:** `admin/notifications.php` için eksik/uygunsuz tablo açılışlarını düzelt; HTML etiketlerini eşleştir.
+- [ ] **Logout CSRF:** `includes/leftbar.php` logout bağlantısı GET ile `admin/logout.php` çağırıyor. `admin/logout.php` POST/CSRF doğrulaması yapmadan oturumu kapatıyor. CSRF token'lı POST formu yap ve yalnızca POST kabul et.
+- [ ] **Login username varsayılanı:** `admin/login.php` username alanı varsayılan `admin` ile dolduruluyor. Boş varsayılanı tercih et.
+- [ ] **SQL dump hassas verisi:** `DATABASE/if0_43508747_V.sql` admin e-posta/account metadata'sı ve parola hash'i içeriyor; ayrıca hosting/veritabanı tanımlayıcıları bulunuyor. Depo şu an private olsa da bu dosyayı gerçek yedek gibi repo içinde tutmak yerine schema-only/sanitized örnek olarak temizle veya repo dışı yedekle. Depo erişimi genişlediyse/harici paylaşıldıysa admin parolasını yenilemeyi değerlendir. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
 
 ### P2 — Kod bakımı, arayüz ve dayanıklılık
 
-- [ ] **Tek oturum kontrolü:** \`feedback.php\`, \`notifications.php\`, \`dashboard.php\`, \`settings.php\` zaten \`admin_require_login()\` çağırıyor; ardından eski session kontrolü/redirect wrapper'ı da bulunuyor. Tek kontrol kullan, redirect sonrası \`exit\`.
-- [ ] **Ortak appName helper:** Birçok admin sayfasında \`appName()\` aynı/benzer şekilde tekrar tanımlanıyor. Tek ortak helper'a taşı; HTML kaçış ve hata durumunu standartlaştır.
-- [ ] **Font Awesome yükleri:** Eski admin sayfalarında \`fontawesome-all.min.css\`, \`font-awesome.min.css\`, \`fontawesome5-overrides.min.css\` birlikte yükleniyor. Tek uyumlu paket seç ve ikonları test et.
-- [ ] **Ortak sayfa şablonu:** Eski admin sayfalarındaki iç içe HTML kapanışları, inline CSS ve inline \`onclick\` kullanımlarını sadeleştir; ortak layout ve erişilebilir form/button yapısı kullan.
-- [ ] **Mobil sidebar doğrulaması:** \`includes/leftbar.php\` inline davranış ve \`admin/assets/js/theme.js\` toggle kodu birlikte çalışıyor. Overlay dışına tıklama/ESC ile kapatma ve klavye erişimini gerçek mobil/desktop tarayıcıda test et; gerekiyorsa tek modülde birleştir.
-- [ ] **Responsive tablolar:** \`admin/assets/css/admin-responsive.css\` genel \`table{min-width:560px}\` kuralı kullanıyor. \`.table-responsive\` içinde yatay kaydırma beklenen olabilir; gerçek küçük ekranda kırpılma/taşma kontrolü yap ve yalnız sorunlu sayfalarda selectorları daralt.
-- [ ] **Grafik JS dayanıklılığı:** \`admin/assets/js/bs-init.js\` doğrudan \`Chart\` ve \`JSON.parse\` çağırıyor. Chart.js yokluğu, bozuk JSON veya eksik canvas durumlarını güvenli ele al.
+- [ ] **Tek oturum kontrolü:** `feedback.php`, `notifications.php`, `dashboard.php`, `settings.php` zaten `admin_require_login()` çağırıyor; ardından eski session kontrolü/redirect wrapper'ı da bulunuyor. Tek kontrol kullan, redirect sonrası `exit`.
+- [ ] **Ortak appName helper:** Birçok admin sayfasında `appName()` aynı/benzer şekilde tekrar tanımlanıyor. Tek ortak helper'a taşı; HTML kaçış ve hata durumunu standartlaştır.
+- [ ] **Font Awesome yükleri:** Eski admin sayfalarında `fontawesome-all.min.css`, `font-awesome.min.css`, `fontawesome5-overrides.min.css` birlikte yükleniyor. Tek uyumlu paket seç ve ikonları test et.
+- [ ] **Ortak sayfa şablonu:** Eski admin sayfalarındaki iç içe HTML kapanışları, inline CSS ve inline `onclick` kullanımlarını sadeleştir; ortak layout ve erişilebilir form/button yapısı kullan.
+- [ ] **Mobil sidebar doğrulaması:** `includes/leftbar.php` inline davranış ve `admin/assets/js/theme.js` toggle kodu birlikte çalışıyor. Overlay dışına tıklama/ESC ile kapatma ve klavye erişimini gerçek mobil/desktop tarayıcıda test et; gerekiyorsa tek modülde birleştir.
+- [ ] **Responsive tablolar:** `admin/assets/css/admin-responsive.css` genel `table{min-width:560px}` kuralı kullanıyor. `.table-responsive` içinde yatay kaydırma beklenen olabilir; gerçek küçük ekranda kırpılma/taşma kontrolü yap ve yalnız sorunlu sayfalarda selectorları daralt.
+- [ ] **Grafik JS dayanıklılığı:** `admin/assets/js/bs-init.js` doğrudan `Chart` ve `JSON.parse` çağırıyor. Chart.js yokluğu, bozuk JSON veya eksik canvas durumlarını güvenli ele al.
 - [ ] **Dil tutarlılığı:** Admin sayfalarında Türkçe/İngilizce karışık metinler var; tek dil ve tutarlı terminolojiye getir.
-- [ ] **Hata yönetimi:** Bazı sayfalar \`error_reporting(E_ALL & ~E_NOTICE)\` ile notice'ları bastırıyor. Üretimde hassas hata gösterme; güvenli loglama kullan. Test ortamında uyarıları görünür tut.
-- [ ] **Cache-busting:** \`includes/leftbar.php\` içinde \`admin-responsive.css?v=2\` sabit sürümü kullanılıyor. CSS/JS güncellemesinde cache invalidation yöntemini sistematik hale getir.
+- [ ] **Hata yönetimi:** Bazı sayfalar `error_reporting(E_ALL & ~E_NOTICE)` ile notice'ları bastırıyor. Üretimde hassas hata gösterme; güvenli loglama kullan. Test ortamında uyarıları görünür tut.
+- [ ] **Cache-busting:** `includes/leftbar.php` içinde `admin-responsive.css?v=2` sabit sürümü kullanılıyor. CSS/JS güncellemesinde cache invalidation yöntemini sistematik hale getir.
 
 ## 4. SQL dump incelemesi — 2026-11-28
 
-İncelenen dosya: \`DATABASE/if0_43508747_V.sql\` (dump başlığında 2026-11-27 üretim zamanı belirtiliyor).
+İncelenen dosya: `DATABASE/if0_43508747_V.sql` (dump başlığında 2026-11-27 üretim zamanı belirtiliyor).
 
 - [ ] Dump gerçek hosting/veritabanı kimlik bilgisi ve admin account metadata'sı içerdiği için sanitized/schema-only sürüm hazırlanmalı; gerçek yedek repo dışında saklanmalı.
-- [ ] \`users.email\` UNIQUE değil; yalnız normal index var.
-- [ ] \`frontend\` kolon limitleri admin site-settings form limitlerinden daha kısa (name/about/email/playStore).
-- [ ] \`users.mocions\` ve \`payments.mocions\` varchar; \`payments.confirm\` nullable varchar. Finansal veriler için veri tipi ve durum modeli gözden geçirilmeli.
-- [ ] \`payments.sender\` email olarak saklanıyor ve users ile foreign key ilişkisi yok; email değişimi/kullanıcı silme sonrası payment kaydı ilişkisiz kalabilir.
-- [ ] \`game_reward_attempts\` ve \`game_reward_ledger\` tabloları dump'ta mevcut; unique attempt/user-level/token indexleri var. Bu tablolar yalnız oyun ödülü akışını kapsar, çekim/ödeme/admin düzeltme muhasebesinin yerine geçmez.
+- [ ] `users.email` UNIQUE değil; yalnız normal index var.
+- [ ] `frontend` kolon limitleri admin site-settings form limitlerinden daha kısa (name/about/email/playStore).
+- [ ] `users.mocions` ve `payments.mocions` varchar; `payments.confirm` nullable varchar. Finansal veriler için veri tipi ve durum modeli gözden geçirilmeli.
+- [ ] `payments.sender` email olarak saklanıyor ve users ile foreign key ilişkisi yok; email değişimi/kullanıcı silme sonrası payment kaydı ilişkisiz kalabilir.
+- [ ] `game_reward_attempts` ve `game_reward_ledger` tabloları dump'ta mevcut; unique attempt/user-level/token indexleri var. Bu tablolar yalnız oyun ödülü akışını kapsar, çekim/ödeme/admin düzeltme muhasebesinin yerine geçmez.
 - [ ] Dump'ta tüm tablolar InnoDB olarak tanımlı; transaction desteği mevcut. Bu, kodun her işlemde doğru transaction kullandığını veya canlı DB'nin dump ile aynı olduğunu kanıtlamaz.
 - [ ] Dump'ta gerçek kullanıcı satırları görünmüyor; admin ve frontend/settings seed satırları mevcut.
 
@@ -114,12 +114,12 @@ Son kod/SQL incelemesi: 2026-11-28
 - [x] Para çekme talepleri listesi açılıyor.
 - [x] Kullanıcı listesi açılıyor.
 - [x] Admin profil/parola işlemleri başarılı.
-- [x] \`logs/error.log\` kontrol edildi; o kontrolde yeni hata görülmedi.
+- [x] `logs/error.log` kontrol edildi; o kontrolde yeni hata görülmedi.
 
 ### Henüz doğrulanmamış
 - [ ] Para çekme onay/red/iade akışı; aktif kullanıcı/uygulama olmadığı için gerçek işlem test edilmedi.
 - [ ] Bildirim/feedback akışlarının tümü; aktif kullanıcı olmadığı için uçtan uca test edilmedi.
-- [ ] Log dosyasına yazma izni kontrollü hata ile doğrulanmadı; \`777\` izni verme.
+- [ ] Log dosyasına yazma izni kontrollü hata ile doğrulanmadı; `777` izni verme.
 - [ ] Hosting kaynaklı 502/504 için hosting error logları kontrol edilmeli.
 - [ ] Eski ödül endpoint'lerinin canlıda 410 döndürmesi ve yeni reward tablolarının canlı DB'de bulunması runtime olarak doğrulanmadı.
 
