@@ -19,7 +19,6 @@
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "dashboard.php" ? "active" : "")?>" href="dashboard.php"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "profile.php" ? "active" : "")?>" href="profile.php"><i class="fas fa-user"></i><span>My Profile</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "settings.php" ? "active" : "")?>" href="settings.php"><i class="fa fa-cog"></i><span>App Settings</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "site-settings.php" ? "active" : "")?>" href="site-settings.php"><i class="fa fa-cog"></i><span>Site Settings</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "users-list.php" ? "active" : "")?>" href="users-list.php"><i class="fas fa-table"></i><span>Users List</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "feedback.php" ? "active" : "")?>" href="feedback.php"><i class="fa fa-edit"></i><span>Users Feedback</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "withdrawal-requests.php" ? "active" : "")?>" href="withdrawal-requests.php"><i class="fas fa-money-bill-wave" aria-hidden="true"></i><span>Withdrawal Requests</span></a></li>
