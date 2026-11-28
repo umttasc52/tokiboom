@@ -24,8 +24,8 @@
     if (desktopToggle) {
       var collapsed = !mobile && open;
       desktopToggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
-      var icon = desktopToggle.querySelector("i");
-      if (icon) icon.className = collapsed ? "fas fa-angle-right" : "fas fa-angle-left";
+      var icon = desktopToggle.querySelector(".admin-icon");
+      if (icon) icon.textContent = collapsed ? "›" : "‹";
     }
 
     if (!open && focusToggle) {
