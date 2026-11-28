@@ -68,7 +68,7 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 - Admin “paid” ve “reject/refund” durumları transaction içinde; reddedilen talep silinmiyor, confirm=2 ve iade ledger kaydı tutuluyor.
 - Kullanıcı bakiyesi admin tarafından değiştirildiğinde gerekçe zorunlu ve credit/debit ledger + audit log yazılıyor.
 - Admin/API kullanıcı silme, bekleyen çekim varken engelleniyor; ödeme ve ledger geçmişi korunuyor.
-- Ödeme geçmişi ve mevcut oyun reward ledger kayıtları migration sırasında idempotent şekilde unified ledger'a aktarılır. Eski withdrawal kayıtlarında tarihsel before/after bakiye bilinmediğinden migration bunları yalnızca `info` olarak aktarır; geçmiş bakiye hareketi uydurulmaz.
+- Mevcut kullanıcı bakiyeleri unified ledger'a opening-balance snapshot olarak kaydedilir; eski hareketler uydurulmaz. Oyun reward ledger ve ödeme geçmişi idempotent aktarılır. Eski withdrawal kayıtlarında before/after bakiye bilinmediğinden yalnızca `info` geçmişi olarak tutulur.
 - **Açık kalan tek P0 adımı:** canlı DB yedeği sonrası migration'ı uygulamak ve test hesabıyla yeni çekim/ödül/red akışını doğrulamak.
 
 ### P1 — SQL şeması ve form uyumsuzlukları
