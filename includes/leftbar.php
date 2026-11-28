@@ -66,6 +66,9 @@
                 <script>
                 (function(){var b=document.getElementById('adminRefreshCss');if(!b||b.dataset.bound)return;b.dataset.bound='1';document.body.addEventListener('click',function(e){if(e.target===document.body&&window.innerWidth<768&&document.body.classList.contains('sidebar-toggled')){document.body.classList.remove('sidebar-toggled');var s=document.querySelector('.sidebar');if(s)s.classList.remove('toggled');}});b.addEventListener('click',function(){document.querySelectorAll('link[rel~="stylesheet"]').forEach(function(link){var href=link.getAttribute('href');if(!href||href.indexOf('data:')===0)return;var u=new URL(href,window.location.href);u.searchParams.set('css-refresh',Date.now().toString());link.setAttribute('href',u.href);});b.innerHTML='<i class="fas fa-check fa-sm fa-fw me-2"></i>CSS refreshed';setTimeout(function(){b.innerHTML='<i class="fas fa-sync-alt fa-sm fa-fw me-2"></i>CSS Yenile';},1800);});})();
                 </script>
+                <script>
+                document.addEventListener('submit',function(e){var form=e.target;if(form&&form.dataset&&form.dataset.confirm&&!window.confirm(form.dataset.confirm)){e.preventDefault();}});
+                </script>
                 <script src="assets/bootstrap/js/bootstrap.min.js"></script>
                 <?php $adminThemeJs = __DIR__.'/../admin/assets/js/theme.js'; ?>
                 <script src="assets/js/theme.js?v=<?php echo is_file($adminThemeJs) ? (string)filemtime($adminThemeJs) : '1'; ?>"></script>
