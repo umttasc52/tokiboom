@@ -2,10 +2,7 @@
 -- version 4.9.0.1
 -- https://www.phpmyadmin.net/
 --
--- Anamakine: sql309.byetcluster.com
--- Üretim Zamanı: 27 Kas 2026, 18:45:19
--- Sunucu sürümü: 11.4.14-MariaDB
--- PHP Sürümü: 7.2.22
+-- Host bilgisi kaldırıldı.
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET AUTOCOMMIT = 0;
@@ -19,7 +16,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Veritabanı: `if0_43508747_V`
+-- Veritabanı adı kaldırıldı.
 --
 
 -- --------------------------------------------------------
@@ -42,8 +39,7 @@ CREATE TABLE `admin` (
 -- Tablo döküm verisi `admin`
 --
 
-INSERT INTO `admin` (`id`, `username`, `email`, `password`, `app_url`, `purchaseCode`, `api_key`) VALUES
-(1, 'admin', 'umttasc@gmail.com', '$2y$12$v9kYEeawxos189Yw.6irwOY5e3K0SkscLdzPCqlV3xsUtAWVhhjPC', 'https://play.google.com/store/apps/details?id=', '', '');
+-- Admin seed verisi güvenlik nedeniyle çıkarıldı.
 
 -- --------------------------------------------------------
 
@@ -93,8 +89,7 @@ CREATE TABLE `frontend` (
 -- Tablo döküm verisi `frontend`
 --
 
-INSERT INTO `frontend` (`id`, `name`, `email`, `playStore`, `youtubeLink`, `about`, `facebook`, `instagram`, `twitter`) VALUES
-(1, 'VOPNIRA', 'example@domain.com', 'https://play.google.com/store/apps/details?id=', 'https://youtube.com', 'VOPNIRA Game is for making you earn money from your mobile phone from Playing this Amazing Gam', 'https://facebook.com', 'https://instagram.com', 'https://twitter.com');
+-- Frontend seed verisi çıkarıldı; gerçek ayarlar yedekte tutulmalı.
 
 -- --------------------------------------------------------
 
@@ -180,8 +175,7 @@ CREATE TABLE `settings` (
 -- Tablo döküm verisi `settings`
 --
 
-INSERT INTO `settings` (`id`, `withName`, `withMethod`, `withNote`, `pointsConv`, `withMin`, `appVersion`, `giftPoints`) VALUES
-(1, 'PayPal', 'PayPal', '* You need to have account in PayPal to use it.', '10000 points = $1.00', '10000', '1.0.0', '15');
+-- Settings seed verisi çıkarıldı; gerçek ayarlar yedekte tutulmalı.
 
 -- --------------------------------------------------------
 
