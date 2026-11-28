@@ -126,13 +126,16 @@ BEGIN
   IF has_index>0 THEN
     ALTER TABLE users DROP INDEX idx_users_email;
   END IF;
+  SET has_index=0;
   SELECT COUNT(*) INTO has_index
-  FROM information_schema.statistics
-  WHERE table_schema=DATABASE() AND table_name='users'
-    AND non_unique=0 AND index_type='BTREE'
-  GROUP BY index_name
-  HAVING COUNT(*)=1 AND MAX(column_name)='email' AND MIN(seq_in_index)=1
-  LIMIT 1;
+  FROM (
+    SELECT index_name
+    FROM information_schema.statistics
+    WHERE table_schema=DATABASE() AND table_name='users'
+      AND non_unique=0 AND index_type='BTREE'
+    GROUP BY index_name
+    HAVING COUNT(*)=1 AND MAX(column_name)='email' AND MIN(seq_in_index)=1
+  ) single_email_unique_indexes;
   IF COALESCE(has_index,0)=0 THEN
     ALTER TABLE users ADD UNIQUE KEY uq_users_email (email);
   END IF;
