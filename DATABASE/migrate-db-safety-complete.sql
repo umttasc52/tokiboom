@@ -52,6 +52,17 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Migration stopped: duplicate normalized user emails exist; resolve them without deleting accounts.';
   END IF;
 
+  SELECT COUNT(*) INTO duplicate_count
+  FROM (SELECT username FROM admin GROUP BY username HAVING COUNT(*)>1) duplicate_admin_names;
+  IF duplicate_count > 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Migration stopped: duplicate admin usernames exist.';
+  END IF;
+  SELECT COUNT(*) INTO duplicate_count
+  FROM (SELECT LOWER(TRIM(email)) AS normalized_email FROM admin GROUP BY LOWER(TRIM(email)) HAVING COUNT(*)>1) duplicate_admin_emails;
+  IF duplicate_count > 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Migration stopped: duplicate admin emails exist.';
+  END IF;
+
   -- Normalize existing numeric text after validation.
   UPDATE users SET email=LOWER(TRIM(email)), mocions=CAST(TRIM(mocions) AS UNSIGNED),
                    level=CASE WHEN level IS NULL OR TRIM(level)='' THEN 1 ELSE CAST(TRIM(level) AS UNSIGNED) END;
@@ -94,6 +105,18 @@ BEGIN
 
   ALTER TABLE admin
     MODIFY email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL;
+  SET has_index=0;
+  SELECT COUNT(*) INTO has_index FROM information_schema.statistics
+   WHERE table_schema=DATABASE() AND table_name='admin' AND index_name='uq_admin_username';
+  IF has_index=0 THEN
+    ALTER TABLE admin ADD UNIQUE KEY uq_admin_username (username);
+  END IF;
+  SET has_index=0;
+  SELECT COUNT(*) INTO has_index FROM information_schema.statistics
+   WHERE table_schema=DATABASE() AND table_name='admin' AND index_name='uq_admin_email';
+  IF has_index=0 THEN
+    ALTER TABLE admin ADD UNIQUE KEY uq_admin_email (email);
+  END IF;
   ALTER TABLE deleteduser
     MODIFY email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL;
   ALTER TABLE feedback
