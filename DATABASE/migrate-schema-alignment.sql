@@ -53,8 +53,19 @@ ALTER TABLE notification
 ALTER TABLE feedback
   MODIFY sender VARCHAR(254) NOT NULL;
 
--- STEP C: add UNIQUE email index only if no unique index already covers users.email.
--- This does NOT bypass duplicate rows: ensure the pre-flight query returned no rows.
+-- STEP C: add UNIQUE email index only when there are no normalized duplicates
+-- and no single-column UNIQUE index already exists. If duplicates exist,
+-- the script safely skips index creation and reports that for manual review.
+SET @duplicate_email_groups := (
+  SELECT COUNT(*)
+  FROM (
+    SELECT LOWER(TRIM(email)) AS normalized_email
+    FROM users
+    GROUP BY LOWER(TRIM(email))
+    HAVING COUNT(*) > 1
+  ) AS duplicate_groups
+);
+
 SET @has_users_email_unique := (
   SELECT COUNT(*)
   FROM (
@@ -71,9 +82,13 @@ SET @has_users_email_unique := (
   ) AS unique_email_indexes
 );
 SET @add_users_email_unique_sql := IF(
-  @has_users_email_unique = 0,
-  'ALTER TABLE users ADD UNIQUE KEY uq_users_email (email)',
-  'SELECT ''users.email already has a unique index; skipped'' AS migration_note'
+  @duplicate_email_groups > 0,
+  'SELECT ''Duplicate normalized emails exist; UNIQUE index was NOT added. Resolve duplicates manually.'' AS migration_note',
+  IF(
+    @has_users_email_unique = 0,
+    'ALTER TABLE users ADD UNIQUE KEY uq_users_email (email)',
+    'SELECT ''users.email already has a single-column unique index; skipped'' AS migration_note'
+  )
 );
 PREPARE add_users_email_unique_stmt FROM @add_users_email_unique_sql;
 EXECUTE add_users_email_unique_stmt;
