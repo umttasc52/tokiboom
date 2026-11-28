@@ -114,7 +114,7 @@ if (isset($_POST['submit'])) {
                     <div class="row mb-3">
                         <div class="col-lg-8">
                             <div class="row">
-                                <div class="col">
+                                <div class="col-12">
                                     <div class="card shadow mb-3">
                                         <div class="card-header py-3">
                                             <p class="text-primary m-0 fw-bold">Withdrawal Settings</p>
@@ -123,26 +123,26 @@ if (isset($_POST['submit'])) {
                                         <div class="card-body">
                                             <form method="post"><?php echo admin_csrf_field(); ?>
                                                 <div class="row">
-                                                    <div class="col">
+                                                    <div class="col-12 col-md-6">
                                                         <div class="mb-3"><label class="form-label"><strong>Withdrawal Name</strong><br></label><input class="form-control" type="text" name="withdrawalName" required value="<?php echo htmlentities($formValues['withdrawalName'] ?? $result->withName, ENT_QUOTES, 'UTF-8');?>"></div>
                                                     </div>
-                                                    <div class="col">
+                                                    <div class="col-12 col-md-6">
                                                         <div class="mb-3"><label class="form-label"><strong>Withdrawal Method</strong></label><input class="form-control" type="text" name="withdrawalMethod" required value="<?php echo htmlentities($formValues['withdrawalMethod'] ?? $result->withMethod, ENT_QUOTES, 'UTF-8');?>"></div>
                                                     </div>
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col">
+                                                    <div class="col-12 col-md-6">
                                                         <div class="mb-3"><label class="form-label"><strong>Points Convert</strong></label><input class="form-control" type="text" name="pointsConvert" required value="<?php echo htmlentities($formValues['pointsConvert'] ?? $result->pointsConv, ENT_QUOTES, 'UTF-8');?>"></div>
                                                     </div>
-                                                    <div class="col">
+                                                    <div class="col-12 col-md-6">
                                                         <div class="mb-3"><label class="form-label"><strong>Withdrawal Note</strong></label><input class="form-control" type="text" name="note" required value="<?php echo htmlentities($formValues['note'] ?? $result->withNote, ENT_QUOTES, 'UTF-8');?>"></div>
                                                     </div>
                                                 </div>
                                                 <div class="row">
-                                                    <div class="col">
+                                                    <div class="col-12 col-md-6">
                                                         <div class="mb-3"><label class="form-label"><strong>Minimum Withdrawal</strong></label><input class="form-control" type="text" name="minPoints" required value="<?php echo htmlentities($formValues['minPoints'] ?? $result->withMin, ENT_QUOTES, 'UTF-8');?>"></div>
                                                     </div>
-                                                    <div class="col">
+                                                    <div class="col-12 col-md-6">
                                                         <div class="mb-3"><label class="form-label"><strong>App Version</strong></label><input class="form-control" type="text" name="appVersion" required value="<?php echo htmlentities($formValues['appVersion'] ?? $result->appVersion, ENT_QUOTES, 'UTF-8');?>"></div>
                                                     </div>
                                                 </div>
