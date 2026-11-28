@@ -55,8 +55,10 @@ UPDATE payments SET confirm=CASE
  WHEN LOWER(TRIM(COALESCE(confirm,''))) IN ('1','paid','complete','completed') THEN 1
  WHEN LOWER(TRIM(COALESCE(confirm,''))) IN ('2','rejected','declined','failed','cancelled','canceled') THEN 2
  ELSE 0 END;
-UPDATE payments p LEFT JOIN users u ON LOWER(TRIM(u.email))=LOWER(TRIM(p.sender))
- SET p.user_id=u.id WHERE p.user_id IS NULL;
+SET @sql := IF(@duplicate_users=0,
+ 'UPDATE payments p LEFT JOIN users u ON LOWER(TRIM(u.email))=LOWER(TRIM(p.sender)) SET p.user_id=u.id WHERE p.user_id IS NULL',
+ 'SELECT ''WARNING: payment user_id backfill skipped because duplicate user emails exist'' AS migration_note');
+PREPARE db_stmt FROM @sql; EXECUTE db_stmt; DEALLOCATE PREPARE db_stmt;
 
 ALTER TABLE admin MODIFY email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL;
 ALTER TABLE deleteduser MODIFY email VARCHAR(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL;
