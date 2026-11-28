@@ -7,16 +7,17 @@ Son güncelleme: 29.11.2026
 | Alan | Değer |
 |---|---|
 | Oyun adı | **TokıBoom** |
-| İstenen Android paket adı | `com.app.tokıboom` |
+| Android paket adı (onaylanan) | `com.app.tokiboom` |
+| İlk talep edilen paket adı | `com.app.tokıboom` |
 | Web sitesi | https://mobilprof.gt.tc |
 | Admin paneli | https://mobilprof.gt.tc/admin |
 | Android geliştirme ortamı | Android telefonda **CodeAssist IDE** |
 | Kaynak kod deposu | https://github.com/umttasc52/VOPNIRA-admin |
 | Android kaynak klasörü | `uygulama/` |
 
-### Paket adı hakkında önemli not
+### Paket adı kararı
 
-Verilen `com.app.tokıboom` adındaki `ı` karakteri Türkçe noktasız i harfidir (ASCII dışı). Android Gradle `applicationId`, Android araçları ve mağaza dağıtımıyla uyumluluk için paket adları ASCII karakterlerle kullanılmalıdır. Bu nedenle derleme öncesinde kullanıcı onayıyla `com.app.tokiboom` biçimine çevrilmesi önerilir. Onay alınmadan proje kimliği değiştirilmemelidir.
+Kullanıcı, Android uyumluluğu için önerilen `com.app.tokiboom` paket adını onayladı. İlk yazılan `com.app.tokıboom` adındaki Türkçe noktasız `ı` karakteri yerine ASCII `i` kullanılacak. Bundan sonraki Android geliştirme ve yapılandırma çalışmalarında esas paket adı `com.app.tokiboom` olacaktır. Projedeki mevcut `applicationId`, manifest ve ilgili paket bildirimleri henüz bu karara göre güncellenmiş sayılmaz; kod tarafındaki değişiklik ayrıca yapılmalı ve derleme ile doğrulanmalıdır.
 
 ## 2. Yönetim ve geliştirme şekli
 
@@ -69,7 +70,7 @@ Android kaynakları depoda `uygulama/` klasöründe bulunur. Önceki entegrasyon
 1. GitHub deposunun güncel `main` dalını CodeAssist IDE'ye al.
 2. Android proje kökü olarak `uygulama/` klasörünü aç.
 3. CodeAssist'in Android SDK ve Gradle gereksinimlerini kontrol et.
-4. Paket adı kararı netleşmeden `applicationId` değiştirme.
+4. **Onaylanan paket adı:** `com.app.tokiboom`. Mevcut `applicationId`, manifest ve paket bildirimlerini bu adla eşleştir.
 5. Canlı HTTPS API adresini yerel Gradle yapılandırmasına ekle; gizli değerleri kaynak koda yazma.
 6. Gradle senkronizasyonu yap ve önce debug APK derle.
 7. Giriş, kayıt, profil, oyun başlatma, kazanma/kaybetme, ödül talebi, tekrar talep, iptal ve bağlantı hatalarını gerçek cihazda test et.
@@ -79,7 +80,8 @@ Android kaynakları depoda `uygulama/` klasöründe bulunur. Önceki entegrasyon
 
 ## 7. Henüz doğrulanması gerekenler
 
-- [ ] `com.app.tokıboom` paket adının ASCII uyumlu son biçimi kullanıcı tarafından onaylanacak.
+- [x] Android paket adı kararı kullanıcı tarafından onaylandı: `com.app.tokiboom`.
+- [ ] Android kaynak kodundaki `applicationId`, manifest ve paket bildirimleri yeni adla güncellenecek ve derlemeyle doğrulanacak.
 - [ ] CodeAssist IDE üzerinde mevcut Android projesinin Gradle senkronizasyonu ve debug APK derlemesi yapılacak.
 - [ ] Gerçek API kök adresi ve varsa alt dizin doğrulanacak.
 - [ ] Canlı veritabanı yedeği alınacak ve ödül SQL migration uygulanıp tablolar doğrulanacak.
@@ -89,4 +91,5 @@ Android kaynakları depoda `uygulama/` klasöründe bulunur. Önceki entegrasyon
 
 ## 8. Değişiklik geçmişi
 
-- **29.11.2026:** TokıBoom proje adı, talep edilen paket adı, web sitesi, admin paneli ve Android geliştirme ortamı bilgileri kaydedildi. CodeAssist IDE'nin Android telefondan kullanılacağı çalışma kuralı eklendi.
+- **29.11.2026:** TokıBoom proje adı, ilk talep edilen paket adı, web sitesi, admin paneli ve Android geliştirme ortamı bilgileri kaydedildi. CodeAssist IDE'nin Android telefondan kullanılacağı çalışma kuralı eklendi.
+- **29.11.2026:** Kullanıcının onayıyla Android paket adı `com.app.tokiboom` olarak netleştirildi. Kod tabanındaki paket adı değişikliği ayrı bir yapılacak iş olarak kaydedildi.
