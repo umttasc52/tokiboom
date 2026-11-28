@@ -1,14 +1,78 @@
 <?php
-require_once __DIR__.'/../includes/admin-security.php'; require_once __DIR__.'/../includes/config.php';
-$error='';$setup=false;$first=$dbh->query('SELECT password FROM admin ORDER BY id LIMIT 1')->fetch();$setup=$first&&(string)$first->password==='';
-if($_SERVER['REQUEST_METHOD']==='POST'){
- admin_verify_csrf();$user=trim((string)($_POST['username']??''));$q=$dbh->prepare('SELECT id,username,password FROM admin WHERE username=:u LIMIT 1');$q->execute(['u'=>$user]);$a=$q->fetch();
- if(!$a)$error='Invalid username or password.';
- elseif((string)$a->password===''){
-  $p=(string)($_POST['new_password']??'');$c=(string)($_POST['confirm_password']??'');
-  if($p!==$c)$error='Passwords do not match.';elseif(strlen($p)<12)$error='Password must contain at least 12 characters.';
-  else{$u=$dbh->prepare('UPDATE admin SET password=:p WHERE id=:id AND password=""');$u->execute(['p'=>password_hash($p,PASSWORD_DEFAULT),'id'=>$a->id]);if($u->rowCount()===1){session_regenerate_id(true);$_SESSION['alogin']=$a->username;$_SESSION['admin_csrf']=bin2hex(random_bytes(32));header('Location: dashboard.php');exit;}$error='Setup already completed. Sign in.';}
-  $setup=true;
- }else{$p=(string)($_POST['password']??'');$stored=(string)$a->password;$ok=password_verify($p,$stored)||hash_equals($stored,md5($p));if($ok){if(!password_verify($p,$stored)){$u=$dbh->prepare('UPDATE admin SET password=:p WHERE id=:id');$u->execute(['p'=>password_hash($p,PASSWORD_DEFAULT),'id'=>$a->id]);}session_regenerate_id(true);$_SESSION['alogin']=$a->username;$_SESSION['admin_csrf']=bin2hex(random_bytes(32));header('Location: dashboard.php');exit;}$error='Invalid username or password.';}
+require_once __DIR__ . '/../includes/admin-security.php';
+require_once __DIR__ . '/../includes/config.php';
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    admin_verify_csrf();
+    $username = trim((string) ($_POST['username'] ?? ''));
+    $password = (string) ($_POST['password'] ?? '');
+
+    if ($username === '' || $password === '') {
+        $error = 'Invalid username or password.';
+    } else {
+        $query = $dbh->prepare('SELECT id, username, password FROM admin WHERE username = :username LIMIT 1');
+        $query->execute(['username' => $username]);
+        $admin = $query->fetch(PDO::FETCH_OBJ);
+
+        if (!$admin || (string) $admin->password === '') {
+            $error = 'Invalid username or password.';
+        } else {
+            $storedPassword = (string) $admin->password;
+            $passwordValid = password_verify($password, $storedPassword)
+                || hash_equals($storedPassword, md5($password));
+
+            if ($passwordValid) {
+                if (!password_verify($password, $storedPassword)) {
+                    $upgrade = $dbh->prepare('UPDATE admin SET password = :password WHERE id = :id');
+                    $upgrade->execute([
+                        'password' => password_hash($password, PASSWORD_DEFAULT),
+                        'id' => $admin->id,
+                    ]);
+                }
+
+                session_regenerate_id(true);
+                $_SESSION['alogin'] = $admin->username;
+                $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));
+                header('Location: dashboard.php');
+                exit;
+            }
+
+            $error = 'Invalid username or password.';
+        }
+    }
 }
-?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Login</title><link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="assets/css/Login-Form-Clean.css"><link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css"></head><body><section class="login-clean"><form method="post" autocomplete="off"><div class="illustration"><i class="fas fa-lock" style="color:#0d6efd"></i><p style="font-size:24px;color:#0d6efd"><?php echo $setup?'Set Admin Password':'Admin Login'; ?></p></div><?php if($error): ?><div class="alert alert-danger"><?php echo admin_h($error); ?></div><?php endif; ?><?php echo admin_csrf_field(); ?><div class="mb-3"><input class="form-control" name="username" type="text" placeholder="Username" required value="<?php echo admin_h($_POST['username']??'admin'); ?>"></div><?php if($setup): ?><input type="hidden" name="setup_admin" value="1"><div class="mb-3"><input class="form-control" name="new_password" type="password" minlength="12" placeholder="New password (12+ characters)" required></div><div class="mb-3"><input class="form-control" name="confirm_password" type="password" minlength="12" placeholder="Confirm password" required></div><?php else: ?><div class="mb-3"><input class="form-control" name="password" type="password" placeholder="Password" required></div><?php endif; ?><button class="btn btn-primary d-block w-100" type="submit"><?php echo $setup?'Set Password & Sign In':'Log In'; ?></button></form></section></body></html>
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/Login-Form-Clean.css">
+    <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
+</head>
+<body>
+<section class="login-clean">
+    <form method="post" autocomplete="off">
+        <div class="illustration">
+            <i class="fas fa-lock" style="color:#0d6efd"></i>
+            <p style="font-size:24px;color:#0d6efd">Admin Login</p>
+        </div>
+        <?php if ($error): ?>
+            <div class="alert alert-danger"><?php echo admin_h($error); ?></div>
+        <?php endif; ?>
+        <?php echo admin_csrf_field(); ?>
+        <div class="mb-3">
+            <input class="form-control" name="username" type="text" placeholder="Username" required maxlength="50" autocomplete="username" value="<?php echo admin_h($_POST['username'] ?? 'admin'); ?>">
+        </div>
+        <div class="mb-3">
+            <input class="form-control" name="password" type="password" placeholder="Password" required autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary d-block w-100" type="submit">Log In</button>
+    </form>
+</section>
+</body>
+</html>
