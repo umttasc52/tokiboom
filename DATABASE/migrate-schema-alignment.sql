@@ -1,44 +1,86 @@
--- VOPNIRA schema alignment migration (reviewed 2026-11-28)
--- IMPORTANT:
--- 1) Take a fresh full database backup outside this repository first.
--- 2) Run the preflight SELECTs and inspect results.
--- 3) If duplicate emails are returned, STOP and resolve them manually before adding UNIQUE.
--- 4) Execute the ALTER statements only after confirming the live schema matches the expected baseline.
--- 5) This file is not automatically executed by the website/deploy workflow.
+-- VOPNIRA schema alignment migration
+-- Built against DATABASE/if0_43508747_V.sql in branch maintenance/db-safety-step1-2.
+-- Run on the VOPNIRA database only after taking a fresh full backup outside the repo.
+-- This script is not run automatically by the website or deployment workflow.
+--
+-- Important:
+-- 1. Run the PRE-FLIGHT duplicate query first.
+-- 2. If it returns ANY rows, stop and resolve duplicates manually; do not delete/merge accounts automatically.
+-- 3. Confirm the live schema matches the dump before proceeding.
+-- 4. ALTER statements below widen fields only; they do not delete user/test data.
+-- 5. The unique index creation is conditional so rerunning won't fail just because it already exists.
 
--- PRE-FLIGHT: duplicate user emails (case-insensitive under current collation)
-SELECT LOWER(TRIM(email)) AS normalized_email, COUNT(*) AS duplicate_count
+-- PRE-FLIGHT: duplicate emails, normalized for whitespace and case.
+-- A unique index under utf8mb4_unicode_ci will be case-insensitive.
+SELECT LOWER(TRIM(email)) AS normalized_email,
+       COUNT(*) AS duplicate_count,
+       GROUP_CONCAT(id ORDER BY id) AS user_ids
 FROM users
 GROUP BY LOWER(TRIM(email))
 HAVING COUNT(*) > 1;
 
--- PRE-FLIGHT: verify current column definitions and any existing unique email index
-SHOW COLUMNS FROM users LIKE 'email';
+-- PRE-FLIGHT: verify current schema/indexes against the sanitized dump.
+SHOW COLUMNS FROM users;
 SHOW INDEX FROM users;
 SHOW COLUMNS FROM frontend;
+SHOW COLUMNS FROM deleteduser;
+SHOW COLUMNS FROM notification;
+SHOW COLUMNS FROM feedback;
+SHOW COLUMNS FROM payments;
 
--- STEP A: align frontend column limits with admin/site-settings.php validation.
--- Current form limits: name 80, about 500, email 254, playStore URL 2048.
+-- STEP A: align site settings with admin/site-settings.php validation.
+-- name <= 80, about <= 500, email <= 254, Play Store URL <= 2048.
 ALTER TABLE frontend
   MODIFY name VARCHAR(80) NOT NULL,
-  MODIFY about VARCHAR(500) NOT NULL,
   MODIFY email VARCHAR(254) NOT NULL,
-  MODIFY playStore VARCHAR(2048) NOT NULL;
+  MODIFY playStore VARCHAR(2048) NOT NULL,
+  MODIFY about VARCHAR(500) NOT NULL;
 
--- STEP B: align users.email with standard application validation limit.
--- This ALTER does not delete or rewrite existing email values.
+-- STEP B: widen email/identity fields that receive user email addresses.
+-- The dump has these fields at 50/100 chars; registration/admin now allow 254.
 ALTER TABLE users
   MODIFY email VARCHAR(254) NOT NULL;
 
--- STEP C: add uniqueness only after duplicate preflight returns NO rows.
--- If a unique index already exists, skip this statement.
-ALTER TABLE users
-  ADD UNIQUE KEY uq_users_email (email);
--- The previous non-unique idx_users_email may be left temporarily; remove it only
--- after confirming the unique index exists and it is not needed by another plan.
--- ALTER TABLE users DROP INDEX idx_users_email;
+ALTER TABLE deleteduser
+  MODIFY email VARCHAR(254) NOT NULL;
 
--- POST-FLIGHT
-SHOW COLUMNS FROM users LIKE 'email';
+ALTER TABLE notification
+  MODIFY notiuser VARCHAR(254) NOT NULL,
+  MODIFY notireciver VARCHAR(254) NOT NULL;
+
+ALTER TABLE feedback
+  MODIFY sender VARCHAR(254) NOT NULL,
+  MODIFY reciver VARCHAR(254) NOT NULL;
+
+ALTER TABLE payments
+  MODIFY sender VARCHAR(254) NOT NULL;
+
+-- STEP C: add UNIQUE email index only if no unique index already covers users.email.
+-- This does NOT bypass duplicate rows: ensure the pre-flight query returned no rows.
+SET @has_users_email_unique := (
+  SELECT COUNT(*)
+  FROM information_schema.statistics
+  WHERE table_schema = DATABASE()
+    AND table_name = 'users'
+    AND column_name = 'email'
+    AND non_unique = 0
+    AND seq_in_index = 1
+    AND index_type = 'BTREE'
+);
+SET @add_users_email_unique_sql := IF(
+  @has_users_email_unique = 0,
+  'ALTER TABLE users ADD UNIQUE KEY uq_users_email (email)',
+  'SELECT ''users.email already has a unique index; skipped'' AS migration_note'
+);
+PREPARE add_users_email_unique_stmt FROM @add_users_email_unique_sql;
+EXECUTE add_users_email_unique_stmt;
+DEALLOCATE PREPARE add_users_email_unique_stmt;
+
+-- POST-FLIGHT: confirm resulting column definitions and indexes.
+SHOW COLUMNS FROM users;
 SHOW INDEX FROM users;
 SHOW COLUMNS FROM frontend;
+SHOW COLUMNS FROM deleteduser;
+SHOW COLUMNS FROM notification;
+SHOW COLUMNS FROM feedback;
+SHOW COLUMNS FROM payments;
