@@ -34,18 +34,14 @@ Bu bölümde yalnızca henüz tamamlanmamış işler tutulur. Tamamlanan işler 
 - [ ] **Canlı ortamda sahibi tarafından doğrulama:** Dağıtım ve veritabanı geçişinden sonra eski `api/points.php` ve `api/userLevel.php` uç noktalarının bakiyeyi/seviyeyi değiştirmeden HTTP 410 döndürdüğünü kontrol et. Yeni API'yi yalnızca veritabanı geçişi uygulandıktan sonra test et. Burada canlı veritabanı/API isteği yapılmadı.
 
 ## Diğer backend işleri
+- [ ] API yanıt durum kodlarını Android'in mevcut davranışıyla karşılaştırıp ortaklaştır; mevcut metin yanıtlarını ve uygulama uyumluluğunu bozmadan test et.
 - [ ] **E-posta benzersizliği:** Veritabanını yedekle, yinelenen e-postalar için ön kontrol yap, varsa kayıtları elle uzlaştır ve ardından `DATABASE/upgrade-user-email-unique.sql` geçişini uygula. Kullanıcı kayıtlarını otomatik silme veya birleştirme.
 - [ ] **Para çekme muhasebesi:** Değiştirilemez bakiye/çekim denetim geçmişi ve eşzamanlı işlem koruması ekle. Geçişten önce canlı şemayı/verileri incele ve yedek al.
-- [ ] **İlk admin kurulumu:** İlk parola belirleme sürecini yalnızca kullanıcı adına dayalı olmaktan çıkar; tek kullanımlık kurulum anahtarı veya açık bir kurulum bayrağı kullan. Canlı kurulumla birlikte planla.
-- [ ] **Diğer ayar alanlarının doğrulaması:** Uygulama ve admin ayarlarının kalan alanlarını gözden geçir. Değişiklik yapmadan önce veritabanı uzunluklarını ve mevcut doğrulamaları incele.
 - [ ] **API doğrulama standardı:** Android'in mevcut yanıt biçimlerini bozmadan HTTP yöntemi, giriş verileri ve durum kodları için tutarlı doğrulama uygula.
-- [ ] **Uygulama güncelleme API'si:** `api/appUpdate.php` sürüm yanıtını düzeltmeden önce Android tarafındaki API sözleşmesini doğrula.
 - [ ] **Kullanıcı silme ve iade davranışı:** Kullanıcı silindiğinde bekleyen ödemeler ve bildirimler için güvenli saklama/iade politikasını belirle.
 - [ ] **Güvenli dosya aktarımı:** Hosting'in FTPS/SFTP destekleyip desteklemediğini doğrula. FTP 21. port şifrelenmemiş aktarım yapar.
 
 ## Admin paneli — canlı testler
-- [ ] `admin/site-settings.php` üzerinde düzeltmeden sonra oluşan yeni `$msg` uyarılarını kontrol et; yalnızca yeni tarihli log kayıtlarını dikkate al.
-- [ ] Proje sahibinin test hesabıyla admin kontrollerine devam et: giriş, profil/parola, kullanıcı düzenleme/durum/silme, bildirim ve geri bildirim sayfalaması, ayarlar, para çekme ve mobil görünüm. Bu testler için APK gerekmez.
 - [ ] **Log dosyasına yazma iznini doğrula:** `logs/error.log` içindeki `[Log initialized]` satırı yalnızca başlangıç mesajıdır; sunucunun dosyaya yazabildiğini kanıtlamaz. Kontrollü bir admin hatasıyla veya hosting izinlerini inceleyerek doğrula. `777` izni verme. Admin testlerinden sonra logu kontrol et. Hosting kaynaklı 502/504 hataları için hosting kontrol panelindeki hata kayıtları gerekebilir.
 
 ## Güvenlik ve dağıtım
