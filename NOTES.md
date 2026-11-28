@@ -57,3 +57,37 @@ Bu bölümde yalnızca henüz tamamlanmamış işler tutulur. Tamamlanan işler 
 - İndeks/muhasebe tablolarını değiştirmeden önce canlı veritabanını yedekle ve geçişleri test ortamında dene.
 - FTP workflow'unun başarılı olması canlı davranışın doğrulandığı anlamına gelmez. Workflow sonucunu kontrol et ve canlı kontrolleri ayrıca yap.
 - Testler proje sahibi tarafından yapılır; gerçek kullanıcı yok ve APK aktif/yayımlanmış değil.
+
+
+## Admin paneli ayrıntılı kod incelemesi — 2026-11-28
+İncelenen özel admin kodları: admin altındaki PHP sayfaları, admin-responsive/login CSS, admin'in bs-init/theme JS dosyaları, ortak includes/admin-security.php ve includes/leftbar.php. Bootstrap, Chart.js ve Font Awesome gibi üçüncü taraf minified vendor dosyaları satır satır yeniden incelenmedi; yalnızca admin sayfalarındaki kullanım/bağlantıları kontrol edildi. Bu bölüm kod incelemesi bulgularıdır; canlıda ayrıca yeniden test edilmediler. Aşağıdaki maddeler henüz kodda düzeltilmedi.
+
+### Öncelikli düzeltmeler
+- [ ] **Geri bildirim ve bildirim sayfalarının HTML tablo yapısı:** `admin/feedback.php` ve `admin/notifications.php` sonuç satırlarını `<tr><td>` ile yazıyor, ancak sayfa kodunda bu satırlardan önce uygun `<table>`, `<thead>` ve `<tbody>` açılış yapısı görünmüyor; buna karşılık `</tbody></table>` kapanışları var. Tarayıcı otomatik HTML düzeltmesiyle tablo yanlış konumda/bozuk görünebilir. Her iki sayfada da tabloyu eksiksiz ve geçerli HTML olarak kur; boş sonuç görünümünü de tablo içinde tut.
+- [ ] **Çıkış işlemi GET ile çalışıyor:** `admin/logout.php` oturumu GET isteğinde sonlandırıyor ve CSRF token kontrolü yapmıyor. SameSite=Lax tek başına üst seviye GET navigasyonuyla tetiklenen çıkışı engellemez. Çıkışı CSRF korumalı POST formuna dönüştür ve token doğrula.
+- [ ] **Para çekme kaydının silinmesi denetim izini yok ediyor:** `admin/withdrawal-requests.php` bekleyen isteği silip puanı iade ediyor; işlem kaydı ve neden kalmıyor. Silme yerine reddedildi/iade edildi gibi kalıcı durum, işlem zamanı, admin kimliği ve iade kaydıyla muhasebe/audit akışına bağla. Kullanıcı silinmişse email üzerinden kullanıcı bulma/iade adımı da çalışmayabilir; silinmiş kullanıcı + bekleyen ödeme senaryosunu politika ve işlemle ele al.
+- [ ] **Ödeme “Mark paid” işlemi audit kaydı üretmiyor:** Ödeme durumu `confirm=1` olarak değişiyor; hangi adminin ne zaman ödediği/işaretlediği tutulmuyor. Ödeme işlem geçmişi ve idempotent denetim ekle; finansal ledger işiyle birlikte ele al.
+
+### Veri tutarlılığı ve form davranışı
+- [ ] `admin/edit-user.php` adminin kullanıcı puanını doğrudan `users.mocions` alanında değiştirmesine izin veriyor; değişiklik için gerekçe/ledger kaydı yok. Puan muhasebesi kurulurken bu admin düzenlemesini de aynı değiştirilemez işlem geçmişine bağla.
+- [ ] `admin/profile.php` kullanıcı adı/e-posta güncellemesinde `rowCount() >= 0` koşulu her zaman true olduğundan “Profile updated” mesajı gerçek değişiklik başarısını kanıtlamıyor. İşlem sonucu/exception doğru ele alınmalı; e-posta alanı için DB benzersizlik kuralı ve alan uzunluğu şemayla karşılaştırılmalı.
+- [ ] `admin/settings.php` ve `admin/site-settings.php` güncelleme sorguları `WHERE id=1` kullanıyor; satır bulunmasa bile uygulama başarı mesajı verebilir. Başlangıçta gerekli singleton satırının bulunduğunu doğrula ve affected rows/DB sonucuna göre mesaj göster.
+- [ ] `admin/settings.php` pointsConvert alanı yalnızca boşluk/uzunluk kontrolünden geçiyor; dönüşüm değerinin Android/backend'in beklediği biçim ve aralıkla uyumu doğrulanmalı. `withName/withMethod/note` alanlarının DB sütun uzunlukları da form limitleriyle karşılaştırılmalı.
+- [ ] `admin/users-list.php` kullanıcı silme işleminde kullanıcı satırı siliniyor ve yalnızca email `deleteduser` tablosuna ekleniyor; kullanıcının bekleyen ödemeleri/bildirimleri ve ilişkili kayıtları için açık bir bütünlük politikası/transaction kapsamı yok. Silme akışını ilişkili veriler ve bekleyen ödeme/iade politikasıyla birlikte ele al.
+- [ ] `admin/withdrawal-requests.php` refund hesabı puanları PHP integer'a çevirerek topluyor ve kayıt siliniyor. Veri aralığı/taşma, negatif veya beklenmeyen DB değerleri ve refund idempotency kontrol edilmeli; finansal işlemler için DB düzeyinde transaction/ledger kullan.
+- [ ] `admin/login.php` kullanıcı adı alanı varsayılan olarak `admin` değerini dolduruyor. Kullanılabilirlik için konmuş olsa da admin kullanıcı adını gereksiz yere ifşa eder; varsayılanı boş bırakmayı değerlendir.
+
+### Tekrarlar, HTML/CSS/JS ve bakım
+- [ ] `admin/feedback.php`, `admin/notifications.php`, `admin/dashboard.php`, `admin/settings.php` içinde eski oturum kontrolü/redirect mantığı tekrar ediyor; zaten `admin_require_login()` çağrılıyor. Tek merkezli kontrol kullan, erişimden sonra redirect için `exit` ile akışı sonlandır.
+- [ ] Sayfalarda `appName()` fonksiyonu farklı dosyalarda tekrar tanımlanıyor ve SQL/HTML çıktı mantığı farklı. Ortak helper'a taşı; tek kaçış/UTF-8 standardı kullan. Aynı isimli fonksiyonlar tek request içinde birden fazla include edilirse redeclare riski doğurabilir.
+- [ ] Admin sayfalarının bir kısmı `fontawesome-all.min.css`, `font-awesome.min.css` ve `fontawesome5-overrides.min.css` dosyalarını aynı anda yüklüyor. Birden fazla Font Awesome sürüm/kurallarının çakışma ve gereksiz yük oluşturma riski var; tek uyumlu paket seçip ikonları kontrol et.
+- [ ] Eski sayfaların (dashboard/feedback/notifications/settings) HTML'i yeni kısa admin sayfalarına göre çok fazla iç içe kapanış, inline stil ve inline `onclick` içeriyor. Sayfa şablonu/layout ortaklaştır; doğrulanmış markup ve erişilebilir form/button kullanımıyla sadeleştir.
+- [ ] `includes/leftbar.php` içinde CSS yenileme ve mobil sidebar davranışı için inline JS var; `admin/assets/js/theme.js` de sidebar toggle davranışını yönetiyor. Mobil overlay'i kapatma kodu yalnızca `e.target === document.body` durumunu dinliyor; pseudo-element overlay tıklamasının body target olacağı garanti değil. Mobilde menüyü dış alana tıklayarak kapatma ve ESC ile kapatma gerçek cihazda test edilip tek JS modülünde düzenlenmeli.
+- [ ] `admin/assets/css/admin-responsive.css` genel `table{min-width:560px}` ve `body{overflow-x:hidden}` kuralları tüm admin tablolarına/ekranlarına uygulanıyor. Küçük ekranlarda yatay kaydırma ve içerik kırpılma durumlarını sayfa bazında kontrol et; gereksiz global selectorları kapsamlandır.
+- [ ] `admin/assets/js/bs-init.js` her `data-bss-chart` öğesinde `JSON.parse` ve `new Chart` çalıştırıyor; Chart veya geçersiz JSON yoksa hata oluşabilir. Chart.js varlığını, JSON parse hatasını ve boş/eksik canvas durumunu güvenli ele al.
+- [ ] Admin sayfalarında dil tutarsızlığı var (login ve bazı form bildirimleri İngilizce, site ayarları Türkçe); arayüz metinlerini tek dile/terminolojiye getir.
+- [ ] Bazı admin sayfalarında `error_reporting(E_ALL & ~E_NOTICE)` ile notice'lar bastırılıyor. Üretimde hataları ekrana basmak yerine güvenli loglamayı kullan; geliştirme/test ortamında gerçek uyarıları görünür tut.
+- [ ] Admin özel CSS/JS dosyalarının cache-busting sürümü bazı sayfalarda sabit (ör. leftbar'da `admin-responsive.css?v=2`); değişiklik sonrası eski cache görülürse sürümleme/deploy cache davranışını sistematik hale getir.
+
+### İnceleme kapsamı ve doğrulama sınırı
+- [ ] Bu kontrol repo kodu üzerinden yapıldı; PHP runtime lint, tarayıcı DOM/console testi, mobil cihazda CSS/JS testi ve gerçek admin aksiyonlarının canlı testi bu inceleme içinde yapılmadı. Düzeltmelerden sonra tüm admin sayfalarını PHP lint + canlı admin smoke test ile ayrı doğrula.
