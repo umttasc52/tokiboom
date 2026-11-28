@@ -199,7 +199,7 @@ $query = (int)$query6->fetchColumn();
                  <div class="row">
                     
                     <!-- Users Withdrawals Chart -->
-                <div class="col-lg-5 col-xl-4" class="ms-3">
+                <div class="col-lg-5 col-xl-4 ms-3">
                             <div class="card shadow border-start-primary py-2">
                                 <div class="card-header d-flex justify-content-between align-items-center">
                                     <h6 class="text-primary fw-bold m-0">Users Withdrawals</h6>
