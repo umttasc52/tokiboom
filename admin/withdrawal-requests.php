@@ -1,6 +1,142 @@
 <?php
-require_once __DIR__.'/../includes/admin-security.php';require_once __DIR__.'/../includes/config.php';admin_require_login();
-function appName($dbh){$r=$dbh->query('SELECT name FROM frontend LIMIT 1')->fetch();echo admin_h($r->name??'Admin');}
-if($_SERVER['REQUEST_METHOD']==='POST'){admin_verify_csrf();$id=filter_input(INPUT_POST,'id',FILTER_VALIDATE_INT);$act=(string)($_POST['action']??'');if($id&&$act==='status'){$s=filter_input(INPUT_POST,'status',FILTER_VALIDATE_INT);if($s===0||$s===1)if($s===1)$dbh->prepare('UPDATE payments SET confirm=1 WHERE id=:id AND confirm=0')->execute(['id'=>$id]);}elseif($id&&$act==='delete'){$dbh->beginTransaction();try{$find=$dbh->prepare('SELECT sender,mocions,confirm FROM payments WHERE id=:id FOR UPDATE');$find->execute(['id'=>$id]);$pay=$find->fetch();if($pay&&(string)$pay->confirm!=='1'){$user=$dbh->prepare('SELECT id,mocions FROM users WHERE email=:e FOR UPDATE');$user->execute(['e'=>$pay->sender]);$account=$user->fetch();if($account){$refund=max(0,(int)$account->mocions)+max(0,(int)$pay->mocions);$dbh->prepare('UPDATE users SET mocions=:b WHERE id=:id')->execute(['b'=>(string)$refund,'id'=>$account->id]);}$dbh->prepare('DELETE FROM payments WHERE id=:id AND confirm=0')->execute(['id'=>$id]);}$dbh->commit();}catch(Throwable $e){if($dbh->inTransaction())$dbh->rollBack();error_log('Withdrawal record delete failed: '.$e->getMessage());}}header('Location: withdrawal-requests.php');exit;}
-$limit=30;$rawPage=$_GET['page']??1;$validatedPage=is_scalar($rawPage)?filter_var((string)$rawPage,FILTER_VALIDATE_INT):false;$page=($validatedPage!==false&&$validatedPage!==null)?(int)$validatedPage:1;if($page<1)$page=1;$total=(int)$dbh->query('SELECT COUNT(*) FROM payments')->fetchColumn();$pages=max(1,(int)ceil($total/$limit));$page=min($page,$pages);$off=(int)(($page-1)*$limit);$q=$dbh->prepare('SELECT id,sender,method,mocions,confirm FROM payments ORDER BY id DESC LIMIT :o,:l');$q->bindValue(':o',$off,PDO::PARAM_INT);$q->bindValue(':l',$limit,PDO::PARAM_INT);$q->execute();$rows=$q->fetchAll();
-?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Withdrawals - <?php appName($dbh); ?></title><link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css"></head><body><div id="wrapper"><?php include('../includes/leftbar.php'); ?><div class="container-fluid"><h3 class="mb-4">Withdrawal Requests · <?php echo $total; ?></h3><div class="card"><div class="card-body"><p class="text-muted">Pay through the listed wallet/method first, then mark the request paid.</p><div class="table-responsive"><table class="table table-striped align-middle"><thead><tr><th>ID</th><th>User</th><th>Wallet / Method</th><th>Points</th><th>Status</th><th>Actions</th></tr></thead><tbody><?php foreach($rows as $r): ?><tr><td><?php echo (int)$r->id; ?></td><td><?php echo admin_h($r->sender); ?></td><td style="overflow-wrap:anywhere"><?php echo admin_h($r->method); ?></td><td><?php echo admin_h($r->mocions); ?></td><td><?php echo (string)$r->confirm==='1'?'Paid':'Pending'; ?></td><td><?php if((string)$r->confirm!=='1'): ?><form method="post" class="d-inline"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$r->id; ?>"><input type="hidden" name="action" value="status"><input type="hidden" name="status" value="1"><button class="btn btn-sm btn-outline-primary mb-1">Mark paid</button></form><form method="post" class="d-inline" onsubmit="return confirm('Delete pending request and refund its points?')"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$r->id; ?>"><input type="hidden" name="action" value="delete"><button class="btn btn-sm btn-outline-danger mb-1">Delete & refund</button></form><?php else: ?><span class="text-success">Paid</span><?php endif; ?></td></tr><?php endforeach; ?><?php if(!$rows): ?><tr><td colspan="6">No requests.</td></tr><?php endif; ?></tbody></table></div><ul class="pagination"><?php for($p=max(1,$page-3);$p<=min($pages,$page+3);$p++): ?><li class="page-item <?php echo $p===$page?'active':''; ?>"><a class="page-link" href="?page=<?php echo $p; ?>"><?php echo $p; ?></a></li><?php endfor; ?></ul></div></div></div></div></body></html>
+require_once __DIR__.'/../includes/admin-security.php';
+require_once __DIR__.'/../includes/config.php';
+admin_require_login();
+
+function appName($dbh) {
+    $r = $dbh->query('SELECT name FROM frontend WHERE id=1')->fetch();
+    echo admin_h($r->name ?? 'Admin');
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    admin_verify_csrf();
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    $action = (string)($_POST['action'] ?? '');
+
+    if ($id && in_array($action, ['paid', 'reject'], true)) {
+        try {
+            $dbh->beginTransaction();
+            $find = $dbh->prepare('SELECT id,user_id,sender,mocions,confirm FROM payments WHERE id=:id FOR UPDATE');
+            $find->execute(['id' => $id]);
+            $payment = $find->fetch(PDO::FETCH_OBJ);
+
+            if (!$payment || (int)$payment->confirm !== 0) {
+                $dbh->rollBack();
+            } elseif ($action === 'paid') {
+                $mark = $dbh->prepare('UPDATE payments SET confirm=1 WHERE id=:id AND confirm=0');
+                $mark->execute(['id' => $id]);
+                if ($mark->rowCount() !== 1) {
+                    throw new RuntimeException('Payment status changed before paid mark');
+                }
+                $dbh->prepare("INSERT INTO account_ledger(user_id,event_type,direction,amount,reference_type,reference_id,idempotency_key,actor,reason) VALUES(:uid,'withdrawal_paid','info',:amount,'payment',:pid,:key,:actor,'Admin marked withdrawal paid')")
+                    ->execute([
+                        'uid' => $payment->user_id,
+                        'amount' => max(0, (int)$payment->mocions),
+                        'pid' => $id,
+                        'key' => 'withdrawal-paid:' . $id,
+                        'actor' => (string)$_SESSION['alogin']
+                    ]);
+                $dbh->prepare("INSERT INTO admin_audit_log(admin_username,action,entity_type,entity_id,details) VALUES(:admin,'withdrawal_paid','payment',:id,:details)")
+                    ->execute(['admin' => (string)$_SESSION['alogin'], 'id' => $id, 'details' => 'Withdrawal marked paid']);
+                $dbh->commit();
+            } else {
+                $userQuery = $payment->user_id
+                    ? $dbh->prepare('SELECT id,mocions FROM users WHERE id=:uid FOR UPDATE')
+                    : $dbh->prepare('SELECT id,mocions FROM users WHERE email=:email LIMIT 1 FOR UPDATE');
+                $userQuery->execute($payment->user_id ? ['uid' => $payment->user_id] : ['email' => $payment->sender]);
+                $user = $userQuery->fetch(PDO::FETCH_OBJ);
+                if (!$user) {
+                    throw new RuntimeException('Cannot refund withdrawal: account not found');
+                }
+                $beforeText = trim((string)$user->mocions);
+                $amountText = trim((string)$payment->mocions);
+                if (!preg_match('/^\d{1,18}$/', $beforeText) || !preg_match('/^\d{1,18}$/', $amountText)) {
+                    throw new RuntimeException('Cannot refund withdrawal: invalid numeric balance/amount');
+                }
+                $before = (int)$beforeText;
+                $amount = (int)$amountText;
+                if ($before > PHP_INT_MAX - $amount) {
+                    throw new RuntimeException('Cannot refund withdrawal: balance overflow');
+                }
+                $after = $before + $amount;
+                $credit = $dbh->prepare('UPDATE users SET mocions=:after WHERE id=:id AND mocions=:before');
+                $credit->execute(['after' => $after, 'id' => $user->id, 'before' => $before]);
+                if ($credit->rowCount() !== 1) {
+                    throw new RuntimeException('Cannot refund withdrawal: balance changed');
+                }
+                $mark = $dbh->prepare('UPDATE payments SET confirm=2 WHERE id=:id AND confirm=0');
+                $mark->execute(['id' => $id]);
+                if ($mark->rowCount() !== 1) {
+                    throw new RuntimeException('Payment status changed before rejection');
+                }
+                $dbh->prepare("INSERT INTO account_ledger(user_id,event_type,direction,amount,balance_before,balance_after,reference_type,reference_id,idempotency_key,actor,reason) VALUES(:uid,'withdrawal_rejected','credit',:amount,:before,:after,'payment',:pid,:key,:actor,'Withdrawal rejected and points refunded')")
+                    ->execute([
+                        'uid' => $user->id, 'amount' => $amount, 'before' => $before,
+                        'after' => $after, 'pid' => $id, 'key' => 'withdrawal-rejected:' . $id,
+                        'actor' => (string)$_SESSION['alogin']
+                    ]);
+                $dbh->prepare("INSERT INTO admin_audit_log(admin_username,action,entity_type,entity_id,details) VALUES(:admin,'withdrawal_rejected','payment',:id,:details)")
+                    ->execute(['admin' => (string)$_SESSION['alogin'], 'id' => $id, 'details' => 'Withdrawal rejected; points refunded']);
+                $dbh->commit();
+            }
+        } catch (Throwable $e) {
+            if ($dbh->inTransaction()) $dbh->rollBack();
+            error_log('Withdrawal status update failed: ' . $e->getMessage());
+        }
+    }
+    header('Location: withdrawal-requests.php');
+    exit;
+}
+
+$limit = 30;
+$rawPage = $_GET['page'] ?? 1;
+$validatedPage = is_scalar($rawPage) ? filter_var((string)$rawPage, FILTER_VALIDATE_INT) : false;
+$page = ($validatedPage !== false && $validatedPage !== null) ? (int)$validatedPage : 1;
+if ($page < 1) $page = 1;
+$total = (int)$dbh->query('SELECT COUNT(*) FROM payments')->fetchColumn();
+$pages = max(1, (int)ceil($total / $limit));
+$page = min($page, $pages);
+$offset = (int)(($page - 1) * $limit);
+$query = $dbh->prepare('SELECT id,user_id,sender,method,mocions,confirm FROM payments ORDER BY id DESC LIMIT :offset,:limit');
+$query->bindValue(':offset', $offset, PDO::PARAM_INT);
+$query->bindValue(':limit', $limit, PDO::PARAM_INT);
+$query->execute();
+$rows = $query->fetchAll(PDO::FETCH_OBJ);
+?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Withdrawals - <?php appName($dbh); ?></title>
+<link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
+</head>
+<body>
+<div id="wrapper">
+<?php include('../includes/leftbar.php'); ?>
+<div class="container-fluid">
+<h3 class="mb-4">Withdrawal Requests · <?php echo $total; ?></h3>
+<div class="card"><div class="card-body">
+<p class="text-muted">Pay the requested amount through the listed wallet/method, then mark it paid. Rejecting a request refunds the points and keeps the history.</p>
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th>ID</th><th>User</th><th>Wallet / Method</th><th>Points</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+<?php foreach ($rows as $row): ?>
+<tr>
+<td><?php echo (int)$row->id; ?></td>
+<td><?php echo admin_h($row->sender); ?></td>
+<td style="overflow-wrap:anywhere"><?php echo admin_h($row->method); ?></td>
+<td><?php echo admin_h($row->mocions); ?></td>
+<td><?php echo (int)$row->confirm === 1 ? '<span class="text-success">Paid</span>' : ((int)$row->confirm === 2 ? '<span class="text-danger">Rejected / refunded</span>' : '<span class="text-warning">Pending</span>'); ?></td>
+<td>
+<?php if ((int)$row->confirm === 0): ?>
+<form method="post" class="d-inline"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="paid"><button class="btn btn-sm btn-outline-primary mb-1">Mark paid</button></form>
+<form method="post" class="d-inline" onsubmit="return confirm('Reject this request and refund the points?')"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger mb-1">Reject & refund</button></form>
+<?php endif; ?>
+</td>
+</tr>
+<?php endforeach; ?>
+<?php if (!$rows): ?><tr><td colspan="6" class="text-center">No requests.</td></tr><?php endif; ?>
+</tbody></table></div>
+<ul class="pagination"><?php for ($p=max(1,$page-3); $p<=min($pages,$page+3); $p++): ?><li class="page-item <?php echo $p===$page?'active':''; ?>"><a class="page-link" href="?page=<?php echo $p; ?>"><?php echo $p; ?></a></li><?php endfor; ?></ul>
+</div></div></div></div>
+</body></html>
