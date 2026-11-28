@@ -182,6 +182,39 @@ CREATE TABLE IF NOT EXISTS admin_audit_log (
  KEY idx_admin_audit_entity (entity_type,entity_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Snapshot each existing balance as the ledger opening point; prior movements are unavailable.
+INSERT IGNORE INTO account_ledger
+(user_id,event_type,direction,amount,balance_before,balance_after,reference_type,reference_id,idempotency_key,actor,reason)
+SELECT id,'admin_adjustment','info',mocions,NULL,mocions,'user',id,CONCAT('opening-balance:',id),
+       'migration','Opening balance snapshot; earlier balance history unavailable'
+FROM users WHERE TRIM(COALESCE(mocions,'')) REGEXP '^[0-9]{1,18}
+-- their original before/after balances cannot be reconstructed reliably.
+INSERT IGNORE INTO account_ledger
+(user_id,event_type,direction,amount,balance_before,balance_after,reference_type,reference_id,idempotency_key,actor,reason,created_at)
+SELECT user_id,'game_reward','credit',points,balance_before,balance_after,'game_reward_attempt',attempt_id,
+ CONCAT('game-reward:',attempt_id),'migration','Existing game reward ledger imported',created_at
+FROM game_reward_ledger;
+
+INSERT IGNORE INTO account_ledger
+(user_id,event_type,direction,amount,reference_type,reference_id,idempotency_key,actor,reason)
+SELECT user_id,
+ CASE WHEN confirm=1 THEN 'withdrawal_paid' WHEN confirm=2 THEN 'withdrawal_rejected' ELSE 'withdrawal_request' END,
+ 'info',mocions,'payment',id,CONCAT('legacy-payment:',id),'migration',
+ 'Legacy payment retained; balance movement not reconstructed'
+FROM payments WHERE TRIM(COALESCE(mocions,'')) REGEXP '^[0-9]{1,18}$';
+
+-- POST-FLIGHT: inspect types, indexes and migration_note warnings.
+SHOW COLUMNS FROM users;
+SHOW INDEX FROM users;
+SHOW COLUMNS FROM frontend;
+SHOW COLUMNS FROM payments;
+SHOW INDEX FROM payments;
+SHOW COLUMNS FROM settings;
+SHOW INDEX FROM admin;
+SHOW TABLES LIKE 'account_ledger';
+SHOW TABLES LIKE 'admin_audit_log';
+;
+
 -- Import historical rewards idempotently. Legacy payments are informational because
 -- their original before/after balances cannot be reconstructed reliably.
 INSERT IGNORE INTO account_ledger
