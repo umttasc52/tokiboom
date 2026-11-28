@@ -1,8 +1,14 @@
 <?php
 require_once __DIR__ . '/../includes/error-logger.php';
-require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';
 require_once __DIR__.'/../includes/user-auth.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    echo 'POST required';
+    exit;
+}
+
 
 // App license/purchase verification has been retired.
 // Keep profile authentication and account-status checks intact.
