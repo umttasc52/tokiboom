@@ -6,7 +6,7 @@
          
          ?>
         <!--start: Left Bar -->
-        <nav class="navbar navbar-dark align-items-start sidebar sidebar-dark accordion bg-gradient-primary p-0">
+        <nav id="adminSidebar" class="navbar navbar-dark align-items-start sidebar sidebar-dark accordion bg-gradient-primary p-0">
             <div class="container-fluid d-flex flex-column p-0"><a class="navbar-brand d-flex justify-content-center align-items-center sidebar-brand m-0" href="#">
                     <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-globe-americas"></i></div>
                     <div class="sidebar-brand-text mx-3"><span><?php
@@ -29,6 +29,7 @@
                 <div class="text-center d-none d-md-inline"><button class="btn rounded-circle border-0" id="sidebarToggle" type="button"></button></div>
             </div>
         </nav>
+        <button type="button" class="sidebar-overlay" id="sidebarOverlay" aria-label="Close sidebar" hidden></button>
         <div class="d-flex flex-column" id="content-wrapper">
             <div id="content">
                 <nav class="navbar navbar-light navbar-expand bg-white shadow mb-4 topbar static-top">
@@ -55,7 +56,7 @@
                                 <!-- Admin Drop list -->
                                 <div class="nav-item dropdown no-arrow"><a class="dropdown-toggle nav-link" aria-expanded="false" data-bs-toggle="dropdown" href="#"><span class="d-none d-lg-inline me-2 text-gray-600 small">Admin</span><img class="border rounded-circle img-profile" src="../admin/assets/img/avatars/game-logo.png"></a>
                                     <div class="dropdown-menu shadow dropdown-menu-end animated--grow-in"><a class="dropdown-item" href="profile.php"><i class="fas fa-user fa-sm fa-fw me-2 text-gray-400"></i>&nbsp;Profile</a><a class="dropdown-item" href="settings.php"><i class="fas fa-cogs fa-sm fa-fw me-2 text-gray-400"></i>&nbsp;Settings</a><a class="dropdown-item" href="change-password.php"><i class="fas fa-list fa-sm fa-fw me-2 text-gray-400"></i>&nbsp;Change Password</a>
-                                        <div class="dropdown-divider"></div><button class="dropdown-item admin-refresh-css" type="button" id="adminRefreshCss"><i class="fas fa-sync-alt fa-sm fa-fw me-2"></i>CSS Yenile</button><div class="dropdown-divider"></div><form method="post" action="logout.php" class="m-0"><?php echo admin_csrf_field(); ?><button class="dropdown-item" type="submit"><i class="fas fa-sign-out-alt fa-sm fa-fw me-2 text-gray-400"></i>&nbsp;Logout</button></form>
+                                        <div class="dropdown-divider"></div><button class="dropdown-item admin-refresh-css" type="button" id="adminRefreshCss"><i class="fas fa-sync-alt fa-sm fa-fw me-2"></i>Refresh CSS</button><div class="dropdown-divider"></div><form method="post" action="logout.php" class="m-0"><?php echo admin_csrf_field(); ?><button class="dropdown-item" type="submit"><i class="fas fa-sign-out-alt fa-sm fa-fw me-2 text-gray-400"></i>&nbsp;Logout</button></form>
                                     </div>
                                 </div>
                             </li>
@@ -63,7 +64,7 @@
                     </div>
                 </nav>
                 <script>
-                (function(){var b=document.getElementById('adminRefreshCss');if(!b||b.dataset.bound)return;b.dataset.bound='1';document.body.addEventListener('click',function(e){if(e.target===document.body&&window.innerWidth<768&&document.body.classList.contains('sidebar-toggled')){document.body.classList.remove('sidebar-toggled');var s=document.querySelector('.sidebar');if(s)s.classList.remove('toggled');}});b.addEventListener('click',function(){document.querySelectorAll('link[rel~="stylesheet"]').forEach(function(link){var href=link.getAttribute('href');if(!href||href.indexOf('data:')===0)return;var u=new URL(href,window.location.href);u.searchParams.set('css-refresh',Date.now().toString());link.setAttribute('href',u.href);});b.innerHTML='<i class="fas fa-check fa-sm fa-fw me-2"></i>CSS yenilendi';setTimeout(function(){b.innerHTML='<i class="fas fa-sync-alt fa-sm fa-fw me-2"></i>CSS Yenile';},1800);});})();
+                (function(){var b=document.getElementById('adminRefreshCss');if(!b||b.dataset.bound)return;b.dataset.bound='1';document.body.addEventListener('click',function(e){if(e.target===document.body&&window.innerWidth<768&&document.body.classList.contains('sidebar-toggled')){document.body.classList.remove('sidebar-toggled');var s=document.querySelector('.sidebar');if(s)s.classList.remove('toggled');}});b.addEventListener('click',function(){document.querySelectorAll('link[rel~="stylesheet"]').forEach(function(link){var href=link.getAttribute('href');if(!href||href.indexOf('data:')===0)return;var u=new URL(href,window.location.href);u.searchParams.set('css-refresh',Date.now().toString());link.setAttribute('href',u.href);});b.innerHTML='<i class="fas fa-check fa-sm fa-fw me-2"></i>CSS refreshed';setTimeout(function(){b.innerHTML='<i class="fas fa-sync-alt fa-sm fa-fw me-2"></i>CSS Yenile';},1800);});})();
                 </script>
                 <script src="assets/bootstrap/js/bootstrap.min.js"></script>
                 <?php $adminThemeJs = __DIR__.'/../admin/assets/js/theme.js'; ?>
