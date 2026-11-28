@@ -169,3 +169,10 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 - Added `DATABASE/restore-admin.sql` on branch `maintenance/db-safety-step1-2`. It restores only the original admin row, uses INSERT ... WHERE NOT EXISTS to avoid overwriting an existing admin, and does not create or reintroduce an admin-creation page.
 - Run the restore SQL once against the newly imported database. It should restore the previous username/password pair if the old password is still known and the hash remains valid. Do not share the SQL publicly; it contains the password hash and admin account metadata.
 - After logging in, change the admin password. If the old password is unknown or fails, use a controlled one-time password reset SQL with a freshly generated PHP password_hash; do not expose the plaintext password in the repository.
+
+
+## Admin girişinin geri yüklenmesi — tamamlandı
+- [x] Kullanıcı eski veritabanını silip temiz SQL'i yeni veritabanına import etti.
+- [x] Eski admin kaydı Git geçmişindeki SQL'den alınıp `DATABASE/restore-admin.sql` ile geri yüklendi.
+- [x] Kullanıcı admin girişinin başarılı olduğunu doğruladı.
+- Not: Admin oluşturma sayfası kaldırılmış durumda; tekrar eklenmeyecek. Yeni admin oluşturma akışı yerine mevcut admin satırını restore etme yöntemi kullanıldı.
