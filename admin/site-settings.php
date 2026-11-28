@@ -159,7 +159,7 @@ $fieldValue = function ($field) use ($result, $formValues) {
 </div>
 <footer class="bg-white sticky-footer">
     <div class="container my-auto">
-        <div class="text-center my-auto copyright"><span><a href="https://ibrahimodeh.com">Copyright © IbrahimOdeh 2021-<?php echo date('Y'); ?></a></span></div>
+        <div class="text-center my-auto copyright"><span>Copyright © VOPNIRA <?php echo date('Y'); ?></span></div>
     </div>
 </footer>
 </div>
