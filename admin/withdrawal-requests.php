@@ -3,10 +3,7 @@ require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
 
-function appName($dbh) {
-    $r = $dbh->query('SELECT name FROM frontend WHERE id=1')->fetch();
-    echo admin_h($r->name ?? 'Admin');
-}
+
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_verify_csrf();
@@ -107,7 +104,7 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Withdrawals - <?php appName($dbh); ?></title>
+<title>Withdrawals - <?php echo admin_h(admin_app_name($dbh)); ?></title>
 <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
 </head>
