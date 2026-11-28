@@ -56,6 +56,8 @@
                 document.addEventListener('submit',function(e){var form=e.target;if(form&&form.dataset&&form.dataset.confirm&&!window.confirm(form.dataset.confirm)){e.preventDefault();}});
                 </script>
                 <?php if (!in_array($currentAdminPage, ['feedback.php', 'notifications.php'], true)): ?><script src="assets/bootstrap/js/bootstrap.min.js"></script><?php endif; ?>
+                <?php if (!in_array($currentAdminPage, ['feedback.php', 'notifications.php'], true)): ?>
                 <?php $adminThemeJs = __DIR__.'/../admin/assets/js/theme.js'; ?>
                 <script src="assets/js/theme.js?v=<?php echo is_file($adminThemeJs) ? (string)filemtime($adminThemeJs) : '1'; ?>"></script>
+                <?php endif; ?>
                 <!--end: Left Bar -->
