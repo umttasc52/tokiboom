@@ -112,7 +112,7 @@ $fieldValue = function ($field) use ($result, $formValues) {
     <div class="container-fluid">
         <h3 class="text-dark mb-4">Landing Page Settings</h3>
         <div class="row mb-3">
-            <div class="col-lg-8">
+            <div class="col-12 col-lg-8">
                 <div class="card shadow mb-3">
                     <div class="card-header py-3"><p class="text-primary m-0 fw-bold">Website Settings</p></div>
                     <?php if ($msg): ?>
@@ -122,13 +122,13 @@ $fieldValue = function ($field) use ($result, $formValues) {
                         <form method="post" novalidate>
                             <?php echo admin_csrf_field(); ?>
                             <div class="row">
-                                <div class="col">
+                                <div class="col-12 col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label"><strong>Website Name</strong></label>
                                         <input class="form-control" type="text" name="name" maxlength="80" required value="<?php echo $fieldValue('name'); ?>">
                                     </div>
                                 </div>
-                                <div class="col">
+                                <div class="col-12 col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label"><strong>About App</strong></label>
                                         <input class="form-control" type="text" name="about" maxlength="500" required value="<?php echo $fieldValue('about'); ?>">
@@ -136,13 +136,13 @@ $fieldValue = function ($field) use ($result, $formValues) {
                                 </div>
                             </div>
                             <div class="row">
-                                <div class="col">
+                                <div class="col-12 col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label"><strong>Your Email</strong></label>
                                         <input class="form-control" type="email" name="email" maxlength="254" required value="<?php echo $fieldValue('email'); ?>">
                                     </div>
                                 </div>
-                                <div class="col">
+                                <div class="col-12 col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label"><strong>Play Store Link (optional)</strong></label>
                                         <input class="form-control" type="url" name="playStore" maxlength="2048" value="<?php echo $fieldValue('playStore'); ?>">
