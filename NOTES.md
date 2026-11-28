@@ -96,11 +96,11 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 - [x] **Tek oturum kontrolü:** feedback/notifications/dashboard/settings sayfaları tek `admin_require_login()` kullanacak şekilde sadeleştirildi; site-settings'teki tekrar kontrol kaldırıldı.
 - [x] **Ortak appName helper:** `admin_app_name()` `includes/admin-security.php` içine alındı; dashboard/settings/site-settings/profile/users-list/withdrawal-requests/edit-user/deleted-users/feedback/notifications ve sidebar ortak helper kullanıyor; çıktı HTML escape ediliyor ve DB hata durumunda güvenli `Admin` fallback/logging var.
 - [x] **Font Awesome yükleri:** kontrol edilen admin sayfalarında çakışan `font-awesome.min.css` ve `fontawesome5-overrides.min.css` kaldırıldı; `fontawesome-all.min.css` tek paket olarak bırakıldı. Görsel ikon testi tarayıcıda ayrıca yapılmalı.
-- [ ] **Ortak sayfa şablonu:** Eski admin sayfalarındaki iç içe HTML kapanışları, inline CSS ve inline `onclick` kullanımlarını sadeleştir; ortak layout ve erişilebilir form/button yapısı kullan.
+- [x] **Ortak sayfa şablonu / markup:** 12 admin ekranının statik HTML tag dengesi ortak sidebar/topbar ile birlikte kontrol edildi; açık/misnested tag bulunmadı. Admin sayfalarında inline `style` ve `onclick` kaldırıldı; dashboard navigasyonu link oldu, user/withdrawal confirmation ortak event handler üzerinden çalışıyor. Sidebar/topbar, app-name ve CSS/JS cache helper'ları ortaklaştırıldı.
 - [x] **Mobil sidebar kodu:** `admin/assets/js/theme.js` tek kontrol sahibi; gerçek overlay butonu, ESC ile kapatma, focus dönüşü ve aria-controls/expanded eklendi. [ ] Gerçek mobil/desktop tarayıcıda görsel ve klavye testi yapılmalı.
 - [x] **Responsive tablolar:** genel tablo min-width kaldırıldı; 560px minimum yalnız `.table-responsive table` için uygulanıyor. [ ] Küçük ekranlarda gerçek görünüm kontrolü yapılmalı.
 - [x] **Grafik JS dayanıklılığı:** Chart.js yokluğu, eksik dataset ve bozuk JSON/config try/catch ile güvenli ele alınıyor.
-- [ ] **Dil tutarlılığı:** Admin genelinde Türkçe/İngilizce karışıklığı sürüyor; tüm panel için tek dil seçilip kalan sayfalarda toplu UI metin revizyonu ve tarayıcı kontrolü yapılmalı.
+- [x] **Dil tutarlılığı:** Admin panel dili İngilizce olarak standardize edildi; site-settings validation mesajları da İngilizceye çevrildi. 12 admin ekranında Türkçe karakterli UI metni kalmadığı kontrol edildi. [ ] Gerçek tarayıcıda görsel/terminoloji son kontrolü yapılmalı.
 - [x] **Hata yönetimi:** denetlenen admin sayfalarından `E_NOTICE` bastırma kaldırıldı; `includes/error-logger.php` display_errors kapatıp log_errors açıyor ve exception/fatal logluyor. [ ] Hostingte log dosyası yazma izni kontrollü hata ile doğrulanmalı; `777` verme.
 - [x] **Cache-busting:** `includes/leftbar.php` admin-responsive.css ve theme.js için `filemtime()` query parametresi kullanıyor; manuel sürüm artırma gereği kaldırıldı.
 
@@ -135,9 +135,9 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 
 - [x] Kullanıcı son DB export'unu paylaştı; gerçek yedek yine repo dışında saklanmalı (yedek konumu doğrulanmadı).
 - [x] `DATABASE/migrate-db-safety-complete.sql` kullanıcı tarafından çalıştırıldı; phpMyAdmin 106 sorgu başarılı bildirdi.
-- [ ] Migration sonrası SHOW COLUMNS/SHOW INDEX sonuçlarında users.email ve admin identity unique, numeric balance/withdrawal kolonları, payments.user_id indexi ve ledger/audit tablolarını doğrula.
+- [x] Son yüklenen veritabanı export'u SHOW sonrası şema snapshot'ı olarak incelendi; users.email/admin identity unique indexleri, numeric alanlar, payments.user_id indexi ve ledger/audit tabloları mevcut. Canlı uygulama akış testleri ayrıca bekliyor.
 - [ ] Test hesabıyla kayıt/login, admin profile/settings, çekim talebi, paid, reject/refund, admin balance adjustment ve hesap silme engelini smoke test et.
-- [ ] PHP/JS lint workflow sonucunu doğrula; canlı smoke testini ayrı raporla.
+- [x] PR #3 PHP 7.4 lint ve Node JavaScript syntax check başarılı. [ ] Follow-up branch için CI ve FTP deploy sonucunu ayrıca doğrula.
 - [ ] Android reward entegrasyonunu yalnız kullanıcı app aşamasına geçtiğinde `APP.md` sırasıyla yap.
 
 
@@ -165,3 +165,15 @@ Changes prepared on `maintenance/notes-audit-fixes` (not yet merged/deployed at 
 - CI workflow includes Node syntax checks for the admin JavaScript.
 - Latest user SQL export was added as sanitized `DATABASE/latest-schema-2026-11-28.sql`; admin hash row and server/database names were removed.
 - Remaining work: verify CI, manually test admin flows and responsive sidebar, finish whole-panel language consistency, and keep secrets/history cleanup as a separate controlled task.
+
+
+## 8. Follow-up NOTES audit — 2026-11-28
+
+Prepared on `maintenance/notes-followup` (not yet merged/deployed at the time of this entry):
+- Dashboard navigation buttons converted to normal links; inline styles removed and duplicate class attribute corrected.
+- User-list and withdrawal confirmation moved from inline `onsubmit` to the shared `data-confirm` handler.
+- Admin login inline styles moved to CSS; login CSS also uses `filemtime()` cache busting.
+- Site-settings validation/success/error messages standardized to English.
+- Shared sidebar close behavior consolidated in `admin/assets/js/theme.js`; the duplicate body-click handler was removed from `includes/leftbar.php`.
+- The 12 admin pages were checked together with the shared leftbar: static HTML tags are balanced, and no inline `style` or `onclick` attributes remain. The admin pages were checked for Turkish-character UI strings; none remain.
+- Remaining manual/environment items: finance/reward smoke tests using the owner's test account, hosting error-log inspection, log write-permission test, browser visual/keyboard test, and careful decision on Git history cleanup/credential rotation. These cannot be safely asserted from repository/CI alone.
