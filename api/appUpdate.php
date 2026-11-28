@@ -1,23 +1,40 @@
 <?php
 require_once __DIR__ . '/../includes/error-logger.php';
-require_once __DIR__ . '/../includes/error-logger.php';
-include('../includes/config.php');
+require_once __DIR__ . '/../includes/config.php';
 
-$appVersion = $_POST['versionName'];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    echo 'POST required';
+    exit;
+}
 
-$sql = "SELECT * from settings;";
-		$query = $dbh -> prepare($sql);
-		$query->execute();
-		$result=$query->fetch(PDO::FETCH_OBJ);
-		
-		$SqlAppVersion = $result->appVersion;
-		
-		if ($SqlAppVersion == $appVersion)
-		{
-		    echo "No Update";
-		}
-		else {
-		    echo "Update the app: ".$appVersion;
-		}
+$rawVersion = $_POST['versionName'] ?? '';
+if (!is_string($rawVersion)) {
+    http_response_code(400);
+    echo 'Invalid version';
+    exit;
+}
+$appVersion = trim($rawVersion);
+if ($appVersion === '' || strlen($appVersion) > 50 || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._+-]{0,49}$/', $appVersion)) {
+    http_response_code(400);
+    echo 'Invalid version';
+    exit;
+}
 
-?>
+$query = $dbh->prepare('SELECT appVersion FROM settings WHERE id=1 LIMIT 1');
+$query->execute();
+$result = $query->fetch(PDO::FETCH_OBJ);
+if (!$result) {
+    http_response_code(503);
+    echo 'Update service unavailable';
+    exit;
+}
+
+$storedVersion = (string) $result->appVersion;
+if ($storedVersion === $appVersion) {
+    echo 'No Update';
+} else {
+    // Keep the existing plain-text response expected by the Android client.
+    echo 'Update the app: ' . $appVersion;
+}
