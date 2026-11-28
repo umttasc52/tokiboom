@@ -33,7 +33,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 ## 0. Veritabanı düzeltmeleri — güncel durum
 
-- Önceki DB safety branch `maintenance/db-safety-step1-2` PR #2 ile `main` dalına birleştirildi. NOTES/admin audit PR #3 de `main` ile birleştirildi ve FTP workflow #181 başarıyla tamamlandı. Son ek layout/language düzeltmeleri `maintenance/notes-followup` dalında hazırlanıyor.
+- Önceki DB safety branch `maintenance/db-safety-step1-2` PR #2 ile `main` dalına birleştirildi. NOTES/admin audit PR #3 de `main` ile birleştirildi ve FTP workflow #181 başarıyla tamamlandı. Son layout/language düzeltmeleri PR #4 ile `main` dalına birleştirildi; FTP workflow #182 başarıyla tamamlandı.
 - Kullanıcı `DATABASE/migrate-db-safety-complete.sql` dosyasını canlı phpMyAdmin'de çalıştırdı; ekran görüntüsü **106 sorgunun başarılı tamamlandığını** gösteriyor. SQL migration adımı tamamlandı.
 - Kullanıcının son yüklediği 2026-11-28 SQL export'u `DATABASE/latest-schema-2026-11-28.sql` olarak eklendi. Admin parola hash'i içeren admin INSERT satırı ve sunucu/veritabanı kimlikleri repo kopyasından çıkarıldı.
 - Yeni boş DB için `DATABASE/if0_43508747_V.sql` temiz kurulum şemasıdır. `latest-schema-2026-11-28.sql` son export'tan üretilen şema snapshot'ıdır; mevcut/live DB üzerine içe aktarılmamalıdır.
@@ -169,7 +169,7 @@ Changes were prepared on `maintenance/notes-audit-fixes` (at the time of this en
 
 ## 8. Follow-up NOTES audit — 2026-11-28
 
-Prepared on `maintenance/notes-followup` (not yet merged/deployed at the time of this entry):
+Prepared on `maintenance/notes-followup`, merged via PR #4, and deployed successfully by FTP workflow #182:
 - Dashboard navigation buttons converted to normal links; inline styles removed and duplicate class attribute corrected.
 - User-list and withdrawal confirmation moved from inline `onsubmit` to the shared `data-confirm` handler.
 - Admin login inline styles moved to CSS; login CSS also uses `filemtime()` cache busting.
@@ -177,3 +177,12 @@ Prepared on `maintenance/notes-followup` (not yet merged/deployed at the time of
 - Shared sidebar close behavior consolidated in `admin/assets/js/theme.js`; the duplicate body-click handler was removed from `includes/leftbar.php`.
 - The 12 admin pages were checked together with the shared leftbar: static HTML tags are balanced, and no inline `style` or `onclick` attributes remain. The admin pages were checked for Turkish-character UI strings; none remain.
 - Remaining manual/environment items: finance/reward smoke tests using the owner's test account, hosting error-log inspection, log write-permission test, browser visual/keyboard test, and careful decision on Git history cleanup/credential rotation. These cannot be safely asserted from repository/CI alone.
+
+
+## 9. Latest deployment record — 2026-11-28
+
+- PR #4 (`maintenance/notes-followup`) merged into `main`.
+- PHP 7.4 lint and Node syntax check passed in non-deploy CI.
+- FTP deployment workflow #182 completed successfully; the updated admin/backend files are deployed.
+- SQL files under `DATABASE/` are excluded from FTP by the deploy workflow. The sanitized latest schema snapshot is repository documentation/backup material, not a live migration.
+- Live authenticated financial/reward flows were not browser-tested in this session. Owner/test-account smoke tests remain the final runtime gate.
