@@ -17,7 +17,7 @@ if (isset($_POST['submit'])) {
     foreach ($fieldNames as $field) {
         $raw = $_POST[$field] ?? '';
         if (!is_string($raw)) {
-            $errors[] = 'Geçersiz alan: ' . $field;
+            $errors[] = 'Invalid field: ' . $field;
             $raw = '';
         }
         $values[$field] = trim($raw);
@@ -26,13 +26,13 @@ if (isset($_POST['submit'])) {
     $formValues = $values;
 
     if ($values['name'] === '' || mb_strlen($values['name'], 'UTF-8') > 80) {
-        $errors[] = 'Site adı boş olamaz ve en fazla 80 karakter olmalıdır.';
+        $errors[] = 'Site name is required and must be no longer than 80 characters.';
     }
     if ($values['about'] === '' || mb_strlen($values['about'], 'UTF-8') > 500) {
-        $errors[] = 'Uygulama açıklaması boş olamaz ve en fazla 500 karakter olmalıdır.';
+        $errors[] = 'App description is required and must be no longer than 500 characters.';
     }
     if ($values['email'] === '' || strlen($values['email']) > 254 || !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Geçerli bir e-posta adresi girin (en fazla 254 karakter).';
+        $errors[] = 'Enter a valid email address (maximum 254 characters).';
     }
 
     $urlFields = [
@@ -45,12 +45,12 @@ if (isset($_POST['submit'])) {
             continue; // The Play Store link is optional.
         }
         if (strlen($url) > 2048 || !filter_var($url, FILTER_VALIDATE_URL)) {
-            $errors[] = $label . ' bağlantısı geçerli bir URL olmalıdır (en fazla 2048 karakter).';
+            $errors[] = $label . ' link must be a valid URL (maximum 2048 characters).';
             continue;
         }
         $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
         if (!in_array($scheme, ['http', 'https'], true) || parse_url($url, PHP_URL_HOST) === null) {
-            $errors[] = $label . ' bağlantısı http:// veya https:// ile başlamalıdır.';
+            $errors[] = $label . ' link must start with http:// or https://.';
         }
     }
 
@@ -73,12 +73,12 @@ if (isset($_POST['submit'])) {
             }
             $query->execute();
             $dbh->commit();
-            $msg = 'Site ayarları başarıyla güncellendi.';
+            $msg = 'Site settings updated successfully.';
         } catch (Throwable $e) {
             if ($dbh->inTransaction()) $dbh->rollBack();
             error_log('Site settings update failed: ' . $e->getMessage());
             $msgType = 'danger';
-            $msg = 'Site ayarları kaydedilemedi. Gerekli veritabanı ayarı eksik olabilir.';
+            $msg = 'Site settings could not be saved. The required database row may be missing.';
         }
     }
 }
