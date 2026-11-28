@@ -16,7 +16,7 @@ body{background:var(--adm-bg);color:var(--adm-ink);font-family:system-ui,-apple-
 .form-control,.form-select,select,textarea{max-width:100%;border-color:#dbe3ef;border-radius:9px;min-height:42px}
 .form-control:focus,.form-select:focus{border-color:#91a9f5;box-shadow:0 0 0 .2rem rgba(65,105,225,.13)}
 .btn{border-radius:9px;white-space:normal}.btn-primary{background:var(--adm-blue);border-color:var(--adm-blue)}
-.table-responsive{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}table{min-width:560px}
+.table-responsive{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}table{width:100%;min-width:0}.table-responsive table{min-width:560px}
 img{max-width:100%;height:auto}.dropdown-menu{max-width:calc(100vw - 24px);border:1px solid var(--adm-line);border-radius:12px;box-shadow:0 12px 34px rgba(30,48,78,.14)}
 .admin-refresh-css{display:flex;align-items:center;gap:.5rem;color:var(--adm-blue);font-weight:600}
 @media(max-width:767.98px){
