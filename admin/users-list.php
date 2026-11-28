@@ -36,9 +36,17 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     }elseif($id&&$act==='status'){
         $st=filter_input(INPUT_POST,'status',FILTER_VALIDATE_INT);
         if($st===0||$st===1){
-            $dbh->prepare('UPDATE users SET status=:status WHERE id=:id')->execute(['status'=>$st,'id'=>$id]);
-            $dbh->prepare("INSERT INTO admin_audit_log(admin_username,action,entity_type,entity_id,details) VALUES(:admin,'user_status_changed','user',:id,:details)")
-                ->execute(['admin'=>(string)$_SESSION['alogin'],'id'=>$id,'details'=>$st===1?'User enabled':'User disabled']);
+            try{
+                $dbh->beginTransaction();
+                $dbh->prepare('UPDATE users SET status=:status WHERE id=:id')->execute(['status'=>$st,'id'=>$id]);
+                $dbh->prepare("INSERT INTO admin_audit_log(admin_username,action,entity_type,entity_id,details) VALUES(:admin,'user_status_changed','user',:id,:details)")
+                    ->execute(['admin'=>(string)$_SESSION['alogin'],'id'=>$id,'details'=>$st===1?'User enabled':'User disabled']);
+                $dbh->commit();
+            }catch(Throwable $e){
+                if($dbh->inTransaction())$dbh->rollBack();
+                error_log('User status update failed: '.$e->getMessage());
+                $_SESSION['admin_notice']='User status could not be updated.';
+            }
         }
     }
     header('Location: users-list.php');exit;
