@@ -34,3 +34,4 @@ body.sidebar-toggled .sidebar-overlay{display:block}
 @media(max-width:420px){.sidebar{width:min(17rem,86vw);min-width:min(17rem,86vw);flex-basis:min(17rem,86vw)}.topbar .nav-link{padding:.45rem}h3{font-size:1.25rem}.btn-sm{font-size:.78rem;padding:.35rem .55rem}}
 @media(min-width:768px){.sidebar.toggled{width:6.5rem;min-width:6.5rem;flex-basis:6.5rem}.sidebar.toggled .sidebar-brand-text,.sidebar.toggled .nav-link span{display:none}.sidebar.toggled .nav-link{justify-content:center}.sidebar.toggled .nav-link i{margin:0}}
 \n.sidebar-overlay{position:fixed;inset:0;border:0;padding:0;background:rgba(13,24,43,.48);z-index:1030;display:none;cursor:pointer}.sidebar-overlay[hidden]{display:none!important}\n
+.device-cell{max-width:170px;overflow-wrap:anywhere}

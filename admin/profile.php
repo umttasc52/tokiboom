@@ -78,4 +78,6 @@ if (!$admin) {
 <div class="mb-3"><label>Username</label><input class="form-control" name="name" value="<?php echo admin_h($admin->username); ?>" required maxlength="50"></div>
 <div class="mb-3"><label>Email</label><input class="form-control" type="email" name="email" value="<?php echo admin_h($admin->email); ?>" required maxlength="254"></div>
 <button class="btn btn-primary" type="submit">Save profile</button>
-</form></div></div></div></div></body></html>
+</form></div></div></div></div></div>
+</div>
+</body></html>

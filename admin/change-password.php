@@ -55,4 +55,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="mb-3"><label>Current password</label><input class="form-control" type="password" name="password" required autocomplete="current-password"></div>
 <div class="mb-3"><label>New password (12+ characters)</label><input class="form-control" type="password" name="new_password" minlength="12" maxlength="200" required autocomplete="new-password"></div>
 <div class="mb-3"><label>Confirm new password</label><input class="form-control" type="password" name="confirmpassword" minlength="12" maxlength="200" required autocomplete="new-password"></div>
-<button class="btn btn-primary" type="submit">Update password</button></form></div></div></div></div></body></html>
+<button class="btn btn-primary" type="submit">Update password</button></form></div></div></div></div></div>
+</div>
+</body></html>

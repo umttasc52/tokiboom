@@ -121,13 +121,13 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 <tr>
 <td><?php echo (int)$row->id; ?></td>
 <td><?php echo admin_h($row->sender); ?></td>
-<td style="overflow-wrap:anywhere"><?php echo admin_h($row->method); ?></td>
+<td class="text-break"><?php echo admin_h($row->method); ?></td>
 <td><?php echo admin_h($row->mocions); ?></td>
 <td><?php echo (int)$row->confirm === 1 ? '<span class="text-success">Paid</span>' : ((int)$row->confirm === 2 ? '<span class="text-danger">Rejected / refunded</span>' : '<span class="text-warning">Pending</span>'); ?></td>
 <td>
 <?php if ((int)$row->confirm === 0): ?>
 <form method="post" class="d-inline"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="paid"><button class="btn btn-sm btn-outline-primary mb-1">Mark paid</button></form>
-<form method="post" class="d-inline" onsubmit="return confirm('Reject this request and refund the points?')"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger mb-1">Reject & refund</button></form>
+<form method="post" class="d-inline" data-confirm="Reject this request and refund the points?"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger mb-1">Reject & refund</button></form>
 <?php endif; ?>
 </td>
 </tr>
@@ -136,4 +136,6 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 </tbody></table></div>
 <ul class="pagination"><?php for ($p=max(1,$page-3); $p<=min($pages,$page+3); $p++): ?><li class="page-item <?php echo $p===$page?'active':''; ?>"><a class="page-link" href="?page=<?php echo $p; ?>"><?php echo $p; ?></a></li><?php endfor; ?></ul>
 </div></div></div></div>
+</div>
+</div>
 </body></html>

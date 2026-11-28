@@ -127,4 +127,6 @@ $value = function($field) use ($user, $form) {
 <div class="mb-3"><label>Device info</label><input class="form-control" name="deviceinfo" value="<?php echo $value('deviceinfo'); ?>" maxlength="120"></div>
 <div class="mb-3"><label>Balance change reason (required if points change)</label><textarea class="form-control" name="reason" maxlength="500" rows="3"><?php echo $value('reason'); ?></textarea></div>
 <button class="btn btn-primary" type="submit">Save user</button> <a class="btn btn-outline-secondary" href="users-list.php">Back</a>
-</form></div></div></div></div></body></html>
+</form></div></div></div></div></div>
+</div>
+</body></html>
