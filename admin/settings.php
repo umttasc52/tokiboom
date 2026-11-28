@@ -16,12 +16,10 @@ else{
     
     function appName($dbh)
     {
-        $sql = "SELECT * from frontend;";
-		$query = $dbh -> prepare($sql);
-		$query->execute();
-		$result=$query->fetch(PDO::FETCH_OBJ);
-		
-	    echo htmlentities($result->name);
+        $query = $dbh->prepare('SELECT name FROM frontend WHERE id=1 LIMIT 1');
+        $query->execute();
+        $result = $query->fetch(PDO::FETCH_OBJ);
+        echo admin_h($result->name ?? 'Admin');
     }
     
 	
