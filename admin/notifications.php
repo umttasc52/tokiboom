@@ -57,4 +57,6 @@ $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
 </div><!-- close #content-wrapper -->
 </div><!-- close #wrapper -->
 <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<?php $adminThemeJs = __DIR__.'/assets/js/theme.js'; ?>
+<script src="assets/js/theme.js?v=<?php echo is_file($adminThemeJs) ? (string)filemtime($adminThemeJs) : '1'; ?>"></script>
 </body></html>
