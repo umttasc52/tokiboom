@@ -2,27 +2,10 @@
 require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
-error_reporting(E_ALL & ~E_NOTICE);
 $msg = ''; // Initialize feedback before rendering.
 $msgType = 'success';
 $formValues = [];
 
-if(strlen($_SESSION['alogin'])==0)
-	{	
-header('location:index.php');
-}
-else{
-    
-    
-    function appName($dbh)
-    {
-        $query = $dbh->prepare('SELECT name FROM frontend WHERE id=1 LIMIT 1');
-        $query->execute();
-        $result = $query->fetch(PDO::FETCH_OBJ);
-        echo admin_h($result->name ?? 'Admin');
-    }
-    
-	
 if (isset($_POST['submit'])) {
     admin_verify_csrf();
 
@@ -108,7 +91,7 @@ if (isset($_POST['submit'])) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <title>App Settings - <?php appName($dbh); ?></title>
+    <title>App Settings - <?php echo admin_h(admin_app_name($dbh)); ?></title>
     <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
@@ -186,4 +169,3 @@ if (isset($_POST['submit'])) {
 
 </html>
 
-<?php } ?>
