@@ -58,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <section class="login-clean">
     <form method="post" autocomplete="off">
         <div class="illustration">
-            <i class="fas fa-lock" style="color:#0d6efd"></i>
-            <p style="font-size:24px;color:#0d6efd">Admin Login</p>
+            <i class="fas fa-lock login-icon"></i>
+            <p class="login-title">Admin Login</p>
         </div>
         <?php if ($error): ?>
             <div class="alert alert-danger"><?php echo admin_h($error); ?></div>
