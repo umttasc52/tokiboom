@@ -21,7 +21,7 @@
 8. Hata oluşursa ayrıntıyı güvenli şekilde `logs/error.log` içine kaydet; ziyaretçiye hassas teknik detay gösterme. Sunucu/PHP dışında oluşan 502/504 hataları için hosting error loglarını da kontrol et.
 9. Yapılan işin sonunda kısa şekilde ne değiştiğini, hangi commit/dağıtımın oluştuğunu ve test edilip edilmediğini bildir. Başarısız veya doğrulanmamış işleri başarı gibi sunma.
 10. Kullanıcı yeni bir çalışma kuralı verdiğinde bu bölüme ekle; mevcut kuralları sessizce kaldırma.
-11. Şu an yalnızca proje sahibi admin panelini test ediyor; gerçek kullanıcılar yok ve APK dağıtılmış/aktif durumda değil. Admin/backend düzeltmelerine devam et ve admin sayfalarını proje sahibinin test hesabıyla şimdi kontrol et; admin testleri APK beklemez. Android tarafında yapılması gerekenleri adım adım `APP.md` içine kaydet. Kullanıcı uygulama tarafına geçtiğini söyleyince APP.md listesinden sırayla uygula; bu admin aşamasında Android kaynak kodunu değiştirme veya APK yayımlandığını söyleme.
+11. **Şu an site de uygulama da aktif kullanımda değil.** Gerçek kullanıcı yok; yalnızca proje sahibinin kendisi ve test hesabı bulunuyor. Bu nedenle canlı kullanıcı/gerçek işlem varmış gibi varsayım yapma; gerçek kullanıcı verisi veya aktif kullanıcı akışı üzerinden test edildiğini söyleme. Admin/backend düzeltmelerine bu test hesabıyla devam et. Android tarafında yapılması gerekenleri adım adım `APP.md` içine kaydet. Kullanıcı uygulama tarafına geçtiğini söyleyince APP.md listesinden sırayla uygula; bu admin aşamasında Android kaynak kodunu değiştirme veya APK yayımlandığını/aktif olduğunu söyleme.
 
 ---
 
@@ -29,47 +29,58 @@
 
 > Bu dosya admin/backend çalışma durumunu, açık işleri, test kayıtlarını ve teknik inceleme bulgularını tutar. Çözülmüş kod görevlerini açık iş listesinden çıkar. Kalıcı çalışma talimatları yukarıda aynen korunur.
 
-Son kod/SQL incelemesi: 2026-11-28
+Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
+
+## 0. Veritabanı düzeltmeleri — branch durumu
+
+- Branch: `maintenance/db-safety-step1-2` (main'e merge/deploy edilmedi).
+- `DATABASE/if0_43508747_V.sql` temiz kurulum şeması güncellendi: e-posta alanları 254 ASCII karakter, users/admin e-posta ve admin kullanıcı adı unique, puan/çekim alanları sayısal, payment durumları 0=pending / 1=paid / 2=rejected, payment satırlarında user_id ve kullanıcı/durum indexi.
+- `account_ledger` bakiye hareket defteri ve `admin_audit_log` admin işlem kaydı eklendi. Ödül, çekim, iade ve admin bakiye değişiklikleri yeni kodda transaction ve idempotency kaydıyla tutuluyor.
+- Tek seferlik tam geçiş dosyası: `DATABASE/migrate-db-safety-complete.sql`. Eski `migrate-schema-alignment.sql` kaldırıldı; iki farklı migration dosyasının karıştırılması önlendi.
+- Migration canlı DB'de çalıştırılmadı. Hosting'e buradan bağlanıp yedek alamıyorum; uygulamadan önce tam DB export'u repo dışında al ve migration sonrası SHOW çıktılarıyla sonucu doğrula.
+- Eski SQL dosyasının Git geçmişindeki hassas blob'u ayrıca ele alınmalı; temiz çalışma ağacı geçmişi otomatik temizlemez.
 
 ## 1. Proje durumu
 
 - Admin/backend deposu: `VOPNIRA-admin`, `main` dalı.
 - Canlı site: https://mobilprof.gt.tc
 - Android deposu: https://github.com/umttasc52/VOPNIRA
-- Proje sahibi admin panelini test ediyor; gerçek kullanıcı yok ve APK aktif/yayımlanmış değil.
+- Site ve uygulama şu an aktif kullanımda değil. Gerçek kullanıcı yok; yalnızca proje sahibi ve test hesabı var. APK aktif/yayımlanmış değil.
 - Admin/backend çalışmaları devam eder. Android kaynak kodu bu aşamada değiştirilmez; uygulama işleri `APP.md` içinde tutulur.
 - Commit/push GitHub Actions FTP dağıtımını tetikler. Workflow başarısı canlı testin yerine geçmez.
 
-## 2. Kodda doğrulanan mevcut durum / açık iş listesinden çıkarılanlar
+## 2. Kodda doğrulanan mevcut durum
 
-- `api/points.php` ve `api/userLevel.php` kodları artık HTTP 410 döndürüyor ve eski istemci puan/seviye yazma akışını kapatıyor. **Bu kod değişikliği tamamlanmış olduğu için eski endpoint'leri kapatma işi açık listeden çıkarıldı.**
-- Yeni ödül akışının Android entegrasyonu ve canlı DB uygulaması henüz tamamlanmış sayılmaz. Uygulama adımları `APP.md` içindedir; canlı DB ve canlı endpoint doğrulaması yapılmadı.
-- `DATABASE/if0_43508747_V.sql` dump'ında `game_reward_attempts` ve `game_reward_ledger` tabloları ile ilgili unique/index tanımları mevcut. Bu, dump dosyasının şemasıdır; canlı veritabanında aynı şemanın bulunduğunu tek başına kanıtlamaz.
-- `DATABASE` dizininde şu an yalnızca `.gitkeep` ve `if0_43508747_V.sql` bulundu. `upgrade-user-email-unique.sql` ve `upgrade-game-reward-security.sql` dosyaları bu dizinde bulunmuyor. Önceki notlarda bu dosyalara referans verilmişti; mevcut depoda bulunmadıkları için uygulanmış/varmış gibi kabul edilmemeli.
+- Eski `api/points.php` ve `api/userLevel.php` HTTP 410 ile kapalı; istemciden doğrudan puan/seviye yazma kaldırılmış.
+- Yeni ödül akışı `gameRewardStart.php` / `gameRewardClaim.php` sunucu kontrollü attempt ve özel reward ledger kullanır; claim artık unified `account_ledger` kaydını da yazar. Android entegrasyonu `APP.md` içinde ve canlı DB geçişi bekliyor.
+- `DATABASE/if0_43508747_V.sql` temiz kurulum SQL'i; admin credential seed'i yok, yalnız güvenli başlangıç frontend/settings ayarları var.
+- `DATABASE/migrate-db-safety-complete.sql` eski şemayı tek seferde hizalar; malformed numeric değerleri otomatik 0'a çevirmek yerine numeric ALTER adımlarını atlayıp uyarı verir. Duplicate email varsa UNIQUE index ekleme adımını atlar.
+- `DATABASE/restore-admin.sql` admin satırını geri yüklemek için ayrı, hassas hash içeren dosyadır; public paylaşma.
+- Önceden not edilmiş `upgrade-user-email-unique.sql`, `upgrade-game-reward-security.sql` ve eski alignment migration bu branch'te yok/yerine tek tam migration geçti; varmış gibi çalıştırma.
 
 ## 3. Öncelikli açık işler
 
 ### P0 — Finansal kayıt güvenliği ve tutarlılığı
 
-- [ ] **Bakiye/çekim ledger sistemi:** SQL dump'ında yalnızca oyun ödülleri için `game_reward_ledger` var. Kullanıcı bakiyesi, çekim talebi, iade, admin puan düzeltmesi ve ödeme için uçtan uca değiştirilemez muhasebe/audit defteri yok. Finansal işlemleri transaction, satır kilidi, idempotency ve denetim kaydıyla tasarla.
-- [ ] **Çekim red/iade akışı:** `admin/withdrawal-requests.php` bekleyen talebi silip kullanıcının puanını geri yazıyor. Silmek yerine kalıcı reddedildi/iade edildi durumu, zaman, admin kimliği, neden ve ledger kaydı tut.
-- [ ] **Ödeme işaretleme audit'i:** “Mark paid” yalnızca `payments.confirm` alanını güncelliyor; kim/ne zaman ödedi, işlem referansı ve denetim kaydı saklanmıyor. Ödeme geçmişini audit/ledger ile ilişkilendir.
-- [ ] **Admin puan düzenlemesi:** `admin/edit-user.php` kullanıcı `mocions` bakiyesini doğrudan değiştiriyor. Gerekçe ve ledger kaydı olmadan bakiye değişikliğine izin verme.
-- [ ] **Kullanıcı silme ve bağlı kayıtlar:** `admin/users-list.php` kullanıcı e-postasını `deleteduser` tablosuna yazıp `users` satırını siliyor; `payments` ve `notification` kayıtlarını kapsamlı biçimde ele almıyor. Bekleyen çekim, ödeme geçmişi, bildirim ve kullanıcı silme/anonimleştirme politikasını belirle; gerekli işlemleri transaction içinde uygula.
-- [ ] **Ödeme durumlarının normalize edilmesi:** Dump'ta `payments.confirm` nullable `varchar(10)`. Admin ekranı NULL/0 dışındaki değerleri Pending gibi gösterebilir; ancak paid güncellemesi `WHERE confirm=0`, silme/iade ise `WHERE confirm=0` şartına bağlı. NULL veya eski farklı değerler UI'da bekliyor görünürken güncellenemeyebilir/silinmeyebilir. Eski veriyi kontrol et, durumları normalize et ve güvenli şema/işlem koşulları oluştur.
+Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
+- Bakiye hareketleri için `account_ledger`; ödül, withdrawal debit, refund credit ve admin adjustment olayları idempotency anahtarıyla kaydediliyor.
+- Çekim isteği artık `payments.user_id` ile kullanıcıya bağlı; sender e-posta yalnızca görüntüleme snapshot'ı.
+- Admin “paid” ve “reject/refund” durumları transaction içinde; reddedilen talep silinmiyor, confirm=2 ve iade ledger kaydı tutuluyor.
+- Kullanıcı bakiyesi admin tarafından değiştirildiğinde gerekçe zorunlu ve credit/debit ledger + audit log yazılıyor.
+- Admin/API kullanıcı silme, bekleyen çekim varken engelleniyor; ödeme ve ledger geçmişi korunuyor.
+- Mevcut kullanıcı bakiyeleri unified ledger'a opening-balance snapshot olarak kaydedilir; eski hareketler uydurulmaz. Oyun reward ledger ve ödeme geçmişi idempotent aktarılır. Eski withdrawal kayıtlarında before/after bakiye bilinmediğinden yalnızca `info` geçmişi olarak tutulur.
+- **Açık kalan tek P0 adımı:** canlı DB yedeği sonrası migration'ı uygulamak ve test hesabıyla yeni çekim/ödül/red akışını doğrulamak.
 
 ### P1 — SQL şeması ve form uyumsuzlukları
 
-- [ ] **Site ayarları kolon uzunlukları:** Dump'ta `frontend.name` varchar(50), `about` varchar(100), `email` varchar(100), `playStore` varchar(100). `admin/site-settings.php` ise sırasıyla 80, 500, 254 ve 2048 karaktere kadar kabul ediyor. DB sınırlarını güvenli migration ile form/API sınırlarıyla eşleştir; canlı veriyi yedekle ve taşma/kesilme davranışını test et.
-- [ ] **E-posta benzersizliği:** Dump'ta `users.email` üzerinde yalnızca normal index var, UNIQUE değil. `DATABASE/upgrade-user-email-unique.sql` mevcut değil. Önce duplicate kontrol sorgusu ve yedek; kayıtları elle uzlaştır; sonra migration dosyasını oluşturup test et. Kullanıcıları otomatik silme/birleştirme.
-- [ ] **Kullanıcı e-posta uzunluğu:** Dump'ta `users.email` varchar(50), admin edit formu da 50 karakter sınırı kullanıyor. E-posta standartları ve uygulama API'siyle uyumunu değerlendir; şema ve tüm istemci/server limitlerini birlikte değiştir.
-- [ ] **Bakiye ve çekim tutarlarının veri tipi:** `users.mocions` ve `payments.mocions` varchar(50) olarak tutuluyor. Bunlar sayısal bakiye/puan alanları; negatif, biçimsiz değer, taşma ve SQL sayısal toplamlarında tutarsızlık riski var. Mevcut veriyi doğrulayıp güvenli sayısal tip/ledger geçiş planı oluştur; canlı migration öncesi yedek al.
-- [ ] **Oyun ödülü migration tutarlılığı:** SQL dump'ında reward attempt/ledger tabloları var fakat `DATABASE/upgrade-game-reward-security.sql` dosyası mevcut dizin listesinde yok. Dump ile migration kaynağını eşleştir; canlı DB'de tablo/index varlığını yedek sonrası doğrula. Yeni API'leri canlıda kullanmadan önce APP.md'deki entegrasyon kapısını takip et.
-- [ ] **API durum kodları ve doğrulama:** Android'in mevcut çağrılarıyla backend HTTP status, HTTP method, giriş doğrulama ve response formatlarını karşılaştır. Eski Android uyumluluğunu bozmadan ortak standart oluştur; Android'e dokunulacak işler `APP.md` içinde kalır.
-- [ ] **Profil güncelleme sonucu:** `admin/profile.php` içindeki `rowCount() >= 0` her zaman true; gerçek DB işlem sonucunu doğrulamadan başarı mesajı gösterebilir. Ayrıca profil e-postası için benzersizlik ve DB limitlerini kontrol et.
-- [ ] **Ayar kayıtlarının varlığı:** `admin/settings.php` ve `admin/site-settings.php` `WHERE id=1` ile güncelliyor, fakat satır bulunmadığında da başarı mesajı gösterebilir. Başlangıç kaydını doğrula ve DB sonucu/affected rows'a göre mesaj üret.
-- [ ] **Points Convert doğrulaması:** `admin/settings.php` Points Convert alanı yalnızca boşluk/uzunluk kontrolünden geçiyor; beklenen biçim ve aralık doğrulanmıyor. Android/backend'in tükettiği formatla uyumunu belirle.
-- [ ] **Admin profil e-posta/username:** `admin/profile.php` admin username/e-mail güncellemesinde duplicate kontrolünü ve DB kolon uzunluklarını doğru ele al; gerçek işlem başarısını kontrol et.
+Şema ve kod uyumsuzlukları branch üzerinde giderildi:
+- frontend kolon limitleri form ile eşleşti (name 80, email 254, playStore 2048, about 500).
+- users/admin/deleteduser/feedback sender/notification notiuser e-posta alanları 254 ASCII; users.email unique ve admin username/email unique.
+- users.mocions, payments.mocions, settings.withMin ve giftPoints sayısal tip; payments.confirm 0/1/2 durumuna normalize ediliyor.
+- payments.user_id eklendi; sender e-posta snapshot'ı korunuyor, kullanıcı email değişse de çekim kaydı bağlantısı kaybolmuyor.
+- settings/site-settings kayıt satırı yoksa başarı mesajı verilmiyor; Points Convert formatı Android'in mevcut metin protokolüne göre doğrulanıyor.
+- Admin profil e-posta limit/duplicate kontrolü ve gerçek işlem sonucu düzeltildi.
+- Canlı DB migration/post-flight doğrulaması yapılmadı. Android kaynak kodundaki limit/API uyumu `APP.md` içinde kalır.
 
 ### P1 — Admin güvenliği ve HTML hataları
 
@@ -77,7 +88,7 @@ Son kod/SQL incelemesi: 2026-11-28
 - [ ] **Notifications tablosu:** `admin/notifications.php` için eksik/uygunsuz tablo açılışlarını düzelt; HTML etiketlerini eşleştir.
 - [ ] **Logout CSRF:** `includes/leftbar.php` logout bağlantısı GET ile `admin/logout.php` çağırıyor. `admin/logout.php` POST/CSRF doğrulaması yapmadan oturumu kapatıyor. CSRF token'lı POST formu yap ve yalnızca POST kabul et.
 - [ ] **Login username varsayılanı:** `admin/login.php` username alanı varsayılan `admin` ile dolduruluyor. Boş varsayılanı tercih et.
-- [ ] **SQL dump hassas verisi:** `DATABASE/if0_43508747_V.sql` admin e-posta/account metadata'sı ve parola hash'i içeriyor; ayrıca hosting/veritabanı tanımlayıcıları bulunuyor. Depo şu an private olsa da bu dosyayı gerçek yedek gibi repo içinde tutmak yerine schema-only/sanitized örnek olarak temizle veya repo dışı yedekle. Depo erişimi genişlediyse/harici paylaşıldıysa admin parolasını yenilemeyi değerlendir. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
+- [ ] **SQL dump geçmişindeki hassas içerik:** Çalışma ağacındaki dump sanitize edildi; ancak eski commitlerde orijinal hassas içerik kalmış olabilir. Gerçek DB yedeğini repo dışında tut; repo erişimi genişlediyse admin parolasını yenile ve gerekirse erişim token/anahtarlarını döndür. Git geçmişini temizleme (history rewrite) tüm klonlar/Actions etkisi değerlendirilmeden yapılmamalı. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
 
 ### P2 — Kod bakımı, arayüz ve dayanıklılık
 
@@ -94,21 +105,17 @@ Son kod/SQL incelemesi: 2026-11-28
 
 ## 4. SQL dump incelemesi — 2026-11-28
 
-İncelenen dosya: `DATABASE/if0_43508747_V.sql` (dump başlığında 2026-11-27 üretim zamanı belirtiliyor).
-
-- [ ] Dump gerçek hosting/veritabanı kimlik bilgisi ve admin account metadata'sı içerdiği için sanitized/schema-only sürüm hazırlanmalı; gerçek yedek repo dışında saklanmalı.
-- [ ] `users.email` UNIQUE değil; yalnız normal index var.
-- [ ] `frontend` kolon limitleri admin site-settings form limitlerinden daha kısa (name/about/email/playStore).
-- [ ] `users.mocions` ve `payments.mocions` varchar; `payments.confirm` nullable varchar. Finansal veriler için veri tipi ve durum modeli gözden geçirilmeli.
-- [ ] `payments.sender` email olarak saklanıyor ve users ile foreign key ilişkisi yok; email değişimi/kullanıcı silme sonrası payment kaydı ilişkisiz kalabilir.
-- [ ] `game_reward_attempts` ve `game_reward_ledger` tabloları dump'ta mevcut; unique attempt/user-level/token indexleri var. Bu tablolar yalnız oyun ödülü akışını kapsar, çekim/ödeme/admin düzeltme muhasebesinin yerine geçmez.
-- [ ] Dump'ta tüm tablolar InnoDB olarak tanımlı; transaction desteği mevcut. Bu, kodun her işlemde doğru transaction kullandığını veya canlı DB'nin dump ile aynı olduğunu kanıtlamaz.
-- [ ] Dump'ta gerçek kullanıcı satırları görünmüyor; admin ve frontend/settings seed satırları mevcut.
+- [x] Temiz kurulum SQL'i güncellendi; gerçek admin/user/activity INSERT verileri yok, güvenli başlangıç frontend/settings seed satırları korunuyor.
+- [x] E-posta, site ayarı, puan/çekim veri tipleri ve unique indeksler temiz şemaya işlendi.
+- [x] Payment durumları ve user_id, account_ledger/admin_audit_log şeması eklendi.
+- [x] Tek tam migration hazırlandı: `DATABASE/migrate-db-safety-complete.sql`.
+- [ ] Canlı DB'de yedek + migration + post-flight doğrulaması yapılmalı. Ekran görüntüsündeki eski canlı şema, migration sonrası doğrulama yerine geçmez.
+- [ ] Eski hassas SQL blob'u Git geçmişinde kalmış olabilir; history cleanup/credential rotation ayrı güvenlik işi.
 
 ## 5. Proje sahibinin admin test kayıtları
 
 ### Başarılı olduğu bildirilen kontroller
-- [x] Admin giriş/çıkış ve ayarlar kontrol edildi.
+- [x] Admin giriş/çıkış ve ayarlar kontrol edildi; temiz DB sonrası admin satırı restore edilerek girişin çalıştığı kullanıcı tarafından doğrulandı.
 - [x] Geçerli uygulama ayarlarını kaydetme başarılı.
 - [x] Geçersiz minimum çekim değeri ve boş alan kontrolleri başarılı.
 - [x] Para çekme talepleri listesi açılıyor.
@@ -125,11 +132,20 @@ Son kod/SQL incelemesi: 2026-11-28
 
 ## 6. Son doğrulama sırası
 
-- [ ] Önce SQL dump'ını sanitized/schema-only hale getir ve gerçek yedeği repo dışında tut.
-- [ ] Canlı DB yedeği al; schema/form uyumsuzluklarını ve duplicate e-postaları kontrol et.
-- [ ] Migration dosyalarını mevcut dump ve canlı şemayla uzlaştır; dosya yokken uygulanmış gibi varsayma.
-- [ ] Finansal ledger/durum modelini tasarlamadan gerçek çekim/ödeme testleri yapma.
-- [ ] PHP lint çalıştır; admin sayfalarında DOM/console ve responsive testleri yap.
-- [ ] Proje sahibinin test hesabıyla login, ayarlar, kullanıcı, feedback, notifications ve çekim ekranlarını smoke test et.
-- [ ] GitHub Actions workflow sonucunu doğrula; canlı smoke testini ayrıca raporla.
+- [ ] Canlı DB'nin tam export'unu repo dışında sakla.
+- [ ] Tek migration dosyasını `DATABASE/migrate-db-safety-complete.sql` çalıştır; numeric/duplicate uyarısı varsa ilgili dönüşüm tamamlanmamış sayılır, hatalı veriyi otomatik silme.
+- [ ] Migration sonrası SHOW COLUMNS/SHOW INDEX sonuçlarında users.email ve admin identity unique, numeric balance/withdrawal kolonları, payments.user_id indexi ve ledger/audit tablolarını doğrula.
+- [ ] Test hesabıyla kayıt/login, admin profile/settings, çekim talebi, paid, reject/refund, admin balance adjustment ve hesap silme engelini smoke test et.
+- [ ] PHP lint çalıştır; GitHub Actions sonucu ve canlı smoke testini ayrı raporla.
+- [ ] Android reward entegrasyonunu yalnız kullanıcı app aşamasına geçtiğinde `APP.md` sırasıyla yap.
 
+
+## Live DB schema check from phpMyAdmin screenshots (2026-11-28)
+- User confirmed the site/app are inactive and only owner/test account exists; no real user data assumed.
+- Screenshot shows duplicate normalized-email preflight returned zero rows.
+- Live `users` schema shown as email `VARCHAR(50)` and indexes PRIMARY + non-unique `idx_users_email`; no unique email index yet in the shown preflight.
+- Live `frontend` columns shown match the dump baseline: name 50, email 100, playStore 100, about 100.
+- Live `deleteduser.email` and `notification.notiuser/notireciver` screenshot baseline is VARCHAR(50); the migration widens non-indexed email fields and keeps indexed `notireciver` at 50 for old-server index safety.
+- Live feedback table uses `receiver`; clean schema and current PHP code now also use `receiver`. The old original dump/code typo was `reciver`; migration does not rename the live column.
+- Live `payments.sender` screenshot baseline is VARCHAR(50) with a sender/confirm index. The new migration drops that email-based index, widens sender to 254 ASCII characters and adds an indexed `payments.user_id`/status link; not yet applied live.
+- Screenshots show successful SQL result panels, but do not conclusively show the post-flight column values after ALTER. Do not claim migration applied unless post-flight output confirms it.

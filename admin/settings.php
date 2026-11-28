@@ -16,12 +16,10 @@ else{
     
     function appName($dbh)
     {
-        $sql = "SELECT * from frontend;";
-		$query = $dbh -> prepare($sql);
-		$query->execute();
-		$result=$query->fetch(PDO::FETCH_OBJ);
-		
-	    echo htmlentities($result->name);
+        $query = $dbh->prepare('SELECT name FROM frontend WHERE id=1 LIMIT 1');
+        $query->execute();
+        $result = $query->fetch(PDO::FETCH_OBJ);
+        echo admin_h($result->name ?? 'Admin');
     }
     
 	
@@ -61,23 +59,45 @@ if (isset($_POST['submit'])) {
         $errors[] = 'App version may contain letters, numbers, dots, underscores, plus signs and hyphens only.';
     }
 
+    // Android receives this setting as a legacy text protocol; keep its exact
+    // "10000 points = $1.0" shape while validating both numeric sides.
+    $conversionParts = [];
+    if (!preg_match('/^([1-9][0-9]{0,14})\s*points\s*=\s*\$([1-9][0-9]*(?:\.[0-9]{1,4})?)$/i', $formValues['pointsConvert'] ?? '', $conversionParts)
+        || (float)($conversionParts[2] ?? 0) <= 0) {
+        $errors[] = 'Points Convert must use a format like 10000 points = $1.0.';
+    }
+
     if ($errors) {
         $msgType = 'danger';
         $msg = implode(' ', array_unique($errors));
     } else {
-        $sql = 'UPDATE settings SET withName=:withdrawalName, withMethod=:withdrawalMethod,
-                withNote=:note, pointsConv=:pointsConvert, appVersion=:appVersion, withMin=:minPoints
-                WHERE id=1';
-        $query = $dbh->prepare($sql);
-        $query->execute([
-            'withdrawalName' => $formValues['withdrawalName'],
-            'withdrawalMethod' => $formValues['withdrawalMethod'],
-            'note' => $formValues['note'],
-            'pointsConvert' => $formValues['pointsConvert'],
-            'appVersion' => $formValues['appVersion'],
-            'minPoints' => $formValues['minPoints'],
-        ]);
-        $msg = 'Settings updated successfully.';
+        try {
+            $dbh->beginTransaction();
+            $exists = $dbh->prepare('SELECT id FROM settings WHERE id=1 FOR UPDATE');
+            $exists->execute();
+            if (!$exists->fetch()) {
+                throw new RuntimeException('Required settings row id=1 is missing.');
+            }
+            $sql = 'UPDATE settings SET withName=:withdrawalName, withMethod=:withdrawalMethod,
+                    withNote=:note, pointsConv=:pointsConvert, appVersion=:appVersion, withMin=:minPoints
+                    WHERE id=1';
+            $query = $dbh->prepare($sql);
+            $query->execute([
+                'withdrawalName' => $formValues['withdrawalName'],
+                'withdrawalMethod' => $formValues['withdrawalMethod'],
+                'note' => $formValues['note'],
+                'pointsConvert' => $formValues['pointsConvert'],
+                'appVersion' => $formValues['appVersion'],
+                'minPoints' => $formValues['minPoints'],
+            ]);
+            $dbh->commit();
+            $msg = 'Settings updated successfully.';
+        } catch (Throwable $e) {
+            if ($dbh->inTransaction()) $dbh->rollBack();
+            error_log('App settings update failed: ' . $e->getMessage());
+            $msgType = 'danger';
+            $msg = 'Settings could not be saved. Required database settings row may be missing.';
+        }
     }
 }
 ?>
@@ -98,10 +118,12 @@ if (isset($_POST['submit'])) {
 
 <body>
     <?php
-		$sql = "SELECT * from settings;";
-		$query = $dbh -> prepare($sql);
-		$query->execute();
-		$result=$query->fetch(PDO::FETCH_OBJ);
+        $query = $dbh->prepare('SELECT * FROM settings WHERE id=1 LIMIT 1');
+        $query->execute();
+        $result = $query->fetch(PDO::FETCH_OBJ);
+        if (!$result) {
+            $result = (object) ['withName'=>'','withMethod'=>'','pointsConv'=>'','withNote'=>'','withMin'=>'','appVersion'=>''];
+        }
 ?>
     <div id="wrapper">
         <?php include('../includes/leftbar.php');?>

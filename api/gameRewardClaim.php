@@ -87,13 +87,19 @@ try {
         exit;
     }
     $balanceText = (string)$user->mocions;
-    if (!preg_match('/^\d{1,15}$/', $balanceText)) {
+    if (!preg_match('/^\d{1,18}$/', $balanceText)) {
         $dbh->rollBack();
         http_response_code(409);
         app_game_reward_json(['error' => 'Account balance requires review']);
         exit;
     }
     $balanceBefore = (int)$balanceText;
+    if ($balanceBefore > PHP_INT_MAX - $points) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json(['error' => 'Account balance limit reached']);
+        exit;
+    }
     $balanceAfter = $balanceBefore + $points;
     $updateUser = $dbh->prepare('UPDATE users SET level=:next_level,mocions=:balance WHERE id=:id AND level=:current_level');
     $updateUser->execute(['next_level' => (string)($level + 1), 'balance' => (string)$balanceAfter, 'id' => $user->id, 'current_level' => (string)$level]);
@@ -105,6 +111,14 @@ try {
     }
     $ledger = $dbh->prepare('INSERT INTO game_reward_ledger(user_id,attempt_id,level,points,balance_before,balance_after,created_at) VALUES(:uid,:attempt,:level,:points,:before,:after,UTC_TIMESTAMP())');
     $ledger->execute(['uid' => $user->id, 'attempt' => $attempt->id, 'level' => $level, 'points' => $points, 'before' => $balanceBefore, 'after' => $balanceAfter]);
+
+    $accountLedger = $dbh->prepare("INSERT INTO account_ledger(user_id,event_type,direction,amount,balance_before,balance_after,reference_type,reference_id,idempotency_key,actor,reason) VALUES(:uid,'game_reward','credit',:amount,:before,:after,'game_reward_attempt',:attempt,:key,'system','Server-validated game reward')");
+    $accountLedger->execute([
+        'uid' => $user->id, 'amount' => $points, 'before' => $balanceBefore,
+        'after' => $balanceAfter, 'attempt' => $attempt->id,
+        'key' => 'game-reward:' . $attempt->id
+    ]);
+
     $mark = $dbh->prepare("UPDATE game_reward_attempts SET status='claimed',claimed_at=UTC_TIMESTAMP() WHERE id=:id AND status='started'");
     $mark->execute(['id' => $attempt->id]);
     if ($mark->rowCount() !== 1) {

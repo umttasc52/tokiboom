@@ -73,14 +73,28 @@ if (isset($_POST['submit'])) {
         $msgType = 'danger';
         $msg = implode(' ', array_unique($errors));
     } else {
-        $sql = "UPDATE frontend SET name=:name, email=:email, playStore=:playStore,
-                about=:about WHERE id=1";
-        $query = $dbh->prepare($sql);
-        foreach ($values as $field => $value) {
-            $query->bindValue(':' . $field, $value, PDO::PARAM_STR);
+        try {
+            $dbh->beginTransaction();
+            $exists = $dbh->prepare('SELECT id FROM frontend WHERE id=1 FOR UPDATE');
+            $exists->execute();
+            if (!$exists->fetch()) {
+                throw new RuntimeException('Required frontend row id=1 is missing.');
+            }
+            $sql = "UPDATE frontend SET name=:name, email=:email, playStore=:playStore,
+                    about=:about WHERE id=1";
+            $query = $dbh->prepare($sql);
+            foreach ($values as $field => $value) {
+                $query->bindValue(':' . $field, $value, PDO::PARAM_STR);
+            }
+            $query->execute();
+            $dbh->commit();
+            $msg = 'Site ayarları başarıyla güncellendi.';
+        } catch (Throwable $e) {
+            if ($dbh->inTransaction()) $dbh->rollBack();
+            error_log('Site settings update failed: ' . $e->getMessage());
+            $msgType = 'danger';
+            $msg = 'Site ayarları kaydedilemedi. Gerekli veritabanı ayarı eksik olabilir.';
         }
-        $query->execute();
-        $msg = 'Site ayarları başarıyla güncellendi.';
     }
 }
 ?>
