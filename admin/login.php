@@ -51,7 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin Login</title>
     <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/Login-Form-Clean.css">
+    <?php $loginCss = __DIR__.'/assets/css/Login-Form-Clean.css'; ?>
+    <link rel="stylesheet" href="assets/css/Login-Form-Clean.css?v=<?php echo is_file($loginCss) ? (string)filemtime($loginCss) : '1'; ?>">
     <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
 </head>
 <body>
