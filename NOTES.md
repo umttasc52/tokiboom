@@ -35,7 +35,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 - Branch: `maintenance/db-safety-step1-2` (henüz main'e merge/deploy edilmedi).
 - `DATABASE/if0_43508747_V.sql` çalışma ağacında schema-only/sanitized hale getirildi; admin/frontend/settings INSERT seed verileri ve host/db metadata çıkarıldı. Git geçmişinde eski blob kalmış olabilir.
-- `DATABASE/migrate-schema-alignment.sql` oluşturuldu: duplicate email preflight, frontend kolon limitlerini eşitleme, users.email'i 254'e genişletme ve UNIQUE index adımları. Bu SQL **henüz canlı veritabanında çalıştırılmadı**.
+- `DATABASE/migrate-schema-alignment.sql` dump ve kodla yeniden karşılaştırılarak güncellendi: frontend kolon limitleri, `users.email`, `deleteduser.email`, `notification.notiuser` ve `feedback.sender` genişletiliyor. UNIQUE email index yalnızca normalized duplicate yoksa ve tek kolonlu UNIQUE index henüz yoksa ekleniyor; duplicate varsa güvenli şekilde atlanıp uyarı üretiyor. Indexli `notification.notireciver`, `feedback.reciver` ve `payments.sender` kolonları eski MySQL/MariaDB index-byte limitleri riski nedeniyle bu migration'da genişletilmiyor. SQL **henüz canlı veritabanında çalıştırılmadı**.
 - `admin/edit-user.php` ve `api/register.php` e-posta limitleri 254 karaktere çıkarıldı.
 - Canlı DB'ye erişip yedek alamadım. Kullanıcı hosting/phpMyAdmin üzerinden tam yedek alıp güvenli şekilde repo dışında saklamalı; duplicate preflight boş dönmeden UNIQUE migration çalıştırılmamalı.
 
@@ -68,7 +68,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 ### P1 — SQL şeması ve form uyumsuzlukları
 
-- [x] **Site ayarları kolon uyumsuzluğu için migration hazırlandı:** `DATABASE/migrate-schema-alignment.sql` frontend kolonlarını form limitlerine göre genişletmeyi içeriyor. Henüz canlı DB'ye uygulanmadı; yedek ve preflight sonrası uygula.
+- [x] **Site ayarları kolon uyumsuzluğu için migration hazırlandı ve dump'a göre güncellendi:** `DATABASE/migrate-schema-alignment.sql` frontend kolonlarını form limitlerine göre genişletir; kayıt/silme/bildirim e-posta alanlarındaki gerekli genişletmeler ve duplicate-guarded UNIQUE index ekleme de içerir. Henüz canlı DB'ye uygulanmadı.
 - [ ] **E-posta benzersizliği:** Dump'ta `users.email` üzerinde yalnızca normal index var, UNIQUE değil. `DATABASE/upgrade-user-email-unique.sql` mevcut değil. Önce duplicate kontrol sorgusu ve yedek; kayıtları elle uzlaştır; sonra migration dosyasını oluşturup test et. Kullanıcıları otomatik silme/birleştirme.
 - [x] **Kullanıcı e-posta uzunluğu (web/backend):** `admin/edit-user.php` ve `api/register.php` doğrulama limitleri 254 karaktere çıkarıldı; edit-user input maxlength de eşitlendi. Canlı DB migration ve Android tarafındaki limitlerin doğrulanması bekliyor.
 - [ ] **Bakiye ve çekim tutarlarının veri tipi:** `users.mocions` ve `payments.mocions` varchar(50) olarak tutuluyor. Bunlar sayısal bakiye/puan alanları; negatif, biçimsiz değer, taşma ve SQL sayısal toplamlarında tutarsızlık riski var. Mevcut veriyi doğrulayıp güvenli sayısal tip/ledger geçiş planı oluştur; canlı migration öncesi yedek al.
