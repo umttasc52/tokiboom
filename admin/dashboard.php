@@ -2,25 +2,7 @@
 require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
-error_reporting(E_ALL & ~E_NOTICE);
-
-if(strlen($_SESSION['alogin']) == 0)
-{	
-    header('location:index.php');
-} else{
-    
-    
-    function appName($dbh)
-    {
-        $sql = "SELECT * from frontend;";
-		$query = $dbh -> prepare($sql);
-		$query->execute();
-		$result=$query->fetch(PDO::FETCH_OBJ);
-		
-	    echo htmlentities($result->name);
-    }
-    
-    $totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->fetchColumn();
+$totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->fetchColumn();
     $topUserQuery = $dbh->query("SELECT id, name FROM users ORDER BY CAST(`mocions` AS UNSIGNED) DESC LIMIT 1");
     $topUser = $topUserQuery->fetch(PDO::FETCH_OBJ) ?: null;
     
@@ -73,7 +55,7 @@ if(strlen($_SESSION['alogin']) == 0)
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <title>Dashboard - <?php appName($dbh); ?></title>
+    <title>Dashboard - <?php echo admin_h(admin_app_name($dbh)); ?></title>
     <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
@@ -112,10 +94,10 @@ $bg=(int)$query->fetchColumn();
                             </div>
                         </div>
 <?php 
-$reciver = 'Admin';
-$sql1 = "SELECT COUNT(*) FROM feedback WHERE reciver = :reciver";
+$receiver = 'Admin';
+$sql1 = "SELECT COUNT(*) FROM feedback WHERE receiver = :receiver";
 $query1 = $dbh->prepare($sql1);
-$query1->execute(['reciver' => $reciver]);
+$query1->execute(['receiver' => $receiver]);
 $regbd = (int)$query1->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
@@ -261,4 +243,3 @@ $query = (int)$query6->fetchColumn();
 </body>
 
 </html>
-<?php } ?>
