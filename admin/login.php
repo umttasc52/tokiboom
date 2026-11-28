@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
         <?php echo admin_csrf_field(); ?>
         <div class="mb-3">
-            <input class="form-control" name="username" type="text" placeholder="Username" required maxlength="50" autocomplete="username" value="<?php echo admin_h($_POST['username'] ?? 'admin'); ?>">
+            <input class="form-control" name="username" type="text" placeholder="Username" required maxlength="50" autocomplete="username" value="<?php echo admin_h($_POST['username'] ?? ''); ?>">
         </div>
         <div class="mb-3">
             <input class="form-control" name="password" type="password" placeholder="Password" required autocomplete="current-password">
