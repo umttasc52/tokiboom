@@ -34,7 +34,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 ## 0. 1. ve 2. adım — hazırlık durumu
 
 - Branch: `maintenance/db-safety-step1-2` (henüz main'e merge/deploy edilmedi).
-- `DATABASE/if0_43508747_V.sql` çalışma ağacında schema-only/sanitized hale getirildi; admin/frontend/settings INSERT seed verileri ve host/db metadata çıkarıldı. Git geçmişinde eski blob kalmış olabilir.
+- `DATABASE/if0_43508747_V.sql` çalışma ağacında schema-only/sanitized; feedback alıcı kolonu `receiver` olarak dump ve `api/feedback.php`/`admin/feedback.php` ile hizalandı. Eski hassas blob Git geçmişinde kalmış olabilir.
 - `DATABASE/migrate-schema-alignment.sql` dump ve kodla yeniden karşılaştırılarak güncellendi: frontend kolon limitleri, `users.email`, `deleteduser.email`, `notification.notiuser` ve `feedback.sender` genişletiliyor. UNIQUE email index yalnızca normalized duplicate yoksa ve tek kolonlu UNIQUE index henüz yoksa ekleniyor; duplicate varsa güvenli şekilde atlanıp uyarı üretiyor. Indexli `notification.notireciver`, `feedback.reciver` ve `payments.sender` kolonları eski MySQL/MariaDB index-byte limitleri riski nedeniyle bu migration'da genişletilmiyor. SQL **henüz canlı veritabanında çalıştırılmadı**.
 - `admin/edit-user.php` ve `api/register.php` e-posta limitleri 254 karaktere çıkarıldı.
 - Canlı DB'ye erişip yedek alamadım. Kullanıcı hosting/phpMyAdmin üzerinden tam yedek alıp güvenli şekilde repo dışında saklamalı; duplicate preflight boş dönmeden UNIQUE migration çalıştırılmamalı.
@@ -50,7 +50,6 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 ## 2. Kodda doğrulanan mevcut durum / açık iş listesinden çıkarılanlar
 
-- `api/points.php` ve `api/userLevel.php` kodları artık HTTP 410 döndürüyor ve eski istemci puan/seviye yazma akışını kapatıyor. **Bu kod değişikliği tamamlanmış olduğu için eski endpoint'leri kapatma işi açık listeden çıkarıldı.**
 - Yeni ödül akışının Android entegrasyonu ve canlı DB uygulaması henüz tamamlanmış sayılmaz. Uygulama adımları `APP.md` içindedir; canlı DB ve canlı endpoint doğrulaması yapılmadı.
 - `DATABASE/if0_43508747_V.sql` dump'ında `game_reward_attempts` ve `game_reward_ledger` tabloları ile ilgili unique/index tanımları mevcut. Bu, dump dosyasının şemasıdır; canlı veritabanında aynı şemanın bulunduğunu tek başına kanıtlamaz.
 - `DATABASE` dizininde şu an yalnızca `.gitkeep` ve `if0_43508747_V.sql` bulundu. `upgrade-user-email-unique.sql` ve `upgrade-game-reward-security.sql` dosyaları bu dizinde bulunmuyor. Önceki notlarda bu dosyalara referans verilmişti; mevcut depoda bulunmadıkları için uygulanmış/varmış gibi kabul edilmemeli.
@@ -70,7 +69,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 - [x] **Site ayarları kolon uyumsuzluğu için migration hazırlandı ve dump'a göre güncellendi:** `DATABASE/migrate-schema-alignment.sql` frontend kolonlarını form limitlerine göre genişletir; kayıt/silme/bildirim e-posta alanlarındaki gerekli genişletmeler ve duplicate-guarded UNIQUE index ekleme de içerir. Henüz canlı DB'ye uygulanmadı.
 - [ ] **E-posta benzersizliği:** Dump'ta `users.email` üzerinde yalnızca normal index var, UNIQUE değil. `DATABASE/upgrade-user-email-unique.sql` mevcut değil. Önce duplicate kontrol sorgusu ve yedek; kayıtları elle uzlaştır; sonra migration dosyasını oluşturup test et. Kullanıcıları otomatik silme/birleştirme.
-- [x] **Kullanıcı e-posta uzunluğu (web/backend):** `admin/edit-user.php` ve `api/register.php` doğrulama limitleri 254 karaktere çıkarıldı; edit-user input maxlength de eşitlendi. Canlı DB migration ve Android tarafındaki limitlerin doğrulanması bekliyor.
+- [ ] **Kullanıcı e-posta uzunluğu (web/backend):** `admin/edit-user.php` ve `api/register.php` limitleri 254 karaktere çıkarıldı. Canlı DB migration ve Android tarafındaki limitlerin doğrulanması bekliyor.
 - [ ] **Bakiye ve çekim tutarlarının veri tipi:** `users.mocions` ve `payments.mocions` varchar(50) olarak tutuluyor. Bunlar sayısal bakiye/puan alanları; negatif, biçimsiz değer, taşma ve SQL sayısal toplamlarında tutarsızlık riski var. Mevcut veriyi doğrulayıp güvenli sayısal tip/ledger geçiş planı oluştur; canlı migration öncesi yedek al.
 - [ ] **Oyun ödülü migration tutarlılığı:** SQL dump'ında reward attempt/ledger tabloları var fakat `DATABASE/upgrade-game-reward-security.sql` dosyası mevcut dizin listesinde yok. Dump ile migration kaynağını eşleştir; canlı DB'de tablo/index varlığını yedek sonrası doğrula. Yeni API'leri canlıda kullanmadan önce APP.md'deki entegrasyon kapısını takip et.
 - [ ] **API durum kodları ve doğrulama:** Android'in mevcut çağrılarıyla backend HTTP status, HTTP method, giriş doğrulama ve response formatlarını karşılaştır. Eski Android uyumluluğunu bozmadan ortak standart oluştur; Android'e dokunulacak işler `APP.md` içinde kalır.
@@ -85,7 +84,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 - [ ] **Notifications tablosu:** `admin/notifications.php` için eksik/uygunsuz tablo açılışlarını düzelt; HTML etiketlerini eşleştir.
 - [ ] **Logout CSRF:** `includes/leftbar.php` logout bağlantısı GET ile `admin/logout.php` çağırıyor. `admin/logout.php` POST/CSRF doğrulaması yapmadan oturumu kapatıyor. CSRF token'lı POST formu yap ve yalnızca POST kabul et.
 - [ ] **Login username varsayılanı:** `admin/login.php` username alanı varsayılan `admin` ile dolduruluyor. Boş varsayılanı tercih et.
-- [x] **SQL dump çalışma ağacında sanitize edildi:** `DATABASE/if0_43508747_V.sql` içindeki admin/frontend/settings INSERT seed verileri ve hosting/veritabanı metadata'sı çıkarıldı; dosya artık schema-only örnek. Ancak eski commitlerde orijinal hassas içerik hâlâ git geçmişinde olabilir. Bu nedenle gerçek DB yedeğini repo dışında tut; repo erişimi genişlediyse admin parolasını yenile ve gerekirse erişim token/anahtarlarını döndür. Git geçmişini temizleme (history rewrite) ayrıca planlanmalı ve tüm klonlar/Actions etkisi değerlendirilmeden yapılmamalı. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
+- [ ] **SQL dump geçmişindeki hassas içerik:** Çalışma ağacındaki dump sanitize edildi; ancak eski commitlerde orijinal hassas içerik kalmış olabilir. Gerçek DB yedeğini repo dışında tut; repo erişimi genişlediyse admin parolasını yenile ve gerekirse erişim token/anahtarlarını döndür. Git geçmişini temizleme (history rewrite) tüm klonlar/Actions etkisi değerlendirilmeden yapılmamalı. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
 
 ### P2 — Kod bakımı, arayüz ve dayanıklılık
 
@@ -104,7 +103,6 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 İncelenen dosya: `DATABASE/if0_43508747_V.sql` (dump başlığında 2026-11-27 üretim zamanı belirtiliyor).
 
-- [x] Çalışma ağacındaki dump schema-only/sanitized hale getirildi; gerçek seed INSERT'leri ve host/db metadata çıkarıldı. Orijinal hassas dump git geçmişinde kalmış olabilir; history rewrite ve admin parolası güvenliği ayrıca ele alınmalı. Gerçek yedek repo dışında saklanmalı.
 - [ ] `users.email` UNIQUE değil; yalnız normal index var.
 - [ ] `frontend` kolon limitleri admin site-settings form limitlerinden daha kısa (name/about/email/playStore).
 - [ ] `users.mocions` ve `payments.mocions` varchar; `payments.confirm` nullable varchar. Finansal veriler için veri tipi ve durum modeli gözden geçirilmeli.
@@ -116,7 +114,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 ## 5. Proje sahibinin admin test kayıtları
 
 ### Başarılı olduğu bildirilen kontroller
-- [x] Admin giriş/çıkış ve ayarlar kontrol edildi.
+- [x] Admin giriş/çıkış ve ayarlar kontrol edildi; temiz DB sonrası admin satırı restore edilerek girişin çalıştığı kullanıcı tarafından doğrulandı.
 - [x] Geçerli uygulama ayarlarını kaydetme başarılı.
 - [x] Geçersiz minimum çekim değeri ve boş alan kontrolleri başarılı.
 - [x] Para çekme talepleri listesi açılıyor.
@@ -133,9 +131,9 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 ## 6. Son doğrulama sırası
 
-- [x] SQL dump çalışma ağacını sanitized/schema-only hale getir; gerçek yedeği repo dışında sakla. Git geçmişinde eski hassas blob bulunabileceği için history cleanup/credential rotation kararını ayrıca tamamla.
+- [ ] Git geçmişindeki eski hassas SQL blob'u için history cleanup/credential rotation kararını tamamla; gerçek yedek repo dışında saklanmalı.
 - [ ] Kullanıcı/hosting tarafında canlı DB yedeği al (ben bu sohbetten hosting DB'ye bağlanıp yedek alamadım); migration öncesi schema/form uyumsuzluklarını ve duplicate e-postaları kontrol et. Şu an branch üzerinde dosya hazırlığı yapıldı; migration canlıda çalıştırılmadı.
-- [x] `DATABASE/migrate-schema-alignment.sql` oluşturuldu; canlı şemayla uzlaştırma ve çalıştırma henüz bekliyor.
+- [ ] `DATABASE/migrate-schema-alignment.sql` canlı şemayla uzlaştırılıp güvenli yedek sonrası uygulanmalı; post-flight kolon/index çıktısı doğrulanmalı.
 - [ ] Finansal ledger/durum modelini tasarlamadan gerçek çekim/ödeme testleri yapma.
 - [ ] PHP lint çalıştır; admin sayfalarında DOM/console ve responsive testleri yap.
 - [ ] Proje sahibinin test hesabıyla login, ayarlar, kullanıcı, feedback, notifications ve çekim ekranlarını smoke test et.
@@ -152,23 +150,6 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 - Live feedback table uses column `receiver`; sanitized dump spells it `reciver`. Migration deliberately does not rename or alter this receiver column; it only widens `feedback.sender`.
 - Live `payments.sender` is VARCHAR(50); kept unchanged in migration because it is indexed and older server index limits must be checked first.
 - Screenshots show successful SQL result panels, but do not conclusively show the post-flight column values after ALTER. Do not claim migration applied unless post-flight output confirms it.
-
-
-## SQL dump cleanup and feedback column alignment
-- User uploaded the current SQL export and requested a direct schema/code reconciliation.
-- Cleaned `DATABASE/if0_43508747_V.sql`: removed all INSERT/data rows (including admin credential hash, admin email, frontend/site config and settings seed values), exporter host/timestamp/database metadata, and data-dependent AUTO_INCREMENT seed values.
-- Aligned feedback recipient column to the actual phpMyAdmin schema `feedback.receiver` (the old dump/code misspelling was `reciver`). Updated `api/feedback.php` and `admin/feedback.php` to use `receiver`.
-- Removed redundant non-unique `idx_users_email` from schema because `uq_users_email` already supports email lookups.
-- The cleaned SQL contains 10 CREATE TABLE statements and retains only the safe `frontend` and `settings` seed rows. It contains no admin credential/hash or user/activity rows. A fresh admin login must be created/set separately after import.
-- Current cleaned schema file in repository is on `maintenance/db-safety-step1-2`; it has not been merged or deployed.
-
-
-## Admin access recovery after database reset
-- User deleted the previous database and imported the cleaned schema; the admin table therefore may be empty.
-- The historical SQL dump in Git commit `601b7af928dfc61937095598372a1d2e30c5d274` contained the existing admin seed row. Its password value is a PHP password hash, not plaintext.
-- Added `DATABASE/restore-admin.sql` on branch `maintenance/db-safety-step1-2`. It restores only the original admin row, uses INSERT ... WHERE NOT EXISTS to avoid overwriting an existing admin, and does not create or reintroduce an admin-creation page.
-- Run the restore SQL once against the newly imported database. It should restore the previous username/password pair if the old password is still known and the hash remains valid. Do not share the SQL publicly; it contains the password hash and admin account metadata.
-- After logging in, change the admin password. If the old password is unknown or fails, use a controlled one-time password reset SQL with a freshly generated PHP password_hash; do not expose the plaintext password in the repository.
 
 
 ## Admin girişinin geri yüklenmesi — tamamlandı
