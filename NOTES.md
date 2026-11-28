@@ -161,3 +161,11 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 - Removed redundant non-unique `idx_users_email` from schema because `uq_users_email` already supports email lookups.
 - The cleaned SQL contains 10 CREATE TABLE statements and retains only the safe `frontend` and `settings` seed rows. It contains no admin credential/hash or user/activity rows. A fresh admin login must be created/set separately after import.
 - Current cleaned schema file in repository is on `maintenance/db-safety-step1-2`; it has not been merged or deployed.
+
+
+## Admin access recovery after database reset
+- User deleted the previous database and imported the cleaned schema; the admin table therefore may be empty.
+- The historical SQL dump in Git commit `601b7af928dfc61937095598372a1d2e30c5d274` contained the existing admin seed row. Its password value is a PHP password hash, not plaintext.
+- Added `DATABASE/restore-admin.sql` on branch `maintenance/db-safety-step1-2`. It restores only the original admin row, uses INSERT ... WHERE NOT EXISTS to avoid overwriting an existing admin, and does not create or reintroduce an admin-creation page.
+- Run the restore SQL once against the newly imported database. It should restore the previous username/password pair if the old password is still known and the hash remains valid. Do not share the SQL publicly; it contains the password hash and admin account metadata.
+- After logging in, change the admin password. If the old password is unknown or fails, use a controlled one-time password reset SQL with a freshly generated PHP password_hash; do not expose the plaintext password in the repository.
