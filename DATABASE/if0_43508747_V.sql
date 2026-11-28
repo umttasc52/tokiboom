@@ -204,6 +204,13 @@ CREATE TABLE `users` (
 --
 -- Tablo için indeksler `admin`
 --
+-- Initial public site configuration (safe defaults; edit in admin panel).
+INSERT INTO `frontend` (`id`, `name`, `email`, `playStore`, `youtubeLink`, `about`, `facebook`, `instagram`, `twitter`) VALUES
+(1, 'VOPNIRA', 'support@mobilprof.gt.tc', 'https://play.google.com/store/apps/details?id=', 'https://youtube.com', 'VOPNIRA Game is for making you earn money from your mobile phone from Playing this Amazing Gam', 'https://facebook.com', 'https://instagram.com', 'https://twitter.com');
+
+INSERT INTO `settings` (`id`, `withName`, `withMethod`, `withNote`, `pointsConv`, `withMin`, `appVersion`, `giftPoints`) VALUES
+(1, 'PayPal', 'PayPal', '* You need to have account in PayPal to use it.', '10000 points = $1.0', '10000', '1.0.0', '15');
+
 ALTER TABLE `admin`
   ADD PRIMARY KEY (`id`);
 
