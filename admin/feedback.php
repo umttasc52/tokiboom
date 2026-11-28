@@ -52,7 +52,7 @@ $results_per_page = 50;
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
 $page = ($page !== false && $page !== null && $page > 0) ? $page : 1;
 
-$countStmt = $dbh->prepare('SELECT COUNT(*) FROM feedback WHERE reciver = :reciver');
+$countStmt = $dbh->prepare('SELECT COUNT(*) FROM feedback WHERE receiver = :reciver');
 $countStmt->execute(['reciver' => $reciver]);
 $number_of_result = (int)$countStmt->fetchColumn();
 $number_of_page = max(1, (int)ceil($number_of_result / $results_per_page));
@@ -62,7 +62,7 @@ $second_last = max(1, $number_of_page - 1);
 $adjacents = 2;
 $next_page = min($page + 1, $number_of_page);
 
-$sql = 'SELECT * FROM feedback WHERE reciver = :reciver ORDER BY id DESC LIMIT :page_first_result, :results_per_page';
+$sql = 'SELECT * FROM feedback WHERE receiver = :reciver ORDER BY id DESC LIMIT :page_first_result, :results_per_page';
 $query = $dbh->prepare($sql);
 $query->bindValue(':reciver', $reciver, PDO::PARAM_STR);
 $query->bindValue(':page_first_result', $page_first_result, PDO::PARAM_INT);
