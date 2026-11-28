@@ -20,6 +20,8 @@ GROUP BY LOWER(TRIM(email))
 HAVING COUNT(*) > 1;
 
 -- PRE-FLIGHT: verify current schema/indexes against the sanitized dump.
+-- Live DB screenshot shows feedback.receiver; dump has feedback.reciver (typo drift).
+-- This migration only alters feedback.sender and deliberately does not rename receiver.
 SHOW COLUMNS FROM users;
 SHOW INDEX FROM users;
 SHOW COLUMNS FROM frontend;
@@ -37,7 +39,7 @@ ALTER TABLE frontend
   MODIFY about VARCHAR(500) NOT NULL;
 
 -- STEP B: widen non-indexed email fields used by registration and deletion history.
--- Keep indexed identity columns (notification.notireciver, feedback.reciver,
+-- Keep indexed identity columns (notification.notireciver, live feedback.receiver,
 -- payments.sender) at their current width for now: on older MySQL/MariaDB hosts,
 -- widening them can exceed the InnoDB index-byte limit. Review those indexes
 -- separately against the actual server version before changing them.
