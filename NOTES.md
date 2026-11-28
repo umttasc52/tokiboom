@@ -29,7 +29,15 @@
 
 > Bu dosya admin/backend çalışma durumunu, açık işleri, test kayıtlarını ve teknik inceleme bulgularını tutar. Çözülmüş kod görevlerini açık iş listesinden çıkar. Kalıcı çalışma talimatları yukarıda aynen korunur.
 
-Son kod/SQL incelemesi: 2026-11-28
+Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
+
+## 0. 1. ve 2. adım — hazırlık durumu
+
+- Branch: `maintenance/db-safety-step1-2` (henüz main'e merge/deploy edilmedi).
+- `DATABASE/if0_43508747_V.sql` çalışma ağacında schema-only/sanitized hale getirildi; admin/frontend/settings INSERT seed verileri ve host/db metadata çıkarıldı. Git geçmişinde eski blob kalmış olabilir.
+- `DATABASE/migrate-schema-alignment.sql` oluşturuldu: duplicate email preflight, frontend kolon limitlerini eşitleme, users.email'i 254'e genişletme ve UNIQUE index adımları. Bu SQL **henüz canlı veritabanında çalıştırılmadı**.
+- `admin/edit-user.php` ve `api/register.php` e-posta limitleri 254 karaktere çıkarıldı.
+- Canlı DB'ye erişip yedek alamadım. Kullanıcı hosting/phpMyAdmin üzerinden tam yedek alıp güvenli şekilde repo dışında saklamalı; duplicate preflight boş dönmeden UNIQUE migration çalıştırılmamalı.
 
 ## 1. Proje durumu
 
@@ -62,7 +70,7 @@ Son kod/SQL incelemesi: 2026-11-28
 
 - [x] **Site ayarları kolon uyumsuzluğu için migration hazırlandı:** `DATABASE/migrate-schema-alignment.sql` frontend kolonlarını form limitlerine göre genişletmeyi içeriyor. Henüz canlı DB'ye uygulanmadı; yedek ve preflight sonrası uygula.
 - [ ] **E-posta benzersizliği:** Dump'ta `users.email` üzerinde yalnızca normal index var, UNIQUE değil. `DATABASE/upgrade-user-email-unique.sql` mevcut değil. Önce duplicate kontrol sorgusu ve yedek; kayıtları elle uzlaştır; sonra migration dosyasını oluşturup test et. Kullanıcıları otomatik silme/birleştirme.
-- [ ] **Kullanıcı e-posta uzunluğu:** migration taslağı DB kolonunu 254'e genişletiyor; admin edit formu ve diğer API/client limitleri ayrıca eşleştirilecek.
+- [x] **Kullanıcı e-posta uzunluğu (web/backend):** `admin/edit-user.php` ve `api/register.php` doğrulama limitleri 254 karaktere çıkarıldı; edit-user input maxlength de eşitlendi. Canlı DB migration ve Android tarafındaki limitlerin doğrulanması bekliyor.
 - [ ] **Bakiye ve çekim tutarlarının veri tipi:** `users.mocions` ve `payments.mocions` varchar(50) olarak tutuluyor. Bunlar sayısal bakiye/puan alanları; negatif, biçimsiz değer, taşma ve SQL sayısal toplamlarında tutarsızlık riski var. Mevcut veriyi doğrulayıp güvenli sayısal tip/ledger geçiş planı oluştur; canlı migration öncesi yedek al.
 - [ ] **Oyun ödülü migration tutarlılığı:** SQL dump'ında reward attempt/ledger tabloları var fakat `DATABASE/upgrade-game-reward-security.sql` dosyası mevcut dizin listesinde yok. Dump ile migration kaynağını eşleştir; canlı DB'de tablo/index varlığını yedek sonrası doğrula. Yeni API'leri canlıda kullanmadan önce APP.md'deki entegrasyon kapısını takip et.
 - [ ] **API durum kodları ve doğrulama:** Android'in mevcut çağrılarıyla backend HTTP status, HTTP method, giriş doğrulama ve response formatlarını karşılaştır. Eski Android uyumluluğunu bozmadan ortak standart oluştur; Android'e dokunulacak işler `APP.md` içinde kalır.
@@ -126,7 +134,7 @@ Son kod/SQL incelemesi: 2026-11-28
 ## 6. Son doğrulama sırası
 
 - [x] SQL dump çalışma ağacını sanitized/schema-only hale getir; gerçek yedeği repo dışında sakla. Git geçmişinde eski hassas blob bulunabileceği için history cleanup/credential rotation kararını ayrıca tamamla.
-- [ ] Kullanıcı/hosting tarafında canlı DB yedeği al (ben bu sohbetten hosting DB'ye bağlanıp yedek alamadım); migration öncesi schema/form uyumsuzluklarını ve duplicate e-postaları kontrol et.
+- [ ] Kullanıcı/hosting tarafında canlı DB yedeği al (ben bu sohbetten hosting DB'ye bağlanıp yedek alamadım); migration öncesi schema/form uyumsuzluklarını ve duplicate e-postaları kontrol et. Şu an branch üzerinde dosya hazırlığı yapıldı; migration canlıda çalıştırılmadı.
 - [x] `DATABASE/migrate-schema-alignment.sql` oluşturuldu; canlı şemayla uzlaştırma ve çalıştırma henüz bekliyor.
 - [ ] Finansal ledger/durum modelini tasarlamadan gerçek çekim/ödeme testleri yapma.
 - [ ] PHP lint çalıştır; admin sayfalarında DOM/console ve responsive testleri yap.
