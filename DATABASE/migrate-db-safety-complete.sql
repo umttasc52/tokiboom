@@ -149,14 +149,24 @@ PREPARE db_stmt FROM @sql; EXECUTE db_stmt; DEALLOCATE PREPARE db_stmt;
 -- Enforce unique admin login identity if duplicates are absent.
 SET @duplicate_admin_username := (SELECT COUNT(*) FROM (SELECT username FROM admin GROUP BY username HAVING COUNT(*)>1) d);
 SET @duplicate_admin_email := (SELECT COUNT(*) FROM (SELECT LOWER(TRIM(email)) e FROM admin GROUP BY LOWER(TRIM(email)) HAVING COUNT(*)>1) d);
-SET @has_admin_username_unique := (SELECT COUNT(*) FROM information_schema.statistics
- WHERE table_schema=DATABASE() AND table_name='admin' AND index_name='uq_admin_username');
+SET @has_admin_username_unique := (
+ SELECT COUNT(*) FROM (
+  SELECT index_name FROM information_schema.statistics
+  WHERE table_schema=DATABASE() AND table_name='admin' AND non_unique=0
+  GROUP BY index_name HAVING COUNT(*)=1 AND MAX(column_name)='username' AND MIN(seq_in_index)=1
+ ) unique_admin_names
+);
 SET @sql := IF(@duplicate_admin_username=0 AND @has_admin_username_unique=0,
  'ALTER TABLE admin ADD UNIQUE KEY uq_admin_username (username)',
  'SELECT ''Admin username unique index skipped/exists'' AS migration_note');
 PREPARE db_stmt FROM @sql; EXECUTE db_stmt; DEALLOCATE PREPARE db_stmt;
-SET @has_admin_email_unique := (SELECT COUNT(*) FROM information_schema.statistics
- WHERE table_schema=DATABASE() AND table_name='admin' AND index_name='uq_admin_email');
+SET @has_admin_email_unique := (
+ SELECT COUNT(*) FROM (
+  SELECT index_name FROM information_schema.statistics
+  WHERE table_schema=DATABASE() AND table_name='admin' AND non_unique=0
+  GROUP BY index_name HAVING COUNT(*)=1 AND MAX(column_name)='email' AND MIN(seq_in_index)=1
+ ) unique_admin_emails
+);
 SET @sql := IF(@duplicate_admin_email=0 AND @has_admin_email_unique=0,
  'ALTER TABLE admin ADD UNIQUE KEY uq_admin_email (email)',
  'SELECT ''Admin email unique index skipped/exists'' AS migration_note');
