@@ -28,7 +28,7 @@ SET time_zone = "+00:00";
 CREATE TABLE `admin` (
   `id` int(11) NOT NULL,
   `username` varchar(50) NOT NULL,
-  `email` varchar(50) NOT NULL,
+  `email` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
   `password` varchar(255) NOT NULL,
   `app_url` varchar(200) DEFAULT NULL,
   `purchaseCode` varchar(200) DEFAULT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE `admin` (
 
 CREATE TABLE `deleteduser` (
   `id` int(11) NOT NULL,
-  `email` varchar(50) NOT NULL,
+  `email` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
   `deltime` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -61,7 +61,7 @@ CREATE TABLE `deleteduser` (
 
 CREATE TABLE `feedback` (
   `id` int(11) NOT NULL,
-  `sender` varchar(50) NOT NULL,
+  `sender` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
   `receiver` varchar(50) NOT NULL,
   `title` varchar(100) NOT NULL,
   `feedbackdata` varchar(500) NOT NULL
@@ -75,11 +75,11 @@ CREATE TABLE `feedback` (
 
 CREATE TABLE `frontend` (
   `id` int(10) NOT NULL,
-  `name` varchar(50) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `playStore` varchar(100) NOT NULL,
+  `name` varchar(80) NOT NULL,
+  `email` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
+  `playStore` varchar(2048) NOT NULL,
   `youtubeLink` varchar(100) NOT NULL,
-  `about` varchar(100) NOT NULL,
+  `about` varchar(500) NOT NULL,
   `facebook` varchar(100) NOT NULL,
   `instagram` varchar(100) NOT NULL,
   `twitter` varchar(100) NOT NULL
@@ -128,13 +128,50 @@ CREATE TABLE `game_reward_ledger` (
 
 -- --------------------------------------------------------
 
+-- Unified balance history for rewards, withdrawals, refunds and admin adjustments.
+CREATE TABLE `account_ledger` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) DEFAULT NULL,
+  `event_type` enum('game_reward','withdrawal_request','withdrawal_paid','withdrawal_rejected','admin_adjustment','account_deletion') NOT NULL,
+  `direction` enum('credit','debit','info') NOT NULL,
+  `amount` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `balance_before` bigint(20) unsigned DEFAULT NULL,
+  `balance_after` bigint(20) unsigned DEFAULT NULL,
+  `reference_type` varchar(32) DEFAULT NULL,
+  `reference_id` bigint(20) unsigned DEFAULT NULL,
+  `idempotency_key` varchar(100) NOT NULL,
+  `actor` varchar(100) DEFAULT NULL,
+  `reason` varchar(500) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_account_ledger_idempotency` (`idempotency_key`),
+  KEY `idx_account_ledger_user_time` (`user_id`,`created_at`),
+  KEY `idx_account_ledger_reference` (`reference_type`,`reference_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Admin action trail; stores no passwords, tokens or secret values.
+CREATE TABLE `admin_audit_log` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `admin_username` varchar(50) NOT NULL,
+  `action` varchar(80) NOT NULL,
+  `entity_type` varchar(40) NOT NULL,
+  `entity_id` bigint(20) unsigned DEFAULT NULL,
+  `details` varchar(500) DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_admin_audit_time` (`created_at`),
+  KEY `idx_admin_audit_entity` (`entity_type`,`entity_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
 --
 -- Tablo için tablo yapısı `notification`
 --
 
 CREATE TABLE `notification` (
   `id` int(11) NOT NULL,
-  `notiuser` varchar(50) NOT NULL,
+  `notiuser` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
   `notireciver` varchar(50) NOT NULL,
   `notitype` varchar(50) NOT NULL,
   `time` timestamp NOT NULL DEFAULT current_timestamp()
@@ -148,10 +185,11 @@ CREATE TABLE `notification` (
 
 CREATE TABLE `payments` (
   `id` int(11) NOT NULL,
-  `sender` varchar(50) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `sender` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
   `method` varchar(200) NOT NULL,
-  `mocions` varchar(50) NOT NULL,
-  `confirm` varchar(10) DEFAULT NULL
+  `mocions` bigint(20) unsigned NOT NULL,
+  `confirm` tinyint(3) unsigned NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -166,9 +204,9 @@ CREATE TABLE `settings` (
   `withMethod` varchar(200) NOT NULL,
   `withNote` varchar(500) NOT NULL,
   `pointsConv` varchar(300) DEFAULT NULL,
-  `withMin` varchar(100) DEFAULT NULL,
+  `withMin` bigint(20) unsigned DEFAULT NULL,
   `appVersion` varchar(50) DEFAULT NULL,
-  `giftPoints` varchar(10) NOT NULL
+  `giftPoints` int(10) unsigned NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -186,12 +224,12 @@ CREATE TABLE `settings` (
 CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `name` varchar(50) NOT NULL,
-  `email` varchar(50) NOT NULL,
+  `email` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,
   `password` varchar(255) NOT NULL,
-  `mocions` varchar(50) NOT NULL,
+  `mocions` bigint(20) unsigned NOT NULL DEFAULT 0,
   `deviceinfo` varchar(120) NOT NULL,
-  `status` int(10) NOT NULL,
-  `level` varchar(100) DEFAULT NULL,
+  `status` tinyint(3) unsigned NOT NULL DEFAULT 1,
+  `level` int(10) unsigned NOT NULL DEFAULT 1,
   `achiev_1` varchar(1) DEFAULT NULL,
   `achiev_2` varchar(1) DEFAULT NULL,
   `achiev_3` varchar(1) DEFAULT NULL
@@ -263,7 +301,7 @@ ALTER TABLE `notification`
 --
 ALTER TABLE `payments`
   ADD PRIMARY KEY (`id`) USING BTREE,
-  ADD KEY `idx_payments_sender_confirm` (`sender`,`confirm`);
+  ADD KEY `idx_payments_user_status` (`user_id`,`confirm`);
 
 --
 -- Tablo için indeksler `settings`
@@ -275,7 +313,8 @@ ALTER TABLE `settings`
 -- Tablo için indeksler `users`
 --
 ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `uq_users_email` (`email`);
 
 --
 -- Dökümü yapılmış tablolar için AUTO_INCREMENT değeri
