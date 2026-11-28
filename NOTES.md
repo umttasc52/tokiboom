@@ -60,9 +60,9 @@ Son kod/SQL incelemesi: 2026-11-28
 
 ### P1 — SQL şeması ve form uyumsuzlukları
 
-- [ ] **Site ayarları kolon uzunlukları:** Dump'ta `frontend.name` varchar(50), `about` varchar(100), `email` varchar(100), `playStore` varchar(100). `admin/site-settings.php` ise sırasıyla 80, 500, 254 ve 2048 karaktere kadar kabul ediyor. DB sınırlarını güvenli migration ile form/API sınırlarıyla eşleştir; canlı veriyi yedekle ve taşma/kesilme davranışını test et.
+- [x] **Site ayarları kolon uyumsuzluğu için migration hazırlandı:** `DATABASE/migrate-schema-alignment.sql` frontend kolonlarını form limitlerine göre genişletmeyi içeriyor. Henüz canlı DB'ye uygulanmadı; yedek ve preflight sonrası uygula.
 - [ ] **E-posta benzersizliği:** Dump'ta `users.email` üzerinde yalnızca normal index var, UNIQUE değil. `DATABASE/upgrade-user-email-unique.sql` mevcut değil. Önce duplicate kontrol sorgusu ve yedek; kayıtları elle uzlaştır; sonra migration dosyasını oluşturup test et. Kullanıcıları otomatik silme/birleştirme.
-- [ ] **Kullanıcı e-posta uzunluğu:** Dump'ta `users.email` varchar(50), admin edit formu da 50 karakter sınırı kullanıyor. E-posta standartları ve uygulama API'siyle uyumunu değerlendir; şema ve tüm istemci/server limitlerini birlikte değiştir.
+- [ ] **Kullanıcı e-posta uzunluğu:** migration taslağı DB kolonunu 254'e genişletiyor; admin edit formu ve diğer API/client limitleri ayrıca eşleştirilecek.
 - [ ] **Bakiye ve çekim tutarlarının veri tipi:** `users.mocions` ve `payments.mocions` varchar(50) olarak tutuluyor. Bunlar sayısal bakiye/puan alanları; negatif, biçimsiz değer, taşma ve SQL sayısal toplamlarında tutarsızlık riski var. Mevcut veriyi doğrulayıp güvenli sayısal tip/ledger geçiş planı oluştur; canlı migration öncesi yedek al.
 - [ ] **Oyun ödülü migration tutarlılığı:** SQL dump'ında reward attempt/ledger tabloları var fakat `DATABASE/upgrade-game-reward-security.sql` dosyası mevcut dizin listesinde yok. Dump ile migration kaynağını eşleştir; canlı DB'de tablo/index varlığını yedek sonrası doğrula. Yeni API'leri canlıda kullanmadan önce APP.md'deki entegrasyon kapısını takip et.
 - [ ] **API durum kodları ve doğrulama:** Android'in mevcut çağrılarıyla backend HTTP status, HTTP method, giriş doğrulama ve response formatlarını karşılaştır. Eski Android uyumluluğunu bozmadan ortak standart oluştur; Android'e dokunulacak işler `APP.md` içinde kalır.
@@ -77,7 +77,7 @@ Son kod/SQL incelemesi: 2026-11-28
 - [ ] **Notifications tablosu:** `admin/notifications.php` için eksik/uygunsuz tablo açılışlarını düzelt; HTML etiketlerini eşleştir.
 - [ ] **Logout CSRF:** `includes/leftbar.php` logout bağlantısı GET ile `admin/logout.php` çağırıyor. `admin/logout.php` POST/CSRF doğrulaması yapmadan oturumu kapatıyor. CSRF token'lı POST formu yap ve yalnızca POST kabul et.
 - [ ] **Login username varsayılanı:** `admin/login.php` username alanı varsayılan `admin` ile dolduruluyor. Boş varsayılanı tercih et.
-- [ ] **SQL dump hassas verisi:** `DATABASE/if0_43508747_V.sql` admin e-posta/account metadata'sı ve parola hash'i içeriyor; ayrıca hosting/veritabanı tanımlayıcıları bulunuyor. Depo şu an private olsa da bu dosyayı gerçek yedek gibi repo içinde tutmak yerine schema-only/sanitized örnek olarak temizle veya repo dışı yedekle. Depo erişimi genişlediyse/harici paylaşıldıysa admin parolasını yenilemeyi değerlendir. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
+- [x] **SQL dump çalışma ağacında sanitize edildi:** `DATABASE/if0_43508747_V.sql` içindeki admin/frontend/settings INSERT seed verileri ve hosting/veritabanı metadata'sı çıkarıldı; dosya artık schema-only örnek. Ancak eski commitlerde orijinal hassas içerik hâlâ git geçmişinde olabilir. Bu nedenle gerçek DB yedeğini repo dışında tut; repo erişimi genişlediyse admin parolasını yenile ve gerekirse erişim token/anahtarlarını döndür. Git geçmişini temizleme (history rewrite) ayrıca planlanmalı ve tüm klonlar/Actions etkisi değerlendirilmeden yapılmamalı. Parola/hash/kimlik bilgilerini notlara veya commit mesajına kopyalama.
 
 ### P2 — Kod bakımı, arayüz ve dayanıklılık
 
@@ -96,7 +96,7 @@ Son kod/SQL incelemesi: 2026-11-28
 
 İncelenen dosya: `DATABASE/if0_43508747_V.sql` (dump başlığında 2026-11-27 üretim zamanı belirtiliyor).
 
-- [ ] Dump gerçek hosting/veritabanı kimlik bilgisi ve admin account metadata'sı içerdiği için sanitized/schema-only sürüm hazırlanmalı; gerçek yedek repo dışında saklanmalı.
+- [x] Çalışma ağacındaki dump schema-only/sanitized hale getirildi; gerçek seed INSERT'leri ve host/db metadata çıkarıldı. Orijinal hassas dump git geçmişinde kalmış olabilir; history rewrite ve admin parolası güvenliği ayrıca ele alınmalı. Gerçek yedek repo dışında saklanmalı.
 - [ ] `users.email` UNIQUE değil; yalnız normal index var.
 - [ ] `frontend` kolon limitleri admin site-settings form limitlerinden daha kısa (name/about/email/playStore).
 - [ ] `users.mocions` ve `payments.mocions` varchar; `payments.confirm` nullable varchar. Finansal veriler için veri tipi ve durum modeli gözden geçirilmeli.
@@ -125,9 +125,9 @@ Son kod/SQL incelemesi: 2026-11-28
 
 ## 6. Son doğrulama sırası
 
-- [ ] Önce SQL dump'ını sanitized/schema-only hale getir ve gerçek yedeği repo dışında tut.
-- [ ] Canlı DB yedeği al; schema/form uyumsuzluklarını ve duplicate e-postaları kontrol et.
-- [ ] Migration dosyalarını mevcut dump ve canlı şemayla uzlaştır; dosya yokken uygulanmış gibi varsayma.
+- [x] SQL dump çalışma ağacını sanitized/schema-only hale getir; gerçek yedeği repo dışında sakla. Git geçmişinde eski hassas blob bulunabileceği için history cleanup/credential rotation kararını ayrıca tamamla.
+- [ ] Kullanıcı/hosting tarafında canlı DB yedeği al (ben bu sohbetten hosting DB'ye bağlanıp yedek alamadım); migration öncesi schema/form uyumsuzluklarını ve duplicate e-postaları kontrol et.
+- [x] `DATABASE/migrate-schema-alignment.sql` oluşturuldu; canlı şemayla uzlaştırma ve çalıştırma henüz bekliyor.
 - [ ] Finansal ledger/durum modelini tasarlamadan gerçek çekim/ödeme testleri yapma.
 - [ ] PHP lint çalıştır; admin sayfalarında DOM/console ve responsive testleri yap.
 - [ ] Proje sahibinin test hesabıyla login, ayarlar, kullanıcı, feedback, notifications ve çekim ekranlarını smoke test et.
