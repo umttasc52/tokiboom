@@ -47,7 +47,7 @@ Only unresolved work is listed here. Completed fixes are removed from this check
 ## Admin live checks
 - [ ] Check `admin/site-settings.php` for new `$msg` warnings after the fix; use only fresh log timestamps.
 - [ ] Continue admin-only smoke tests with owner test account: login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, withdrawals, and mobile layout. APK is not required for these admin checks.
-- [ ] Check live `logs/error.log` after tests. Hosting-generated 502/504 may require hosting control-panel logs.
+- [ ] Verify PHP can append to `logs/error.log` (the visible `[Log initialized]` line is only the initializer; it does not confirm write permission). Trigger/check a controlled admin error or inspect hosting permissions; do not use `777`. Check the log after admin tests. Hosting-generated 502/504 may require hosting control-panel logs.
 
 ## Safety / deployment
 - `includes/config.php` is not tracked; never commit live credentials or secrets.
