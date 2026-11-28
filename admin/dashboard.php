@@ -104,7 +104,7 @@ $regbd = (int)$query1->fetchColumn();
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
-                                            <div class="text-uppercase text-success fw-bold text-xs mb-1"><span>users Feedback</span></div>
+                                            <div class="text-uppercase text-success fw-bold text-xs mb-1"><span>User feedback</span></div>
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($regbd);?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="feedback.php">View All</a>
                                         </div>
@@ -149,7 +149,7 @@ $query = (int)$query6->fetchColumn();
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
-                                            <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Withrwawal requests</span></div>
+                                            <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Withdrawal requests</span></div>
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($query); ?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="withdrawal-requests.php">View All</a>
                                         </div>
@@ -165,7 +165,7 @@ $query = (int)$query6->fetchColumn();
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
-                                            <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Total All Users Points</span></div>
+                                            <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Total user points</span></div>
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($totalPoints);?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="users-list.php">View All</a>
                                         </div>
@@ -175,7 +175,7 @@ $query = (int)$query6->fetchColumn();
                             </div>
                         </div>
                         
-                        <!-- Best User -->
+                        <!-- Top user -->
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-warning py-2">
                                 <div class="card-body">
