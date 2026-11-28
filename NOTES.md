@@ -33,7 +33,7 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 
 ## 0. Veritabanı düzeltmeleri — güncel durum
 
-- Önceki DB safety branch `maintenance/db-safety-step1-2` PR #2 ile `main` dalına birleştirildi. Yeni NOTES denetim düzeltmeleri `maintenance/notes-audit-fixes` dalında hazırlanıyor.
+- Önceki DB safety branch `maintenance/db-safety-step1-2` PR #2 ile `main` dalına birleştirildi. NOTES/admin audit PR #3 de `main` ile birleştirildi ve FTP workflow #181 başarıyla tamamlandı. Son ek layout/language düzeltmeleri `maintenance/notes-followup` dalında hazırlanıyor.
 - Kullanıcı `DATABASE/migrate-db-safety-complete.sql` dosyasını canlı phpMyAdmin'de çalıştırdı; ekran görüntüsü **106 sorgunun başarılı tamamlandığını** gösteriyor. SQL migration adımı tamamlandı.
 - Kullanıcının son yüklediği 2026-11-28 SQL export'u `DATABASE/latest-schema-2026-11-28.sql` olarak eklendi. Admin parola hash'i içeren admin INSERT satırı ve sunucu/veritabanı kimlikleri repo kopyasından çıkarıldı.
 - Yeni boş DB için `DATABASE/if0_43508747_V.sql` temiz kurulum şemasıdır. `latest-schema-2026-11-28.sql` son export'tan üretilen şema snapshot'ıdır; mevcut/live DB üzerine içe aktarılmamalıdır.
@@ -151,7 +151,7 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 
 ## 7. NOTES audit and implementation — 2026-11-28
 
-Changes prepared on `maintenance/notes-audit-fixes` (not yet merged/deployed at time of this note):
+Changes were prepared on `maintenance/notes-audit-fixes` (at the time of this entry), then merged via PR #3 and deployed successfully by FTP workflow #181:
 - Feedback and notifications pages rebuilt with valid responsive table structure, headings, safe escaped content, pagination, and explicit empty states.
 - Logout changed from GET link to POST + CSRF; logout endpoint rejects other methods and unauthenticated requests.
 - Admin login username no longer prefilled.
