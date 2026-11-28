@@ -151,10 +151,6 @@ public class MainActivity extends AppCompatActivity {
             {
                 blockedAccountDialog();
             }
-            if (response.equals("Not Verified"))
-            {
-                showDialogNotVer();
-            }
         }, error -> {
             //This code is executed if there is an error.
             Toast.makeText(MainActivity.this, "error: " + error.getMessage(), Toast.LENGTH_LONG).show();
@@ -168,22 +164,6 @@ public class MainActivity extends AppCompatActivity {
         };
 
         MyRequestQueue.add(MyStringRequest);
-    }
-
-    private void showDialogNotVer()
-    {
-        AlertDialog.Builder build = new AlertDialog.Builder(MainActivity.this);
-        build.setTitle("Not Verified !");
-        build.setMessage("Your App is Not Verified, you must verify it from your admin panel.");
-        build.setCancelable(false);
-
-        build.setPositiveButton("Ok", (dialog, which) -> {
-            dialog.cancel();
-            finish();
-        });
-
-        AlertDialog olustur = build.create();
-        olustur.show();
     }
 
     private void blockedAccountDialog()

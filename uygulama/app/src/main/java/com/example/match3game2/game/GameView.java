@@ -533,6 +533,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         Bundle bundle = new Bundle();
         bundle.putString("gameStatus", "won");
         bundle.putString("gamePoints", String.valueOf(userPoints));
+        bundle.putString("attemptToken", GameActivity.attemptToken);
         Intent intent = new Intent(getContext(), GameOverActivity.class);
         intent.putExtras(bundle);
         getContext().startActivity(intent);
@@ -544,6 +545,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         Bundle bundle = new Bundle();
         bundle.putString("gameStatus", "lose");
         bundle.putString("gamePoints", "0");
+        bundle.putString("attemptToken", GameActivity.attemptToken);
         Intent intent = new Intent(getContext(), GameOverActivity.class);
         intent.putExtras(bundle);
         getContext().startActivity(intent);

@@ -1,172 +1,123 @@
 package com.example.match3game2.activities;
-
 import static com.example.match3game2.Config.ADS_NETWORK;
-import static com.example.match3game2.Config.USER_LEVEL_URL;
-
+import static com.example.match3game2.Config.USER_GAME_REWARD_CLAIM_URL;
+import static com.example.match3game2.Config.USER_GAME_REWARD_CANCEL_URL;
 import androidx.appcompat.app.AppCompatActivity;
-
 import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
-import android.widget.Toast;
-
 import com.android.volley.Request;
-import com.android.volley.RequestQueue;
+import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.example.match3game2.MainActivity;
 import com.example.match3game2.R;
 import com.example.match3game2.util.AdsManager;
 import com.example.match3game2.util.Tools;
-
+import org.json.JSONObject;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
 public class GameOverActivity extends AppCompatActivity {
+    private TextView txtGameResult;
+    private Button btnNextLevel, btnMenuMain;
+    private String status, token, email, password;
+    private AdsManager adsManager;
+    private boolean claimDone, claimBusy, cancelDone, cancelBusy, expired, authFailed;
 
-    TextView txtGameResult;
-    Button btnNextLevel, btnMenuMain;
-    String status, points;
-    private Dialog dialogAds;
-    AdsManager adsManager;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        DisplayMetrics dm = new DisplayMetrics();
-        this.getWindowManager().getDefaultDisplay().getMetrics(dm);
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_game_over);
-
-        initViews();
-
-        // Ads
-        adsManager = new AdsManager(this); // Initialize AdsManager
-        if (ADS_NETWORK.equals("admob")) {
-            adsManager.showBannerAdmobAds(); // Initialize and show Banner Ads
-            adsManager.setInterAds(); // Initialize and show Interstitial Ads
-            adsManager.setRewardedAd(); // Initialize and show Reward Ads
-        } else if (ADS_NETWORK.equals("applovin")) {
-            adsManager.initApplovinAds(); // Initialize and show Banner Ads
-            adsManager.loadMaxInterstitialAd(); // Initialize and show Interstitial Ads
-            adsManager.loadMaxRewardsAd(); // Initialize and show Reward Ads
-        }
-
-        Intent intent = getIntent();
-        Bundle bundle = intent.getExtras();
-        status = bundle.getString("gameStatus");
-        points = bundle.getString("gamePoints");
-
-        if (status.equals("won"))
-        {
-            showDialogAds();
-        }
-        else if(status.equals("lose"))
-        {
-            txtGameResult.setText(getString(R.string.you_lose));
-            btnNextLevel.setText(getString(R.string.try_again));
-        }
-
-        btnNextLevel.setOnClickListener(v->
-        {
-            Tools.goToActivity(this, GameActivity.class);
-            finish();
+        txtGameResult=findViewById(R.id.txt_game_result); btnNextLevel=findViewById(R.id.btn_next_level); btnMenuMain=findViewById(R.id.btn_main);
+        Bundle b=getIntent().getExtras(); status=b==null?"lose":b.getString("gameStatus","lose"); token=b==null?"":b.getString("attemptToken","");
+        SharedPreferences prefs=getSharedPreferences("User",MODE_PRIVATE); email=prefs.getString("userEmail",""); password=prefs.getString("userPassword","");
+        adsManager=new AdsManager(this);
+        if(ADS_NETWORK.equals("admob")) { adsManager.showBannerAdmobAds(); adsManager.setInterAds(); adsManager.setRewardedAd(); }
+        else if(ADS_NETWORK.equals("applovin")) { adsManager.initApplovinAds(); adsManager.loadMaxInterstitialAd(); adsManager.loadMaxRewardsAd(); }
+        if("won".equals(status)) { btnNextLevel.setText("Ödülü tekrar dene"); showDialogAds(); }
+        else { txtGameResult.setText(getString(R.string.you_lose)); btnNextLevel.setText(getString(R.string.try_again)); btnNextLevel.setEnabled(false); cancelAttempt(); }
+        btnNextLevel.setOnClickListener(v -> {
+            if("lose".equals(status)) { if(cancelDone) startNextGame(); else cancelAttempt(); }
+            else if(authFailed) { startActivity(new Intent(this,LoginActivity.class)); finish(); }
+            else if(claimDone || expired) startNextGame();
+            else claimReward();
         });
-
-        btnMenuMain.setOnClickListener(v->
-        {
-            Tools.goToActivity(this, MainActivity.class);
-            if (ADS_NETWORK.equals("admob")) {
-                adsManager.showInterstitial();
-            } else if (ADS_NETWORK.equals("applovin")) {
-                adsManager.showMaxInterstitialAd();
-            }
+        btnMenuMain.setOnClickListener(v -> {
+            if(!claimDone && !cancelDone) cancelAttempt();
+            Tools.goToActivity(this,MainActivity.class);
+            if(ADS_NETWORK.equals("admob")) adsManager.showInterstitial(); else if(ADS_NETWORK.equals("applovin")) adsManager.showMaxInterstitialAd();
             finish();
         });
     }
 
-    private void initViews()
-    {
-        txtGameResult = findViewById(R.id.txt_game_result);
-        btnNextLevel = findViewById(R.id.btn_next_level);
-        btnMenuMain = findViewById(R.id.btn_main);
-    }
+    private void startNextGame() { Tools.goToActivity(this,GameActivity.class); finish(); }
 
-    public void setIncreaseUserLevel(int points)
-    {
-        ProgressDialog dialog = ProgressDialog.show(GameOverActivity.this, "",
-                getString(R.string.loading), true);
-        dialog.setCancelable(false);
-        dialog.show();
-
-        RequestQueue myRequestQueue = Volley.newRequestQueue(getApplicationContext());
-        StringRequest myStringRequest = new StringRequest(Request.Method.POST, USER_LEVEL_URL, response -> {
-            txtGameResult.setText(getString(R.string.congrats_you_earned) + " " + points + " " + getString(R.string.points));
-            dialog.dismiss();
-        }, error -> {
-            //This code is executed if there is an error.
-            Toast.makeText(getApplicationContext(), "error: " + error.getMessage(), Toast.LENGTH_LONG).show();
-            dialog.dismiss();
-        }) {
-            protected Map<String, String> getParams() {
-                Map<String, String> MyData = new HashMap<String, String>();
-                MyData.put("email", GameActivity.email2);
-                MyData.put("password", getSharedPreferences("User", MODE_PRIVATE).getString("userPassword", ""));
-                MyData.put("points", String.valueOf(points));
-                return MyData;
-            }
+    private void claimReward() {
+        if(claimBusy || claimDone) return;
+        if(!token.matches("[a-fA-F0-9]{64}")) { txtGameResult.setText("Oyun denemesi anahtarı yok; seviyeyi yeniden başlat."); btnNextLevel.setText("Seviyeyi yeniden başlat"); expired=true; btnNextLevel.setEnabled(true); return; }
+        claimBusy=true; btnNextLevel.setEnabled(false);
+        ProgressDialog progress=ProgressDialog.show(this,"",getString(R.string.loading),true); progress.setCancelable(false);
+        StringRequest req=new StringRequest(Request.Method.POST,USER_GAME_REWARD_CLAIM_URL,response -> {
+            claimBusy=false; progress.dismiss();
+            try {
+                JSONObject json=new JSONObject(response);
+                if(!"success".equals(json.optString("status"))) throw new Exception("Claim not successful");
+                claimDone=true;
+                int points=json.optInt("points",0), level=json.optInt("level",0); long balance=json.optLong("balance",0);
+                txtGameResult.setText(getString(R.string.congrats_you_earned)+" "+points+" "+getString(R.string.points)+"  •  Level "+level+"  •  Balance "+balance);
+                btnNextLevel.setText("Sonraki seviye"); btnNextLevel.setEnabled(true);
+            } catch(Exception e) { txtGameResult.setText("Ödül yanıtı okunamadı. Aynı anahtarla tekrar deneyebilirsin."); btnNextLevel.setText("Ödülü tekrar dene"); btnNextLevel.setEnabled(true); }
+        },error -> { claimBusy=false; progress.dismiss(); handleClaimError(error); }) {
+            @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); p.put("attempt_token",token); return p; }
         };
-
-        myRequestQueue.add(myStringRequest);
+        req.setShouldCache(false); Volley.newRequestQueue(getApplicationContext()).add(req);
     }
 
-    private void showNetworkAds()
-    {
-        // Ads
-        if (ADS_NETWORK.equals("admob")) {
-            adsManager.showRewardsAs();
-        } else if (ADS_NETWORK.equals("applovin")) {
-            adsManager.showMaxVideoAds();
+    private void handleClaimError(VolleyError error) {
+        int code=error.networkResponse==null?0:error.networkResponse.statusCode; String message=errorText(error);
+        if(code==410) { expired=true; txtGameResult.setText("Deneme süresi doldu. Aynı seviyeyi yeniden başlat."); btnNextLevel.setText("Seviyeyi yeniden başlat"); }
+        else if(code==409 && message.toLowerCase().contains("duration too short")) { txtGameResult.setText("Ödül için en az 60 saniye geçmeli. Bekleyip aynı isteği tekrar dene."); btnNextLevel.setText("Ödülü tekrar dene"); }
+        else if(code==401) { authFailed=true; txtGameResult.setText("Hesap doğrulanamadı. Yeniden giriş yap."); btnNextLevel.setText("Giriş yap"); }
+        else if(code==503) { txtGameResult.setText("Ödül servisi hazır değil. Veritabanı migration ve sunucu ayarlarını kontrol et."); btnNextLevel.setText("Tekrar dene"); }
+        else { txtGameResult.setText("Ödül doğrulanamadı: "+message+". Aynı istek tekrar denenebilir."); btnNextLevel.setText("Ödülü tekrar dene"); }
+        btnNextLevel.setEnabled(true);
+    }
+
+    private String errorText(VolleyError error) {
+        if(error.networkResponse!=null && error.networkResponse.data!=null) {
+            String body=new String(error.networkResponse.data,StandardCharsets.UTF_8);
+            try { return new JSONObject(body).optString("error",body); } catch(Exception ignored) { return body; }
         }
+        return error.getMessage()==null?"Bağlantı hatası":error.getMessage();
     }
 
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-
-        Tools.goToActivity(this, MainActivity.class);
-        finish();
+    private void cancelAttempt() {
+        if(cancelBusy || cancelDone) return;
+        if(!token.matches("[a-fA-F0-9]{64}")) { cancelDone=true; btnNextLevel.setEnabled(true); return; }
+        cancelBusy=true;
+        StringRequest req=new StringRequest(Request.Method.POST,USER_GAME_REWARD_CANCEL_URL,response -> { cancelBusy=false; cancelDone=true; btnNextLevel.setEnabled(true); },
+            error -> { cancelBusy=false; btnNextLevel.setEnabled(true); txtGameResult.setText("Deneme kapatılamadı. Yeniden dene veya 20 dakika bekle."); }) {
+            @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); p.put("attempt_token",token); return p; }
+        };
+        req.setShouldCache(false); Volley.newRequestQueue(getApplicationContext()).add(req);
     }
 
-    private void showDialogAds()
-    {
-        dialogAds = new Dialog(this, R.style.CustomDialog);
-        dialogAds.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialogAds.setContentView(R.layout.dialog_show_ad);
-        dialogAds.setCancelable(false);
-        dialogAds.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
-
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
-        lp.copyFrom(dialogAds.getWindow().getAttributes());
-        lp.width = WindowManager.LayoutParams.WRAP_CONTENT;
-        lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
-
-
-        dialogAds.findViewById(R.id.bt_ok).setOnClickListener(v -> {
-            showNetworkAds(); // show ads
-            dialogAds.dismiss();
-            setIncreaseUserLevel(Integer.parseInt(points));
-        });
-
-        dialogAds.show();
-        dialogAds.getWindow().setAttributes(lp);
+    private void showNetworkAds() { if(ADS_NETWORK.equals("admob")) adsManager.showRewardsAs(); else if(ADS_NETWORK.equals("applovin")) adsManager.showMaxVideoAds(); }
+    private void showDialogAds() {
+        Dialog d=new Dialog(this,R.style.CustomDialog); d.requestWindowFeature(Window.FEATURE_NO_TITLE); d.setContentView(R.layout.dialog_show_ad); d.setCancelable(false);
+        d.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        WindowManager.LayoutParams lp=new WindowManager.LayoutParams(); lp.copyFrom(d.getWindow().getAttributes()); lp.width=WindowManager.LayoutParams.WRAP_CONTENT; lp.height=WindowManager.LayoutParams.WRAP_CONTENT;
+        d.findViewById(R.id.bt_ok).setOnClickListener(v -> { showNetworkAds(); d.dismiss(); claimReward(); });
+        d.show(); d.getWindow().setAttributes(lp);
     }
-
+    @Override public void onBackPressed() { if(!claimDone && !cancelDone) cancelAttempt(); Tools.goToActivity(this,MainActivity.class); finish(); }
 }
