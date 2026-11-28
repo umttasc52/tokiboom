@@ -16,7 +16,6 @@ $sql = "SELECT * from frontend;";
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Free mobile app to earn money from scratching cards.">
-    <meta name="author" content="Ibrahim">
 
     <!-- OG Meta Tags to improve the way the post looks when you share the page on LinkedIn, Facebook, Google+ -->
 	<meta property="og:site_name" content="Lucky Scratch App" /> <!-- website name -->
