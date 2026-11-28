@@ -228,6 +228,7 @@ $query = (int)$query6->fetchColumn();
                 </div>
                 
             </div>
+            <!-- VOPNIRA footer attribution cleaned -->
             <footer class="bg-white sticky-footer">
                 <div class="container my-auto">
                     <div class="text-center my-auto copyright"><span>Copyright © VOPNIRA <?php echo date('Y'); ?></span></div>
