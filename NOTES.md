@@ -25,32 +25,31 @@
 
 ---
 
-# VOPNIRA Admin — Open Items
-Updated: 2026-11-28
+# VOPNIRA Admin — Açık İşler
+Son güncelleme: 2026-11-28
 
-Only unresolved work is listed here. Completed fixes are removed from this checklist. Permanent instructions above must remain unchanged.
+Bu bölümde yalnızca henüz tamamlanmamış işler tutulur. Tamamlanan işler listeden çıkarılır. Yukarıdaki kalıcı talimatlar korunmalıdır.
 
-## High priority — reward security / live verification
-- [ ] **Owner live verification:** after deployment and migration, verify legacy `api/points.php` and `api/userLevel.php` return HTTP 410 without changing balance/level; test the new API only after migration. No live DB/API request has been performed here.
+## Öncelikli — Ödül sistemi ve canlı doğrulama
+- [ ] **Canlı ortamda sahibi tarafından doğrulama:** Dağıtım ve veritabanı geçişinden sonra eski `api/points.php` ve `api/userLevel.php` uç noktalarının bakiyeyi/seviyeyi değiştirmeden HTTP 410 döndürdüğünü kontrol et. Yeni API'yi yalnızca veritabanı geçişi uygulandıktan sonra test et. Burada canlı veritabanı/API isteği yapılmadı.
 
-## Other backend items
-- [ ] **Email uniqueness:** back up DB, run duplicate-email preflight, manually reconcile any duplicates, then apply `DATABASE/upgrade-user-email-unique.sql`. Never auto-delete/merge users.
-- [ ] **Withdrawal accounting:** add immutable balance/withdrawal audit history and concurrency protection; inspect live schema/data and back up before migration.
-- [ ] **Initial admin setup:** replace username-only first-password setup with one-time setup secret or explicit setup flag; coordinate with live install.
-- [x] Landing page settings (`admin/site-settings.php`): server-side trim/type checks, name/about/email limits, email validation, optional HTTP(S) URL validation and length limits added. Live form tests still pending.
-- [ ] Apply the same validation review to remaining app/admin settings fields; inspect their storage limits and validation rules before changing them.
-- [ ] Standardize API method/input/status validation while preserving existing Android response formats.
-- [ ] Verify Android contract before correcting `api/appUpdate.php` version response.
-- [ ] Define safe retention/refund behavior for user deletion and related pending payments/notifications.
-- [ ] Confirm hosting supports FTPS/SFTP; FTP port 21 is unencrypted.
+## Diğer backend işleri
+- [ ] **E-posta benzersizliği:** Veritabanını yedekle, yinelenen e-postalar için ön kontrol yap, varsa kayıtları elle uzlaştır ve ardından `DATABASE/upgrade-user-email-unique.sql` geçişini uygula. Kullanıcı kayıtlarını otomatik silme veya birleştirme.
+- [ ] **Para çekme muhasebesi:** Değiştirilemez bakiye/çekim denetim geçmişi ve eşzamanlı işlem koruması ekle. Geçişten önce canlı şemayı/verileri incele ve yedek al.
+- [ ] **İlk admin kurulumu:** İlk parola belirleme sürecini yalnızca kullanıcı adına dayalı olmaktan çıkar; tek kullanımlık kurulum anahtarı veya açık bir kurulum bayrağı kullan. Canlı kurulumla birlikte planla.
+- [ ] **Diğer ayar alanlarının doğrulaması:** Uygulama ve admin ayarlarının kalan alanlarını gözden geçir. Değişiklik yapmadan önce veritabanı uzunluklarını ve mevcut doğrulamaları incele.
+- [ ] **API doğrulama standardı:** Android'in mevcut yanıt biçimlerini bozmadan HTTP yöntemi, giriş verileri ve durum kodları için tutarlı doğrulama uygula.
+- [ ] **Uygulama güncelleme API'si:** `api/appUpdate.php` sürüm yanıtını düzeltmeden önce Android tarafındaki API sözleşmesini doğrula.
+- [ ] **Kullanıcı silme ve iade davranışı:** Kullanıcı silindiğinde bekleyen ödemeler ve bildirimler için güvenli saklama/iade politikasını belirle.
+- [ ] **Güvenli dosya aktarımı:** Hosting'in FTPS/SFTP destekleyip desteklemediğini doğrula. FTP 21. port şifrelenmemiş aktarım yapar.
 
-## Admin live checks
-- [ ] Check `admin/site-settings.php` for new `$msg` warnings after the fix; use only fresh log timestamps.
-- [ ] Continue admin-only smoke tests with owner test account: login/profile/password, user edit/status/delete, notifications/feedback pagination, settings, withdrawals, and mobile layout. APK is not required for these admin checks.
-- [ ] Verify PHP can append to `logs/error.log` (the visible `[Log initialized]` line is only the initializer; it does not confirm write permission). Trigger/check a controlled admin error or inspect hosting permissions; do not use `777`. Check the log after admin tests. Hosting-generated 502/504 may require hosting control-panel logs.
+## Admin paneli — canlı testler
+- [ ] `admin/site-settings.php` üzerinde düzeltmeden sonra oluşan yeni `$msg` uyarılarını kontrol et; yalnızca yeni tarihli log kayıtlarını dikkate al.
+- [ ] Proje sahibinin test hesabıyla admin kontrollerine devam et: giriş, profil/parola, kullanıcı düzenleme/durum/silme, bildirim ve geri bildirim sayfalaması, ayarlar, para çekme ve mobil görünüm. Bu testler için APK gerekmez.
+- [ ] **Log dosyasına yazma iznini doğrula:** `logs/error.log` içindeki `[Log initialized]` satırı yalnızca başlangıç mesajıdır; sunucunun dosyaya yazabildiğini kanıtlamaz. Kontrollü bir admin hatasıyla veya hosting izinlerini inceleyerek doğrula. `777` izni verme. Admin testlerinden sonra logu kontrol et. Hosting kaynaklı 502/504 hataları için hosting kontrol panelindeki hata kayıtları gerekebilir.
 
-## Safety / deployment
-- `includes/config.php` is not tracked; never commit live credentials or secrets.
-- Back up live DB and test migrations on staging before changing indexes/accounting tables.
-- Successful FTP workflow is not proof of live behavior; verify workflow completion and perform live checks separately.
-- Testing is owner-only; no real users and no active/distributed APK.
+## Güvenlik ve dağıtım
+- `includes/config.php` Git tarafından izlenmiyor; canlı kimlik bilgilerini veya gizli anahtarları asla commit etme.
+- İndeks/muhasebe tablolarını değiştirmeden önce canlı veritabanını yedekle ve geçişleri test ortamında dene.
+- FTP workflow'unun başarılı olması canlı davranışın doğrulandığı anlamına gelmez. Workflow sonucunu kontrol et ve canlı kontrolleri ayrıca yap.
+- Testler proje sahibi tarafından yapılır; gerçek kullanıcı yok ve APK aktif/yayımlanmış değil.
