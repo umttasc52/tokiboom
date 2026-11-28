@@ -141,3 +141,14 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 - [ ] Proje sahibinin test hesabıyla login, ayarlar, kullanıcı, feedback, notifications ve çekim ekranlarını smoke test et.
 - [ ] GitHub Actions workflow sonucunu doğrula; canlı smoke testini ayrıca raporla.
 
+
+
+## Live DB schema check from phpMyAdmin screenshots (2026-11-28)
+- User confirmed the site/app are inactive and only owner/test account exists; no real user data assumed.
+- Screenshot shows duplicate normalized-email preflight returned zero rows.
+- Live `users` schema shown as email `VARCHAR(50)` and indexes PRIMARY + non-unique `idx_users_email`; no unique email index yet in the shown preflight.
+- Live `frontend` columns shown match the dump baseline: name 50, email 100, playStore 100, about 100.
+- Live `deleteduser.email` and `notification.notiuser/notireciver` shown as VARCHAR(50), matching dump.
+- Live feedback table uses column `receiver`; sanitized dump spells it `reciver`. Migration deliberately does not rename or alter this receiver column; it only widens `feedback.sender`.
+- Live `payments.sender` is VARCHAR(50); kept unchanged in migration because it is indexed and older server index limits must be checked first.
+- Screenshots show successful SQL result panels, but do not conclusively show the post-flight column values after ALTER. Do not claim migration applied unless post-flight output confirms it.
