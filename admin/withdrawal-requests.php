@@ -127,7 +127,7 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 <td>
 <?php if ((int)$row->confirm === 0): ?>
 <form method="post" class="d-inline"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="paid"><button class="btn btn-sm btn-outline-primary mb-1">Mark paid</button></form>
-<form method="post" class="d-inline" onsubmit="return confirm('Reject this request and refund the points?')"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger mb-1">Reject & refund</button></form>
+<form method="post" class="d-inline" data-confirm="Reject this request and refund the points?"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="reject"><button class="btn btn-sm btn-outline-danger mb-1">Reject & refund</button></form>
 <?php endif; ?>
 </td>
 </tr>
