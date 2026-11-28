@@ -34,6 +34,9 @@ ALTER TABLE users
 -- If a unique index already exists, skip this statement.
 ALTER TABLE users
   ADD UNIQUE KEY uq_users_email (email);
+-- The previous non-unique idx_users_email may be left temporarily; remove it only
+-- after confirming the unique index exists and it is not needed by another plan.
+-- ALTER TABLE users DROP INDEX idx_users_email;
 
 -- POST-FLIGHT
 SHOW COLUMNS FROM users LIKE 'email';
