@@ -121,7 +121,7 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 <tr>
 <td><?php echo (int)$row->id; ?></td>
 <td><?php echo admin_h($row->sender); ?></td>
-<td style="overflow-wrap:anywhere"><?php echo admin_h($row->method); ?></td>
+<td class="text-break"><?php echo admin_h($row->method); ?></td>
 <td><?php echo admin_h($row->mocions); ?></td>
 <td><?php echo (int)$row->confirm === 1 ? '<span class="text-success">Paid</span>' : ((int)$row->confirm === 2 ? '<span class="text-danger">Rejected / refunded</span>' : '<span class="text-warning">Pending</span>'); ?></td>
 <td>
