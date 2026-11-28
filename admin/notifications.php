@@ -52,8 +52,9 @@ $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
 </nav>
 </div></div>
 </main>
+</div><!-- close #content -->
 <footer class="bg-white sticky-footer"><div class="container my-auto"><div class="text-center my-auto copyright">VOPNIRA Admin</div></div></footer>
-</div>
+</div><!-- close #content-wrapper -->
+</div><!-- close #wrapper -->
 <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="assets/js/theme.js"></script>
 </body></html>
