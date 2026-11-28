@@ -36,8 +36,11 @@ ALTER TABLE frontend
   MODIFY playStore VARCHAR(2048) NOT NULL,
   MODIFY about VARCHAR(500) NOT NULL;
 
--- STEP B: widen email/identity fields that receive user email addresses.
--- The dump has these fields at 50/100 chars; registration/admin now allow 254.
+-- STEP B: widen non-indexed email fields used by registration and deletion history.
+-- Keep indexed identity columns (notification.notireciver, feedback.reciver,
+-- payments.sender) at their current width for now: on older MySQL/MariaDB hosts,
+-- widening them can exceed the InnoDB index-byte limit. Review those indexes
+-- separately against the actual server version before changing them.
 ALTER TABLE users
   MODIFY email VARCHAR(254) NOT NULL;
 
@@ -45,27 +48,27 @@ ALTER TABLE deleteduser
   MODIFY email VARCHAR(254) NOT NULL;
 
 ALTER TABLE notification
-  MODIFY notiuser VARCHAR(254) NOT NULL,
-  MODIFY notireciver VARCHAR(254) NOT NULL;
+  MODIFY notiuser VARCHAR(254) NOT NULL;
 
 ALTER TABLE feedback
-  MODIFY sender VARCHAR(254) NOT NULL,
-  MODIFY reciver VARCHAR(254) NOT NULL;
-
-ALTER TABLE payments
   MODIFY sender VARCHAR(254) NOT NULL;
 
 -- STEP C: add UNIQUE email index only if no unique index already covers users.email.
 -- This does NOT bypass duplicate rows: ensure the pre-flight query returned no rows.
 SET @has_users_email_unique := (
   SELECT COUNT(*)
-  FROM information_schema.statistics
-  WHERE table_schema = DATABASE()
-    AND table_name = 'users'
-    AND column_name = 'email'
-    AND non_unique = 0
-    AND seq_in_index = 1
-    AND index_type = 'BTREE'
+  FROM (
+    SELECT index_name
+    FROM information_schema.statistics
+    WHERE table_schema = DATABASE()
+      AND table_name = 'users'
+      AND non_unique = 0
+      AND index_type = 'BTREE'
+    GROUP BY index_name
+    HAVING COUNT(*) = 1
+       AND MAX(column_name) = 'email'
+       AND MIN(seq_in_index) = 1
+  ) AS unique_email_indexes
 );
 SET @add_users_email_unique_sql := IF(
   @has_users_email_unique = 0,
