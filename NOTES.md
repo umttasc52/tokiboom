@@ -145,7 +145,7 @@ Kod ve temiz şema düzeltmeleri branch üzerinde yapıldı:
 - Screenshot shows duplicate normalized-email preflight returned zero rows.
 - Live `users` schema shown as email `VARCHAR(50)` and indexes PRIMARY + non-unique `idx_users_email`; no unique email index yet in the shown preflight.
 - Live `frontend` columns shown match the dump baseline: name 50, email 100, playStore 100, about 100.
-- Live `deleteduser.email` and `notification.notiuser/notireciver` shown as VARCHAR(50), matching dump.
-- Live feedback table uses column `receiver`; sanitized dump spells it `reciver`. Migration deliberately does not rename or alter this receiver column; it only widens `feedback.sender`.
-- Live `payments.sender` is VARCHAR(50); kept unchanged in migration because it is indexed and older server index limits must be checked first.
+- Live `deleteduser.email` and `notification.notiuser/notireciver` screenshot baseline is VARCHAR(50); the migration widens non-indexed email fields and keeps indexed `notireciver` at 50 for old-server index safety.
+- Live feedback table uses `receiver`; clean schema and current PHP code now also use `receiver`. The old original dump/code typo was `reciver`; migration does not rename the live column.
+- Live `payments.sender` screenshot baseline is VARCHAR(50) with a sender/confirm index. The new migration drops that email-based index, widens sender to 254 ASCII characters and adds an indexed `payments.user_id`/status link; not yet applied live.
 - Screenshots show successful SQL result panels, but do not conclusively show the post-flight column values after ALTER. Do not claim migration applied unless post-flight output confirms it.
