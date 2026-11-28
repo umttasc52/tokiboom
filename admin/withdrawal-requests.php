@@ -136,4 +136,6 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 </tbody></table></div>
 <ul class="pagination"><?php for ($p=max(1,$page-3); $p<=min($pages,$page+3); $p++): ?><li class="page-item <?php echo $p===$page?'active':''; ?>"><a class="page-link" href="?page=<?php echo $p; ?>"><?php echo $p; ?></a></li><?php endfor; ?></ul>
 </div></div></div></div>
+</div>
+</div>
 </body></html>
