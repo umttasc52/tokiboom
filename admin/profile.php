@@ -69,7 +69,7 @@ if (!$admin) {
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Profile - <?php echo admin_h(admin_app_name($dbh)); ?></title>
 <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-<link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css"></head>
+</head>
 <body><div id="wrapper"><?php include('../includes/leftbar.php'); ?>
 <div class="container-fluid"><h3 class="mb-4">Profile Settings</h3>
 <?php if ($message): ?><div class="alert alert-success"><?php echo admin_h($message); ?></div><?php endif; ?>

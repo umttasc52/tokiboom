@@ -53,13 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
     <?php $loginCss = __DIR__.'/assets/css/Login-Form-Clean.css'; ?>
     <link rel="stylesheet" href="assets/css/Login-Form-Clean.css?v=<?php echo is_file($loginCss) ? (string)filemtime($loginCss) : '1'; ?>">
-    <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
-</head>
+    </head>
 <body>
 <section class="login-clean">
     <form method="post" autocomplete="off">
         <div class="illustration">
-            <i class="fas fa-lock login-icon"></i>
+            <span class="admin-icon" aria-hidden="true">▣</span>
             <p class="login-title">Admin Login</p>
         </div>
         <?php if ($error): ?>

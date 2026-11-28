@@ -58,8 +58,6 @@ $totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->
     <title>Dashboard - <?php echo admin_h(admin_app_name($dbh)); ?></title>
     <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
-
     <!-- Website Logo -->
     <link href="assets/img/favicon.ico" rel="icon">
 </head>
@@ -87,7 +85,7 @@ $bg=(int)$query->fetchColumn();
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($bg);?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="users-list.php">View All</a>
                                         </div>
-                                        <div class="col-auto"><i class="fas fa-users fa-2x text-gray-300"></i></div>
+                                        <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">♙</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -108,7 +106,7 @@ $regbd = (int)$query1->fetchColumn();
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($regbd);?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="feedback.php">View All</a>
                                         </div>
-                                        <div class="col-auto"><i class="far fa-edit fa-2x text-gray-300"></i></div>
+                                        <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">✎</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -133,7 +131,7 @@ $regbd2 = (int)$query12->fetchColumn();
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="col-auto"><i class="far fa-bell fa-2x text-gray-300"></i></div>
+                                        <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">♧</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -153,7 +151,7 @@ $query = (int)$query6->fetchColumn();
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($query); ?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="withdrawal-requests.php">View All</a>
                                         </div>
-                                        <div class="col-auto"><i class="fas fa-money-bill-wave fa-2x text-gray-300"></i></div>
+                                        <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">₿</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -169,7 +167,7 @@ $query = (int)$query6->fetchColumn();
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($totalPoints);?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="users-list.php">View All</a>
                                         </div>
-                                        <div class="col-auto"><i class="fa-solid fa-coins fa-2x text-gray-300"></i></div>
+                                        <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">●</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -185,7 +183,7 @@ $query = (int)$query6->fetchColumn();
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo admin_h($topUser->name ?? ''); ?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="edit-user.php?edit=<?php echo (int)($topUser->id ?? 0); ?>">View Details</a>
                                         </div>
-                                        <div class="col-auto"><i class="fa fa-user fa-2x text-gray-300"></i></div>
+                                        <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">♙</span></div>
                                     </div>
                                 </div>
                             </div>
@@ -206,7 +204,7 @@ $query = (int)$query6->fetchColumn();
                                 </div>
                                 <div class="card-body">
                                     <div class="chart-area"><div class="chartjs-size-monitor"><div class="chartjs-size-monitor-expand"><div class=""></div></div><div class="chartjs-size-monitor-shrink"><div class=""></div></div></div><canvas data-bss-chart="{&quot;type&quot;:&quot;doughnut&quot;,&quot;data&quot;:{&quot;labels&quot;:[&quot;Unpaid&quot;,&quot;Paid&quot;],&quot;datasets&quot;:[{&quot;label&quot;:&quot;&quot;,&quot;backgroundColor&quot;:[&quot;#4e73df&quot;,&quot;#1cc88a&quot;,&quot;#36b9cc&quot;],&quot;borderColor&quot;:[&quot;#ffffff&quot;,&quot;#ffffff&quot;,&quot;#ffffff&quot;],&quot;data&quot;:[&quot;<?php getPaidChart("unpaid",$dbh); ?>&quot;,&quot;<?php getPaidChart("paid",$dbh); ?>&quot;]}]},&quot;options&quot;:{&quot;maintainAspectRatio&quot;:false,&quot;legend&quot;:{&quot;display&quot;:false,&quot;labels&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}},&quot;title&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}}}"  class="chartjs-render-monitor"></canvas></div>
-                                    <div class="text-center small mt-4"><span class="me-2"><i class="fas fa-circle text-primary"></i>&nbsp;Unpaid</span><span class="me-2"><i class="fas fa-circle text-success"></i>&nbsp;Paid</span></div>
+                                    <div class="text-center small mt-4"><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Unpaid</span><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Paid</span></div>
                                 </div>
                             </div>
                         </div>
@@ -220,7 +218,7 @@ $query = (int)$query6->fetchColumn();
                                 </div>
                                 <div class="card-body">
                                     <div class="chart-area"><div class="chartjs-size-monitor"><div class="chartjs-size-monitor-expand"><div class=""></div></div><div class="chartjs-size-monitor-shrink"><div class=""></div></div></div><canvas data-bss-chart="{&quot;type&quot;:&quot;doughnut&quot;,&quot;data&quot;:{&quot;labels&quot;:[&quot;Blocked&quot;,&quot;Active&quot;],&quot;datasets&quot;:[{&quot;label&quot;:&quot;&quot;,&quot;backgroundColor&quot;:[&quot;#4e73df&quot;,&quot;#1cc88a&quot;,&quot;#36b9cc&quot;],&quot;borderColor&quot;:[&quot;#ffffff&quot;,&quot;#ffffff&quot;,&quot;#ffffff&quot;],&quot;data&quot;:[&quot;<?php getConfirmedChart("unconfirmed", $dbh); ?>&quot;,&quot;<?php getConfirmedChart("confirmed", $dbh); ?>&quot;]}]},&quot;options&quot;:{&quot;maintainAspectRatio&quot;:false,&quot;legend&quot;:{&quot;display&quot;:false,&quot;labels&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}},&quot;title&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}}}"  class="chartjs-render-monitor"></canvas></div>
-                                    <div class="text-center small mt-4"><span class="me-2"><i class="fas fa-circle text-primary"></i>&nbsp;Blocked</span><span class="me-2"><i class="fas fa-circle text-success"></i>&nbsp;Active</span></div>
+                                    <div class="text-center small mt-4"><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Blocked</span><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Active</span></div>
                                 </div>
                             </div>
                         </div>
@@ -234,7 +232,7 @@ $query = (int)$query6->fetchColumn();
                     <div class="text-center my-auto copyright"><span>Copyright © VOPNIRA <?php echo date('Y'); ?></span></div>
                 </div>
             </footer>
-        </div><a class="border rounded d-inline scroll-to-top" href="#page-top"><i class="fas fa-angle-up"></i></a>
+        </div><a class="border rounded d-inline scroll-to-top" href="#page-top"><span class="admin-icon" aria-hidden="true">↑</span></a>
     </div>
     
     <!-- JavaScript -->

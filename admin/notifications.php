@@ -23,7 +23,6 @@ $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notifications - <?php echo admin_h(admin_app_name($dbh)); ?></title>
 <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-<link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css">
 </head>
 <body id="page-top">
 <div id="wrapper">

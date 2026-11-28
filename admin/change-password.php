@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Change Password</title><link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css"><link rel="stylesheet" href="assets/fonts/fontawesome-all.min.css"></head>
+<title>Change Password</title><link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css"></head>
 <body><div id="wrapper"><?php include('../includes/leftbar.php'); ?><div class="container-fluid"><h3 class="mb-4">Change Password</h3>
 <?php if ($message): ?><div class="alert alert-success"><?php echo admin_h($message); ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert-danger"><?php echo admin_h($error); ?></div><?php endif; ?>
