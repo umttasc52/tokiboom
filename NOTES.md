@@ -152,3 +152,12 @@ Son kod/SQL incelemesi ve ilk güvenli hazırlık: 2026-11-28
 - Live feedback table uses column `receiver`; sanitized dump spells it `reciver`. Migration deliberately does not rename or alter this receiver column; it only widens `feedback.sender`.
 - Live `payments.sender` is VARCHAR(50); kept unchanged in migration because it is indexed and older server index limits must be checked first.
 - Screenshots show successful SQL result panels, but do not conclusively show the post-flight column values after ALTER. Do not claim migration applied unless post-flight output confirms it.
+
+
+## SQL dump cleanup and feedback column alignment
+- User uploaded the current SQL export and requested a direct schema/code reconciliation.
+- Cleaned `DATABASE/if0_43508747_V.sql`: removed all INSERT/data rows (including admin credential hash, admin email, frontend/site config and settings seed values), exporter host/timestamp/database metadata, and data-dependent AUTO_INCREMENT seed values.
+- Aligned feedback recipient column to the actual phpMyAdmin schema `feedback.receiver` (the old dump/code misspelling was `reciver`). Updated `api/feedback.php` and `admin/feedback.php` to use `receiver`.
+- Removed redundant non-unique `idx_users_email` from schema because `uq_users_email` already supports email lookups.
+- The schema-only SQL contains 10 CREATE TABLE statements and no INSERT statements. It is schema-only; it does not seed admin login or site settings. Set those separately after import.
+- Current cleaned schema file in repository is on `maintenance/db-safety-step1-2`; it has not been merged or deployed.
