@@ -1,6 +1,23 @@
 <?php
 require_once __DIR__.'/../includes/admin-security.php';require_once __DIR__.'/../includes/config.php';admin_require_login();
-else{
+
+if($_SERVER['REQUEST_METHOD']==='POST'){
+    admin_verify_csrf();
+    $id=filter_input(INPUT_POST,'id',FILTER_VALIDATE_INT);
+    $act=(string)($_POST['action']??'');
+    if($id&&$act==='delete'){
+        $dbh->beginTransaction();
+        try{
+            $q=$dbh->prepare('SELECT id,email,mocions FROM users WHERE id=:id FOR UPDATE');
+            $q->execute(['id'=>$id]);
+            $u=$q->fetch(PDO::FETCH_OBJ);
+            if($u){
+                $pending=$dbh->prepare('SELECT id FROM payments WHERE confirm=0 AND (user_id=:uid OR (user_id IS NULL AND sender=:email)) LIMIT 1 FOR UPDATE');
+                $pending->execute(['uid'=>$id,'email'=>$u->email]);
+                if($pending->fetch()){
+                    $dbh->commit();
+                    $_SESSION['admin_notice']='User cannot be deleted while a withdrawal request is pending. Reject/refund or mark it paid first.';
+                }else{
                     $dbh->prepare('INSERT INTO deleteduser(email) VALUES(:email)')->execute(['email'=>$u->email]);
                     $dbh->prepare("INSERT INTO account_ledger(user_id,event_type,direction,amount,reference_type,reference_id,idempotency_key,actor,reason) VALUES(:uid,'account_deletion','info',0,'user',:uid2,:key,:actor,'Admin deleted account')")
                         ->execute(['uid'=>$id,'uid2'=>$id,'key'=>'account-deletion:'.$id.':'.bin2hex(random_bytes(8)),'actor'=>(string)$_SESSION['alogin']]);
