@@ -66,6 +66,7 @@ UPDATE admin SET email=LOWER(TRIM(email));
 UPDATE deleteduser SET email=LOWER(TRIM(email));
 UPDATE notification SET notiuser=LOWER(TRIM(notiuser));
 UPDATE feedback SET sender=LOWER(TRIM(sender));
+UPDATE payments SET sender=LOWER(TRIM(sender));
 UPDATE frontend SET email=LOWER(TRIM(email));
 
 -- Add stable user_id to withdrawal rows, retaining sender as an email snapshot.
