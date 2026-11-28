@@ -46,7 +46,6 @@ $sql = "SELECT * from frontend;";
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="Free mobile app to earn money from scratching cards.">
-    <meta name="author" content="Ibrahim">
 
     <!-- Website Title -->
     <title><?php echo htmlentities($result->name);?></title>
