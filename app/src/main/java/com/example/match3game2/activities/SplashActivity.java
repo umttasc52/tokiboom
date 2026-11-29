@@ -1,6 +1,6 @@
-package com.example.match3game2.activities;
+package com.app.tokiboom.activities;
 
-import static com.example.match3game2.Config.APP_UPDATE;
+import static com.app.tokiboom.Config.APP_UPDATE;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -25,9 +25,9 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.example.match3game2.MainActivity;
-import com.example.match3game2.R;
-import com.example.match3game2.util.Tools;
+import com.app.tokiboom.MainActivity;
+import com.app.tokiboom.R;
+import com.app.tokiboom.util.Tools;
 import com.mikhaellopez.circularimageview.CircularImageView;
 
 import org.json.JSONObject;
