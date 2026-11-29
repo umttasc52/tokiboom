@@ -13,11 +13,6 @@ Bu notlar yeni sohbet açıldığında projeyi **tam kaldığımız yerden** dev
 - FTP deploy sadece `tokıboom/**` değişikliklerinde tetiklenmeli; Android, notes veya diğer kök dosyaları değişince FTP çalışmamalı.
 - Commit/deploy sonucu doğrulanmadan başarılı olduğunu söyleme. Admin veya DB için riskli değişiklikte yedek ve koruma öncelikli.
 
-## Otomasyonlar (şu anki workflow durumu)
-- `.github/workflows/ftp-deploy.yml`: push trigger `main` + `tokıboom/**` path filter. PHP lint ve admin JS check yapıp FTP deploy ediyor. Android/`app/**`, notes ve test dosyaları FTP exclude listesinde.
-- `.github/workflows/android-build.yml`: mevcut dosyada app kaynaklarına push/PR olunca otomatik APK debug build ve artifact üretiyor. Kullanıcı gereksiz APK build istemiyor: **bu workflow'u push/PR otomatik triggerlarından çıkarıp yalnız manuel `workflow_dispatch` bırak** (workflow dosyasına değişiklik yapıldığında da otomatik build olmasın). Yeni sohbetin ilk işlerinden biri bu ayarı GitHub'da uygulamak.
-- `.github/workflows/php-lint.yml`: mevcut durumunu incele; PHP lint işlemi deploy workflow'undan bağımsız şekilde gereksiz/çakışan tetikleme yapıyorsa koruyarak gözden geçir.
-
 ## Şu anda yapılacak iş: Game Over / Level Complete akışını düzeltmek
 Kullanıcının onayladığı tasarım ve iş mantığı:
 
@@ -71,9 +66,8 @@ Oyunun mevcut görsel tasarımına uygun, mavi/metal çerçeveli oyun butonları
 
 ## Yeni sohbet için görev sırası
 1. Bu notes.md'yi oku; mevcut main branch dosyalarını fetch ederek güncelliğini doğrula.
-2. Android build workflow'un push/PR otomatik triggerlarını kapat; sadece manuel workflow_dispatch bırak. Kullanıcının istemediği APK build/artifact oluşturma.
-3. GameOver ekranı, AdsManager ve PHP reward lifecycle'ını ayrıntılı incele.
-4. Mevcut oyun tasarımına uygun Next Level + 2X reward + Menu butonlarını ve bağımsız reklam akışlarını uygula; backend güvenli bonus ödülünü tasarla/uygula.
-5. PHP/API dosyalarında değişiklik varsa commit push sonrası FTP deploy workflow'unu izle ve gerçekten başarılı olduğunu doğrula. Android-only değişiklikler FTP deploy tetiklememeli.
-6. Android kaynak değişikliklerini commit et, fakat build/APK üretme. Kullanıcı CodeAssist'te test edecek.
-7. Test sonuçlarına göre devam et; admin, SQL ve canlı kullanıcı verilerini koru.
+2. GameOver ekranı, AdsManager ve PHP reward lifecycle'ını ayrıntılı incele.
+3. Mevcut oyun tasarımına uygun Next Level + 2X reward + Menu butonlarını ve bağımsız reklam akışlarını uygula; backend güvenli bonus ödülünü tasarla/uygula.
+4. PHP/API dosyalarında değişiklik varsa commit push sonrası FTP deploy workflow'unu izle ve gerçekten başarılı olduğunu doğrula. Android-only değişiklikler FTP deploy tetiklememeli.
+5. Android kaynak değişikliklerini commit et, fakat build/APK üretme. Kullanıcı CodeAssist'te test edecek.
+6. Test sonuçlarına göre devam et; admin, SQL ve canlı kullanıcı verilerini koru.
