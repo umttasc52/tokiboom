@@ -64,7 +64,7 @@ $queryString = (string)($_SERVER['QUERY_STRING'] ?? '');
  * but never credit a reward from it. Actual SSV reward callbacks must still
  * contain and pass signature/key_id verification below.
  */
-if ($queryString === '' || (!str_contains($queryString, 'signature=') && !str_contains($queryString, 'key_id='))) {
+if ($queryString === '' || (strpos($queryString, 'signature=') === false && strpos($queryString, 'key_id=') === false)) {
     app_game_reward_json(['status' => 'ok', 'message' => 'SSV callback endpoint reachable']);
     exit;
 }
