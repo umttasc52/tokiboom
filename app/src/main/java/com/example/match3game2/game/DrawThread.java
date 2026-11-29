@@ -1,4 +1,4 @@
-package com.example.match3game2.game;
+package com.app.tokiboom.game;
 
 import android.graphics.Canvas;
 
