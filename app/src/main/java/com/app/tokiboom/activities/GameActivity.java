@@ -1,5 +1,4 @@
 package com.app.tokiboom.activities;
-import static com.app.tokiboom.Config.USER_ACHIEVEMENTS_URL;
 import static com.app.tokiboom.Config.USER_PROFILE;
 import static com.app.tokiboom.Config.USER_GAME_REWARD_START_URL;
 import static com.app.tokiboom.Config.USER_GAME_REWARD_CANCEL_URL;
@@ -101,7 +100,7 @@ public class GameActivity extends AppCompatActivity {
             try {
                 int level = Integer.parseInt(m.group(1));
                 if (level < 1 || level > 70) { closeProgressBar(); Toast.makeText(this, "Desteklenen tüm seviyeler tamamlandı.", Toast.LENGTH_LONG).show(); return; }
-                checkAchievements(level); requestRewardAttempt(level);
+                requestRewardAttempt(level);
             } catch (NumberFormatException e) { closeProgressBar(); Toast.makeText(this, "Geçersiz seviye bilgisi.", Toast.LENGTH_LONG).show(); }
         }, error -> {
             closeProgressBar();
@@ -167,25 +166,6 @@ public class GameActivity extends AppCompatActivity {
         GameView view = new GameView(this);
         rootLayout.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         gameCreated = true;
-    }
-
-    private void checkAchievements(int level) {
-        int completed = level - 1;
-        if (completed >= 5) sendAchievement("1");
-        if (completed >= 25) sendAchievement("2");
-        if (completed >= 50) sendAchievement("3");
-    }
-
-    private void sendAchievement(String id) {
-        StringRequest req = new StringRequest(Request.Method.POST, USER_ACHIEVEMENTS_URL, response -> { },
-            error -> Toast.makeText(this, "Başarım kaydedilemedi.", Toast.LENGTH_SHORT).show()) {
-            @Override protected Map<String,String> getParams() {
-                Map<String,String> p=new HashMap<>();
-                p.put("email",email); p.put("password",password); p.put("action","Set"); p.put("achID",id);
-                return p;
-            }
-        };
-        req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
     }
 
     private String apiError(VolleyError error) {
