@@ -46,12 +46,14 @@ try {
         app_game_reward_json(['error' => 'Level reward already claimed']);
         exit;
     }
-    if ($existing && $existing->status === 'started' && (int)$existing->is_active === 1) {
-        $dbh->rollBack();
-        http_response_code(409);
-        app_game_reward_json(['error' => 'A reward attempt is already active']);
-        exit;
-    }
+    // A previous app process may have crashed or lost its network response.
+    // Reuse the per-user/per-level row and rotate its secret token instead of
+    // locking the player out until the old 20-minute expiry. The old token hash
+    // is replaced atomically, so an older game session can no longer claim.
+    $recovered = $existing
+        && $existing->status === 'started'
+        && (int)$existing->is_active === 1;
+
     if ($existing) {
         $update = $dbh->prepare("UPDATE game_reward_attempts SET token_hash=:token,reward_points=:points,status='started',started_at=UTC_TIMESTAMP(),expires_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 20 MINUTE),claimed_at=NULL WHERE id=:id");
         $update->execute(['token' => $tokenHash, 'points' => $points, 'id' => $existing->id]);
@@ -60,7 +62,13 @@ try {
         $insert->execute(['uid' => $user->id, 'level' => $level, 'token' => $tokenHash, 'points' => $points]);
     }
     $dbh->commit();
-    app_game_reward_json(['attempt_token' => $token, 'level' => $level, 'points' => $points, 'expires_in' => 1200]);
+    app_game_reward_json([
+        'attempt_token' => $token,
+        'level' => $level,
+        'points' => $points,
+        'expires_in' => 1200,
+        'recovered' => (bool)$recovered
+    ]);
 } catch (Throwable $e) {
     if ($dbh->inTransaction()) $dbh->rollBack();
     error_log('Game reward start failed: ' . $e->getMessage());
