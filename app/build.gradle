@@ -2,10 +2,8 @@ plugins { id 'com.android.application' }
 
 def vopniraApiBaseUrl = providers.gradleProperty("vopniraApiBaseUrl")
     .orElse(providers.environmentVariable("VOPNIRA_API_BASE_URL"))
-    .orNull
-if (vopniraApiBaseUrl == null || vopniraApiBaseUrl.trim().isEmpty()) {
-    throw new GradleException("Set vopniraApiBaseUrl (or VOPNIRA_API_BASE_URL) to the live HTTPS API base URL.")
-}
+    .orElse("https://mobilprof.gt.tc/tok%C4%B1boom")
+    .get()
 vopniraApiBaseUrl = vopniraApiBaseUrl.trim().replaceAll("/+$", "")
 if (!vopniraApiBaseUrl.toLowerCase(Locale.ROOT).startsWith("https://") || vopniraApiBaseUrl.contains('"')) {
     throw new GradleException("VOPNIRA API base URL must be a valid HTTPS URL.")
@@ -21,12 +19,12 @@ if (!qualityServiceKey.trim().isEmpty()) {
 }
 
 android {
-    namespace "com.example.match3game2"
+    namespace "com.app.tokiboom"
     compileSdk 35
     buildFeatures { buildConfig true }
     defaultConfig {
         buildConfigField "String", "API_BASE_URL", "\"${vopniraApiBaseUrl}\""
-        applicationId "com.example.match3game2"
+        applicationId "com.app.tokiboom"
         minSdk 23
         targetSdk 35
         versionCode 1
