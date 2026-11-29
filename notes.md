@@ -13,6 +13,12 @@ Bu notlar yeni sohbet açıldığında projeyi **tam kaldığımız yerden** dev
 - FTP deploy sadece `tokıboom/**` değişikliklerinde tetiklenmeli; Android, notes veya diğer kök dosyaları değişince FTP çalışmamalı.
 - Commit/deploy sonucu doğrulanmadan başarılı olduğunu söyleme. Admin veya DB için riskli değişiklikte yedek ve koruma öncelikli.
 
+## Kaldırılan özellik
+- Başarımlar özelliği Android menüsünden ve ekranından, Android oyun açılışındaki otomatik isteklerden, Manifest/Config/strings kaynaklarından, PHP API'dsinden ve ortak kullanıcı sorgusundan kaldırıldı.
+- Admin sayfalarında başarımlar bağlantısı veya işlevi bulunmadı; admin kodu değişmedi.
+- Başarımlara ait kullanılmayan rocket/medal/lightning görselleri kaldırıldı. `trophy_3d` oyun kazanma penceresinde kullanıldığı için korundu.
+- Canlı veritabanındaki eski `achiev_1`, `achiev_2` ve `achiev_3` alanlarına dokunulmadı; SQL migration veya kullanıcı verisi silme yapılmadı.
+
 ## Mevcut durum: Game Over / Level Complete akışı uygulanıyor
 Kullanıcının onayladığı tasarım ve iş mantığı:
 
