@@ -2,9 +2,10 @@
 require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
-$totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->fetchColumn();
-    $topUserQuery = $dbh->query("SELECT id, name FROM users ORDER BY CAST(`mocions` AS UNSIGNED) DESC LIMIT 1");
-    $topUser = $topUserQuery->fetch(PDO::FETCH_OBJ) ?: null;
+$totalPoints = (int) $dbh->query('SELECT COALESCE(SUM(mocions), 0) FROM users')->fetchColumn();
+$userCount = (int) $dbh->query('SELECT COUNT(*) FROM users')->fetchColumn();
+$topUserQuery = $dbh->query('SELECT id, name FROM users ORDER BY CAST(`mocions` AS UNSIGNED) DESC LIMIT 1');
+$topUser = $topUserQuery->fetch(PDO::FETCH_OBJ) ?: null;
     
 
 $withdrawalStats = $dbh->query(
@@ -27,7 +28,7 @@ $withdrawalsChartConfig = [
         'labels' => ['Unpaid', 'Paid'],
         'datasets' => [[
             'label' => '',
-            'backgroundColor' => ['#4e73df', '#1cc88a'],
+            'backgroundColor' => ['#d85863', '#16a68b'],
             'borderColor' => ['#ffffff', '#ffffff'],
             'data' => [(int) $withdrawalStats->unpaid, (int) $withdrawalStats->paid],
         ]],
@@ -60,7 +61,7 @@ $activeUsersChartConfig = [
 ?>
 	
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
@@ -73,7 +74,7 @@ $activeUsersChartConfig = [
 <body id="page-top">
     <div id="wrapper">
                 <?php include('../includes/leftbar.php'); ?>
-                <main id="admin-dashboard-main" class="admin-dashboard-main">
+                <main>
                 <div class="container-fluid">
                     <div class="page-heading">
                         <div>
@@ -85,12 +86,7 @@ $activeUsersChartConfig = [
                             <a class="btn btn-primary" href="settings.php">App settings</a>
                         </div>
                     </div>
-<?php 
-$sql ="SELECT COUNT(*) AS total FROM users";
-$query = $dbh -> prepare($sql);
-$query->execute();
-$bg=(int)$query->fetchColumn();
-?>
+<?php ?>
                     <div class="row">
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-primary py-2 dashboard-stat">
@@ -98,7 +94,7 @@ $bg=(int)$query->fetchColumn();
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
                                             <div class="text-uppercase text-primary fw-bold text-xs mb-1"><span>Total users</span></div>
-                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($bg);?></span></div>
+                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo admin_h($userCount);?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="users-list.php">View All</a>
                                         </div>
                                         <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">♙</span></div>
@@ -106,12 +102,13 @@ $bg=(int)$query->fetchColumn();
                                 </div>
                             </div>
                         </div>
-<?php 
-$reciver = 'Admin';
-$sql12 = "SELECT COUNT(*) FROM notification WHERE notireciver = :reciver AND COALESCE(notitype, '') <> 'Sent Feedback'";
-$query12 = $dbh->prepare($sql12);
-$query12->execute(['reciver' => $reciver]);
-$regbd2 = (int)$query12->fetchColumn();
+<?php
+$notificationCountQuery = $dbh->prepare(
+    "SELECT COUNT(*) FROM notification
+     WHERE notireciver = :recipient AND COALESCE(notitype, '') <> 'Sent Feedback'"
+);
+$notificationCountQuery->execute(['recipient' => 'Admin']);
+$adminNotificationCount = (int) $notificationCountQuery->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-info py-2 dashboard-stat">
@@ -121,7 +118,7 @@ $regbd2 = (int)$query12->fetchColumn();
                                             <div class="text-uppercase text-info fw-bold text-xs mb-1"><span>notifications</span></div>
                                             <div class="row g-0 align-items-center">
                                                 <div class="col-auto">
-                                                    <div class="text-dark fw-bold h5 mb-0 me-3"><span><?php echo htmlentities($regbd2);?></span></div>
+                                                    <div class="text-dark fw-bold h5 mb-0 me-3"><span><?php echo admin_h($adminNotificationCount);?></span></div>
                                                     <a class="btn btn-primary btn-sm mt-2" href="notifications.php">View All</a>
                                                 </div>
                                             </div>
@@ -131,11 +128,8 @@ $regbd2 = (int)$query12->fetchColumn();
                                 </div>
                             </div>
                         </div>
-<?php 
-$sql6 = "SELECT COUNT(*) FROM payments";
-$query6 = $dbh->prepare($sql6);
-$query6->execute();
-$query = (int)$query6->fetchColumn();
+<?php
+$withdrawalCount = (int) $dbh->query('SELECT COUNT(*) FROM payments')->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-warning py-2 dashboard-stat">
@@ -143,7 +137,7 @@ $query = (int)$query6->fetchColumn();
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
                                             <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Withdrawal requests</span></div>
-                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($query); ?></span></div>
+                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo admin_h($withdrawalCount); ?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="withdrawal-requests.php">View All</a>
                                         </div>
                                         <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">₿</span></div>
@@ -154,7 +148,7 @@ $query = (int)$query6->fetchColumn();
                         
                         <!-- Total points of all the users -->
                         <div class="col-md-6 col-xl-3 mb-4">
-                            <div class="card shadow border-start-warning py-2">
+                            <div class="card shadow border-start-warning py-2 dashboard-stat">
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
