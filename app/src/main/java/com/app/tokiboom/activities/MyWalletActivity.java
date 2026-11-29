@@ -116,6 +116,9 @@ public class MyWalletActivity extends AppCompatActivity {
                 conn.setReadTimeout(15000 /* milliseconds */);
                 conn.setConnectTimeout(15000 /* milliseconds */);
                 conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                conn.setRequestProperty("Accept", "text/plain");
+                conn.setRequestProperty("User-Agent", "TokıBoom-Android");
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
@@ -164,24 +167,19 @@ public class MyWalletActivity extends AppCompatActivity {
                 int mocouns = Integer.parseInt(matcher2.group(1));
             }
 
-            if (result.equals("You need more Points"))
-            {
+            if ("You need more Points".equals(result)) {
                 Toast.makeText(getApplicationContext(), getString(R.string.no_minimum_withdrawal), Toast.LENGTH_LONG).show();
-            }
-            if (result.equals("Request Send"))
-            {
+            } else if ("Request Send".equals(result)) {
                 Toast.makeText(getApplicationContext(), getString(R.string.withdrawal_request_sent), Toast.LENGTH_LONG).show();
                 finish();
-            }
-
-            if (result.contains("Sorry, your email or password is incorrect"))
-            {
+            } else if (result != null && result.contains("Sorry, your email or password is incorrect")) {
                 Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
                 startActivity(intent);
                 finish();
+            } else {
+                Toast.makeText(getApplicationContext(), "Para çekme talebi gönderilemedi: " + result,
+                        Toast.LENGTH_LONG).show();
             }
-
-            Toast.makeText(getApplicationContext(), "r: " + result, Toast.LENGTH_LONG).show();
             //closeProgressBar();
         }
     }
@@ -203,6 +201,9 @@ public class MyWalletActivity extends AppCompatActivity {
                 conn.setReadTimeout(15000 /* milliseconds */);
                 conn.setConnectTimeout(15000 /* milliseconds */);
                 conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                conn.setRequestProperty("Accept", "text/plain");
+                conn.setRequestProperty("User-Agent", "TokıBoom-Android");
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
