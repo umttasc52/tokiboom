@@ -211,7 +211,7 @@ try {
         "INSERT INTO account_ledger(
             user_id,event_type,direction,amount,balance_before,balance_after,
             reference_type,reference_id,idempotency_key,actor,reason
-        ) VALUES(:uid,'game_reward_bonus','credit',:amount,:before,:after,
+        ) VALUES(:uid,'game_reward','credit',:amount,:before,:after,
             'game_reward_attempt',:attempt,:key,'system','AdMob rewarded level bonus')"
     );
     $insertBonus->execute([
