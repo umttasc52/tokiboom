@@ -71,9 +71,15 @@ public class MyWalletActivity extends AppCompatActivity {
         adsManager.showBannerAdmobAds();
 
 
-        prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
-        email = prefs.getString("userEmail", "");
-        password = prefs.getString("userPassword", "");
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
+                com.app.tokiboom.util.SecureUserStore.read(this);
+        email = credentials.email;
+        password = credentials.password;
+        if (!credentials.isValid()) {
+            Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
 
 
         requestBtn.setOnClickListener(view -> showDialogFullscreen());
