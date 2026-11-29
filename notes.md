@@ -69,3 +69,13 @@ Log örneği, [SIGNUP] Registration request failed:
 - Kullanıcı açıkça deploy istediğinde PHP değişiklikleri için deploy workflow'unu doğrula; Android Java değişiklikleri FTP deployment değildir, APK build gerekir.
 - GitHub'a commit atınca SHA belirt; build/deploy başarılarını workflow'da gerçekten kontrol et.
 - Kullanıcı token'ını chat'e yapıştırmasını isteme.
+
+
+## 29 Kasım 2026 — API kayıt/giriş engeli için yeni çalışma
+- Kullanıcı doğruladı: cihaz log sistemi (madde 5) çalışıyor; log sayesinde kayıt sorununu buldu. Bu madde tekrar hata olarak ele alınmamalı.
+- Android LoginActivity ve SignUpActivity güncellendi: POST form headers, User-Agent/Accept, tüm HTTP durumlarında body okuma, HTML/JavaScript challenge tespit edip ham HTML yerine kısa kullanıcı mesajı, logda yalnız kısa hata marker'ı.
+- Commitler: LoginActivity `3b951b12cb9eeb319d75737036d7e19ac68f3608`; SignUpActivity `6eea0a1845138ba77261d4ae6e7c46c3acf3de5c`.
+- API register.php ve login.php için Content-Type text/plain charset=utf-8 ve Cache-Control no-store headers eklendi. Commitler: register `baf65e45a7da2e1acfd6ad756cb1ece622b6f56e`, login `0f0c9e93864e7807bff97c4be0310abd69d487d8`.
+- Bu Java değişiklikleri henüz APK build ile doğrulanmadı; PHP deployment da workflow sonucu/live host üzerinden doğrulanmadı.
+- Challenge/WAF kaynağı hosting dışı katmanda olabilir. Repo içinden güvenlik korumasını bypass etmeye çalışma; hosting panelinde API endpointlerine yönelik güvenli istisna/allowlist ve log incelemesi gerekli.
+- Kullanıcı yeni SQL dump yükledi. Dump `if0_43508747_V.sql` içeriğinde users/admin/frontend/settings ile account_ledger, game_reward_attempts ve game_reward_ledger dahil mevcut proje tabloları ve indexleri var. Dump mevcut canlı DB ile karşılaştırılmadı; otomatik uygulama/overwrite yapılmadı. Admin hesabı ve tablo korunacak.
