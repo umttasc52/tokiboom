@@ -111,6 +111,22 @@ try {
     }
     $ledger = $dbh->prepare('INSERT INTO game_reward_ledger(user_id,attempt_id,level,points,balance_before,balance_after,created_at) VALUES(:uid,:attempt,:level,:points,:before,:after,UTC_TIMESTAMP())');
     $ledger->execute(['uid' => $user->id, 'attempt' => $attempt->id, 'level' => $level, 'points' => $points, 'before' => $balanceBefore, 'after' => $balanceAfter]);
+
+    // Keep the central account ledger in sync with the game-specific reward ledger.
+    // The unique idempotency key prevents duplicate credits for the same attempt.
+    $accountLedger = $dbh->prepare("INSERT INTO account_ledger(
+        user_id,event_type,direction,amount,balance_before,balance_after,
+        reference_type,reference_id,idempotency_key,actor,reason
+    ) VALUES(:uid,'game_reward','credit',:amount,:before,:after,
+        'game_reward_attempt',:attempt,:key,'system','Game level reward')");
+    $accountLedger->execute([
+        'uid' => $user->id,
+        'amount' => $points,
+        'before' => $balanceBefore,
+        'after' => $balanceAfter,
+        'attempt' => $attempt->id,
+        'key' => 'game-reward-attempt:' . $attempt->id
+    ]);
     $mark = $dbh->prepare("UPDATE game_reward_attempts SET status='claimed',claimed_at=UTC_TIMESTAMP() WHERE id=:id AND status='started'");
     $mark->execute(['id' => $attempt->id]);
     if ($mark->rowCount() !== 1) {
