@@ -33,68 +33,72 @@
             android:textColor="@color/white"
             android:textSize="17sp" />
 
-
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
             android:layout_below="@id/boardTxt"
             android:layout_centerHorizontal="true"
-            android:gravity="center">
+            android:gravity="center"
+            android:orientation="vertical">
 
-
-            <LinearLayout
+            <View
                 android:layout_width="wrap_content"
+                android:layout_height="@dimen/spacing_xlarge" />
+
+            <TextView
+                android:id="@+id/txt_game_result"
+                android:layout_width="260dp"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center">
+                android:layout_marginTop="30dp"
+                android:fontFamily="@font/font1"
+                android:gravity="center"
+                android:text="@string/you_won"
+                android:textColor="@color/white"
+                android:textSize="16sp" />
 
-                <View
-                    android:layout_width="wrap_content"
-                    android:layout_height="@dimen/spacing_xlarge"/>
+            <View
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/spacing_xxlarge" />
 
-                <TextView
-                    android:id="@+id/txt_game_result"
-                    android:layout_width="250dp"
-                    android:layout_height="wrap_content"
-                    android:text="@string/you_won"
-                    android:textSize="17sp"
-                    android:textColor="@color/white"
-                    android:fontFamily="@font/font1"
-                    android:gravity="center"
-                    android:layout_marginTop="30dp"/>
+            <Button
+                android:id="@+id/btn_next_level"
+                android:layout_width="215dp"
+                android:layout_height="54dp"
+                android:layout_marginBottom="7dp"
+                android:background="@drawable/elements_bg"
+                android:fontFamily="@font/font2"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/next_level"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
 
+            <Button
+                android:id="@+id/btn_double_points"
+                android:layout_width="215dp"
+                android:layout_height="54dp"
+                android:layout_marginBottom="7dp"
+                android:background="@drawable/elements_bg"
+                android:fontFamily="@font/font2"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/game_double_points_button"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
-                <View
-                    android:layout_width="wrap_content"
-                    android:layout_height="@dimen/spacing_xxlarge"/>
-
-                <Button
-                    android:id="@+id/btn_next_level"
-                    android:layout_width="140dp"
-                    android:layout_height="60dp"
-                    android:background="@drawable/elements_bg"
-                    android:text="@string/next_level"
-                    android:textSize="15sp"
-                    android:fontFamily="@font/font2"
-                    android:textColor="@color/white"/>
-
-                <Button
-                    android:id="@+id/btn_main"
-                    android:layout_width="140dp"
-                    android:layout_height="60dp"
-                    android:background="@drawable/elements_bg"
-                    android:text="@string/menu_main"
-                    android:textSize="15sp"
-                    android:fontFamily="@font/font2"
-                    android:textColor="@color/white"/>
-
-
-
-            </LinearLayout>
-
+            <Button
+                android:id="@+id/btn_main"
+                android:layout_width="215dp"
+                android:layout_height="54dp"
+                android:background="@drawable/elements_bg"
+                android:fontFamily="@font/font2"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:text="@string/menu_main"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
         </LinearLayout>
-
     </RelativeLayout>
 
     <com.google.android.gms.ads.AdView
@@ -105,5 +109,5 @@
         android:layout_centerHorizontal="true"
         android:layout_alignParentBottom="true"
         ads:adSize="BANNER"
-        ads:adUnitId="@string/admob_banner_id"/>
+        ads:adUnitId="@string/admob_banner_id" />
 </RelativeLayout>
