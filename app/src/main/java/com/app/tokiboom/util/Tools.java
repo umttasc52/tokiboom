@@ -165,6 +165,7 @@ public class Tools {
     {
         SharedPreferences prefs = context.getSharedPreferences("User", MODE_PRIVATE);
         String email = prefs.getString("userEmail", "");
+        String password = prefs.getString("userPassword", "");
 
         RequestQueue MyRequestQueue = Volley.newRequestQueue(context);
         @SuppressLint("SetTextI18n")
@@ -193,6 +194,7 @@ public class Tools {
             protected Map<String, String> getParams() {
                 Map<String, String> MyData = new HashMap<>();
                 MyData.put("email", email);
+                MyData.put("password", password);
                 return MyData;
             }
         };
