@@ -103,7 +103,7 @@ $bg=(int)$query->fetchColumn();
                         </div>
 <?php 
 $reciver = 'Admin';
-$sql12 = "SELECT COUNT(*) FROM notification WHERE notireciver = :reciver";
+$sql12 = "SELECT COUNT(*) FROM notification WHERE notireciver = :reciver AND COALESCE(notitype, '') <> 'Sent Feedback'";
 $query12 = $dbh->prepare($sql12);
 $query12->execute(['reciver' => $reciver]);
 $regbd2 = (int)$query12->fetchColumn();
