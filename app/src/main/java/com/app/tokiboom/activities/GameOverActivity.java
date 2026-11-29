@@ -174,6 +174,8 @@ public class GameOverActivity extends AppCompatActivity {
 
         rewardedInProgress = true;
         btnDoublePoints.setEnabled(false);
+        btnDoublePoints.setText("REKLAM YÜKLENİYOR...");
+        txtGameResult.setText("Ödüllü reklam aranıyor. Lütfen bekle.");
         adsManager.showRewardsAs(
                 token,
                 () -> {
@@ -191,7 +193,7 @@ public class GameOverActivity extends AppCompatActivity {
                     rewardedInProgress = false;
                     btnDoublePoints.setEnabled(true);
                     btnDoublePoints.setText(R.string.game_reward_ad_retry);
-                    txtGameResult.setText(R.string.game_reward_ad_unavailable);
+                    txtGameResult.setText("Reklam şu anda yüklenemedi. Tekrar dene; düğme yeniden reklam yükleyip açmayı deneyecek.");
                 }
         );
     }
@@ -414,7 +416,9 @@ public class GameOverActivity extends AppCompatActivity {
         if ("lose".equals(status) && !cancelDone && !cancelBusy) {
             cancelAttempt();
         }
-        Tools.goToActivity(this, MainActivity.class);
+        Intent menuIntent = new Intent(this, MainActivity.class);
+        menuIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(menuIntent);
         finish();
     }
 
