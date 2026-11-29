@@ -1,6 +1,5 @@
 package com.app.tokiboom.activities;
 
-import static com.app.tokiboom.Config.ADS_NETWORK;
 import static com.app.tokiboom.Config.APP_SETTINGS_URL;
 import static com.app.tokiboom.Config.USER_WITHDRAWAL;
 
@@ -69,11 +68,7 @@ public class MyWalletActivity extends AppCompatActivity {
 
         // Ads
         adsManager = new AdsManager(this); // Initialize AdsManager
-        if (ADS_NETWORK.equals("admob")) {
-            adsManager.showBannerAdmobAds(); // Initialize and show Banner Ads
-        } else if (ADS_NETWORK.equals("applovin")) {
-            adsManager.initApplovinAds(); // Initialize and show Banner Ads
-        }
+        adsManager.showBannerAdmobAds();
 
 
         prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
