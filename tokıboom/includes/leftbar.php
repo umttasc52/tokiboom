@@ -1,49 +1,102 @@
 <?php
-         
-         $currentAdminPage = basename($_SERVER['PHP_SELF']);
-         
-         ?>
-        <!--start: Left Bar -->
-        <nav id="adminSidebar" class="navbar navbar-dark align-items-start sidebar sidebar-dark accordion bg-gradient-primary p-0">
-            <div class="container-fluid d-flex flex-column p-0"><ul class="navbar-nav text-light" id="accordionSidebar">
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "dashboard.php" ? "active" : "")?>" href="dashboard.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Dashboard</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "profile.php" ? "active" : "")?>" href="profile.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6z"/></svg></span><span>My Profile</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "settings.php" ? "active" : "")?>" href="settings.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.6v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.2v-2.6h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.6v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span>App Settings</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "users-list.php" ? "active" : "")?>" href="users-list.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h8"/></svg></span><span>Users List</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "withdrawal-requests.php" ? "active" : "")?>" href="withdrawal-requests.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="13" rx="2"/><path d="M8 6V4h8v2M8 11h7a2 2 0 0 1 0 4H8z"/></svg></span><span>Withdrawal Requests</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "notifications.php" ? "active" : "")?>" href="notifications.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a3 3 0 0 0 .5-6 5.5 5.5 0 0 0-11 0A3 3 0 0 0 7 18z"/><path d="M10 21h4"/></svg></span><span>Notifications</span></a></li>
-                    <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "deleted-users.php" ? "active" : "")?>" href="deleted-users.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19c.4-3.5 2.4-5.5 6-5.5 2 0 3.5.6 4.5 1.8M16 8l5 5m0-5l-5 5"/></svg></span><span>Deleted Users</span></a></li>
-                </ul>
-                <div class="text-center d-none d-md-inline"><button class="btn rounded-circle border-0" id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="adminSidebar"><span class="admin-icon" aria-hidden="true">‹</span></button></div>
+$currentAdminPage = basename($_SERVER['PHP_SELF']);
+$adminBrandName = admin_app_name($dbh);
+$adminLoginName = (string) ($_SESSION['alogin'] ?? 'Admin');
+$adminInitial = strtoupper(substr($adminLoginName, 0, 1));
+?>
+<div id="wrapper">
+    <aside id="adminSidebar" class="sidebar" aria-label="Admin navigation">
+        <div class="container-fluid">
+            <a class="sidebar-brand" href="dashboard.php" aria-label="<?php echo admin_h($adminBrandName); ?> dashboard">
+                <img src="assets/img/avatars/game-logo.png" alt="" width="43" height="43">
+                <span class="brand-copy">
+                    <strong><?php echo admin_h($adminBrandName); ?></strong>
+                    <small>Control center</small>
+                </span>
+            </a>
+
+            <div class="sidebar-section-label">Workspace</div>
+            <ul class="navbar-nav" id="accordionSidebar">
+                <li class="nav-item">
+                    <a class="nav-link <?php echo $currentAdminPage === 'dashboard.php' ? 'active' : ''; ?>" href="dashboard.php">
+                        <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Overview</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?php echo in_array($currentAdminPage, ['users-list.php', 'edit-user.php'], true) ? 'active' : ''; ?>" href="users-list.php">
+                        <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 20c.5-3.8 2.5-5.8 6.2-5.8s5.7 2 6.2 5.8M17 8h4M19 6v4M17 16.5c1.8.7 2.8 1.8 3.2 3.5"/></svg></span><span>Users</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?php echo $currentAdminPage === 'withdrawal-requests.php' ? 'active' : ''; ?>" href="withdrawal-requests.php">
+                        <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h4M16 13v4"/></svg></span><span>Withdrawals</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?php echo $currentAdminPage === 'notifications.php' ? 'active' : ''; ?>" href="notifications.php">
+                        <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Notifications</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?php echo $currentAdminPage === 'deleted-users.php' ? 'active' : ''; ?>" href="deleted-users.php">
+                        <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></span><span>Deleted users</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-section-label">Configuration</div>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link <?php echo $currentAdminPage === 'settings.php' ? 'active' : ''; ?>" href="settings.php">
+                        <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.6v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.2v-2.6h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.6v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span>App settings</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-bottom-card">
+                    <strong>TokıBoom Admin</strong>
+                    <span>Manage users, rewards and payouts</span>
+                </div>
+                <button id="sidebarToggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="adminSidebar"><span class="admin-icon" aria-hidden="true">‹</span></button>
             </div>
-        </nav>
-        <button type="button" class="sidebar-overlay" id="sidebarOverlay" aria-label="Close sidebar" hidden></button>
-        <div class="d-flex flex-column" id="content-wrapper">
-            <div id="content">
-                <nav class="navbar navbar-light navbar-expand bg-white shadow mb-4 topbar static-top">
-                    <div class="container-fluid"><button class="btn btn-link d-md-none rounded-circle me-3" id="sidebarToggleTop" type="button" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="adminSidebar"><span class="admin-icon" aria-hidden="true">☰</span></button>
-                        <div class="d-none d-sm-flex me-auto ms-md-3 align-items-center"><span class="small text-muted fw-semibold">Administration</span></div>
-                        <ul class="navbar-nav flex-nowrap ms-auto">
-                            
-                            <li class="nav-item dropdown no-arrow">
-  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    <span class="d-none d-lg-inline me-2 text-gray-600 small">Admin</span>
-    <img class="border rounded-circle img-profile" src="../admin/assets/img/avatars/game-logo.png" alt="Admin profile">
-  </a>
-  <div class="dropdown-menu dropdown-menu-end shadow">
-    <a class="dropdown-item" href="profile.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">♙</span>&nbsp;Profile</a>
-    <a class="dropdown-item" href="settings.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">⚙</span>&nbsp;Settings</a>
-    <a class="dropdown-item" href="change-password.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">☷</span>&nbsp;Change Password</a>
-    <div class="dropdown-divider"></div>
-    <form method="post" action="logout.php" class="m-0">
-      <?php echo admin_csrf_field(); ?>
-      <button class="dropdown-item" type="submit"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">⇥</span>&nbsp;Logout</button>
-    </form>
-  </div>
-</li>
-                        </ul>
+        </div>
+    </aside>
+
+    <button type="button" class="sidebar-overlay" id="sidebarOverlay" aria-label="Close navigation" hidden></button>
+
+    <div id="content-wrapper">
+        <div id="content">
+            <header class="topbar">
+                <div class="container-fluid">
+                    <div class="topbar-left">
+                        <button id="sidebarToggleTop" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="adminSidebar">
+                            <span class="admin-icon" aria-hidden="true">☰</span>
+                        </button>
+                        <div class="topbar-context">
+                            <strong><?php echo admin_h($adminBrandName); ?> workspace</strong>
+                            <span>Administration · Secure control panel</span>
+                        </div>
                     </div>
-                </nav>
-                <script src="assets/bootstrap/js/bootstrap.min.js"></script>
-                <?php $adminThemeJs = __DIR__.'/../admin/assets/js/theme.js'; ?>
-                <script src="assets/js/theme.js?v=<?php echo is_file($adminThemeJs) ? (string)filemtime($adminThemeJs) : '1'; ?>"></script><!--end: Left Bar -->
+                    <div class="topbar-right">
+                        <span class="topbar-status">Admin session active</span>
+                        <details class="admin-menu">
+                            <summary>
+                                <span class="admin-menu-avatar"><?php echo admin_h($adminInitial); ?></span>
+                                <span class="admin-menu-name"><strong><?php echo admin_h($adminLoginName); ?></strong><small>Administrator</small></span>
+                                <span class="admin-menu-chevron" aria-hidden="true">⌄</span>
+                            </summary>
+                            <div class="admin-dropdown">
+                                <a href="profile.php"><span aria-hidden="true">♙</span> My profile</a>
+                                <a href="change-password.php"><span aria-hidden="true">⌑</span> Change password</a>
+                                <div class="dropdown-divider"></div>
+                                <form method="post" action="logout.php">
+                                    <?php echo admin_csrf_field(); ?>
+                                    <button type="submit"><span aria-hidden="true">↗</span> Sign out</button>
+                                </form>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </header>
+            <script src="assets/js/theme.js?v=<?php echo is_file(__DIR__ . '/../admin/assets/js/theme.js') ? (string) filemtime(__DIR__ . '/../admin/assets/js/theme.js') : '1'; ?>" defer></script>
