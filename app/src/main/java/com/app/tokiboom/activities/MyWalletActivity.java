@@ -189,17 +189,15 @@ public class MyWalletActivity extends AppCompatActivity {
         protected void onPreExecute(){}
 
         protected String doInBackground(String... arg0) {
-
-            try{
+            HttpURLConnection conn = null;
+            try {
                 URL url = new URL(APP_SETTINGS_URL);
-
                 JSONObject postDataParams = new JSONObject();
                 postDataParams.put("email", email);
 
-
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setReadTimeout(15000 /* milliseconds */);
-                conn.setConnectTimeout(15000 /* milliseconds */);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setReadTimeout(15000);
+                conn.setConnectTimeout(15000);
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
                 conn.setRequestProperty("Accept", "text/plain");
@@ -207,63 +205,66 @@ public class MyWalletActivity extends AppCompatActivity {
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
-                OutputStream os = conn.getOutputStream();
-                BufferedWriter writer = new BufferedWriter(
-                        new OutputStreamWriter(os, StandardCharsets.UTF_8));
-                writer.write(getPostDataString(postDataParams));
+                try (OutputStream os = conn.getOutputStream();
+                     BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, StandardCharsets.UTF_8))) {
+                    writer.write(getPostDataString(postDataParams));
+                    writer.flush();
+                }
 
-                writer.flush();
-                writer.close();
-                os.close();
-
-                int responseCode=conn.getResponseCode();
-
-                if (responseCode == HttpsURLConnection.HTTP_OK)
-                {
-                    BufferedReader in=new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuffer sb = new StringBuffer("");
-                    String line = "";
-
-                    while((line = in.readLine()) != null)
-                    {
-                        sb.append(line);
-                        break;
+                int responseCode = conn.getResponseCode();
+                java.io.InputStream stream = (responseCode >= 200 && responseCode < 300)
+                        ? conn.getInputStream() : conn.getErrorStream();
+                StringBuilder response = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line);
+                        }
                     }
-                    in.close();
-                    return sb.toString();
                 }
-                else {
-                    return "false : " + responseCode;
+                if (responseCode < 200 || responseCode >= 300) {
+                    return "HTTP " + responseCode + ": " + response.toString();
                 }
-            }
-            catch(Exception e){
-                return "Exception: " + e.getMessage();
+                return response.toString();
+            } catch (Exception e) {
+                return "ERROR: " + e.getClass().getSimpleName();
+            } finally {
+                if (conn != null) conn.disconnect();
             }
         }
 
         @SuppressLint("SetTextI18n")
         @Override
         protected void onPostExecute(String result) {
-
-            Pattern pattern = Pattern.compile("N1(.*?)N2");
-            Pattern pattern2 = Pattern.compile("M1(.*?)M2");
-            Pattern pattern3 = Pattern.compile("E1(.*?)E2");
-            Pattern pattern4 = Pattern.compile("I1(.*?)I2");
-            Matcher matcher = pattern.matcher(result);
-            Matcher matcher2 = pattern2.matcher(result);
-            Matcher matcher3 = pattern3.matcher(result);
-            Matcher matcher4 = pattern4.matcher(result);
-
-            if (matcher.find() && matcher2.find() && matcher3.find() && matcher4.find())
-            {
-                withNameTxt.setText(matcher.group(1));
-                withConvertTxt.setText(matcher2.group(1));
-                withdrawalMethodTxt.setText(matcher3.group(1));
-                withNote.setText(matcher4.group(1));
+            if (result == null || result.startsWith("HTTP ") || result.startsWith("ERROR: ") || result.trim().isEmpty()) {
+                setSettingsLoadError();
+                Toast.makeText(MyWalletActivity.this, "Wallet bilgileri yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
+                return;
             }
 
-            //closeProgressBar();
+            Matcher matcher = Pattern.compile("N1(.*?)N2", Pattern.DOTALL).matcher(result);
+            Matcher matcher2 = Pattern.compile("M1(.*?)M2", Pattern.DOTALL).matcher(result);
+            Matcher matcher3 = Pattern.compile("E1(.*?)E2", Pattern.DOTALL).matcher(result);
+            Matcher matcher4 = Pattern.compile("I1(.*?)I2", Pattern.DOTALL).matcher(result);
+
+            if (matcher.find() && matcher2.find() && matcher3.find() && matcher4.find()) {
+                withNameTxt.setText(matcher.group(1).trim());
+                withConvertTxt.setText(matcher2.group(1).trim());
+                withdrawalMethodTxt.setText(matcher3.group(1).trim());
+                withNote.setText(matcher4.group(1).trim());
+            } else {
+                setSettingsLoadError();
+                Toast.makeText(MyWalletActivity.this, "Wallet ayarları okunamadı. Daha sonra tekrar dene.", Toast.LENGTH_LONG).show();
+            }
         }
+    }
+
+    private void setSettingsLoadError() {
+        withNameTxt.setText("Unavailable");
+        withConvertTxt.setText("Unavailable");
+        withdrawalMethodTxt.setText("Unavailable");
+        withNote.setText("Wallet settings could not be loaded. Please try again later.");
     }
 
     public String getPostDataString(JSONObject params) throws Exception {
