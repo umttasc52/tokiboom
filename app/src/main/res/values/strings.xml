@@ -1,6 +1,6 @@
 <resources>
     <!-- Game Name -->
-    <string name="app_name">Candy Match 3</string>
+    <string name="app_name">TokıBoom</string>
 
     <!-- Toolbar Strings -->
     <string name="toolbar_about">About Game</string>
@@ -153,15 +153,12 @@
     <string name="delete_your_account">Are you sure you want to delete your account?</string>
 
 
+    <string name="secure_storage_error">Güvenli oturum bilgileri kaydedilemedi. Lütfen tekrar giriş yap.</string>
+    <string name="session_expired">Oturum bilgileri bulunamadı. Lütfen yeniden giriş yap.</string>
+
     <!-- Strings of Admob Ads -->
     <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
     <string name="admob_banner_id">ca-app-pub-3940256099942544/6300978111</string>
     <string name="admob_interstitial_id">ca-app-pub-3940256099942544/1033173712</string>
     <string name="admob_reward_id">ca-app-pub-3940256099942544/5224354917</string>
-
-    <!-- Applovin MAX Ads -->
-    <string name="applovin_sdk_key">hto-qizScPNAApRZCMP1-RHl6xPEXIcDAPC_69RiZptkcJIqgire97OG2oUZ56oFV-Ec7gKgUCP6ViwBQlqZtD</string>
-    <string name="appLovin_interstitial_id">123456</string>
-    <string name="appLovin_rewards_id">123456</string>
-
 </resources>
