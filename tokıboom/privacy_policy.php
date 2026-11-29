@@ -8,7 +8,7 @@ $defaultPolicy = privacy_policy_default_content();
 $policyRecord = null;
 
 try {
-    $policyRecord = privacy_policy_get_record($dbh);
+    $policyRecord = privacy_policy_get_record($dbh, false);
 } catch (Throwable $exception) {
     error_log('Privacy policy read failed: ' . $exception->getMessage());
 }
