@@ -155,9 +155,12 @@ public class LoginActivity extends AppCompatActivity {
 
             if (result.contains("Success"))
             {
-                SharedPreferences prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
-                prefs.edit().putString("userEmail", email).apply();
-                prefs.edit().putString("userPassword", password).apply();
+                if (!com.app.tokiboom.util.SecureUserStore.save(this, email, password)) {
+                    Toast.makeText(getApplicationContext(), getString(R.string.secure_storage_error),
+                            Toast.LENGTH_LONG).show();
+                    closeProgressBar();
+                    return;
+                }
 
                 Intent intent = new Intent(LoginActivity.this, MainActivity.class);
                 startActivity(intent);
