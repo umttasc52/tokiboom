@@ -16,6 +16,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.gms.ads.rewarded.ServerSideVerificationOptions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -158,12 +159,19 @@ public class AdsManager {
                 }));
     }
 
-    /**
-     * Show a rewarded video. The earned callback is invoked only after the SDK reports
-     * that the user earned the reward. If no ad is ready or playback fails/is skipped,
-     * the unavailable callback is invoked and no reward claim should be sent.
-     */
+    /** Backward-compatible rewarded overload without server-side custom data. */
     public void showRewardsAs(@NonNull Runnable onRewardEarned,
+                              @NonNull Runnable onRewardUnavailable) {
+        showRewardsAs(null, onRewardEarned, onRewardUnavailable);
+    }
+
+    /**
+     * Show a rewarded video with a server-side verification custom-data token.
+     * Client callbacks only control the UI; the verified AdMob SSV request credits
+     * the bonus on the server.
+     */
+    public void showRewardsAs(String customData,
+                              @NonNull Runnable onRewardEarned,
                               @NonNull Runnable onRewardUnavailable) {
         if (!isActivityReady()) return;
 
@@ -175,8 +183,16 @@ public class AdsManager {
 
         RewardedAd ad = rewardedAd;
         rewardedAd = null;
-        final boolean[] earned = {false};
 
+        if (customData != null && !customData.isEmpty()) {
+            ServerSideVerificationOptions options =
+                    new ServerSideVerificationOptions.Builder()
+                            .setCustomData(customData)
+                            .build();
+            ad.setServerSideVerificationOptions(options);
+        }
+
+        final boolean[] earned = {false};
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {
