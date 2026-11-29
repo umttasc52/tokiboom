@@ -29,7 +29,7 @@ Son güncelleme: 29.11.2026
 
 - Android Gradle projesi depo kökündedir; uygulama modülü `app/` klasöründedir.
 - `app/build.gradle` içindeki `namespace` ve `applicationId`, Android manifestindeki paket bildirimi ve Java paket bildirimleri `com.app.tokiboom` olarak güncellendi.
-- Java kaynak dosyaları henüz eski klasör yolunda (`app/src/main/java/com/example/match3game2/`) duruyor olabilir; kaynak kod paket bildirimleri yeni paket adını kullanır. Derleme öncesi/sonrası dosya yolları da yeni paket yapısına taşınıp doğrulanmalı.
+- Java kaynak dosyaları da `app/src/main/java/com/app/tokiboom/` dizinine taşındı.
 - API adresi için varsayılan değer `https://mobilprof.gt.tc/tok%C4%B1boom` olarak yapılandırıldı. Gradle `vopniraApiBaseUrl` özelliği veya `VOPNIRA_API_BASE_URL` ortam değişkeniyle farklı HTTPS adresi verilebilir.
 - Bu yol, bilinen admin paneli yolu ve depodaki `tokıboom/` backend dizinine göre yapılandırıldı. Web aracıyla canlı hosting'e erişim doğrulanamadı; gerçek cihazdan API bağlantısı testi hâlâ gerekli.
 
