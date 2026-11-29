@@ -4,7 +4,6 @@
 
     <!-- Toolbar Strings -->
     <string name="toolbar_about">About Game</string>
-    <string name="toolbar_feedback">FeedBack</string>
     <string name="toolbar_profile">My Profile</string>
     <string name="toolbar_latest_withdrawal">Latest Withdrawal</string>
     <string name="toolbar_myWallet">My Wallet</string>
@@ -61,18 +60,8 @@
     <string name="our_website">Our Website</string>
     <string name="privacy_policy">Privacy Policy</string>
 
-    <!-- Feedback -->
-    <string name="feedback_title">Title*</string>
-    <string name="feedback_message">Your Feedback Message*</string>
-
     <!-- Rate App Dialog -->
     <string name="Rate_Title">Rate the app 5 stars :)</string>
-
-    <!-- FeedBack Dialog -->
-    <string name="Feedback_Send">Send</string>
-    <string name="Feedback_Cancel">Cancel</string>
-    <string name="Feedback_Title">Tell us what you think</string>
-    <string name="Feedback_Text">Please write your opinion about the game in order to improve it to the best :)</string>
 
 
     <!-- Pay List Activity -->
