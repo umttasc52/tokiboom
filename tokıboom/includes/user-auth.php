@@ -6,7 +6,7 @@ declare(strict_types=1);
  * The app still submits its password over HTTPS; passwords are stored using password_hash().
  */
 function app_auth_user(PDO $dbh, string $email, string $password, bool $activeOnly = false, bool $forUpdate = false): ?object {
-    $sql = 'SELECT id,name,email,password,mocions,deviceinfo,status,level,achiev_1,achiev_2,achiev_3 FROM users WHERE email=:email LIMIT 1';
+    $sql = 'SELECT id,name,email,password,mocions,deviceinfo,status,level FROM users WHERE email=:email LIMIT 1';
     if ($forUpdate) $sql .= ' FOR UPDATE';
     $stmt = $dbh->prepare($sql);
     $stmt->execute(['email' => $email]);
