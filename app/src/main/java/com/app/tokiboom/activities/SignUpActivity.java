@@ -74,19 +74,24 @@ public class SignUpActivity extends AppCompatActivity {
                 nameTxt.setError("Enter Your Name");
                 return;
             }
+            else if (name.length() > 50)
+            {
+                nameTxt.setError("Name must be 50 characters or fewer");
+                return;
+            }
             else if (email.isEmpty())
             {
                 emailTxt.setError("Enter Your Email");
                 return;
             }
-            else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches())
+            else if (email.length() > 254 || !android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches())
             {
                 emailTxt.setError("Invalid email address");
                 return;
             }
-            else if (password.isEmpty())
+            else if (password.length() < 6)
             {
-                passwordTxt.setError("Enter Your Password");
+                passwordTxt.setError("Password must be at least 6 characters");
                 return;
             }
 
