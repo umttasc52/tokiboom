@@ -176,13 +176,38 @@ public class AdsManager {
         if (!isActivityReady()) return;
 
         if (rewardedAd == null) {
-            setRewardedAd();
-            onRewardUnavailable.run();
+            // A retry tap actively loads and then shows the ad instead of merely
+            // starting a background preload that requires another tap.
+            runAfterInitialization(() -> RewardedAd.load(
+                    activity,
+                    activity.getString(R.string.admob_reward_id),
+                    new AdRequest.Builder().build(),
+                    new RewardedAdLoadCallback() {
+                        @Override
+                        public void onAdLoaded(@NonNull RewardedAd ad) {
+                            rewardedAd = ad;
+                            showLoadedRewarded(ad, customData, onRewardEarned, onRewardUnavailable);
+                        }
+
+                        @Override
+                        public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                            rewardedAd = null;
+                            Log.w("AdMob", "Rewarded retry load failed: " + error.getMessage());
+                            if (isActivityReady()) onRewardUnavailable.run();
+                        }
+                    }));
             return;
         }
 
         RewardedAd ad = rewardedAd;
         rewardedAd = null;
+        showLoadedRewarded(ad, customData, onRewardEarned, onRewardUnavailable);
+    }
+
+    private void showLoadedRewarded(RewardedAd ad, String customData,
+                                   @NonNull Runnable onRewardEarned,
+                                   @NonNull Runnable onRewardUnavailable) {
+        if (!isActivityReady()) return;
 
         if (customData != null && !customData.isEmpty()) {
             ServerSideVerificationOptions options =
