@@ -66,6 +66,7 @@ $totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->
 <body id="page-top">
     <div id="wrapper">
                 <?php include('../includes/leftbar.php'); ?>
+                <main id="admin-dashboard-main" class="admin-dashboard-main">
                 <div class="container-fluid">
                     <div class="d-sm-flex justify-content-between align-items-center mb-4">
                         <h3 class="text-dark mb-0">Dashboard</h3>
@@ -226,6 +227,7 @@ $query = (int)$query6->fetchColumn();
                  <!-- End: Users Confirmed Chart -->
                 </div>
                 </div>
+                </main>
             </div>
             <!-- VOPNIRA footer attribution cleaned -->
             <footer class="bg-white sticky-footer">
