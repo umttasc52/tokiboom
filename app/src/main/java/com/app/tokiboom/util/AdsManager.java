@@ -102,11 +102,19 @@ public class AdsManager {
                 }));
     }
 
-    /** Show an interstitial if ready; otherwise preload one for the next opportunity. */
+    /** Show an interstitial if ready; run the continuation when it closes or is unavailable. */
     public void showInterstitial() {
-        if (!isActivityReady()) return;
+        showInterstitial(null);
+    }
+
+    public void showInterstitial(@NonNull Runnable afterAd) {
+        if (!isActivityReady()) {
+            if (afterAd != null) afterAd.run();
+            return;
+        }
         if (interstitialAd == null) {
             setInterAds();
+            if (afterAd != null) afterAd.run();
             return;
         }
 
@@ -116,12 +124,14 @@ public class AdsManager {
             @Override
             public void onAdDismissedFullScreenContent() {
                 setInterAds();
+                if (afterAd != null && isActivityReady()) afterAd.run();
             }
 
             @Override
             public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
                 Log.w("AdMob", "Interstitial failed to show: " + error.getMessage());
                 setInterAds();
+                if (afterAd != null && isActivityReady()) afterAd.run();
             }
         });
         ad.show(activity);
