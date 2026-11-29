@@ -164,9 +164,13 @@ public class Tools {
      */
     public static void deleteUserAccount(Context context)
     {
-        SharedPreferences prefs = context.getSharedPreferences("User", MODE_PRIVATE);
-        String email = prefs.getString("userEmail", "");
-        String password = prefs.getString("userPassword", "");
+        SecureUserStore.Credentials credentials = SecureUserStore.read(context);
+        String email = credentials.email;
+        String password = credentials.password;
+        if (!credentials.isValid()) {
+            Toast.makeText(context, context.getString(R.string.session_expired), Toast.LENGTH_LONG).show();
+            return;
+        }
 
         RequestQueue MyRequestQueue = Volley.newRequestQueue(context);
         @SuppressLint("SetTextI18n")
@@ -206,9 +210,6 @@ public class Tools {
      * Clear all SharedPreferences data
      */
     public static void clearAllSharedPreferences(Context context) {
-        SharedPreferences sharedPreferences = context.getSharedPreferences("User", MODE_PRIVATE);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.clear();
-        editor.apply();
+        SecureUserStore.clear(context);
     }
 }
