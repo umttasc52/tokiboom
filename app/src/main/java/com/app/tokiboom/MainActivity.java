@@ -142,11 +142,6 @@ public class MainActivity extends AppCompatActivity {
             {
                 pointsTxt.setText(String.valueOf(matcher.group(1)));
             }
-            if (response.contains("Contact me"))
-            {
-                finish();
-                Toast.makeText(MainActivity.this, "Hesapla ilgili bir sorun oluştu. Lütfen destek ekibiyle iletişime geç.", Toast.LENGTH_LONG).show();
-            }
             if (response.equals("0"))
             {
                 blockedAccountDialog();
