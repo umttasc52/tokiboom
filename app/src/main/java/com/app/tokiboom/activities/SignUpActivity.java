@@ -186,7 +186,7 @@ public class SignUpActivity extends AppCompatActivity {
         }
 
         @Override
-        protected void onPostExecute(String result) {
+        protected void onPostExecute(String result) {\n            if (result != null && !result.contains("Registration Successful!")) {\n                com.app.tokiboom.util.ErrorLogger.log(SignUpActivity.this, "SIGNUP", "Registration request failed: " + result);\n            }
 
             if (result.contains("Registration Successful!"))
             {
