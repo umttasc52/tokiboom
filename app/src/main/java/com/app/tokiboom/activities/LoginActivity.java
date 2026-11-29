@@ -151,7 +151,7 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         @Override
-        protected void onPostExecute(String result) {
+        protected void onPostExecute(String result) {\n            if (result != null && !result.contains("Success")) {\n                com.app.tokiboom.util.ErrorLogger.log(LoginActivity.this, "LOGIN", "Login request failed: " + result);\n            }
 
             if (result.contains("Success"))
             {
