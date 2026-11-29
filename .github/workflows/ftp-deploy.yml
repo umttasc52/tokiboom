@@ -45,7 +45,6 @@ jobs:
             **/.github/**
             **/.deploy-trigger
             **/README*
-            **/*.md
             **/DATABASE/**
             **/app/**
             **/gradle/**
