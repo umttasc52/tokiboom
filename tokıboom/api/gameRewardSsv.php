@@ -57,8 +57,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 $queryString = (string)($_SERVER['QUERY_STRING'] ?? '');
-if ($queryString === ''
-    || !preg_match('/(?:^|&)signature=([^&]+)&key_id=([0-9]+)$/', $queryString, $signatureMatch)) {
+
+/*
+ * AdMob's URL verification tool sends a validation request that may not
+ * include a real signed reward callback. Respond successfully to this probe,
+ * but never credit a reward from it. Actual SSV reward callbacks must still
+ * contain and pass signature/key_id verification below.
+ */
+if ($queryString === '' || (!str_contains($queryString, 'signature=') && !str_contains($queryString, 'key_id='))) {
+    app_game_reward_json(['status' => 'ok', 'message' => 'SSV callback endpoint reachable']);
+    exit;
+}
+
+if (!preg_match('/(?:^|&)signature=([^&]+)&key_id=([0-9]+)$/', $queryString, $signatureMatch)) {
     app_admob_ssv_error(400, 'Malformed AdMob SSV callback');
     exit;
 }
