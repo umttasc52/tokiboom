@@ -1,4 +1,4 @@
-name: Deploy VOPNIRA Admin via FTP
+name: Deploy TokıBoom Website via FTP
 
 on:
   push:
