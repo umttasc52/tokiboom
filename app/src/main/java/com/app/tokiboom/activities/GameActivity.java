@@ -121,6 +121,7 @@ public class GameActivity extends AppCompatActivity {
                 String token = json.optString("attempt_token", "");
                 int level = json.optInt("level", 0), reward = json.optInt("points", -1);
                 if (isFinishing() || isDestroyed()) {
+                    closeProgressBar();
                     cancelRewardAttempt(token);
                     return;
                 }
@@ -135,7 +136,12 @@ public class GameActivity extends AppCompatActivity {
                 Levels.setGameLevelDetails(getApplicationContext(), level);
                 GameView.userPoints = reward;
                 attachGameView(); closeProgressBar();
-            } catch (Exception e) { closeProgressBar(); Toast.makeText(this, "Ödül yanıtı okunamadı.", Toast.LENGTH_LONG).show(); }
+            } catch (Exception e) {
+                closeProgressBar();
+                if (!isFinishing() && !isDestroyed()) {
+                    Toast.makeText(this, "Ödül yanıtı okunamadı.", Toast.LENGTH_LONG).show();
+                }
+            }
         }, error -> {
             closeProgressBar();
             if (isFinishing() || isDestroyed()) return;
@@ -218,6 +224,17 @@ public class GameActivity extends AppCompatActivity {
         Tools.goToActivity(this, MainActivity.class);
         finish();
     }
+
+    @Override protected void onDestroy() {
+        closeProgressBar();
+        scoreTxt = null;
+        moveTxt = null;
+        levelTxt = null;
+        gameLevelTxt = null;
+        gameLevelRequireTxt = null;
+        super.onDestroy();
+    }
+
     private void openProgressBar() { pDialog=new ProgressDialog(this); pDialog.setMessage(getString(R.string.loading)); pDialog.setCancelable(false); pDialog.setCanceledOnTouchOutside(false); pDialog.show(); }
     private void closeProgressBar() { if (pDialog!=null && pDialog.isShowing()) pDialog.dismiss(); }
 }
