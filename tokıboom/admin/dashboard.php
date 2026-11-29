@@ -102,27 +102,6 @@ $bg=(int)$query->fetchColumn();
                             </div>
                         </div>
 <?php 
-$receiver = 'Admin';
-$sql1 = "SELECT COUNT(*) FROM feedback WHERE receiver = :receiver";
-$query1 = $dbh->prepare($sql1);
-$query1->execute(['receiver' => $receiver]);
-$regbd = (int)$query1->fetchColumn();
-?>
-                        <div class="col-md-6 col-xl-3 mb-4">
-                            <div class="card shadow border-start-success py-2">
-                                <div class="card-body">
-                                    <div class="row align-items-center no-gutters">
-                                        <div class="col me-2">
-                                            <div class="text-uppercase text-success fw-bold text-xs mb-1"><span>User feedback</span></div>
-                                            <div class="text-dark fw-bold h5 mb-0"><span><?php echo htmlentities($regbd);?></span></div>
-                                            <a class="btn btn-primary btn-sm mt-2" href="feedback.php">View All</a>
-                                        </div>
-                                        <div class="col-auto"><span class="admin-icon admin-icon-large text-gray-300" aria-hidden="true">✎</span></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-<?php 
 $reciver = 'Admin';
 $sql12 = "SELECT COUNT(*) FROM notification WHERE notireciver = :reciver";
 $query12 = $dbh->prepare($sql12);
