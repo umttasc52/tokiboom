@@ -191,7 +191,7 @@ $withdrawalCount = (int) $dbh->query('SELECT COUNT(*) FROM payments')->fetchColu
                                     <h6 class="text-primary fw-bold m-0">Users Withdrawals</h6>
                                 </div>
                                 <div class="card-body">
-                                    <div class="chart-area"><canvas data-bss-chart="<?php echo admin_h(json_encode($withdrawalsChartConfig, JSON_UNESCAPED_SLASHES)); ?>" class="chartjs-render-monitor"></canvas></div>
+                                    <div class="chart-area"><canvas data-chart-config="<?php echo admin_h(json_encode($withdrawalsChartConfig, JSON_UNESCAPED_SLASHES)); ?>"></canvas></div>
                                     <div class="chart-legend"><span><i class="legend-red"></i>Unpaid</span><span><i class="legend-green"></i>Paid</span></div>
                                 </div>
                             </div>
@@ -205,7 +205,7 @@ $withdrawalCount = (int) $dbh->query('SELECT COUNT(*) FROM payments')->fetchColu
                                     <h6 class="text-primary fw-bold m-0">Active Users</h6>
                                 </div>
                                 <div class="card-body">
-                                    <div class="chart-area"><canvas data-bss-chart="<?php echo admin_h(json_encode($activeUsersChartConfig, JSON_UNESCAPED_SLASHES)); ?>" class="chartjs-render-monitor"></canvas></div>
+                                    <div class="chart-area"><canvas data-chart-config="<?php echo admin_h(json_encode($activeUsersChartConfig, JSON_UNESCAPED_SLASHES)); ?>"></canvas></div>
                                     <div class="chart-legend"><span><i class="legend-red"></i>Blocked</span><span><i class="legend-green"></i>Active</span></div>
                                 </div>
                             </div>
