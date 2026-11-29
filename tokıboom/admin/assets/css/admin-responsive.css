@@ -122,6 +122,7 @@ textarea.form-control{min-height:110px}
 
 
 
+@media(max-width:767.98px){
 /* TokıBoom Admin — mobile-only app interface */
 :root{
   --adm-bg:#f4f6fb;--adm-card:#fff;--adm-ink:#172033;--adm-muted:#778198;
@@ -239,7 +240,9 @@ footer{display:none!important}
 .login-clean .illustration{margin-bottom:18px!important;color:var(--adm-primary)!important}
 .login-clean .form-control{margin-bottom:12px}
 .login-clean button{width:100%;min-height:48px;border-radius:13px!important}
-@media(min-width:521px){
+
+}
+@media(min-width:521px) and (max-width:767.98px){
   body{background:#e9edf5}
   #wrapper{border-left:1px solid #e5e9f2;border-right:1px solid #e5e9f2}
 }
