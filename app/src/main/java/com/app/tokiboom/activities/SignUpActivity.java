@@ -177,7 +177,7 @@ public class SignUpActivity extends AppCompatActivity {
             {
                 Toasty.success(getApplicationContext(), "Registration Successful", Toast.LENGTH_SHORT, true).show();
 
-                if (!com.app.tokiboom.util.SecureUserStore.save(this, email, password)) {
+                if (!com.app.tokiboom.util.SecureUserStore.save(SignUpActivity.this, email, password)) {
                     Toast.makeText(getApplicationContext(), getString(R.string.secure_storage_error),
                             Toast.LENGTH_LONG).show();
                     closeProgressBar();
