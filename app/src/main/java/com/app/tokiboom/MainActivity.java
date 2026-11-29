@@ -145,7 +145,7 @@ public class MainActivity extends AppCompatActivity {
             if (response.contains("Contact me"))
             {
                 finish();
-                Toast.makeText(MainActivity.this, "please contact me for this error: support@ibrahimodeh.com", Toast.LENGTH_LONG).show();
+                Toast.makeText(MainActivity.this, "Hesapla ilgili bir sorun oluştu. Lütfen destek ekibiyle iletişime geç.", Toast.LENGTH_LONG).show();
             }
             if (response.equals("0"))
             {
