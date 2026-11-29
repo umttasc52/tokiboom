@@ -5,7 +5,7 @@ declare(strict_types=1);
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="TokıBoom / Candy Match 3 gizlilik politikası.">
+  <meta name="description" content="TokıBoom gizlilik politikası.">
   <meta name="theme-color" content="#111827">
   <title>Gizlilik Politikası | TokıBoom</title>
   <style>
@@ -21,7 +21,7 @@ declare(strict_types=1);
   <a class="back" href="./">← TokıBoom ana sayfası</a>
   <h1>Gizlilik Politikası</h1>
   <p class="muted">Son güncelleme: 29 Kasım 2026</p>
-  <p>Bu politika, TokıBoom tarafından sunulan Candy Match 3 mobil oyununun ve <strong>mobilprof.gt.tc/tokıboom</strong> web alanının kişisel verileri nasıl işlediğini açıklar. Uygulamayı kullanarak bu metni incelemiş olursun.</p>
+  <p>Bu politika, TokıBoom mobil oyununun ve <strong>mobilprof.gt.tc/tokıboom</strong> web alanının kişisel verileri nasıl işlediğini açıklar. Uygulamayı kullanarak bu metni incelemiş olursun.</p>
 
   <h2>1. İşlenen bilgiler</h2>
   <p>Uygulamanın mevcut işleyişine göre aşağıdaki bilgiler işlenebilir:</p>
@@ -31,7 +31,7 @@ declare(strict_types=1);
     <li><strong>Oyun ve hesap hareketleri:</strong> seviye, puan bakiyesi, başarımlar, ödül denemeleri ve bunlara ilişkin işlem kayıtları.</li>
     <li><strong>Ödeme/çekim talepleri:</strong> talep edilen yöntem, e-posta/hesap bilgisi, puan tutarı ve talebin durumu. Ödeme yöntemi alanına hassas bilgi yazmamanı öneririz.</li>
     <li><strong>Destek mesajları:</strong> gönderdiğin geri bildirim başlığı ve mesajı ile hesabınla ilişkilendirilmiş e-posta adresi.</li>
-    <li><strong>Reklam ve teknik veriler:</strong> uygulamada Google Mobile Ads (AdMob), AppLovin ve Unity Ads aracılık bileşenleri bulunur. Bu SDK'lar reklam sunumu, ölçüm, dolandırıcılığın önlenmesi ve ilgili hizmetlerin çalışması için cihaz/reklam tanımlayıcıları veya kullanım/teknik verileri işleyebilir. Sağlayıcıların kendi gizlilik açıklamaları da geçerlidir.</li>
+    <li><strong>Reklam ve teknik veriler:</strong> uygulamada Google Mobile Ads (AdMob) kullanılır. AdMob, reklam sunumu, ölçüm, dolandırıcılığın önlenmesi ve ilgili hizmetlerin çalışması için cihaz/reklam tanımlayıcıları veya kullanım/teknik verileri işleyebilir. Google'ın kendi gizlilik açıklaması da geçerlidir.</li>
   </ul>
 
   <h2>2. Verileri hangi amaçlarla kullanıyoruz?</h2>
@@ -45,7 +45,7 @@ declare(strict_types=1);
   </ul>
 
   <h2>3. Verilerin paylaşılması</h2>
-  <p>Hesap ve oyun verileri hizmetin barındırıldığı sunucu ve veritabanında işlenir. Reklam hizmetleri için Google, AppLovin ve ilgili reklam ağı/iş ortakları kendi SDK'ları aracılığıyla veri işleyebilir. Teknik altyapı veya yasal zorunluluklar nedeniyle yetkili hizmet sağlayıcılarla ya da yetkili kamu kurumlarıyla gerekli ölçüde paylaşım yapılabilir. Kişisel verileri satmayı amaçlamıyoruz.</p>
+  <p>Hesap ve oyun verileri hizmetin barındırıldığı sunucu ve veritabanında işlenir. Reklam hizmetleri için Google, AdMob SDK'sı aracılığıyla veri işleyebilir. Teknik altyapı veya yasal zorunluluklar nedeniyle yetkili hizmet sağlayıcılarla ya da yetkili kamu kurumlarıyla gerekli ölçüde paylaşım yapılabilir. Kişisel verileri satmayı amaçlamıyoruz.</p>
 
   <h2>4. Saklama ve güvenlik</h2>
   <p>Veriler, hizmeti sunmak için gerekli olduğu süre boyunca ve ilgili yasal yükümlülükler kapsamında tutulur. Parolalar sunucuda PHP'nin parola hash mekanizmasıyla özetlenerek saklanır. İnternet üzerinden veri aktarımında HTTPS kullanılması hedeflenir. Hiçbir elektronik aktarım veya saklama yöntemi mutlak güvenlik garantisi vermez.</p>
@@ -58,7 +58,7 @@ declare(strict_types=1);
   <p>Uygulama özellikle çocuklara yönelik tasarlanmamıştır. Ebeveyn veya yasal temsilci, çocuğuna ait bilgilerin izinsiz işlendiğini düşünüyorsa bizimle iletişime geçebilir.</p>
 
   <h2>7. Üçüncü taraf bağlantıları ve reklam sağlayıcıları</h2>
-  <p>Reklam ve üçüncü taraf hizmet sağlayıcılarının veri işleme uygulamaları kendi politikalarına tabidir. Güncel bilgiler için <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Gizlilik Politikası</a> ve <a href="https://www.applovin.com/privacy/" rel="noopener noreferrer">AppLovin Gizlilik Politikası</a> sayfalarını inceleyebilirsin.</p>
+  <p>Reklam ve üçüncü taraf hizmet sağlayıcılarının veri işleme uygulamaları kendi politikalarına tabidir. Güncel bilgiler için <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Gizlilik Politikası</a> sayfasını inceleyebilirsin.</p>
 
   <h2>8. Politika değişiklikleri</h2>
   <p>Uygulama, hizmetler veya yasal gereklilikler değiştiğinde bu politika güncellenebilir. Güncel metin bu sayfada yayımlanır; önemli değişikliklerde uygulama içinden veya uygun başka bir kanalla bilgilendirme yapılabilir.</p>
