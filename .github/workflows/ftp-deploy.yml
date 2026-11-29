@@ -37,7 +37,7 @@ jobs:
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
           protocol: ftp
           port: 21
-          local-dir: ./tokıboom/
+          local-dir: ./
           exclude: |
             **/.git*
             **/.gitignore
