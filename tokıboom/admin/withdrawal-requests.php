@@ -3,8 +3,6 @@ require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
 admin_require_login();
 
-
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_verify_csrf();
     $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
@@ -17,8 +15,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $find->execute(['id' => $id]);
             $payment = $find->fetch(PDO::FETCH_OBJ);
 
-            if (!$payment || (int)$payment->confirm !== 0) {
+            if (!$payment || (int) $payment->confirm !== 0) {
                 $dbh->rollBack();
+                $_SESSION['admin_notice'] = 'This request is no longer pending or does not exist.';
+                $_SESSION['admin_notice_type'] = 'warning';
             } elseif ($action === 'paid') {
                 $mark = $dbh->prepare('UPDATE payments SET confirm=1 WHERE id=:id AND confirm=0');
                 $mark->execute(['id' => $id]);
@@ -36,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $dbh->prepare("INSERT INTO admin_audit_log(admin_username,action,entity_type,entity_id,details) VALUES(:admin,'withdrawal_paid','payment',:id,:details)")
                     ->execute(['admin' => (string)$_SESSION['alogin'], 'id' => $id, 'details' => 'Withdrawal marked paid']);
                 $dbh->commit();
+                $_SESSION['admin_notice'] = 'Withdrawal marked as paid.';
+                $_SESSION['admin_notice_type'] = 'success';
             } else {
                 $userQuery = $payment->user_id
                     ? $dbh->prepare('SELECT id,mocions FROM users WHERE id=:uid FOR UPDATE')
@@ -75,15 +77,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $dbh->prepare("INSERT INTO admin_audit_log(admin_username,action,entity_type,entity_id,details) VALUES(:admin,'withdrawal_rejected','payment',:id,:details)")
                     ->execute(['admin' => (string)$_SESSION['alogin'], 'id' => $id, 'details' => 'Withdrawal rejected; points refunded']);
                 $dbh->commit();
+                $_SESSION['admin_notice'] = 'Withdrawal rejected and points refunded.';
+                $_SESSION['admin_notice_type'] = 'success';
             }
         } catch (Throwable $e) {
             if ($dbh->inTransaction()) $dbh->rollBack();
             error_log('Withdrawal status update failed: ' . $e->getMessage());
+            $_SESSION['admin_notice'] = 'The withdrawal could not be updated. No changes were saved.';
+            $_SESSION['admin_notice_type'] = 'danger';
         }
     }
     header('Location: withdrawal-requests.php');
     exit;
 }
+
+$notice = (string) ($_SESSION['admin_notice'] ?? '');
+$noticeType = (string) ($_SESSION['admin_notice_type'] ?? 'info');
+unset($_SESSION['admin_notice'], $_SESSION['admin_notice_type']);
 
 $limit = 30;
 $rawPage = $_GET['page'] ?? 1;
@@ -101,7 +111,7 @@ $query->execute();
 $rows = $query->fetchAll(PDO::FETCH_OBJ);
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Withdrawals - <?php echo admin_h(admin_app_name($dbh)); ?></title>
@@ -110,8 +120,16 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 <body>
 <div id="wrapper">
 <?php include('../includes/leftbar.php'); ?>
-<div class="container-fluid">
-<h3 class="mb-4">Withdrawal Requests · <?php echo $total; ?></h3>
+<main class="container-fluid">
+<div class="page-heading">
+    <div>
+        <h1>Withdrawal Requests</h1>
+        <p><?php echo $total; ?> requests · Mark paid or reject with an automatic point refund.</p>
+    </div>
+</div>
+<?php if ($notice !== ''): ?>
+<div class="alert alert-<?php echo admin_h($noticeType); ?>" role="alert"><?php echo admin_h($notice); ?></div>
+<?php endif; ?>
 <div class="card"><div class="card-body">
 <p class="text-muted">Pay the requested amount through the listed wallet/method, then mark it paid. Rejecting a request refunds the points and keeps the history.</p>
 <div class="table-responsive"><table class="table table-striped align-middle">
@@ -134,7 +152,14 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 <?php if (!$rows): ?><tr><td colspan="6" class="text-center">No requests.</td></tr><?php endif; ?>
 </tbody></table></div>
 <ul class="pagination"><?php for ($p=max(1,$page-3); $p<=min($pages,$page+3); $p++): ?><li class="page-item <?php echo $p===$page?'active':''; ?>"><a class="page-link" href="?page=<?php echo $p; ?>"><?php echo $p; ?></a></li><?php endfor; ?></ul>
-</div></div></div></div>
-</div>
-</div>
+</div></div>
+</main>
+</div><!-- #content -->
+<footer class="sticky-footer">
+    <div class="container my-auto">
+        <div class="text-center my-auto copyright">TokıBoom Admin</div>
+    </div>
+</footer>
+</div><!-- #content-wrapper -->
+</div><!-- #wrapper -->
 </body></html>
