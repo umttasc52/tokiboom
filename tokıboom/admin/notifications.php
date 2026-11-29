@@ -6,7 +6,7 @@ admin_require_login();
 $perPage = 25;
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
 $page = is_int($page) && $page > 0 ? $page : 1;
-$total = (int)$dbh->query("SELECT COUNT(*) FROM notification WHERE COALESCE(notitype, '') <> 'Sent Feedback'")->fetchColumn();
+$total = (int)$dbh->query("SELECT COUNT(*) FROM notification WHERE notireciver = 'Admin' AND COALESCE(notitype, '') <> 'Sent Feedback'")->fetchColumn();
 $totalPages = max(1, (int)ceil($total / $perPage));
 $page = min($page, $totalPages);
 $offset = ($page - 1) * $perPage;
