@@ -58,9 +58,15 @@ public class MainActivity extends AppCompatActivity {
         adsManager = new AdsManager(this); // Initialize AdsManager
         adsManager.showBannerAdmobAds();
 
-        prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
-        email = prefs.getString("userEmail", "");
-        password = prefs.getString("userPassword", "");
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
+                com.app.tokiboom.util.SecureUserStore.read(this);
+        email = credentials.email;
+        password = credentials.password;
+        if (!credentials.isValid()) {
+            Tools.goToActivity(this, com.app.tokiboom.activities.WelcomeActivity.class);
+            finish();
+            return;
+        }
 
         // Start Button Animation
         Tools.setAnimationBtn(this, playBtn, 1);
