@@ -54,7 +54,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:id="@+id/request_input_label"\n            android:text="@string/your_coinbase_email"
+            android:id="@+id/request_input_label"
+            android:text="@string/your_coinbase_email"
             android:textSize="22sp"
             android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
             android:textColor="@color/grey_5"
