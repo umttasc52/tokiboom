@@ -85,7 +85,7 @@ public class Tools {
         try {
             activity.startActivity(goToMarket);
         } catch (ActivityNotFoundException e) {
-            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("http://play.google.com/store/apps/details?id=" + activity.getPackageName())));
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getPackageName())));
         }
     }
 
@@ -94,7 +94,7 @@ public class Tools {
         Intent sharingIntent = new Intent(Intent.ACTION_SEND);
         sharingIntent.setType("text/plain");
         sharingIntent.putExtra(Intent.EXTRA_SUBJECT, R.string.app_name);
-        sharingIntent.putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.Share_Text));
+        sharingIntent.putExtra(Intent.EXTRA_TEXT, activity.getString(R.string.Share_Text) +\n                "https://play.google.com/store/apps/details?id=" + activity.getPackageName());
         activity.startActivity(Intent.createChooser(sharingIntent, "share"));
     }
 
