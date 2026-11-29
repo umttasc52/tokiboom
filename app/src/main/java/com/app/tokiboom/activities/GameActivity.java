@@ -95,6 +95,7 @@ public class GameActivity extends AppCompatActivity {
 
     private void getGameLevel() {
         StringRequest req = new StringRequest(Request.Method.POST, USER_PROFILE, response -> {
+            if (isFinishing() || isDestroyed()) return;
             Matcher m = Pattern.compile("L1(.*?)L2").matcher(response);
             if (!m.find()) { closeProgressBar(); Toast.makeText(this, "Profil/seviye alınamadı. Hesabını kontrol et.", Toast.LENGTH_LONG).show(); return; }
             try {
@@ -102,7 +103,12 @@ public class GameActivity extends AppCompatActivity {
                 if (level < 1 || level > 70) { closeProgressBar(); Toast.makeText(this, "Desteklenen tüm seviyeler tamamlandı.", Toast.LENGTH_LONG).show(); return; }
                 checkAchievements(level); requestRewardAttempt(level);
             } catch (NumberFormatException e) { closeProgressBar(); Toast.makeText(this, "Geçersiz seviye bilgisi.", Toast.LENGTH_LONG).show(); }
-        }, error -> { closeProgressBar(); Toast.makeText(this, "Profil alınamadı: " + apiError(error), Toast.LENGTH_LONG).show(); }) {
+        }, error -> {
+            closeProgressBar();
+            if (!isFinishing() && !isDestroyed()) {
+                Toast.makeText(this, "Profil alınamadı: " + apiError(error), Toast.LENGTH_LONG).show();
+            }
+        }) {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); return p; }
         };
         req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
@@ -114,8 +120,17 @@ public class GameActivity extends AppCompatActivity {
                 JSONObject json = new JSONObject(response);
                 String token = json.optString("attempt_token", "");
                 int level = json.optInt("level", 0), reward = json.optInt("points", -1);
-                if (!token.matches("[a-fA-F0-9]{64}") || level != profileLevel || reward < 0) { closeProgressBar(); Toast.makeText(this, "Geçersiz oyun denemesi yanıtı.", Toast.LENGTH_LONG).show(); return; }
-                attemptToken = token; levelTxt.setText(String.valueOf(level));
+                if (isFinishing() || isDestroyed()) {
+                    cancelRewardAttempt(token);
+                    return;
+                }
+                if (!token.matches("[a-fA-F0-9]{64}") || level != profileLevel || reward != level + 9) {
+                    closeProgressBar();
+                    Toast.makeText(this, "Sunucudan gelen seviye/ödül bilgisi geçersiz.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                attemptToken = token;
+                levelTxt.setText(String.valueOf(level));
                 showDialogGameLevel(String.valueOf(level));
                 Levels.setGameLevelDetails(getApplicationContext(), level);
                 GameView.userPoints = reward;
@@ -123,10 +138,17 @@ public class GameActivity extends AppCompatActivity {
             } catch (Exception e) { closeProgressBar(); Toast.makeText(this, "Ödül yanıtı okunamadı.", Toast.LENGTH_LONG).show(); }
         }, error -> {
             closeProgressBar();
+            if (isFinishing() || isDestroyed()) return;
+
             int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
             String message = apiError(error);
-            if (code == 409 && message.toLowerCase().contains("active")) message = "Bu seviyede açık bir deneme var; bitmesini veya 20 dakika dolmasını bekle.";
-            if (code == 503) message = "Ödül tabloları kurulmamış olabilir; veritabanı migration gerekli.";
+            if (code == 409 && message.toLowerCase(java.util.Locale.ROOT).contains("already claimed")) {
+                message = "Bu seviyenin ödülü daha önce alınmış. Profilini yenileyip tekrar dene.";
+            } else if (code == 409 && message.toLowerCase(java.util.Locale.ROOT).contains("level does not match")) {
+                message = "Seviye bilgisi değişmiş. Ana menüye dönüp tekrar başlat.";
+            } else if (code == 503) {
+                message = "Ödül servisi şu anda kullanılamıyor. Sunucu/veritabanı günlüklerini kontrol et.";
+            }
             Toast.makeText(this, "Oyun başlatılamadı: " + message, Toast.LENGTH_LONG).show();
         }) {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); return p; }
@@ -169,15 +191,33 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void cancelRewardAttempt() {
-        if (attemptToken==null || attemptToken.isEmpty()) return;
-        final String token=attemptToken;
-        StringRequest req=new StringRequest(Request.Method.POST,USER_GAME_REWARD_CANCEL_URL,response -> attemptToken="",error -> { }) {
-            @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); p.put("attempt_token",token); return p; }
-        };
-        req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
+        cancelRewardAttempt(attemptToken);
     }
 
-    @Override public void onBackPressed() { cancelRewardAttempt(); Tools.goToActivity(this, MainActivity.class); finish(); }
+    private void cancelRewardAttempt(String token) {
+        if (token == null || token.isEmpty() || email == null || password == null) return;
+        final String tokenToCancel = token;
+        StringRequest req = new StringRequest(Request.Method.POST, USER_GAME_REWARD_CANCEL_URL,
+                response -> {
+                    if (tokenToCancel.equals(attemptToken)) attemptToken = "";
+                }, error -> { }) {
+            @Override protected Map<String,String> getParams() {
+                Map<String,String> p = new HashMap<>();
+                p.put("email", email);
+                p.put("password", password);
+                p.put("attempt_token", tokenToCancel);
+                return p;
+            }
+        };
+        req.setShouldCache(false);
+        Volley.newRequestQueue(getApplicationContext()).add(req);
+    }
+
+    @Override public void onBackPressed() {
+        cancelRewardAttempt();
+        Tools.goToActivity(this, MainActivity.class);
+        finish();
+    }
     private void openProgressBar() { pDialog=new ProgressDialog(this); pDialog.setMessage(getString(R.string.loading)); pDialog.setCancelable(false); pDialog.setCanceledOnTouchOutside(false); pDialog.show(); }
     private void closeProgressBar() { if (pDialog!=null && pDialog.isShowing()) pDialog.dismiss(); }
 }
