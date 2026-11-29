@@ -30,7 +30,7 @@
     <string name="withdrawal_request_sent">Withdrawal request has been sent successfully</string>
 
     <!-- Welcome/Login/SignUp Activity -->
-    <string name="welcome_to_tokiboom">Welcome to \\nTokıBoom</string>
+    <string name="welcome_to_tokiboom">Welcome to \nTokıBoom</string>
     <string name="login">Login</string>
     <string name="sign_up">Sign Up</string>
     <string name="welcome_back">Welcome \nBack</string>
