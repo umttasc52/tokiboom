@@ -53,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
     <?php $loginCss = __DIR__.'/assets/css/Login-Form-Clean.css'; ?>
     <link rel="stylesheet" href="assets/css/Login-Form-Clean.css?v=<?php echo is_file($loginCss) ? (string)filemtime($loginCss) : '1'; ?>">
+    <link rel="stylesheet" href="assets/css/admin-responsive.css?v=<?php echo is_file(__DIR__.'/assets/css/admin-responsive.css') ? (string)filemtime(__DIR__.'/assets/css/admin-responsive.css') : '4'; ?>">
     </head>
 <body>
 <section class="login-clean">
