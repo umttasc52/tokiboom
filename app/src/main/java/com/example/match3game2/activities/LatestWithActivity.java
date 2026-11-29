@@ -1,6 +1,6 @@
-package com.example.match3game2.activities;
+package com.app.tokiboom.activities;
 
-import static com.example.match3game2.Config.PAY_LATEST;
+import static com.app.tokiboom.Config.PAY_LATEST;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,10 +22,10 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
-import com.example.match3game2.R;
-import com.example.match3game2.adapter.PayListAdapter;
-import com.example.match3game2.model.PayListModel;
-import com.example.match3game2.util.Constants;
+import com.app.tokiboom.R;
+import com.app.tokiboom.adapter.PayListAdapter;
+import com.app.tokiboom.model.PayListModel;
+import com.app.tokiboom.util.Constants;
 import com.google.gson.Gson;
 
 import org.json.JSONArray;
