@@ -1,4 +1,4 @@
-package com.example.match3game2.util;
+package com.app.tokiboom.util;
 
 public class Constants {
 
