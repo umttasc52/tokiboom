@@ -44,7 +44,7 @@ jobs:
           protocol: ftp
           port: 21
           local-dir: ./tokıboom/
-          state-name: .ftp-deploy-sync-state-v2.json
+          state-name: .ftp-deploy-sync-state-root-v3.json
           log-level: standard
           exclude: |
             **/includes/config.php
