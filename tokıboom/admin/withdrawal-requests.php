@@ -122,7 +122,7 @@ $rows = $query->fetchAll(PDO::FETCH_OBJ);
 <td><?php echo admin_h($row->sender); ?></td>
 <td class="text-break"><?php echo admin_h($row->method); ?></td>
 <td><?php echo admin_h($row->mocions); ?></td>
-<td><?php echo (int)$row->confirm === 1 ? '<span class="text-success">Paid</span>' : ((int)$row->confirm === 2 ? '<span class="text-danger">Rejected / refunded</span>' : '<span class="text-warning">Pending</span>'); ?></td>
+<td><?php echo (int)$row->confirm === 1 ? '<span class="status-pill status-paid">Paid</span>' : ((int)$row->confirm === 2 ? '<span class="status-pill status-rejected">Rejected / refunded</span>' : '<span class="status-pill status-pending">Pending</span>'); ?></td>
 <td>
 <?php if ((int)$row->confirm === 0): ?>
 <form method="post" class="d-inline"><?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$row->id; ?>"><input type="hidden" name="action" value="paid"><button class="btn btn-sm btn-outline-primary mb-1">Mark paid</button></form>
