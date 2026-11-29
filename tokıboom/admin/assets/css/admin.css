@@ -365,3 +365,11 @@ form.d-inline{display:inline-flex;margin:0}
 .dashboard-stat .btn{margin-top:13px}
 .dashboard-charts .col-xl-5{flex:1 1 calc(50% - 8px);max-width:calc(50% - 8px)}
 @media(max-width:767px){.dashboard-charts .col-xl-5{flex:1 1 100%;max-width:100%}#sidebarToggle{display:none}}
+
+/* Small layout helpers retained by the existing page templates */
+.container{width:100%;max-width:1180px;margin-right:auto;margin-left:auto;padding-right:16px;padding-left:16px}
+.bg-white{background:#fff!important}
+.rounded{border-radius:12px!important}
+.shadow{box-shadow:var(--shadow)!important}
+.text-gray-300{color:#aeb9c8!important}
+.my-auto{margin-top:auto!important;margin-bottom:auto!important}
