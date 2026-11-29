@@ -13,7 +13,7 @@ Bu notlar yeni sohbet açıldığında projeyi **tam kaldığımız yerden** dev
 - FTP deploy sadece `tokıboom/**` değişikliklerinde tetiklenmeli; Android, notes veya diğer kök dosyaları değişince FTP çalışmamalı.
 - Commit/deploy sonucu doğrulanmadan başarılı olduğunu söyleme. Admin veya DB için riskli değişiklikte yedek ve koruma öncelikli.
 
-## Şu anda yapılacak iş: Game Over / Level Complete akışını düzeltmek
+## Mevcut durum: Game Over / Level Complete akışı uygulanıyor
 Kullanıcının onayladığı tasarım ve iş mantığı:
 
 ### Game Over / Level tamamlandı ekranı
@@ -39,7 +39,7 @@ Oyunun mevcut görsel tasarımına uygun, mavi/metal çerçeveli oyun butonları
 - Rewarded: `ca-app-pub-2680848791349501/3254378863`
 - Bunlar daha önce Android string kaynaklarına eklenmişti; mevcut branch dosyalarını kontrol ederek doğrula.
 
-## İlk incelemede açılacak dosyalar
+## İlgili kaynak dosyalar
 - `app/src/main/java/com/app/tokiboom/activities/GameOverActivity.java`
 - `app/src/main/res/layout/activity_game_over.xml` (ve varsa ilişkili Game Over layout/drawable)
 - `app/src/main/java/com/app/tokiboom/util/AdsManager.java`
@@ -64,10 +64,13 @@ Oyunun mevcut görsel tasarımına uygun, mavi/metal çerçeveli oyun butonları
 - SQL temizleme/dump çalışmasında admin hesabı ve mevcut tablolar korunmalı. Canlı SQL'e destructive import önermeden önce yedek ve schema/işlem incelemesi.
 - Privacy/KVKK kapsamlı incelemesi daha sonra; şu an game-over akışı öncelikli.
 
-## Yeni sohbet için görev sırası
-1. Bu notes.md'yi oku; mevcut main branch dosyalarını fetch ederek güncelliğini doğrula.
-2. GameOver ekranı, AdsManager ve PHP reward lifecycle'ını ayrıntılı incele.
-3. Mevcut oyun tasarımına uygun Next Level + 2X reward + Menu butonlarını ve bağımsız reklam akışlarını uygula; backend güvenli bonus ödülünü tasarla/uygula.
-4. PHP/API dosyalarında değişiklik varsa commit push sonrası FTP deploy workflow'unu izle ve gerçekten başarılı olduğunu doğrula. Android-only değişiklikler FTP deploy tetiklememeli.
-5. Android kaynak değişikliklerini commit et, fakat build/APK üretme. Kullanıcı CodeAssist'te test edecek.
-6. Test sonuçlarına göre devam et; admin, SQL ve canlı kullanıcı verilerini koru.
+## Uygulama sonrası durum ve kalan adımlar
+- 2026-11-30 tarihinde Game Over akışı `main` dalında düzenlendi: normal level ödülü ekran açılır açılmaz reklamdan bağımsız claim edilir; ana buton Sonraki Level, ayrı buton isteğe bağlı 2X bonus, üçüncü buton Menü.
+- Başarılı Next Level tıklamasında interstitial denenir; reklam hazır değilse/gösterilemezse level geçişi beklemeden sürer.
+- `AdsManager.showRewardsAs(token, ...)` AdMob SSV `custom_data` değerine oyun attempt token'ını ekler. İstemci callback'i tek başına bonus puan yazmaz.
+- `tokıboom/api/gameRewardSsv.php` AdMob'un imzalı SSV isteğini ECDSA/OpenSSL ile doğrular; mevcut `game_reward_attempts`, `game_reward_ledger`, `users` ve `account_ledger` tablolarını kullanır. Bonus attempt başına idempotency anahtarıyla yalnızca bir kez yazılır. Yeni tablo/migration oluşturulmadı.
+- `tokıboom/api/gameRewardBonusStatus.php` giriş yapmış oyuncunun bonus durumunu sorgulamak için eklendi. Android doğrulama tamamlanana kadar durumu sorgular; bonus geç gelirse butondan tekrar kontrol edilebilir.
+- **AdMob panelinde SSV callback yapılandırması henüz kullanıcı tarafından yapılmalı:** Rewarded ad unit için callback URL olarak `https://sevapp.store/tok%C4%B1boom/api/gameRewardSsv.php` tanımlanıp AdMob'un doğrulama testiyle onaylanmalı. Bu yapılmadan SSV bonusu sunucuya ulaşmaz ve ekranda beklemede kalır.
+- PHP dosyaları için yerel PHP 8.4 syntax lint yapıldı. FTP yayın tetikleyicisi `tokıboom/**` yollarıyla eşleşir; gerçek hosting deploy sonucunu ayrıca doğrula. Canlı API/SSV testi henüz yapılmış sayılmaz.
+- Android build/APK oluşturulmadı; kullanıcı CodeAssist'te derleyip test edecek.
+- Yeni sohbette önce bu dosyayı ve `main` dalındaki ilgili kaynakları tekrar oku; AdMob SSV ayarı ile canlı bonus testini tamamla. Admin/veritabanı/kullanıcı kayıtlarına dokunma; APK üretme.
