@@ -1,6 +1,6 @@
-package com.example.match3game2.activities;
+package com.app.tokiboom.activities;
 
-import static com.example.match3game2.Config.USER_FEEDBACK;
+import static com.app.tokiboom.Config.USER_FEEDBACK;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,9 +20,9 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.example.match3game2.MainActivity;
-import com.example.match3game2.R;
-import com.example.match3game2.util.Constants;
+import com.app.tokiboom.MainActivity;
+import com.app.tokiboom.R;
+import com.app.tokiboom.util.Constants;
 import com.ibrahimodeh.ibratoastlib.IbraToast;
 
 import org.json.JSONObject;
