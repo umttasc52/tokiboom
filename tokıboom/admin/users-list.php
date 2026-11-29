@@ -230,7 +230,7 @@ $users = $listQuery->fetchAll(PDO::FETCH_OBJ);
                                     <td><?php echo admin_h($user->mocions); ?></td>
                                     <td><?php echo admin_h($user->level); ?></td>
                                     <td class="device-cell"><?php echo admin_h($user->deviceinfo); ?></td>
-                                    <td><?php echo (int) $user->status === 1 ? 'Active' : 'Disabled'; ?></td>
+                                    <td><?php echo (int) $user->status === 1 ? '<span class="status-pill status-active">Active</span>' : '<span class="status-pill status-disabled">Disabled</span>'; ?></td>
                                     <td>
                                         <a class="btn btn-sm btn-outline-primary mb-1" href="edit-user.php?edit=<?php echo (int) $user->id; ?>">Edit</a>
 
