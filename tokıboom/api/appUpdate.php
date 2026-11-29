@@ -31,10 +31,16 @@ if (!$result) {
     exit;
 }
 
-$storedVersion = (string) $result->appVersion;
-if ($storedVersion === $appVersion) {
+$requiredVersion = trim((string) $result->appVersion);
+if ($requiredVersion === '' || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._+-]{0,49}$/', $requiredVersion)) {
+    http_response_code(503);
+    echo 'Invalid update configuration';
+    exit;
+}
+
+// Server setting is the minimum required version. Current or newer clients continue.
+if (version_compare($appVersion, $requiredVersion, '>=')) {
     echo 'No Update';
 } else {
-    // Keep the existing plain-text response expected by the Android client.
-    echo 'Update the app: ' . $appVersion;
+    echo 'Update required: ' . $requiredVersion;
 }
