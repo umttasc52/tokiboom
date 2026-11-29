@@ -39,11 +39,20 @@ public final class ErrorLogger {
 
     public static synchronized void log(Context context, String area, String message, Throwable throwable) {
         try {
-            if (!Environment.isExternalStorageManager()) {
-                Log.w(TAG, "External storage access not granted; log not written.");
-                return;
+            File folder;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // Android 11+ requires the special all-files access used by the requested /app folder.
+                if (!Environment.isExternalStorageManager()) {
+                    Log.w(TAG, "External storage access not granted; log not written.");
+                    return;
+                }
+                folder = new File(Environment.getExternalStorageDirectory(), "app");
+            } else {
+                // isExternalStorageManager() does not exist before Android 11.
+                // Use app-scoped storage on older releases to avoid a startup crash.
+                File externalFiles = context.getExternalFilesDir(null);
+                folder = new File(externalFiles != null ? externalFiles : context.getFilesDir(), "app");
             }
-            File folder = new File(Environment.getExternalStorageDirectory(), "app");
             if (!folder.exists() && !folder.mkdirs()) {
                 Log.e(TAG, "Could not create log folder: " + folder);
                 return;
