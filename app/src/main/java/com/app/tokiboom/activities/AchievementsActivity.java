@@ -50,9 +50,10 @@ public class AchievementsActivity extends AppCompatActivity {
         setToolbar();
         iniViews();
 
-        prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
-        userEmail = prefs.getString("userEmail", "");
-        userPassword = prefs.getString("userPassword", "");
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
+                com.app.tokiboom.util.SecureUserStore.read(this);
+        userEmail = credentials.email;
+        userPassword = credentials.password;
 
         openProgressBar();
         sendRequest();
