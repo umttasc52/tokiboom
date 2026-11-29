@@ -20,11 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Invalid username or password.';
         } else {
             $storedPassword = (string) $admin->password;
-            $passwordValid = password_verify($password, $storedPassword)
-                || hash_equals($storedPassword, md5($password));
+            $passwordHashValid = password_verify($password, $storedPassword);
+            $legacyMd5Valid = !$passwordHashValid
+                && strlen($storedPassword) === 32
+                && hash_equals($storedPassword, md5($password));
 
-            if ($passwordValid) {
-                if (!password_verify($password, $storedPassword)) {
+            if ($passwordHashValid || $legacyMd5Valid) {
+                if ($legacyMd5Valid) {
                     $upgrade = $dbh->prepare('UPDATE admin SET password = :password WHERE id = :id');
                     $upgrade->execute([
                         'password' => password_hash($password, PASSWORD_DEFAULT),
