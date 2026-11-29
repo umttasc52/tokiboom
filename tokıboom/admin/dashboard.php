@@ -60,6 +60,7 @@ $totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <!-- Website Logo -->
     <link href="assets/img/favicon.ico" rel="icon">
+    <link rel="stylesheet" href="assets/css/admin-responsive.css?v=<?php echo is_file(__DIR__ . '/assets/css/admin-responsive.css') ? (string) filemtime(__DIR__ . '/assets/css/admin-responsive.css') : '1'; ?>">
 </head>
 
 <body id="page-top">
@@ -193,7 +194,7 @@ $query = (int)$query6->fetchColumn();
                     
                 
                 </div>
-                
+                <div class="container-fluid dashboard-charts">
                  <div class="row">
                     
                     <!-- Users Withdrawals Chart -->
@@ -224,7 +225,7 @@ $query = (int)$query6->fetchColumn();
                         </div>
                  <!-- End: Users Confirmed Chart -->
                 </div>
-                
+                </div>
             </div>
             <!-- VOPNIRA footer attribution cleaned -->
             <footer class="bg-white sticky-footer">
