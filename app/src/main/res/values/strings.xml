@@ -11,7 +11,6 @@
     <string name="toolbar_login">Login</string>
     <string name="toolbar_signup">Signup</string>
     <string name="toolbar_privacy">Privacy Policy</string>
-    <string name="toolbar_achievements">My Achievements</string>
 
     <!-- Main Activity -->
     <string name="score">Score:</string>
@@ -23,7 +22,6 @@
     <string name="latest_payments">Latest Payments</string>
     <string name="play">Play</string>
     <string name="withdrawal">My Wallet</string>
-    <string name="my_achievements">My Achievements</string>
     <string name="your_points">Your Points:</string>
     <string name="press_back_exit">Please click BACK again to exit</string>
     <string name="no_minimum_withdrawal">You do not have a minimum withdrawal amount!</string>
@@ -134,14 +132,6 @@
     <string name="app_version">Version:</string>
     <string name="version_unknown">unknown</string>
     <string name="copied">Text copied to clipboard</string>
-
-    <!-- Achievement Activity -->
-    <string name="achievement_1">The Rocket</string>
-    <string name="achievement_1_desc">Complete Level 5</string>
-    <string name="achievement_2">Gold Medal</string>
-    <string name="achievement_2_desc">Complete Level 25</string>
-    <string name="achievement_3">Thunderbolt</string>
-    <string name="achievement_3_desc">Complete Level 50</string>
 
     <!-- Share App Text -->
     <string name="Share_Text">Best Game to Make Money From Your Phone Download it Now: \n</string>
