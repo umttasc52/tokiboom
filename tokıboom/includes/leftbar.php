@@ -5,15 +5,7 @@
          ?>
         <!--start: Left Bar -->
         <nav id="adminSidebar" class="navbar navbar-dark align-items-start sidebar sidebar-dark accordion bg-gradient-primary p-0">
-            <div class="container-fluid d-flex flex-column p-0"><a class="navbar-brand d-flex justify-content-center align-items-center sidebar-brand m-0" href="dashboard.php" aria-label="VOPNIRA Admin dashboard">
-                    <div class="sidebar-brand-icon rotate-n-15"><span class="admin-icon" aria-hidden="true">◎</span></div>
-                    <div class="sidebar-brand-text mx-3"><span><?php
-                        $sidebarAppName = (isset($dbh) && $dbh instanceof PDO) ? admin_app_name($dbh) : 'Admin';
-                        echo htmlspecialchars($sidebarAppName, ENT_QUOTES, 'UTF-8');
-                    ?></span></div>
-                </a>
-                <hr class="sidebar-divider my-0">
-                <ul class="navbar-nav text-light" id="accordionSidebar">
+            <div class="container-fluid d-flex flex-column p-0"><ul class="navbar-nav text-light" id="accordionSidebar">
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "dashboard.php" ? "active" : "")?>" href="dashboard.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Dashboard</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "profile.php" ? "active" : "")?>" href="profile.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-4 3-6 7-6s6.5 2 7 6z"/></svg></span><span>My Profile</span></a></li>
                     <li class="nav-item"><a class="nav-link <?php echo ($currentAdminPage == "settings.php" ? "active" : "")?>" href="settings.php"><span class="admin-icon admin-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.6v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.2v-2.6h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.6v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span>App Settings</span></a></li>
