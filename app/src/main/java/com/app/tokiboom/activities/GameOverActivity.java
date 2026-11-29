@@ -32,6 +32,7 @@ public class GameOverActivity extends AppCompatActivity {
     private AdsManager adsManager;
     private ProgressDialog claimProgress;
     private boolean claimDone, claimBusy, cancelDone, cancelBusy, expired, authFailed, rewardEarned;
+    private int completedLevel;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -66,7 +67,20 @@ public class GameOverActivity extends AppCompatActivity {
         });
     }
 
-    private void startNextGame() { Tools.goToActivity(this,GameActivity.class); finish(); }
+    private void startNextGame() {
+        Runnable continueToGame = () -> {
+            if (isFinishing() || isDestroyed()) return;
+            Tools.goToActivity(this, GameActivity.class);
+            finish();
+        };
+        // Show an interstitial only after every third successful level claim.
+        // If it is not loaded, AdsManager continues without blocking progression.
+        if ("won".equals(status) && claimDone && completedLevel > 0 && completedLevel % 3 == 0) {
+            adsManager.showInterstitial(continueToGame);
+        } else {
+            continueToGame.run();
+        }
+    }
 
     private void claimReward() {
         if(claimBusy || claimDone) return;
@@ -84,7 +98,7 @@ public class GameOverActivity extends AppCompatActivity {
                 JSONObject json=new JSONObject(response);
                 if(!"success".equals(json.optString("status"))) throw new Exception("Claim not successful");
                 claimDone=true;
-                int points=json.optInt("points",0), level=json.optInt("level",0); long balance=json.optLong("balance",0);
+                int points=json.optInt("points",0), level=json.optInt("level",0); completedLevel=level; long balance=json.optLong("balance",0);
                 txtGameResult.setText(getString(R.string.congrats_you_earned)+" "+points+" "+getString(R.string.points)+"  •  Level "+level+"  •  Balance "+balance);
                 btnNextLevel.setText("Sonraki seviye");
                 btnNextLevel.setEnabled(true);
