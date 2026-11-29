@@ -1,4 +1,4 @@
-package com.example.match3game2.model;
+package com.app.tokiboom.model;
 
 public class PayListModel {
 
