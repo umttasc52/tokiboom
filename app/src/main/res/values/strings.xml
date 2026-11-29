@@ -87,6 +87,24 @@
 
     <!-- Game Strings -->
     <string name="game_over">Game Over</string>
+    <string name="game_complete_title">LEVEL TAMAMLANDI!</string>
+    <string name="game_over_title">OYUN BİTTİ</string>
+    <string name="game_next_level_button">SONRAKİ LEVEL</string>
+    <string name="game_double_points_button">2X PUANI AL — REKLAM İZLE</string>
+    <string name="game_menu_button">MENÜ</string>
+    <string name="game_retry_button">TEKRAR DENE</string>
+    <string name="game_claiming_reward">ÖDÜL KAYDEDİLİYOR...</string>
+    <string name="game_retry_reward">ÖDÜLÜ TEKRAR DENE</string>
+    <string name="game_restart_level">SEVİYEYİ YENİDEN BAŞLAT</string>
+    <string name="game_login_button">GİRİŞ YAP</string>
+    <string name="game_rewarded_pending">BONUS DOĞRULANIYOR...</string>
+    <string name="game_bonus_check">BONUSU KONTROL ET</string>
+    <string name="game_bonus_received">2X PUAN ALINDI</string>
+    <string name="game_reward_ad_retry">REKLAMI TEKRAR DENE</string>
+    <string name="game_reward_prompt">Normal ödül hesabına eklendi. İstersen reklamı tamamlayarak aynı miktarda bonus puan kazan.</string>
+    <string name="game_reward_ad_pending">Reklam tamamlandı. Bonus puanın sunucuda doğrulanıyor; normal level ilerlemen hazır.</string>
+    <string name="game_reward_ad_unavailable">Reklam şu anda hazır değil veya tamamlanmadı. Normal ödülün ve level ilerlemen etkilenmedi. Tekrar deneyebilirsin.</string>
+    <string name="game_bonus_waiting">Bonus henüz sunucudan doğrulanmadı. Biraz sonra kontrol edebilirsin.</string>
     <string name="best_score">Best Score</string>
     <string name="touch">Touch To Start</string>
 
