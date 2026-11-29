@@ -96,82 +96,58 @@ public class LoginActivity extends AppCompatActivity {
         protected void onPreExecute(){}
 
         protected String doInBackground(String... arg0) {
-
-            try{
-
+            HttpURLConnection conn = null;
+            try {
                 URL url = new URL(USER_LOGIN);
-
                 JSONObject postDataParams = new JSONObject();
-
-                postDataParams.put("email", email);
-                postDataParams.put("password", password);
-
-
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setReadTimeout(15000 /* milliseconds */);
-                conn.setConnectTimeout(15000 /* milliseconds */);
+                postDataParams.put("email", email); postDataParams.put("password", password);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setReadTimeout(15000); conn.setConnectTimeout(15000);
                 conn.setRequestMethod("POST");
-                conn.setDoInput(true);
-                conn.setDoOutput(true);
-
-                OutputStream os = conn.getOutputStream();
-                BufferedWriter writer = new BufferedWriter(
-                        new OutputStreamWriter(os, "UTF-8"));
-                writer.write(getPostDataString(postDataParams));
-
-                writer.flush();
-                writer.close();
-                os.close();
-
-                int responseCode=conn.getResponseCode();
-
-                if (responseCode == HttpsURLConnection.HTTP_OK) {
-
-                    BufferedReader in=new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuffer sb = new StringBuffer("");
-                    String line="";
-
-                    while((line = in.readLine()) != null) {
-
-                        sb.append(line);
-                        break;
-                    }
-
-                    in.close();
-                    return sb.toString();
-
+                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                conn.setRequestProperty("Accept", "text/plain, application/json");
+                conn.setRequestProperty("User-Agent", "TokıBoom-Android");
+                conn.setDoInput(true); conn.setDoOutput(true);
+                try (OutputStream os = conn.getOutputStream(); BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(os, "UTF-8"))) {
+                    writer.write(getPostDataString(postDataParams)); writer.flush();
                 }
-                else {
-                    return new String("false : "+responseCode);
-                }
+                int code = conn.getResponseCode(); String contentType = conn.getContentType();
+                java.io.InputStream stream = (code >= 200 && code < 400) ? conn.getInputStream() : conn.getErrorStream();
+                String body = readResponse(stream);
+                if ((contentType != null && contentType.toLowerCase(java.util.Locale.ROOT).contains("text/html"))
+                        || body.trim().toLowerCase(java.util.Locale.ROOT).startsWith("<!doctype html")
+                        || body.trim().toLowerCase(java.util.Locale.ROOT).startsWith("<html")) return "API_BLOCKED|" + code;
+                if (code != HttpURLConnection.HTTP_OK) return "HTTP_ERROR|" + code;
+                return body.trim();
+            } catch (Exception e) { return "NETWORK_ERROR"; }
+            finally { if (conn != null) conn.disconnect(); }
+        }
+
+        private String readResponse(java.io.InputStream stream) throws Exception {
+            if (stream == null) return "";
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
+                String line; while ((line = reader.readLine()) != null) sb.append(line);
             }
-            catch(Exception e){
-                return new String("Exception: " + e.getMessage());
-            }
+            return sb.toString();
         }
 
         @Override
         protected void onPostExecute(String result) {
-            if (result != null && !result.contains("Success")) {
-                com.app.tokiboom.util.ErrorLogger.log(LoginActivity.this, "LOGIN", "Login request failed: " + result);
-            }
-
-            if (result.contains("Success"))
-            {
+            if (result == null) result = "NETWORK_ERROR";
+            if (!result.contains("Success")) com.app.tokiboom.util.ErrorLogger.log(LoginActivity.this, "LOGIN", "Login request failed: " + result);
+            if (result.contains("Success")) {
                 if (!com.app.tokiboom.util.SecureUserStore.save(LoginActivity.this, email, password)) {
-                    Toast.makeText(getApplicationContext(), getString(R.string.secure_storage_error),
-                            Toast.LENGTH_LONG).show();
-                    closeProgressBar();
-                    return;
+                    Toast.makeText(getApplicationContext(), getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show(); closeProgressBar(); return;
                 }
-
-                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
-                startActivity(intent);
-                finish();
-            }
-            else {
-                Toast.makeText(getApplicationContext(), result,
-                        Toast.LENGTH_LONG).show();
+                Intent intent = new Intent(LoginActivity.this, MainActivity.class); startActivity(intent); finish();
+            } else {
+                String message;
+                if (result.startsWith("API_BLOCKED|")) message = "Sunucu güvenlik kontrolü API isteğini engelliyor. Hosting ayarları kontrol edilmeli.";
+                else if (result.startsWith("HTTP_ERROR|")) message = "Sunucu isteği reddetti (" + result.substring("HTTP_ERROR|".length()) + ").";
+                else if (result.equals("NETWORK_ERROR")) message = "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.";
+                else message = "E-posta veya şifre hatalı.";
+                Toast.makeText(getApplicationContext(), message, Toast.LENGTH_LONG).show();
             }
             closeProgressBar();
         }
