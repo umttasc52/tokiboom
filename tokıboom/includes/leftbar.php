@@ -26,24 +26,25 @@
                         <div class="d-none d-sm-flex me-auto ms-md-3 align-items-center"><span class="small text-muted fw-semibold">Administration</span></div>
                         <ul class="navbar-nav flex-nowrap ms-auto">
                             
-                            <div class="d-none d-sm-block topbar-divider"></div>
                             <li class="nav-item dropdown no-arrow">
-                                <!-- Admin Drop list -->
-                                <div class="nav-item dropdown no-arrow"><a class="dropdown-toggle nav-link" aria-expanded="false" data-bs-toggle="dropdown" href="#"><span class="d-none d-lg-inline me-2 text-gray-600 small">Admin</span><img class="border rounded-circle img-profile" src="../admin/assets/img/avatars/game-logo.png" alt="Admin profile"></a>
-                                    <div class="dropdown-menu shadow dropdown-menu-end animated--grow-in"><a class="dropdown-item" href="profile.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">♙</span>&nbsp;Profile</a><a class="dropdown-item" href="settings.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">⚙</span>&nbsp;Settings</a><a class="dropdown-item" href="change-password.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">☷</span>&nbsp;Change Password</a>
-                                        <div class="dropdown-divider"></div><button class="dropdown-item admin-refresh-css" type="button" id="adminRefreshCss"><span class="admin-icon admin-icon-small" aria-hidden="true">↻</span>Refresh CSS</button><div class="dropdown-divider"></div><form method="post" action="logout.php" class="m-0"><?php echo admin_csrf_field(); ?><button class="dropdown-item" type="submit"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">⇥</span>&nbsp;Logout</button></form>
-                                    </div>
-                                </div>
-                            </li>
+  <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+    <span class="d-none d-lg-inline me-2 text-gray-600 small">Admin</span>
+    <img class="border rounded-circle img-profile" src="../admin/assets/img/avatars/game-logo.png" alt="Admin profile">
+  </a>
+  <div class="dropdown-menu dropdown-menu-end shadow">
+    <a class="dropdown-item" href="profile.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">♙</span>&nbsp;Profile</a>
+    <a class="dropdown-item" href="settings.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">⚙</span>&nbsp;Settings</a>
+    <a class="dropdown-item" href="change-password.php"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">☷</span>&nbsp;Change Password</a>
+    <div class="dropdown-divider"></div>
+    <form method="post" action="logout.php" class="m-0">
+      <?php echo admin_csrf_field(); ?>
+      <button class="dropdown-item" type="submit"><span class="admin-icon admin-icon-small text-gray-400" aria-hidden="true">⇥</span>&nbsp;Logout</button>
+    </form>
+  </div>
+</li>
                         </ul>
                     </div>
                 </nav>
-                <script>
-                (function(){var b=document.getElementById('adminRefreshCss');if(!b||b.dataset.bound)return;b.dataset.bound='1';b.addEventListener('click',function(){document.querySelectorAll('link[rel~="stylesheet"]').forEach(function(link){var href=link.getAttribute('href');if(!href||href.indexOf('data:')===0)return;var u=new URL(href,window.location.href);u.searchParams.set('css-refresh',Date.now().toString());link.setAttribute('href',u.href);});b.innerHTML='<span class="admin-icon admin-icon-small" aria-hidden="true">✓</span>Styles refreshed';setTimeout(function(){b.innerHTML='<span class="admin-icon admin-icon-small" aria-hidden="true">↻</span>Refresh styles';},1800);});})();
-                </script>
-                <script>
-                document.addEventListener('submit',function(e){var form=e.target;if(form&&form.dataset&&form.dataset.confirm&&!window.confirm(form.dataset.confirm)){e.preventDefault();}});
-                </script>
                 <script src="assets/bootstrap/js/bootstrap.min.js"></script>
                 <?php $adminThemeJs = __DIR__.'/../admin/assets/js/theme.js'; ?>
                 <script src="assets/js/theme.js?v=<?php echo is_file($adminThemeJs) ? (string)filemtime($adminThemeJs) : '1'; ?>"></script><!--end: Left Bar -->

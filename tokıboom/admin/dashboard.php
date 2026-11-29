@@ -6,48 +6,57 @@ $totalPoints = (int)$dbh->query("SELECT COALESCE(SUM(mocions), 0) FROM users")->
     $topUserQuery = $dbh->query("SELECT id, name FROM users ORDER BY CAST(`mocions` AS UNSIGNED) DESC LIMIT 1");
     $topUser = $topUserQuery->fetch(PDO::FETCH_OBJ) ?: null;
     
-    function getPaidChart($status, $dbh)
-    {
-        
-        if ($status == "paid")
-        {
-            $sql = "SELECT COUNT(*) AS total FROM payments WHERE confirm =1";
-            $query = $dbh -> prepare($sql);
-            $query->execute();
-            $results=$query->fetch(PDO::FETCH_OBJ);
-            echo $results->total;
-        }
-        
-        if ($status == "unpaid")
-        {
-            $sql = "SELECT COUNT(*) AS total FROM payments WHERE confirm =0";
-            $query = $dbh -> prepare($sql);
-            $query->execute();
-            $results=$query->fetch(PDO::FETCH_OBJ);
-            echo $results->total;
-        }
-    }
 
-    function getConfirmedChart($status, $dbh)
-    {
-        if ($status == "confirmed")
-        {
-            $sql = "SELECT COUNT(*) AS total FROM users WHERE status =1";
-            $query = $dbh -> prepare($sql);
-            $query->execute();
-            $results=$query->fetch(PDO::FETCH_OBJ);
-            echo $results->total;
-        }
-        
-        if ($status == "unconfirmed")
-        {
-            $sql = "SELECT COUNT(*) AS total FROM users WHERE status =0";
-            $query = $dbh -> prepare($sql);
-            $query->execute();
-            $results=$query->fetch(PDO::FETCH_OBJ);
-            echo $results->total;
-        }
-    }   
+$withdrawalStats = $dbh->query(
+    'SELECT
+        COALESCE(SUM(confirm = 0), 0) AS unpaid,
+        COALESCE(SUM(confirm = 1), 0) AS paid
+     FROM payments'
+)->fetch(PDO::FETCH_OBJ);
+
+$activeUserStats = $dbh->query(
+    'SELECT
+        COALESCE(SUM(status = 0), 0) AS blocked,
+        COALESCE(SUM(status = 1), 0) AS active
+     FROM users'
+)->fetch(PDO::FETCH_OBJ);
+
+$withdrawalsChartConfig = [
+    'type' => 'doughnut',
+    'data' => [
+        'labels' => ['Unpaid', 'Paid'],
+        'datasets' => [[
+            'label' => '',
+            'backgroundColor' => ['#4e73df', '#1cc88a'],
+            'borderColor' => ['#ffffff', '#ffffff'],
+            'data' => [(int) $withdrawalStats->unpaid, (int) $withdrawalStats->paid],
+        ]],
+    ],
+    'options' => [
+        'maintainAspectRatio' => false,
+        'legend' => ['display' => false, 'labels' => ['fontStyle' => 'normal']],
+        'title' => ['fontStyle' => 'normal'],
+    ],
+];
+
+$activeUsersChartConfig = [
+    'type' => 'doughnut',
+    'data' => [
+        'labels' => ['Blocked', 'Active'],
+        'datasets' => [[
+            'label' => '',
+            'backgroundColor' => ['#4e73df', '#1cc88a'],
+            'borderColor' => ['#ffffff', '#ffffff'],
+            'data' => [(int) $activeUserStats->blocked, (int) $activeUserStats->active],
+        ]],
+    ],
+    'options' => [
+        'maintainAspectRatio' => false,
+        'legend' => ['display' => false, 'labels' => ['fontStyle' => 'normal']],
+        'title' => ['fontStyle' => 'normal'],
+    ],
+];
+
 ?>
 	
 <!DOCTYPE html>
@@ -205,7 +214,7 @@ $query = (int)$query6->fetchColumn();
                                     <h6 class="text-primary fw-bold m-0">Users Withdrawals</h6>
                                 </div>
                                 <div class="card-body">
-                                    <div class="chart-area"><div class="chartjs-size-monitor"><div class="chartjs-size-monitor-expand"><div class=""></div></div><div class="chartjs-size-monitor-shrink"><div class=""></div></div></div><canvas data-bss-chart="{&quot;type&quot;:&quot;doughnut&quot;,&quot;data&quot;:{&quot;labels&quot;:[&quot;Unpaid&quot;,&quot;Paid&quot;],&quot;datasets&quot;:[{&quot;label&quot;:&quot;&quot;,&quot;backgroundColor&quot;:[&quot;#4e73df&quot;,&quot;#1cc88a&quot;,&quot;#36b9cc&quot;],&quot;borderColor&quot;:[&quot;#ffffff&quot;,&quot;#ffffff&quot;,&quot;#ffffff&quot;],&quot;data&quot;:[&quot;<?php getPaidChart("unpaid",$dbh); ?>&quot;,&quot;<?php getPaidChart("paid",$dbh); ?>&quot;]}]},&quot;options&quot;:{&quot;maintainAspectRatio&quot;:false,&quot;legend&quot;:{&quot;display&quot;:false,&quot;labels&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}},&quot;title&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}}}"  class="chartjs-render-monitor"></canvas></div>
+                                    <div class="chart-area"><canvas data-bss-chart="<?php echo admin_h(json_encode($withdrawalsChartConfig, JSON_UNESCAPED_SLASHES)); ?>" class="chartjs-render-monitor"></canvas></div>
                                     <div class="text-center small mt-4"><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Unpaid</span><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Paid</span></div>
                                 </div>
                             </div>
@@ -219,7 +228,7 @@ $query = (int)$query6->fetchColumn();
                                     <h6 class="text-primary fw-bold m-0">Active Users</h6>
                                 </div>
                                 <div class="card-body">
-                                    <div class="chart-area"><div class="chartjs-size-monitor"><div class="chartjs-size-monitor-expand"><div class=""></div></div><div class="chartjs-size-monitor-shrink"><div class=""></div></div></div><canvas data-bss-chart="{&quot;type&quot;:&quot;doughnut&quot;,&quot;data&quot;:{&quot;labels&quot;:[&quot;Blocked&quot;,&quot;Active&quot;],&quot;datasets&quot;:[{&quot;label&quot;:&quot;&quot;,&quot;backgroundColor&quot;:[&quot;#4e73df&quot;,&quot;#1cc88a&quot;,&quot;#36b9cc&quot;],&quot;borderColor&quot;:[&quot;#ffffff&quot;,&quot;#ffffff&quot;,&quot;#ffffff&quot;],&quot;data&quot;:[&quot;<?php getConfirmedChart("unconfirmed", $dbh); ?>&quot;,&quot;<?php getConfirmedChart("confirmed", $dbh); ?>&quot;]}]},&quot;options&quot;:{&quot;maintainAspectRatio&quot;:false,&quot;legend&quot;:{&quot;display&quot;:false,&quot;labels&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}},&quot;title&quot;:{&quot;fontStyle&quot;:&quot;normal&quot;}}}"  class="chartjs-render-monitor"></canvas></div>
+                                    <div class="chart-area"><canvas data-bss-chart="<?php echo admin_h(json_encode($activeUsersChartConfig, JSON_UNESCAPED_SLASHES)); ?>" class="chartjs-render-monitor"></canvas></div>
                                     <div class="text-center small mt-4"><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Blocked</span><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Active</span></div>
                                 </div>
                             </div>
