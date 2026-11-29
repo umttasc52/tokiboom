@@ -63,9 +63,10 @@ public class FeedbackActivity extends AppCompatActivity {
 
         setToolbar();
 
-        prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
-        email = prefs.getString("userEmail", "");
-        password = prefs.getString("userPassword", "");
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
+                com.app.tokiboom.util.SecureUserStore.read(this);
+        email = credentials.email;
+        password = credentials.password;
 
 
         sendFeedbackBtn.setOnClickListener(view -> {
