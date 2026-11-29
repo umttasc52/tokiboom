@@ -131,6 +131,9 @@ public class SignUpActivity extends AppCompatActivity {
                 conn.setReadTimeout(15000 /* milliseconds */);
                 conn.setConnectTimeout(15000 /* milliseconds */);
                 conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                conn.setRequestProperty("Accept", "text/plain");
+                conn.setRequestProperty("User-Agent", "TokıBoom-Android");
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
@@ -162,7 +165,19 @@ public class SignUpActivity extends AppCompatActivity {
 
                 }
                 else {
-                    return new String("false : "+responseCode);
+                    java.io.InputStream errorStream = conn.getErrorStream();
+                    StringBuilder errorBody = new StringBuilder();
+                    if (errorStream != null) {
+                        BufferedReader errorReader = new BufferedReader(new InputStreamReader(errorStream, StandardCharsets.UTF_8));
+                        String errorLine;
+                        while ((errorLine = errorReader.readLine()) != null) {
+                            errorBody.append(errorLine).append(' ');
+                        }
+                        errorReader.close();
+                    }
+                    String body = errorBody.toString().trim();
+                    if (body.length() > 300) body = body.substring(0, 300);
+                    return "HTTP " + responseCode + (body.isEmpty() ? "" : " | " + body);
                 }
             }
             catch(Exception e){
