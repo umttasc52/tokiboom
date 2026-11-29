@@ -61,9 +61,9 @@ Android kaynakları depoda kök dizindeki `app/` modülünde bulunur. Önceki en
 - Depo: `umttasc52/VOPNIRA-admin`
 - `.github/workflows/ftp-deploy.yml`, `main` dalına push yapıldığında FTP dağıtımı başlatır.
 - Workflow, PHP dosyalarını dağıtımdan önce syntax kontrolünden geçirir.
-- Workflow kök dizini FTP'ye aktarır; `DATABASE/**`, `.github/**`, Git metadata, dokümantasyon ve Android/Gradle kaynakları gibi geliştirme dosyaları hariç tutulur.
+- Workflow kök dizini FTP'ye aktarır; `DATABASE/**`, `.github/**`, Git metadata ve Android/Gradle kaynakları hariç tutulur. Markdown notları (`notes.md`, `APP.md`) kullanıcının sunucudan açabilmesi için FTP'ye dahil edilir.
 - Android modülü olan `app/**` mevcut FTP dışlama listesinde yer alır; yeni dağıtımlarda Android kaynaklarının hosting'e aktarılmaması gerekir.
-- Önceki dağıtımlardan sunucuda kalmış olabilecek `app/` dosyaları ayrıca kontrol edilmeli.
+- Önceki dağıtımlardan sunucuda kalmış olabilecek `app/` dosyaları ayrıca kontrol edilmeli. Proje notları sunucudan erişilmek üzere bilerek yayınlanır.
 - Bir push işlemi, deploy'un başarılı olduğu anlamına gelmez. GitHub Actions çalışmasının yeşil başarı sonucu doğrulanmalıdır.
 
 ## 6. CodeAssist IDE ile çalışma kontrol listesi
@@ -94,4 +94,4 @@ Android kaynakları depoda kök dizindeki `app/` modülünde bulunur. Önceki en
 - **29.11.2026:** TokıBoom proje adı, ilk talep edilen paket adı, web sitesi, admin paneli ve Android geliştirme ortamı bilgileri kaydedildi. CodeAssist IDE'nin Android telefondan kullanılacağı çalışma kuralı eklendi.
 - **29.11.2026:** Kullanıcının onayıyla Android paket adı `com.app.tokiboom` olarak netleştirildi. Kod tabanındaki paket adı değişikliği ayrı bir yapılacak iş olarak kaydedildi.
 - **29.11.2026:** Depo yapısı yeniden kontrol edildi. Android Gradle projesinin kök dizinde, uygulama modülünün `app/` altında olduğu; mevcut `namespace` ve `applicationId` değerlerinin henüz `com.app.tokiboom` olmadığı doğrulandı. FTP workflow'unun `app/**` klasörünü hariç tuttuğu kaydedildi.
-- **29.11.2026:** FTP workflow'una tüm Markdown dosyalarını hariç tutma kuralı eklendi; proje notlarının yeni FTP dağıtımlarında hosting'e kopyalanması engellendi.
+- **29.11.2026:** Kullanıcının notları hosting üzerinden görüntüleme tercihi doğrultusunda Markdown dosyaları FTP dağıtımına dahil bırakıldı; Android kaynakları ve gizli yapılandırma dosyaları hariç tutulmaya devam ediyor.
