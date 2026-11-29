@@ -6,7 +6,6 @@ public class Config {
     public static final String WEBSITE_HOME_URL = API_URL + "/";
     public static final String PRIVACY_POLICY_URL = API_URL + "/privacy_policy.php";
     public static final String USER_PROFILE = API_URL + "/api/profile.php";
-    public static final String USER_FEEDBACK = API_URL + "/api/feedback.php";
     public static final String USER_LOGIN = API_URL + "/api/login.php";
     public static final String USER_WITHDRAWAL = API_URL + "/api/withdrawal.php";
     public static final String DELETE_ACCOUNT_URL = API_URL + "/api/delete-account.php";
