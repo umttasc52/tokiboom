@@ -46,7 +46,7 @@ $activeUsersChartConfig = [
         'labels' => ['Blocked', 'Active'],
         'datasets' => [[
             'label' => '',
-            'backgroundColor' => ['#4e73df', '#1cc88a'],
+            'backgroundColor' => ['#d85863', '#16a68b'],
             'borderColor' => ['#ffffff', '#ffffff'],
             'data' => [(int) $activeUserStats->blocked, (int) $activeUserStats->active],
         ]],
@@ -86,7 +86,6 @@ $activeUsersChartConfig = [
                             <a class="btn btn-primary" href="settings.php">App settings</a>
                         </div>
                     </div>
-<?php ?>
                     <div class="row">
                         <div class="col-md-6 col-xl-3 mb-4">
                             <div class="card shadow border-start-primary py-2 dashboard-stat">
@@ -164,11 +163,11 @@ $withdrawalCount = (int) $dbh->query('SELECT COUNT(*) FROM payments')->fetchColu
                         
                         <!-- Top user -->
                         <div class="col-md-6 col-xl-3 mb-4">
-                            <div class="card shadow border-start-warning py-2">
+                            <div class="card shadow border-start-success py-2 dashboard-stat">
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
-                                            <div class="text-uppercase text-warning fw-bold text-xs mb-1"><span>Best User</span></div>
+                                            <div class="text-uppercase text-success fw-bold text-xs mb-1"><span>Best User</span></div>
                                             <div class="text-dark fw-bold h5 mb-0"><span><?php echo admin_h($topUser->name ?? ''); ?></span></div>
                                             <a class="btn btn-primary btn-sm mt-2" href="edit-user.php?edit=<?php echo (int)($topUser->id ?? 0); ?>">View Details</a>
                                         </div>
