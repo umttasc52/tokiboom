@@ -1,6 +1,5 @@
 package com.app.tokiboom;
 
-import static com.app.tokiboom.Config.ADS_NETWORK;
 import static com.app.tokiboom.Config.USER_PROFILE;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -57,11 +56,7 @@ public class MainActivity extends AppCompatActivity {
 
         // Ads
         adsManager = new AdsManager(this); // Initialize AdsManager
-        if (ADS_NETWORK.equals("admob")) {
-            adsManager.showBannerAdmobAds(); // Initialize and show Banner Ads
-        } else if (ADS_NETWORK.equals("applovin")) {
-            adsManager.initApplovinAds(); // Initialize and show Banner Ads
-        }
+        adsManager.showBannerAdmobAds();
 
         prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
         email = prefs.getString("userEmail", "");
