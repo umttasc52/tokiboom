@@ -1,9 +1,0 @@
-FTP deploy path verification trigger
-
-Deploy retry after FTP server-dir fix
-
-FTP target path retry: public_html/tokiboom
-
-Correct FTP target is account root (not nested public_html)
-
-Use clean sync state to avoid stale deletion of nonexistent folder
