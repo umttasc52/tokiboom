@@ -38,12 +38,16 @@ public class GameOverActivity extends AppCompatActivity {
         setContentView(R.layout.activity_game_over);
         txtGameResult=findViewById(R.id.txt_game_result); btnNextLevel=findViewById(R.id.btn_next_level); btnMenuMain=findViewById(R.id.btn_main);
         Bundle b=getIntent().getExtras(); status=b==null?"lose":b.getString("gameStatus","lose"); token=b==null?"":b.getString("attemptToken","");
-        SharedPreferences prefs=getSharedPreferences("User",MODE_PRIVATE); email=prefs.getString("userEmail",""); password=prefs.getString("userPassword","");
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
+                com.app.tokiboom.util.SecureUserStore.read(this);
+        email = credentials.email;
+        password = credentials.password;
+        authFailed = !credentials.isValid();
         adsManager=new AdsManager(this);
         adsManager.showBannerAdmobAds();
         adsManager.setInterAds();
         adsManager.setRewardedAd();
-        if("won".equals(status)) { btnNextLevel.setText("Ödül reklamını izle"); showDialogAds(); }
+        if("won".equals(status)) { btnNextLevel.setText("Ödül reklamını izle"); if (authFailed) txtGameResult.setText(getString(R.string.session_expired)); else showDialogAds(); }
         else { txtGameResult.setText(getString(R.string.you_lose)); btnNextLevel.setText(getString(R.string.try_again)); btnNextLevel.setEnabled(false); cancelAttempt(); }
         btnNextLevel.setOnClickListener(v -> {
             if("lose".equals(status)) { if(cancelDone) startNextGame(); else cancelAttempt(); }
