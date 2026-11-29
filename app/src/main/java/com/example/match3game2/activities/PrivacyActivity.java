@@ -1,6 +1,6 @@
-package com.example.match3game2.activities;
+package com.app.tokiboom.activities;
 
-import static com.example.match3game2.Config.PRIVACY_POLICY_URL;
+import static com.app.tokiboom.Config.PRIVACY_POLICY_URL;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,8 +14,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.TextView;
 
-import com.example.match3game2.R;
-import com.example.match3game2.util.Constants;
+import com.app.tokiboom.R;
+import com.app.tokiboom.util.Constants;
 
 public class PrivacyActivity extends AppCompatActivity {
 
