@@ -1,7 +1,7 @@
-package com.example.match3game2;
+package com.app.tokiboom;
 
-import static com.example.match3game2.Config.ADS_NETWORK;
-import static com.example.match3game2.Config.USER_PROFILE;
+import static com.app.tokiboom.Config.ADS_NETWORK;
+import static com.app.tokiboom.Config.USER_PROFILE;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.AlertDialog;
@@ -20,15 +20,15 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
-import com.example.match3game2.activities.AboutActivity;
-import com.example.match3game2.activities.AchievementsActivity;
-import com.example.match3game2.activities.FeedbackActivity;
-import com.example.match3game2.activities.GameActivity;
-import com.example.match3game2.activities.LatestWithActivity;
-import com.example.match3game2.activities.MyWalletActivity;
-import com.example.match3game2.util.AdsManager;
-import com.example.match3game2.util.Constants;
-import com.example.match3game2.util.Tools;
+import com.app.tokiboom.activities.AboutActivity;
+import com.app.tokiboom.activities.AchievementsActivity;
+import com.app.tokiboom.activities.FeedbackActivity;
+import com.app.tokiboom.activities.GameActivity;
+import com.app.tokiboom.activities.LatestWithActivity;
+import com.app.tokiboom.activities.MyWalletActivity;
+import com.app.tokiboom.util.AdsManager;
+import com.app.tokiboom.util.Constants;
+import com.app.tokiboom.util.Tools;
 
 import java.util.HashMap;
 import java.util.Map;
