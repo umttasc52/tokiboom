@@ -238,10 +238,9 @@ $query = (int)$query6->fetchColumn();
                 </div>
                 </main>
             </div>
-            <!-- VOPNIRA footer attribution cleaned -->
             <footer class="bg-white sticky-footer">
                 <div class="container my-auto">
-                    <div class="text-center my-auto copyright"><span>Copyright © VOPNIRA <?php echo date('Y'); ?></span></div>
+                    <div class="text-center my-auto copyright"><span>Copyright © TokıBoom <?php echo date('Y'); ?></span></div>
                 </div>
             </footer>
         </div><a class="border rounded d-inline scroll-to-top" href="#page-top"><span class="admin-icon" aria-hidden="true">↑</span></a>
