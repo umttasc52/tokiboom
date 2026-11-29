@@ -53,7 +53,7 @@ $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
 </div></div>
 </main>
 </div><!-- close #content -->
-<footer class="bg-white sticky-footer"><div class="container my-auto"><div class="text-center my-auto copyright">VOPNIRA Admin</div></div></footer>
+<footer class="bg-white sticky-footer"><div class="container my-auto"><div class="text-center my-auto copyright">TokıBoom Admin</div></div></footer>
 </div><!-- close #content-wrapper -->
 </div><!-- close #wrapper -->
 <?php $adminThemeJs = __DIR__.'/assets/js/theme.js'; ?>
