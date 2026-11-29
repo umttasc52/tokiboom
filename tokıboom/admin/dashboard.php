@@ -65,11 +65,9 @@ $activeUsersChartConfig = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
     <title>Dashboard - <?php echo admin_h(admin_app_name($dbh)); ?></title>
-    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-
     <!-- Website Logo -->
     <link href="assets/img/favicon.ico" rel="icon">
-    <link rel="stylesheet" href="assets/css/admin-responsive.css?v=<?php echo is_file(__DIR__ . '/assets/css/admin-responsive.css') ? (string) filemtime(__DIR__ . '/assets/css/admin-responsive.css') : '1'; ?>">
+    <link rel="stylesheet" href="assets/css/admin.css?v=<?php echo is_file(__DIR__ . '/assets/css/admin.css') ? (string) filemtime(__DIR__ . '/assets/css/admin.css') : '1'; ?>">
 </head>
 
 <body id="page-top">
@@ -227,7 +225,7 @@ $query = (int)$query6->fetchColumn();
     
     <!-- JavaScript -->
     <script src="assets/js/chart.min.js"></script>
-    <script src="assets/js/bs-init.js"></script>
+    <script src="assets/js/charts.js"></script>
 </body>
 
 </html>
