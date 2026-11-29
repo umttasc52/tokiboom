@@ -18,7 +18,7 @@
 #sidebarToggle:focus-visible,#sidebarToggleTop:focus-visible{outline:3px solid #aab8ff;outline-offset:3px}
 #content-wrapper{flex:1 1 auto;width:calc(100% - 248px);min-width:0;background:var(--adm-bg)}#content{min-width:0;min-height:100vh}
 .topbar{min-height:68px;margin:0 0 22px;padding:8px 18px;border:0;border-radius:0 0 17px 17px;background:#fff;box-shadow:0 4px 18px rgba(28,35,66,.05)}
-.topbar .container-fluid{display:flex;align-items:center;min-height:50px;padding:0}.topbar .navbar-nav{align-items:center}.topbar .nav-link{color:#5d6b82}.topbar .img-profile{width:36px;height:36px;object-fit:cover;border:2px solid #eeeaff}.topbar .topbar-divider{height:30px;border-left:1px solid var(--adm-line)}
+.topbar .container-fluid{display:flex;align-items:center;min-height:50px;padding:0}.topbar .navbar-nav{align-items:center}.topbar .nav-link{color:#5d6b82}.topbar .img-profile{width:36px;height:36px;object-fit:cover;border:2px solid #eeeaff}
 .container-fluid{min-width:0;padding-bottom:14px}.container-fluid>h3,.container-fluid>.d-sm-flex h3{margin:5px 0 17px;color:var(--adm-ink);font-size:23px;font-weight:800;letter-spacing:-.035em}
 .row{--bs-gutter-x:1rem}.row>[class*="col-"]{min-width:0}
 .card{overflow:hidden;margin-bottom:14px;border:1px solid var(--adm-line);border-radius:16px;background:var(--adm-card);box-shadow:var(--adm-shadow)}
@@ -29,6 +29,31 @@
 .table-responsive{width:100%;overflow-x:auto;border:1px solid var(--adm-line);border-radius:13px;-webkit-overflow-scrolling:touch}.table-responsive table{min-width:600px;margin:0}.table thead th{padding:11px 10px;background:#f7f8fc;color:#7b8498;font-size:10px;letter-spacing:.05em;white-space:nowrap}.table td{padding:12px 10px;color:#34445c;font-size:12px;vertical-align:middle}
 .badge{border-radius:999px;font-weight:700}.alert{padding:13px 14px;border:0;border-radius:13px}.pagination{gap:4px;flex-wrap:wrap}.page-link{display:flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;border-radius:10px}
 .chart-area{position:relative;width:100%;max-width:100%;height:clamp(17rem,32vw,23rem);padding:4px}.chart-area canvas{width:100%;height:100%}img{max-width:100%;height:auto}
+
+.scroll-to-top{
+  position:fixed;
+  right:16px;
+  bottom:22px;
+  z-index:850;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:12px;
+  color:#fff;
+  background:rgba(23,36,59,.72);
+  box-shadow:0 6px 18px rgba(25,45,80,.16);
+  text-decoration:none;
+  opacity:.88;
+  transition:background .16s ease,opacity .16s ease;
+}
+.scroll-to-top:hover{
+  color:#fff;
+  background:var(--adm-primary);
+  opacity:1;
+}
 .dropdown-menu{max-width:calc(100vw - 24px);border:1px solid var(--adm-line);border-radius:12px;box-shadow:0 12px 34px rgba(30,48,78,.14)}
 .sidebar-overlay{position:fixed;inset:0;z-index:1040;display:none;width:100%;height:100%;padding:0;border:0;background:rgba(13,24,43,.48);cursor:pointer;touch-action:manipulation}.sidebar-overlay[hidden]{display:none}
 .sticky-footer{margin-top:20px;padding:16px;border-top:1px solid var(--adm-line);background:#fff}.device-cell{max-width:170px;overflow-wrap:anywhere}
@@ -50,7 +75,7 @@ body.sidebar-collapsed #adminSidebar.sidebar{flex-basis:76px;width:76px;min-widt
 #sidebarToggle{display:none}#sidebarToggleTop{display:inline-flex}
 #content-wrapper{width:100%;max-width:100%;margin:0;min-width:0}#content{width:100%;min-height:100vh}
 .topbar{position:relative;min-height:58px;margin:0 0 14px;padding:5px 10px;border-radius:0 0 14px 14px}
-.topbar .container-fluid{min-height:48px}.topbar .d-sm-flex{display:flex;margin:0;font-size:12px}.topbar .topbar-divider{display:none}.topbar .img-profile{width:32px;height:32px}
+.topbar .container-fluid{min-height:48px}.topbar .d-sm-flex{display:flex;margin:0;font-size:12px}.topbar .img-profile{width:32px;height:32px}
 #content .container-fluid{padding-right:12px;padding-left:12px}
 #admin-dashboard-main .row>[class*="col-"]{flex:0 0 100%;width:100%;max-width:100%}
 .card-body{padding:14px}.chart-area{height:220px}.table-responsive table{min-width:600px}.sticky-footer,footer{display:none}
