@@ -99,3 +99,10 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 - GitHub write işlemlerini tek dosya bazında güncel SHA ile yap; silme/değişiklik sonrası tree ve Actions doğrula.
 - Gereksiz dosya silme konusunda ihtiyatlı ol; test olduğu kesin olmayan kaynakları silme.
 - Kullanıcı istemedikçe APK/build, DB migration, admin/user data silme işlemi yapma.
+
+## Feature removal - Feedback
+- Feedback feature was removed from Android and the website admin as requested.
+- Android: removed the home-screen Feedback button/navigation, manifest activity registration, FeedbackActivity.java, activity_feedback.xml, USER_FEEDBACK endpoint constant, and Feedback-only strings.
+- Website: removed the admin sidebar link, dashboard Feedback card/query, admin/feedback.php page, and api/feedback.php submission endpoint.
+- Do not restore Feedback unless explicitly requested.
+- The database feedback table and historical rows were intentionally left untouched; no database migration or destructive data operation was performed.
