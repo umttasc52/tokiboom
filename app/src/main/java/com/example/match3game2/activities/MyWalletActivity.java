@@ -1,8 +1,8 @@
-package com.example.match3game2.activities;
+package com.app.tokiboom.activities;
 
-import static com.example.match3game2.Config.ADS_NETWORK;
-import static com.example.match3game2.Config.APP_SETTINGS_URL;
-import static com.example.match3game2.Config.USER_WITHDRAWAL;
+import static com.app.tokiboom.Config.ADS_NETWORK;
+import static com.app.tokiboom.Config.APP_SETTINGS_URL;
+import static com.app.tokiboom.Config.USER_WITHDRAWAL;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -26,9 +26,9 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.example.match3game2.R;
-import com.example.match3game2.util.AdsManager;
-import com.example.match3game2.util.Constants;
+import com.app.tokiboom.R;
+import com.app.tokiboom.util.AdsManager;
+import com.app.tokiboom.util.Constants;
 import com.ibrahimodeh.ibratoastlib.IbraToast;
 
 import org.json.JSONObject;
