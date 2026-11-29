@@ -89,11 +89,23 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     {
         board = new Candies[level.length][level[0].length];
 
-        for(int i = 0; i < level.length; i++)
-        {
-            for(int j = 0; j < level[0].length; j++)
-            {
-                board[i][j] = new Candies((int) drawX + (cellWidth*j), (int) drawY + (cellWidth*i), level[i][j]);
+        for (int i = 0; i < level.length; i++) {
+            for (int j = 0; j < level[0].length; j++) {
+                int color;
+                do {
+                    color = generateNewCandies();
+                } while (
+                        (j >= 2 && board[i][j - 1].color == color && board[i][j - 2].color == color)
+                                || (i >= 2 && board[i - 1][j].color == color && board[i - 2][j].color == color)
+                );
+
+                // Store the actual starting board so it can never begin with a free match.
+                level[i][j] = color;
+                board[i][j] = new Candies(
+                        (int) drawX + (cellWidth * j),
+                        (int) drawY + (cellWidth * i),
+                        color
+                );
             }
         }
 
