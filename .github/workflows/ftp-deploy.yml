@@ -47,6 +47,8 @@ jobs:
           state-name: .ftp-deploy-sync-state-root-v3.json
           log-level: standard
           exclude: |
+            **/includes/config.php
+            **/logs/*.log
             **/.git*
             **/.gitignore
             **/.git*/**
