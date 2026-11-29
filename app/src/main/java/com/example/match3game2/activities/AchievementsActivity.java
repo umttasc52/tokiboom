@@ -1,6 +1,6 @@
-package com.example.match3game2.activities;
+package com.app.tokiboom.activities;
 
-import static com.example.match3game2.Config.USER_ACHIEVEMENTS_URL;
+import static com.app.tokiboom.Config.USER_ACHIEVEMENTS_URL;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,8 +22,8 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
-import com.example.match3game2.R;
-import com.example.match3game2.util.Constants;
+import com.app.tokiboom.R;
+import com.app.tokiboom.util.Constants;
 
 import java.util.HashMap;
 import java.util.Map;
