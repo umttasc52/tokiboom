@@ -313,19 +313,30 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     @Override
-    public void surfaceCreated(@NonNull SurfaceHolder surfaceHolder) {
-        thread.setRunning(true);
-        thread.start();
+    public synchronized void surfaceCreated(@NonNull SurfaceHolder surfaceHolder) {
+        if (thread == null || !thread.isAlive()) {
+            thread = new DrawThread(this);
+            thread.setRunning(true);
+            thread.start();
+        }
     }
 
     @Override
     public void surfaceChanged(@NonNull SurfaceHolder surfaceHolder, int i, int i1, int i2) {
-
     }
 
     @Override
-    public void surfaceDestroyed(@NonNull SurfaceHolder surfaceHolder) {
-
+    public synchronized void surfaceDestroyed(@NonNull SurfaceHolder surfaceHolder) {
+        DrawThread oldThread = thread;
+        if (oldThread != null) {
+            oldThread.setRunning(false);
+            try {
+                oldThread.join(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            thread = null;
+        }
     }
 
     public void swap(){
