@@ -15,7 +15,14 @@ Repository: umttasc52/tokiboom (main)
 - `app/src/main/java/com/app/tokiboom/game/GameView.java`: fixed score display/counting, long-run and crossing match detection, falling-piece match timing, swipe bounds/precedence, UI-thread text updates, duplicate result-screen launches and surface thread shutdown.
 - `app/src/main/java/com/app/tokiboom/activities/GameActivity.java`: validates the server start response against the current profile level and the server reward formula; cancels a late attempt response when the screen has already closed; safer activity teardown and cancellation.
 - `app/src/main/java/com/app/tokiboom/activities/GameOverActivity.java`: avoids claim/cancel overlap, safely dismisses progress on teardown and retries an already-earned reward claim without making the player watch another ad.
-- `.github/workflows/ftp-deploy.yml`: excludes temporary `test.php` and `tests.php` probes from FTP publishing.
+- `.github/workflows/ftp-deploy.yml`: excludes temporary `test.php`/`tests.php` probes and project notes; uses a refreshed FTP sync-state file to avoid stale remote-state replacements.
+
+- `app/src/main/java/com/app/tokiboom/activities/FeedbackActivity.java`: adds the form-urlencoded content type required by PHP `$_POST`, matches server-side title/message limits, and displays HTTP error responses.
+- `app/src/main/java/com/app/tokiboom/activities/MyWalletActivity.java`: adds the expected form content type to both wallet POST calls and removes duplicate/confusing response toasts.
+- `app/src/main/java/com/app/tokiboom/activities/SignUpActivity.java`: validates the server's minimum password length and name/email limits before sending.
+- `app/src/main/java/com/app/tokiboom/activities/SplashActivity.java`: correctly form-encodes the version check expected by `appUpdate.php`.
+- `tokıboom/api/App-Settings.php`: uses a stable `__DIR__` include, enforces POST and handles unavailable settings without warnings.
+- `app/build.gradle` + `Config.java`: one build-configured SevApp API base URL; removed the stale mobilprof fallback. Android workflow now publishes the tested debug APK as an artifact.
 
 ## Verified consistency
 - Android `Levels.java` has 70 levels.
@@ -29,7 +36,8 @@ Repository: umttasc52/tokiboom (main)
 - Existing database migration files. No live SQL migration was applied.
 
 ## Remaining verification / known limits
-- The PHP FTP transfer previously failed with FTP 553 while trying to upload temporary `tokıboom/test.php`; the workflow now excludes temporary probes and a fresh deployment has been triggered. Confirm its final status before considering the server deployment complete.
+- FTP first failed with 553 because the previous sync manifest was stale. The workflow now uses `.ftp-deploy-sync-state-v2.json` and the fresh full sync completed successfully (run 46304680456). A second PHP deployment after the App-Settings fix also completed successfully (run 46304826808). Temporary test probes and notes are excluded from future deployments.
 - No database schema dump for `game_reward_attempts`, `game_reward_ledger` or `account_ledger` was available in the repository, so their exact production columns/indexes and end-to-end reward claim transaction cannot be fully verified from source alone.
 - Reward claim is initiated after the Android AdMob rewarded callback. AdMob server-side verification (SSV) is not configured in the inspected app/API sources; the server's 60-second minimum attempt duration is not equivalent to cryptographic ad verification. Configure and verify AdMob SSV before treating rewards as production-secure.
 - No live device test was performed for swipe/gameplay, app background/foreground, ad completion or reward posting. Use a test account and confirm one full level claim, retry behavior and next-level progression.
+- Android builds completed successfully through the reward-flow fixes; the latest build including form/content-type and BuildConfig changes plus APK artifact upload was still running at the time of this audit update.
