@@ -1,6 +1,4 @@
-         <?php $adminResponsiveCss = __DIR__.'/../admin/assets/css/admin-responsive.css'; ?>
-<link rel="stylesheet" href="assets/css/admin-responsive.css?v=<?php echo is_file($adminResponsiveCss) ? (string)filemtime($adminResponsiveCss) : '3'; ?>">
-         <?php
+<?php
          
          $currentAdminPage = basename($_SERVER['PHP_SELF']);
          
