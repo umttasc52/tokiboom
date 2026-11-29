@@ -312,6 +312,10 @@ public class MyWalletActivity extends AppCompatActivity {
         ImageButton close = dialogView.findViewById(R.id.bt_close);
         Button SendRequest = dialogView.findViewById(R.id.send_request_btn);
         final EditText CoinbaseAddress = dialogView.findViewById(R.id.coinbase_address);
+        TextView inputLabel = dialogView.findViewById(R.id.request_input_label);
+        String payoutMethod = withdrawalMethodTxt.getText().toString().trim();
+        inputLabel.setText("Your " + payoutMethod);
+        CoinbaseAddress.setHint("Enter " + payoutMethod);
 
         close.setOnClickListener(view -> dialogBuilder.dismiss());
 
