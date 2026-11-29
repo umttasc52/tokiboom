@@ -1,10 +1,10 @@
-package com.example.match3game2.game;
+package com.app.tokiboom.game;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
 
-import com.example.match3game2.R;
-import com.example.match3game2.activities.GameActivity;
+import com.app.tokiboom.R;
+import com.app.tokiboom.activities.GameActivity;
 
 public class Levels {
 
