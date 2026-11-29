@@ -23,7 +23,7 @@ android {
     compileSdk 35
     buildFeatures { buildConfig true }
     defaultConfig {
-        buildConfigField "String", "API_BASE_URL", "\"\u0024{vopniraApiBaseUrl}\""
+        buildConfigField "String", "API_BASE_URL", "\"${vopniraApiBaseUrl}\""
         applicationId "com.app.tokiboom"
         minSdk 23
         targetSdk 35
