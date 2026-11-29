@@ -46,7 +46,10 @@
   if (sidebar) {
     if (mobileToggle) {
       mobileToggle.addEventListener("click", function () {
-        setOpen(!document.body.classList.contains("sidebar-expanded"), false);
+        var nextOpen = isMobile()
+          ? !document.body.classList.contains("sidebar-expanded")
+          : document.body.classList.contains("sidebar-collapsed");
+        setOpen(nextOpen, false);
       });
     }
 
@@ -83,7 +86,7 @@
     });
 
     var handleViewportChange = function () {
-      setOpen(true, false);
+      setOpen(!isMobile(), false);
     };
 
     if (typeof mobileQuery.addEventListener === "function") {
@@ -92,7 +95,7 @@
       mobileQuery.addListener(handleViewportChange);
     }
 
-    setOpen(true, false);
+    setOpen(!isMobile(), false);
   }
 
   document.addEventListener("click", function (event) {
