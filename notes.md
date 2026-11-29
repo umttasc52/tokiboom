@@ -113,3 +113,14 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 - Removed the orphaned `Sent Feedback` notification sample from the clean SQL output.
 - Kept `admin` and its existing row; kept `admin_audit_log`, `account_ledger`, `deleteduser`, `frontend`, `game_reward_attempts`, `game_reward_ledger`, `notification`, `payments`, `settings`, and `users` because current admin/backend code references them.
 - The cleaned SQL is provided outside the repository as a downloadable file; no database data was deployed or altered.
+## Admin panel redesign (2026-11-30)
+- Rebuilt the shared admin shell with a modern responsive dark sidebar, topbar, admin account menu, and mobile navigation.
+- Replaced Bootstrap styling with a self-contained stylesheet at `tokıboom/admin/assets/css/admin.css`.
+- Removed Bootstrap CSS/JS assets and the old `admin-responsive.css` file from the repository and FTP deployment.
+- Replaced Bootstrap-dependent theme interactions with vanilla JS in `tokıboom/admin/assets/js/theme.js`.
+- Renamed the small dashboard chart initializer to `charts.js`; kept Chart.js itself because the dashboard charts still use it.
+- Updated all admin pages to use the custom stylesheet; modernized dashboard heading/cards, login screen, and status chips.
+- Updated FTP and non-deploy PHP lint workflows to syntax-check `theme.js` and `charts.js`.
+- PHP authentication, CSRF handling, admin profile/password updates, settings save behavior, user status/edit/delete operations, and withdrawal paid/refund transactions were preserved.
+- No admin, user, payment, or settings data was changed; no database migrations were performed.
+- Latest FTP deploy run `46320469665` completed successfully; PHP 7.4 lint and both Node syntax checks passed. FTP logs confirmed deletion of the old Bootstrap asset folder and old stylesheet.
