@@ -1,4 +1,4 @@
-package com.example.match3game2.activities;
+package com.app.tokiboom.activities;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -7,9 +7,9 @@ import android.util.DisplayMetrics;
 import android.view.WindowManager;
 import android.widget.Button;
 
-import com.example.match3game2.R;
-import com.example.match3game2.util.Constants;
-import com.example.match3game2.util.Tools;
+import com.app.tokiboom.R;
+import com.app.tokiboom.util.Constants;
+import com.app.tokiboom.util.Tools;
 
 public class WelcomeActivity extends AppCompatActivity {
 
