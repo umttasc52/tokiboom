@@ -5,7 +5,7 @@ Repository: umttasc52/tokiboom (main)
 
 ## Scope reviewed
 - Android game lifecycle, board/match logic, level configuration and game result/reward flow.
-- PHP reward start/claim/cancel APIs, user authentication helper and profile/achievement response contract.
+- PHP reward start/claim/cancel APIs, user authentication helper and profile response contract.
 - Android server URL and level reward point parity.
 - FTP deployment workflow behavior and recent GitHub Actions logs.
 
