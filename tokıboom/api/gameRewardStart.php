@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/error-logger.php';
+
+// A new authenticated start rotates the previous token, recovering abandoned sessions.
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/user-auth.php';
 require_once __DIR__ . '/../includes/game-reward.php';
