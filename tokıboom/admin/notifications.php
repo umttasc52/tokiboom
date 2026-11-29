@@ -28,7 +28,7 @@ $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
 <div id="wrapper">
 <?php include __DIR__.'/../includes/leftbar.php'; ?>
 <main class="container-fluid">
-<h3 class="text-dark mb-4">Notifications</h3>
+<div class="page-heading"><div><h1>Notifications</h1><p>Recent app notification activity</p></div></div>
 <div class="card shadow">
 <div class="card-header"><strong>Latest notifications</strong></div>
 <div class="card-body">
@@ -55,6 +55,4 @@ $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
 <footer class="bg-white sticky-footer"><div class="container my-auto"><div class="text-center my-auto copyright">TokıBoom Admin</div></div></footer>
 </div><!-- close #content-wrapper -->
 </div><!-- close #wrapper -->
-<?php $adminThemeJs = __DIR__.'/assets/js/theme.js'; ?>
-<script src="assets/js/theme.js?v=<?php echo is_file($adminThemeJs) ? (string)filemtime($adminThemeJs) : '1'; ?>"></script>
 </body></html>
