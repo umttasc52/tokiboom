@@ -1,4 +1,4 @@
-package com.example.match3game2.adapter;
+package com.app.tokiboom.adapter;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -7,8 +7,8 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.match3game2.R;
-import com.example.match3game2.model.PayListModel;
+import com.app.tokiboom.R;
+import com.app.tokiboom.model.PayListModel;
 
 import java.util.ArrayList;
 
