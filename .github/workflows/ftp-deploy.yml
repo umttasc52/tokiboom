@@ -40,14 +40,3 @@ jobs:
             **/.deploy-trigger
             **/README*
             **/DATABASE/**
-            **/app/**
-            **/gradle/**
-            **/.gradle/**
-            **/.idea/**
-            **/build/**
-            **/*.iml
-            **/gradlew*
-            **/build.gradle
-            **/settings.gradle
-            **/gradle.properties
-            **/local.properties
