@@ -157,8 +157,8 @@
     <string name="session_expired">Oturum bilgileri bulunamadı. Lütfen yeniden giriş yap.</string>
 
     <!-- Strings of Admob Ads -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="admob_banner_id">ca-app-pub-3940256099942544/6300978111</string>
-    <string name="admob_interstitial_id">ca-app-pub-3940256099942544/1033173712</string>
-    <string name="admob_reward_id">ca-app-pub-3940256099942544/5224354917</string>
+    <string name="admob_app_id">ca-app-pub-2680848791349501~6193862544</string>
+    <string name="admob_banner_id">ca-app-pub-2680848791349501/6488268059</string>
+    <string name="admob_interstitial_id">ca-app-pub-2680848791349501/2325982561</string>
+    <string name="admob_reward_id">ca-app-pub-2680848791349501/3254378863</string>
 </resources>
