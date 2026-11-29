@@ -151,7 +151,7 @@ if (!$result) {
                         </div>
                         <div>
                             <label for="minPoints">Minimum withdrawal</label>
-                            <input id="minPoints" class="form-control" type="number" name="minPoints" min="1" step="1" required maxlength="100" value="<?php echo admin_h($formValues['minPoints'] ?? $result->withMin); ?>">
+                            <input id="minPoints" class="form-control" type="number" name="minPoints" min="1" max="999999999999999" step="1" required value="<?php echo admin_h($formValues['minPoints'] ?? $result->withMin); ?>">
                         </div>
                         <div>
                             <label for="appVersion">App version</label>
