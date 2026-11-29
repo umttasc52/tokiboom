@@ -20,7 +20,6 @@ import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
-import com.app.tokiboom.activities.AchievementsActivity;
 import com.app.tokiboom.activities.FeedbackActivity;
 import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.LatestWithActivity;
@@ -36,7 +35,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn, latestWithdrawalBtn, feedbackBtn, achievements_btn;
+    private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn, latestWithdrawalBtn, feedbackBtn;
     private TextView pointsTxt;
     String email ,password;
     SharedPreferences prefs;
@@ -89,11 +88,6 @@ public class MainActivity extends AppCompatActivity {
             Tools.goToActivity(this, LatestWithActivity.class);
         });
 
-        achievements_btn.setOnClickListener(v->
-        {
-            Tools.goToActivity(this, AchievementsActivity.class);
-        });
-
         feedbackBtn.setOnClickListener(v->
         {
             Tools.goToActivity(this, FeedbackActivity.class);
@@ -128,7 +122,6 @@ public class MainActivity extends AppCompatActivity {
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
         latestWithdrawalBtn = findViewById(R.id.latestWithdrawal_btn);
         feedbackBtn = findViewById(R.id.feedback_btn);
-        achievements_btn = findViewById(R.id.achievements_btn);
     }
 
     // Volley
