@@ -123,4 +123,4 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 - Updated FTP and non-deploy PHP lint workflows to syntax-check `theme.js` and `charts.js`.
 - PHP authentication, CSRF handling, admin profile/password updates, settings save behavior, user status/edit/delete operations, and withdrawal paid/refund transactions were preserved.
 - No admin, user, payment, or settings data was changed; no database migrations were performed.
-- Latest FTP deploy run `46320469665` completed successfully; PHP 7.4 lint and both Node syntax checks passed. FTP logs confirmed deletion of the old Bootstrap asset folder and old stylesheet.
+- Latest FTP deploy run `46320573134` completed successfully; PHP 7.4 lint and both Node syntax checks passed. FTP logs confirmed deletion of the old Bootstrap asset folder and old stylesheet.
