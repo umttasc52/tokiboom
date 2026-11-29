@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';
 require_once __DIR__.'/../includes/user-auth.php';
+header('Cache-Control: no-store, private');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     header('Allow: POST');
