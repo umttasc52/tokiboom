@@ -2,7 +2,6 @@ package com.app.tokiboom;
 public class Config {
     public static final String API_URL = BuildConfig.API_BASE_URL;
     public static final String EMAIL_ADDRESS = "umttasc@gmail.com";
-    public static final String ADS_NETWORK = "admob";
     public static final String WEBSITE_HOME_URL = API_URL + "/";
     public static final String PRIVACY_POLICY_URL = API_URL + "/privacy_policy.php";
     public static final String USER_PROFILE = API_URL + "/api/profile.php";
