@@ -1,81 +1,79 @@
-# TokıBoom — Devam Notları (29 Kasım 2026)
+# TokıBoom — Devam Notları / Yeni Sohbet İçin
 
-Bu dosya yeni sohbet/oturumda projeyi kaldığı yerden sürdürmek için hazırlanmıştır. Kullanıcı Türkçe ve samimi ("kanka") iletişim tercih ediyor. İşi mümkün olduğunca doğrudan GitHub üzerinde yap; değişiklikleri açıkça doğrulamadan tamamlandı deme. Kullanıcı token/şifre gibi sırları sohbet içinde paylaşmamalı.
+Bu notlar yeni sohbet açıldığında projeyi **tam kaldığımız yerden** devam ettirmek için güncellendi. Kullanıcı Türkçe, samimi ve doğrudan çalışma tarzını tercih ediyor.
 
-## Repo ve ortam
-- Repo: `umttasc52/tokiboom`, ana dal `main`
-- PHP yönetim paneli ve API: `tokıboom/` (dizin adında dotless/dotted i karakterine dikkat)
-- Android kaynakları repo kökünde, `app/` modülü.
-- Web/hosting adresi: `https://mobilprof.gt.tc/tok%C4%B1boom`
-- Android API base URL bu köke yöneliyor.
-- Kullanıcı Android kaynak kodunu CodeAssist IDE ile derleyip telefonda test ediyor.
-- Admin hesabını/administrasyon işlevlerini silme veya bozma.
-- Android paket kimliği `com.app.tokiboom` korunmalı.
+## Repo ve çalışma kuralları
+- GitHub: `umttasc52/tokiboom`, branch: `main`
+- Android kaynakları: `app/`; package: `com.app.tokiboom`
+- PHP website/API/admin: `tokıboom/` (dotless/dotted i karakterini dikkatle kullan)
+- Admin paneli, admin hesabı ve veritabanı tablolarını silme/bozma. SQL'de admin kaydını koru.
+- Kullanıcı Android kaynaklarını CodeAssist IDE'de düzenleyip/test ediyor.
+- Kullanıcı doğrudan GitHub üzerinde uygulanmasını ve **PHP/web değişiklikleri için otomatik FTP deploy** istiyor.
+- Android kodu değişince APK üretmeye çalışma, APK build/CI çalıştırma veya kullanıcı istemeden APK artifact üretme. Kullanıcı CodeAssist'te build/test yapacak. İleride açıkça APK/build doğrulaması isterse o zaman yap.
+- FTP deploy sadece `tokıboom/**` değişikliklerinde tetiklenmeli; Android, notes veya diğer kök dosyaları değişince FTP çalışmamalı.
+- Commit/deploy sonucu doğrulanmadan başarılı olduğunu söyleme. Admin veya DB için riskli değişiklikte yedek ve koruma öncelikli.
 
-## Önceki temizlik / değişiklikler
-- AppLovin ve Unity mediation kaldırıldı; AdMob test reklamları kullanılıyor.
-- Reward reklam ödülü yalnız ödül callback'i geldiğinde talep ediliyor.
-- `SecureUserStore.java`: Android Keystore + AES-GCM ile credential saklama; eski plaintext SharedPreferences verisini migrate etme.
-- Android manifest backup kapatıldı.
-- Oyun ödül claim işlemi `account_ledger` kaydı da yazıyor (transaction).
-- Branding TokıBoom olarak temizlendi; eski Candy Match 3 / VOPNIRA / Ibrahim Odeh referansları temizlenmişti.
-- `tokıboom/DATABASE/2026-11-29_tokiboom_brand_update.sql` manuel migration: frontend id=1 ad/email güncellemesi; FTP ile otomatik çalışmaz. Admin silinmedi.
-- Privacy policy/index düzenlendi; kapsamlı KVKK incelemesi daha sonra yapılacak.
-- PHP lint, admin JS syntax ve FTP workflow geçmişte başarılı. Canlı site bağımsız olarak teyit edilmemiş, Android APK build/test henüz yapılmamıştı.
+## Otomasyonlar (şu anki workflow durumu)
+- `.github/workflows/ftp-deploy.yml`: push trigger `main` + `tokıboom/**` path filter. PHP lint ve admin JS check yapıp FTP deploy ediyor. Android/`app/**`, notes ve test dosyaları FTP exclude listesinde.
+- `.github/workflows/android-build.yml`: mevcut dosyada app kaynaklarına push/PR olunca otomatik APK debug build ve artifact üretiyor. Kullanıcı gereksiz APK build istemiyor: **bu workflow'u push/PR otomatik triggerlarından çıkarıp yalnız manuel `workflow_dispatch` bırak** (workflow dosyasına değişiklik yapıldığında da otomatik build olmasın). Yeni sohbetin ilk işlerinden biri bu ayarı GitHub'da uygulamak.
+- `.github/workflows/php-lint.yml`: mevcut durumunu incele; PHP lint işlemi deploy workflow'undan bağımsız şekilde gereksiz/çakışan tetikleme yapıyorsa koruyarak gözden geçir.
 
-## Yakın geçmişte Android build sorunları
-Önce CodeAssist build ekranında:
-- `LoginActivity.java` ve `SignUpActivity.java`: `SecureUserStore.save(Context,String,String)` çağrısına `SendRequest` context verilmesi hatası.
-- `BuildConfig.java`: API URL string literal bozuk.
-Bunlar daha sonra başka değişikliklerle ilerletilmiş olabilir; mevcut repo durumunu yeniden kontrol et.
+## Şu anda yapılacak iş: Game Over / Level Complete akışını düzeltmek
+Kullanıcının onayladığı tasarım ve iş mantığı:
 
-## Hata loglama (cihazda dosya)
-Kullanıcı uygulamanın sorun loglarını cihazın `/storage/emulated/0/app` dizinine yazmasını istedi.
-Log kaydı ekleme işlemi sırasında kaynaklara yanlışlıkla literal `\\n` escape dizileri (Java kodu içinde) yerleştirilmiş ve CodeAssist derleme hataları oluşmuştu. LoginActivity, SignUpActivity ve SplashActivity'de ilgili eklemeler temizlenmiş; son ekranda SplashActivity'deki iki syntax hatası için doğrudan GitHub main üzerinde commit yapıldı:
-- Commit: `645564be42e70c53dc5c3c5dcd37c8ddb83ddedb`
-- SplashActivity satırında literal `\\n` kaldırılıp gerçek satır sonlarıyla:
-  `com.app.tokiboom.util.ErrorLogger.install(this);`
-  `requestLogFolderAccess();`
-  yazıldı.
-- Bu commit henüz cihaz build'i ile doğrulanmadı.
-- Kullanıcı CodeAssist'te repo güncellemesi çekip yeniden build yapmalı. Yeni hatalar varsa görüntü/log ile paylaşabilir veya GitHub üzerinden doğrudan inceleme yapılabilir.
-- Android 11+ harici depolama erişim izinleri/Scoped Storage ve MANAGE_EXTERNAL_STORAGE gereksinimleri ayrıca doğrulanmalı. Log dosyasında parola, token, hassas kullanıcı verisi yazılmamalı.
+### Game Over / Level tamamlandı ekranı
+Oyunun mevcut görsel tasarımına uygun, mavi/metal çerçeveli oyun butonları ve mevcut font/stil kullanılmalı; sıradan Android button görünümü oluşturma. Mevcut layout, görseller, panel ve banner yerleşimini koruyup uygun düzenle:
+1. **SONRAKİ LEVEL** — ana ve belirgin buton.
+2. **2X PUANI AL — REKLAM İZLE** — ayrı bonus butonu, yalnız isteğe bağlı rewarded ad.
+3. **MENÜ** — ikincil buton.
+- Başarı/normal kazanılan puan ekranın mevcut üst bölümünde görünmeli.
+- Banner mevcut uygun alt yerleşiminde kalmalı.
 
-## Son teşhis: kayıt (signup) HTTP yanıtı (önemli)
-Kullanıcı uygulamayı yükledi, kayıt denemesi başarısız oldu. Ekran mesajı önce `false : 403`, sonra log dosyasında HTML/Javascript yanıtı.
+### Reklam ve puan davranışı
+- **Next Level butonu:** Kullanıcı tıklayınca interstitial geçiş reklamını dene. Reklam hazırsa göster; kapanınca sonraki level'a geç. Reklam yüklenmemiş/ gösterilememişse bekletmeden sonraki level'a geç. Reklamın olmaması level ilerlemesini kilitlememeli.
+- **2X puan butonu:** Kullanıcı isteğe bağlı rewarded reklamı izler. Reward callback doğrulanırsa puan iki katına çıkar (normal level puanı + aynı miktarda bonus). Reklam tamamlanmazsa bonus verme. Normal level ilerlemesi ve normal ödül rewarded reklama bağımlı olmamalı.
+- Bu iki reklam türü/buton tamamen ayrı akışlar olacak.
+- Puan/claim güvenliği backend/PHP tarafında doğrulanmalı; istemciden doğrudan puan yazılmasına güvenme. Bonus claim için sunucu tarafında idempotency/attempt ve ledger düzeni kullan; mevcut ödül/ledger tablolarını koru.
+- Rewarded ad yüklenmedi diye oyuncu level/normal ödül akışında kilitlenmesin.
+- Mevcut sorunlardan biri ödül attempt aktif/çakışma ve game start/claim akışında takılma; Android ve PHP'yi birlikte incele. Veritabanını topluca temizleme, admin/tablo silme veya canlı kayıtları sıfırlama yapma.
 
-Log örneği, [SIGNUP] Registration request failed:
-- Yanıt JSON/PHP API cevabı değil.
-- HTML içinde JavaScript challenge scripti (`aes.js`, cookie oluşturma), `This site requires Javascript to work, please enable Javascript...` ve redirect olarak `https://mobilprof.gt.tc/tok%C4%B1boom/api/register.php?i=1` yer alıyor.
-- Bu bulgu, PHP register endpoint'in Android istemcisine normal API yanıtı vermek yerine hosting/CDN/anti-bot veya WAF challenge HTML'si döndürdüğünü kuvvetle düşündürüyor.
-- Kesin olarak hangi koruma/servis (hosting WAF, Cloudflare, Imunify vb.) olduğunu henüz belirlemedik; log yalnız challenge gösteriyor.
+## Reklam ID'leri (kullanıcı sağladı, production)
+- AdMob App ID: `ca-app-pub-2680848791349501~6193862544`
+- Banner: `ca-app-pub-2680848791349501/6488268059`
+- Interstitial: `ca-app-pub-2680848791349501/2325982561`
+- Rewarded: `ca-app-pub-2680848791349501/3254378863`
+- Bunlar daha önce Android string kaynaklarına eklenmişti; mevcut branch dosyalarını kontrol ederek doğrula.
 
-### Kayıt sorunu için sonraki adımlar
-1. Hosting/WAF/anti-bot güvenlik ayarlarını ve server loglarını kontrol et. API URL'leri (register.php, login.php, oyun/ödül endpointleri) JSON/API trafiği için uygun allowlist/istisna/koruma kuralıyla challenge'a takılmadan erişebilmeli; tüm site korumasını kapatmak yerine API endpointlerine özel güvenli ayar yap.
-2. PHP API'lerinin Android isteklerinde gerçekten JSON döndürdüğünü doğrula (Content-Type, HTTP status, body); uygulama endpointlerini tarayıcı challenge HTML'sine yönlendirmemeli.
-3. PHP'de gerekli auth, validation, rate-limit ve abuse korumasını koru. Anti-bot engelini genel olarak kaldırma; sadece uygun API trafiği için yapılandır.
-4. API'de `register.php` ile başla, ardından `login.php` ve diğer API endpointlerini kontrol et.
-5. Android tarafında response HTML veya beklenmeyen Content-Type geldiğinde HTML'yi kullanıcı toast'ına basmak yerine kısa anlaşılır mesaj göster ve ErrorLogger'a güvenli şekilde kaydet (hassas verileri redact et).
-6. Backend düzeltilince signup, login, ödül, wallet ve game API'lerini cihazdan test et.
+## İlk incelemede açılacak dosyalar
+- `app/src/main/java/com/app/tokiboom/activities/GameOverActivity.java`
+- `app/src/main/res/layout/activity_game_over.xml` (ve varsa ilişkili Game Over layout/drawable)
+- `app/src/main/java/com/app/tokiboom/util/AdsManager.java`
+- `app/src/main/java/com/app/tokiboom/activities/GameActivity.java`
+- `tokıboom/api/gameRewardStart.php`
+- `tokıboom/api/gameRewardClaim.php`
+- `tokıboom/api/gameRewardCancel.php`
+- `tokıboom/includes/game-reward.php` (ve ilgili reward/helper dosyaları)
+- `tokıboom/` içindeki game/level/points API'leri ve DB schema
+- `strings.xml`, layout/drawable ve ad wiring.
 
-## Kullanıcının ertelenmiş işleri
-- Android build/test ve hata loglama dosyası doğrulaması (son aşama/şimdi test sırasında).
-- kapsamlı privacy/KVKK review (en son).
-- SQL migration gerekirse phpMyAdmin üzerinden manuel uygulanmalı.
-- AdMob test ID'leri gerçek reklam ID'lerine geçişten önce test.
+## URL / hosting
+- Android Config API base URL yakın zamanda SevApp hosting'e güncellendi: `https://sevapp.store/tok%C4%B1boom`. Branch'teki gerçek `Config.java` dosyasını kontrol et, notu tek başına kaynak kabul etme.
+- FTP deployment secrets GitHub Actions üzerinden yönetiliyor; secrets değerlerini kullanıcıdan chat'e isteme veya loga basma.
+- Test endpoint geçmişte çalıştı, fakat her API/live deploy ayrı doğrulanmalı.
+- Geçici test dosyaları varsa (root veya `tokıboom/` içindeki test.php/tests.php vb.) önce işlevsellik doğrulandıktan sonra temizle; admin, DB veya gerekli API dosyalarını silme.
 
-## Çalışma yaklaşımı
-- Önce GitHub main'deki gerçek dosyaları fetch edip mevcut durumlarını kontrol et; bu notları tek kaynak gibi varsayma.
-- Kullanıcı açıkça deploy istediğinde PHP değişiklikleri için deploy workflow'unu doğrula; Android Java değişiklikleri FTP deployment değildir, APK build gerekir.
-- GitHub'a commit atınca SHA belirt; build/deploy başarılarını workflow'da gerçekten kontrol et.
-- Kullanıcı token'ını chat'e yapıştırmasını isteme.
+## Önceki sorunlar / güvenli yaklaşım
+- Signup sırasında hosting anti-bot/WAF challenge HTML'si JSON API cevabı yerine dönebiliyordu. Challenge kaynağı kesin belirlenmedi; genel güvenlik korumasını kapatma/bypass etme yerine hosting panelinde API'ye yönelik güvenli yapılandırma ve log incele.
+- GameReward attempt takılma sorunu görüldü; attempt/claim/cancel lifecycle tutarlı olmalı, fail-safe normal level progression reklamdan bağımsız.
+- Error logger Android'de cihazdaki `/storage/emulated/0/app` klasörüne log yazma için oluşturulmuştu; Scoped Storage/izin davranışını ayrıca test et.
+- SQL temizleme/dump çalışmasında admin hesabı ve mevcut tablolar korunmalı. Canlı SQL'e destructive import önermeden önce yedek ve schema/işlem incelemesi.
+- Privacy/KVKK kapsamlı incelemesi daha sonra; şu an game-over akışı öncelikli.
 
-
-## 29 Kasım 2026 — API kayıt/giriş engeli için yeni çalışma
-- Kullanıcı doğruladı: cihaz log sistemi (madde 5) çalışıyor; log sayesinde kayıt sorununu buldu. Bu madde tekrar hata olarak ele alınmamalı.
-- Android LoginActivity ve SignUpActivity güncellendi: POST form headers, User-Agent/Accept, tüm HTTP durumlarında body okuma, HTML/JavaScript challenge tespit edip ham HTML yerine kısa kullanıcı mesajı, logda yalnız kısa hata marker'ı.
-- Commitler: LoginActivity `3b951b12cb9eeb319d75737036d7e19ac68f3608`; SignUpActivity `6eea0a1845138ba77261d4ae6e7c46c3acf3de5c`.
-- API register.php ve login.php için Content-Type text/plain charset=utf-8 ve Cache-Control no-store headers eklendi. Commitler: register `baf65e45a7da2e1acfd6ad756cb1ece622b6f56e`, login `0f0c9e93864e7807bff97c4be0310abd69d487d8`.
-- Bu Java değişiklikleri henüz APK build ile doğrulanmadı; PHP deployment da workflow sonucu/live host üzerinden doğrulanmadı.
-- Challenge/WAF kaynağı hosting dışı katmanda olabilir. Repo içinden güvenlik korumasını bypass etmeye çalışma; hosting panelinde API endpointlerine yönelik güvenli istisna/allowlist ve log incelemesi gerekli.
-- Kullanıcı yeni SQL dump yükledi. Dump `if0_43508747_V.sql` içeriğinde users/admin/frontend/settings ile account_ledger, game_reward_attempts ve game_reward_ledger dahil mevcut proje tabloları ve indexleri var. Dump mevcut canlı DB ile karşılaştırılmadı; otomatik uygulama/overwrite yapılmadı. Admin hesabı ve tablo korunacak.
+## Yeni sohbet için görev sırası
+1. Bu notes.md'yi oku; mevcut main branch dosyalarını fetch ederek güncelliğini doğrula.
+2. Android build workflow'un push/PR otomatik triggerlarını kapat; sadece manuel workflow_dispatch bırak. Kullanıcının istemediği APK build/artifact oluşturma.
+3. GameOver ekranı, AdsManager ve PHP reward lifecycle'ını ayrıntılı incele.
+4. Mevcut oyun tasarımına uygun Next Level + 2X reward + Menu butonlarını ve bağımsız reklam akışlarını uygula; backend güvenli bonus ödülünü tasarla/uygula.
+5. PHP/API dosyalarında değişiklik varsa commit push sonrası FTP deploy workflow'unu izle ve gerçekten başarılı olduğunu doğrula. Android-only değişiklikler FTP deploy tetiklememeli.
+6. Android kaynak değişikliklerini commit et, fakat build/APK üretme. Kullanıcı CodeAssist'te test edecek.
+7. Test sonuçlarına göre devam et; admin, SQL ve canlı kullanıcı verilerini koru.
