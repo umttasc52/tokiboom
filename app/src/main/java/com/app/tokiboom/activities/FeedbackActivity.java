@@ -34,6 +34,7 @@ import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
 import java.util.Objects;
 
@@ -80,10 +81,19 @@ public class FeedbackActivity extends AppCompatActivity {
             }
             else {
 
-                title = titleEditText.getText().toString();
-                message = msgEditText.getText().toString();
+                title = titleEditText.getText().toString().trim();
+                message = msgEditText.getText().toString().trim();
 
-                //openProgressBar();
+                if (title.isEmpty() || title.length() > 100) {
+                    titleEditText.setError("Başlık 1-100 karakter olmalı");
+                    return;
+                }
+                if (message.isEmpty() || message.getBytes(StandardCharsets.UTF_8).length > 500) {
+                    msgEditText.setError("Mesaj 1-500 UTF-8 bayt olmalı");
+                    return;
+                }
+
+                sendFeedbackBtn.setEnabled(false);
                 new SendRequest().execute();
             }
         });
@@ -121,9 +131,12 @@ public class FeedbackActivity extends AppCompatActivity {
                 // Do not log account credentials or user feedback.
 
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setReadTimeout(15000 /* milliseconds */);
-                conn.setConnectTimeout(15000 /* milliseconds */);
+                conn.setReadTimeout(15000);
+                conn.setConnectTimeout(15000);
                 conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                conn.setRequestProperty("Accept", "text/plain");
+                conn.setRequestProperty("User-Agent", "TokıBoom-Android");
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
@@ -136,27 +149,19 @@ public class FeedbackActivity extends AppCompatActivity {
                 writer.close();
                 os.close();
 
-                int responseCode=conn.getResponseCode();
-
-                if (responseCode == HttpsURLConnection.HTTP_OK) {
-
-                    BufferedReader in=new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuffer sb = new StringBuffer("");
-                    String line="";
-
-                    while((line = in.readLine()) != null) {
-
-                        sb.append(line);
-                        break;
+                int responseCode = conn.getResponseCode();
+                java.io.InputStream stream = responseCode >= 200 && responseCode < 400
+                        ? conn.getInputStream() : conn.getErrorStream();
+                StringBuilder body = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
                     }
-
-                    in.close();
-                    return sb.toString();
-
                 }
-                else {
-                    return new String("false : "+responseCode);
-                }
+                if (responseCode == HttpsURLConnection.HTTP_OK) return body.toString();
+                return "HTTP_ERROR|" + responseCode + "|" + body;
             }
             catch(Exception e){
                 return new String("Exception: " + e.getMessage());
@@ -165,8 +170,9 @@ public class FeedbackActivity extends AppCompatActivity {
 
         @Override
         protected void onPostExecute(String result) {
+            sendFeedbackBtn.setEnabled(true);
 
-            if (result.contains("Feedback Send"))
+            if (result != null && result.contains("Feedback Send"))
             {
                 Toast.makeText(getApplicationContext(), "Your feedback was sent successfully!", Toast.LENGTH_LONG).show();
 
@@ -176,7 +182,9 @@ public class FeedbackActivity extends AppCompatActivity {
             }
             else
             {
-                Toast.makeText(FeedbackActivity.this, "error: " + result, Toast.LENGTH_SHORT).show();
+                Toast.makeText(FeedbackActivity.this,
+                        "Geri bildirim gönderilemedi: " + (result == null ? "Bağlantı hatası" : result),
+                        Toast.LENGTH_LONG).show();
             }
             //closeProgressBar();
         }
