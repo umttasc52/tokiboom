@@ -16,7 +16,6 @@ import android.content.SharedPreferences;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -29,7 +28,6 @@ import android.widget.Toast;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Constants;
-import com.ibrahimodeh.ibratoastlib.IbraToast;
 
 import org.json.JSONObject;
 
@@ -167,11 +165,11 @@ public class MyWalletActivity extends AppCompatActivity {
 
             if (result.equals("You need more Points"))
             {
-                IbraToast.makeText(getApplicationContext(), getString(R.string.no_minimum_withdrawal), Toast.LENGTH_LONG, 2).show();
+                Toast.makeText(getApplicationContext(), getString(R.string.no_minimum_withdrawal), Toast.LENGTH_LONG).show();
             }
             if (result.equals("Request Send"))
             {
-                IbraToast.makeText(getApplicationContext(), getString(R.string.withdrawal_request_sent), Toast.LENGTH_LONG, 2).show();
+                Toast.makeText(getApplicationContext(), getString(R.string.withdrawal_request_sent), Toast.LENGTH_LONG).show();
                 finish();
             }
 
@@ -199,7 +197,6 @@ public class MyWalletActivity extends AppCompatActivity {
                 JSONObject postDataParams = new JSONObject();
                 postDataParams.put("email", email);
 
-                Log.e("params",postDataParams.toString());
 
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setReadTimeout(15000 /* milliseconds */);
