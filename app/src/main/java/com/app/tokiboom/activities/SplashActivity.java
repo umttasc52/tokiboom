@@ -79,9 +79,10 @@ public class SplashActivity extends AppCompatActivity {
         logo.startAnimation(myanim);
         textApp.startAnimation(myanim);
 
-        prefs = this.getSharedPreferences("User", Context.MODE_PRIVATE);
-        userEmail = prefs.getString("userEmail", "");
-        userPassword = prefs.getString("userPassword", "");
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
+                com.app.tokiboom.util.SecureUserStore.read(this);
+        userEmail = credentials.email;
+        userPassword = credentials.password;
 
         int splashTimeOut = 2500;
         new Handler().postDelayed(new Runnable() {
