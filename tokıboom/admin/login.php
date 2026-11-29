@@ -50,8 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Admin Login</title>
-    <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/admin-responsive.css?v=<?php echo is_file(__DIR__.'/assets/css/admin-responsive.css') ? (string)filemtime(__DIR__.'/assets/css/admin-responsive.css') : '4'; ?>">
+    <link rel="stylesheet" href="assets/css/admin.css?v=<?php echo is_file(__DIR__.'/assets/css/admin.css') ? (string)filemtime(__DIR__.'/assets/css/admin.css') : '4'; ?>">
     </head>
 <body>
 <section class="login-clean">
