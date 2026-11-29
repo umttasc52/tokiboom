@@ -11,5 +11,7 @@ function app_game_reward_points(int $level): int {
 
 function app_game_reward_json(array $data): void {
     header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, private');
+    header('Pragma: no-cache');
     echo json_encode($data, JSON_UNESCAPED_SLASHES);
 }
