@@ -1,5 +1,4 @@
 package com.app.tokiboom.activities;
-import static com.app.tokiboom.Config.ADS_NETWORK;
 import static com.app.tokiboom.Config.USER_ACHIEVEMENTS_URL;
 import static com.app.tokiboom.Config.USER_PROFILE;
 import static com.app.tokiboom.Config.USER_GAME_REWARD_START_URL;
@@ -65,8 +64,7 @@ public class GameActivity extends AppCompatActivity {
         SharedPreferences prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
         email = prefs.getString("userEmail", ""); password = prefs.getString("userPassword", "");
         adsManager = new AdsManager(this);
-        if (ADS_NETWORK.equals("admob")) adsManager.showBannerAdmobAds();
-        else if (ADS_NETWORK.equals("applovin")) adsManager.initApplovinAds();
+        adsManager.showBannerAdmobAds();
         attemptToken = ""; openProgressBar(); getGameLevel();
     }
 
