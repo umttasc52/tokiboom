@@ -4,8 +4,7 @@ $adminBrandName = admin_app_name($dbh);
 $adminLoginName = (string) ($_SESSION['alogin'] ?? 'Admin');
 $adminInitial = strtoupper(substr($adminLoginName, 0, 1));
 ?>
-<div id="wrapper">
-    <aside id="adminSidebar" class="sidebar" aria-label="Admin navigation">
+<aside id="adminSidebar" class="sidebar" aria-label="Admin navigation">
         <div class="container-fluid">
             <a class="sidebar-brand" href="dashboard.php" aria-label="<?php echo admin_h($adminBrandName); ?> dashboard">
                 <img src="assets/img/avatars/game-logo.png" alt="" width="43" height="43">
