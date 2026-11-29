@@ -1,5 +1,9 @@
 name: Deploy TokıBoom Website via FTP
 
+concurrency:
+  group: tokiboom-ftp-deploy
+  cancel-in-progress: false
+
 on:
   push:
     branches:
