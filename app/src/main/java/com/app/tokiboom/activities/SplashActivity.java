@@ -61,7 +61,8 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
-\n        com.app.tokiboom.util.ErrorLogger.install(this);\n        requestLogFolderAccess();
+        com.app.tokiboom.util.ErrorLogger.install(this);
+        requestLogFolderAccess();
 
         View decorView = getWindow().getDecorView();
         decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
