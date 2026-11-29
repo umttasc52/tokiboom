@@ -249,7 +249,7 @@ form.d-inline{display:inline-flex;margin:0}
 #succWrap{margin:0 20px}
 @media(min-width:1500px){.container-fluid{padding-right:42px;padding-left:42px}.topbar{padding-right:42px;padding-left:42px}}
 @media(max-width:1199px){.col-xl-3{flex:1 1 calc(50% - 8px);max-width:calc(50% - 8px)}.col-xl-5{flex:1 1 calc(50% - 8px);max-width:calc(50% - 8px)}}
-@media(max-width:991px){.container-fluid{padding-right:22px;padding-left:22px}.topbar{padding-right:22px;padding-left:22px}.col-lg-8,.col-lg-6{flex:1 1 100%;max-width:100%}.topbar-status{display:none}}
+@media(max-width:991px){.container-fluid{padding-right:22px;padding-left:22px}.topbar{padding-right:22px;padding-left:22px}.col-lg-6{flex:1 1 100%;max-width:100%}.topbar-status{display:none}}
 @media(max-width:767px){
  #adminSidebar.sidebar{position:fixed;top:0;bottom:0;left:0;z-index:1050;width:min(278px,84vw);min-width:min(278px,84vw);max-width:min(278px,84vw);height:100vh;height:100dvh;padding:20px 15px 18px;overflow-x:hidden;overflow-y:auto;transform:translateX(-105%);box-shadow:none}
  #adminSidebar>.container-fluid{width:100%}
