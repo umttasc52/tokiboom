@@ -1,4 +1,4 @@
-package com.example.match3game2;
+package com.app.tokiboom;
 public class Config {
     public static final String API_URL = BuildConfig.API_BASE_URL;
     public static final String EMAIL_ADDRESS = "youremail@domain.com";
