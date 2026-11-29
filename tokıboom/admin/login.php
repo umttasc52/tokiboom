@@ -56,20 +56,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <section class="login-clean">
     <form method="post" autocomplete="off">
         <div class="illustration">
-            <span class="admin-icon" aria-hidden="true">▣</span>
-            <p class="login-title">Admin Login</p>
+            <span class="admin-icon" aria-hidden="true">TB</span>
+            <p class="login-title">Welcome back</p>
+            <p class="login-subtitle">Sign in to manage your TokıBoom app.</p>
         </div>
         <?php if ($error): ?>
             <div class="alert alert-danger"><?php echo admin_h($error); ?></div>
         <?php endif; ?>
         <?php echo admin_csrf_field(); ?>
         <div class="mb-3">
-            <input class="form-control" name="username" type="text" placeholder="Username" required maxlength="50" autocomplete="username" value="<?php echo admin_h($_POST['username'] ?? ''); ?>">
+            <label for="admin-username">Username</label>
+            <input id="admin-username" class="form-control" name="username" type="text" placeholder="Enter your username" required maxlength="50" autocomplete="username" value="<?php echo admin_h($_POST['username'] ?? ''); ?>">
         </div>
         <div class="mb-3">
-            <input class="form-control" name="password" type="password" placeholder="Password" required autocomplete="current-password">
+            <label for="admin-password">Password</label>
+            <input id="admin-password" class="form-control" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
         </div>
-        <button class="btn btn-primary d-block w-100" type="submit">Log In</button>
+        <button class="btn btn-primary d-block w-100" type="submit">Sign in</button>
+        <div class="login-footnote">Protected administrator access · TokıBoom</div>
     </form>
 </section>
 </body>
