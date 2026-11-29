@@ -47,8 +47,6 @@ jobs:
           state-name: .ftp-deploy-sync-state-root-v3.json
           log-level: standard
           exclude: |
-            **/includes/config.php
-            **/logs/*.log
             **/.git*
             **/.gitignore
             **/.git*/**
@@ -58,7 +56,6 @@ jobs:
             **/notes.md
             **/app.md
             **/tests.php
-            **/DATABASE/**
             **/app/**
             **/gradle/**
             **/.gradle/**
@@ -70,5 +67,3 @@ jobs:
             **/settings.gradle
             **/gradle.properties
             **/local.properties
-            **/includes/config.php
-            **/logs/*.log
