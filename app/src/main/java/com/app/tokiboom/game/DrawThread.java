@@ -2,8 +2,10 @@ package com.app.tokiboom.game;
 
 import android.graphics.Canvas;
 import android.view.SurfaceHolder;
+import android.util.Log;
 
 public class DrawThread extends Thread {
+    private static final String TAG = "TokıBoomDrawThread";
 
     public final GameView gameView;
     private volatile boolean running = false;
@@ -43,6 +45,7 @@ public class DrawThread extends Thread {
                 try {
                     gameView.update();
                 } catch (RuntimeException e) {
+                    Log.e(TAG, "Game update failed; stopping draw thread", e);
                     running = false;
                     break;
                 }
@@ -63,15 +66,17 @@ public class DrawThread extends Thread {
                             }
                         }
                     }
-                } catch (IllegalStateException | IllegalArgumentException e) {
-                    // Surface may have been destroyed while drawing; exit safely.
+                } catch (RuntimeException e) {
+                    // The Surface can be released between isValid() and lock/draw.
+                    Log.w(TAG, "Surface became unavailable during frame", e);
                     running = false;
                 } finally {
                     if (canvas != null) {
                         try {
                             holder.unlockCanvasAndPost(canvas);
-                        } catch (IllegalStateException | IllegalArgumentException e) {
-                            // Surface was released during the frame.
+                        } catch (RuntimeException e) {
+                            // Always attempt to unlock, but never crash after Surface teardown.
+                            Log.w(TAG, "Could not post frame because Surface was released", e);
                             running = false;
                         }
                     }
