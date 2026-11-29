@@ -106,3 +106,10 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 - Website: removed the admin sidebar link, dashboard Feedback card/query, admin/feedback.php page, and api/feedback.php submission endpoint.
 - Do not restore Feedback unless explicitly requested.
 - The database feedback table and historical rows were intentionally left untouched; no database migration or destructive data operation was performed.
+## Database cleanup review (2026-11-30)
+- Removed the repository's `tokıboom/DATABASE` SQL artifact/folder.
+- Reviewed the user-provided SQL dump against current PHP admin/API/include code.
+- `feedback` was the only unused table in the supplied schema; it was removed from the clean SQL output (not committed to repository).
+- Removed the orphaned `Sent Feedback` notification sample from the clean SQL output.
+- Kept `admin` and its existing row; kept `admin_audit_log`, `account_ledger`, `deleteduser`, `frontend`, `game_reward_attempts`, `game_reward_ledger`, `notification`, `payments`, `settings`, and `users` because current admin/backend code references them.
+- The cleaned SQL is provided outside the repository as a downloadable file; no database data was deployed or altered.
