@@ -61,8 +61,15 @@ public class GameActivity extends AppCompatActivity {
         setContentView(R.layout.activity_game);
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
         rootLayout = findViewById(R.id.root_layout);
-        SharedPreferences prefs = getSharedPreferences("User", Context.MODE_PRIVATE);
-        email = prefs.getString("userEmail", ""); password = prefs.getString("userPassword", "");
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
+                com.app.tokiboom.util.SecureUserStore.read(this);
+        email = credentials.email;
+        password = credentials.password;
+        if (!credentials.isValid()) {
+            Tools.goToActivity(this, com.app.tokiboom.activities.WelcomeActivity.class);
+            finish();
+            return;
+        }
         adsManager = new AdsManager(this);
         adsManager.showBannerAdmobAds();
         attemptToken = ""; openProgressBar(); getGameLevel();
