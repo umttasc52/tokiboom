@@ -69,7 +69,7 @@ if ($signatureMarker === false) {
     exit;
 }
 $signedContent = substr($queryString, 0, $signatureMarker);
-$signatureBase64 = strtr($signatureMatch[1], '-_', '+/');
+$signatureBase64 = strtr(rawurldecode($signatureMatch[1]), '-_', '+/');
 $signatureBase64 .= str_repeat('=', (4 - (strlen($signatureBase64) % 4)) % 4);
 $signature = base64_decode($signatureBase64, true);
 $keyId = (string)$signatureMatch[2];
