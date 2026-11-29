@@ -47,6 +47,8 @@ jobs:
             **/.github/**
             **/.deploy-trigger
             **/README*
+            **/test.php
+            **/tests.php
             **/DATABASE/**
             **/app/**
             **/gradle/**
