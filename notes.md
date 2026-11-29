@@ -86,7 +86,7 @@ Android kaynakları depoda kök dizindeki `app/` modülünde bulunur. Önceki en
 - [ ] Gerçek API kök adresi ve varsa alt dizin doğrulanacak.
 - [ ] Canlı veritabanı yedeği alınacak ve ödül SQL migration uygulanıp tablolar doğrulanacak.
 - [ ] Giriş/kayıt ve ödül akışları gerçek cihaz ve canlı/staging backend ile test edilecek.
-- [ ] Hosting FTP hedefinde önceki dağıtımlardan kalmış Android kaynak dosyası olup olmadığı kontrol edilecek. Güncel workflow `app/**` klasörünü hariç tutuyor.
+- [ ] Hosting FTP hedefinde önceki dağıtımlardan kalmış Android kaynak dosyası veya not dosyası (`notes.md` / `APP.md`) olup olmadığı kontrol edilecek. Güncel workflow `app/**` ve `**/*.md` dosyalarını hariç tutuyor.
 - [ ] Release imzalama ve mağaza yayın ayarları belirlenecek.
 
 ## 8. Değişiklik geçmişi
@@ -94,3 +94,4 @@ Android kaynakları depoda kök dizindeki `app/` modülünde bulunur. Önceki en
 - **29.11.2026:** TokıBoom proje adı, ilk talep edilen paket adı, web sitesi, admin paneli ve Android geliştirme ortamı bilgileri kaydedildi. CodeAssist IDE'nin Android telefondan kullanılacağı çalışma kuralı eklendi.
 - **29.11.2026:** Kullanıcının onayıyla Android paket adı `com.app.tokiboom` olarak netleştirildi. Kod tabanındaki paket adı değişikliği ayrı bir yapılacak iş olarak kaydedildi.
 - **29.11.2026:** Depo yapısı yeniden kontrol edildi. Android Gradle projesinin kök dizinde, uygulama modülünün `app/` altında olduğu; mevcut `namespace` ve `applicationId` değerlerinin henüz `com.app.tokiboom` olmadığı doğrulandı. FTP workflow'unun `app/**` klasörünü hariç tuttuğu kaydedildi.
+- **29.11.2026:** FTP workflow'una tüm Markdown dosyalarını hariç tutma kuralı eklendi; proje notlarının yeni FTP dağıtımlarında hosting'e kopyalanması engellendi.
