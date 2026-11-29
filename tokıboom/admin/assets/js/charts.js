@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
-  var canvases = document.querySelectorAll("[data-bss-chart]");
+  var canvases = document.querySelectorAll("[data-chart-config]");
   canvases.forEach(function (canvas) {
     if (typeof window.Chart !== "function" || !canvas || !canvas.dataset) return;
-    var raw = canvas.dataset.bssChart;
+    var raw = canvas.dataset.chartConfig;
     if (!raw) return;
 
     try {
