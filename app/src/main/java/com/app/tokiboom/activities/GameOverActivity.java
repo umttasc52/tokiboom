@@ -31,7 +31,7 @@ public class GameOverActivity extends AppCompatActivity {
     private String status, token, email, password;
     private AdsManager adsManager;
     private ProgressDialog claimProgress;
-    private boolean claimDone, claimBusy, cancelDone, cancelBusy, expired, authFailed;
+    private boolean claimDone, claimBusy, cancelDone, cancelBusy, expired, authFailed, rewardEarned;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -53,7 +53,8 @@ public class GameOverActivity extends AppCompatActivity {
         btnNextLevel.setOnClickListener(v -> {
             if("lose".equals(status)) { if(cancelDone) startNextGame(); else cancelAttempt(); }
             else if(authFailed) { startActivity(new Intent(this,LoginActivity.class)); finish(); }
-            else if(claimDone || expired) startNextGame();
+            else if (claimDone || expired) startNextGame();
+            else if (rewardEarned) claimReward();
             else showDialogAds();
         });
         btnMenuMain.setOnClickListener(v -> {
@@ -152,7 +153,10 @@ public class GameOverActivity extends AppCompatActivity {
         btnNextLevel.setEnabled(false);
         adsManager.showRewardsAs(
                 () -> {
-                    if (!isFinishing()) claimReward();
+                    if (!isFinishing() && !isDestroyed()) {
+                        rewardEarned = true;
+                        claimReward();
+                    }
                 },
                 () -> {
                     if (isFinishing()) return;
