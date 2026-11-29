@@ -83,85 +83,95 @@ if (isset($_POST['submit'])) {
         }
     }
 }
+
+$settingsQuery = $dbh->prepare(
+    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion
+     FROM settings WHERE id = 1 LIMIT 1'
+);
+$settingsQuery->execute();
+$result = $settingsQuery->fetch(PDO::FETCH_OBJ);
+if (!$result) {
+    $result = (object) [
+        'withName' => '',
+        'withMethod' => '',
+        'pointsConv' => '',
+        'withNote' => '',
+        'withMin' => '',
+        'appVersion' => '',
+    ];
+}
 ?>
-
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="tr">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>App Settings - <?php echo admin_h(admin_app_name($dbh)); ?></title>
     <link rel="stylesheet" href="assets/css/admin.css?v=<?php echo is_file(__DIR__ . '/assets/css/admin.css') ? (string) filemtime(__DIR__ . '/assets/css/admin.css') : '1'; ?>">
 </head>
-
 <body>
-    <?php
-        $query = $dbh->prepare('SELECT * FROM settings WHERE id=1 LIMIT 1');
-        $query->execute();
-        $result = $query->fetch(PDO::FETCH_OBJ);
-        if (!$result) {
-            $result = (object) ['withName'=>'','withMethod'=>'','pointsConv'=>'','withNote'=>'','withMin'=>'','appVersion'=>''];
-        }
-?>
-    <div id="wrapper">
-        <?php include('../includes/leftbar.php');?>
-                <div class="container-fluid">
-                    <h3 class="text-dark mb-4">App Settings</h3>
-                    <div class="row mb-3">
-                        <div class="col-lg-8">
-                            <div class="row">
-                                <div class="col-12">
-                                    <div class="card shadow mb-3">
-                                        <div class="card-header py-3">
-                                            <p class="text-primary m-0 fw-bold">Withdrawal Settings</p>
-                                        </div>
-                                        <?php if($msg){?><div id="succWrap" class="alert alert-<?php echo htmlentities($msgType, ENT_QUOTES, 'UTF-8'); ?>" role="alert"><?php echo htmlentities($msg, ENT_QUOTES, 'UTF-8'); ?></div><?php } ?>
-                                        <div class="card-body">
-                                            <form method="post"><?php echo admin_csrf_field(); ?>
-                                                <div class="row">
-                                                    <div class="col-12 col-md-6">
-                                                        <div class="mb-3"><label class="form-label"><strong>Withdrawal Name</strong><br></label><input class="form-control" type="text" name="withdrawalName" required value="<?php echo htmlentities($formValues['withdrawalName'] ?? $result->withName, ENT_QUOTES, 'UTF-8');?>"></div>
-                                                    </div>
-                                                    <div class="col-12 col-md-6">
-                                                        <div class="mb-3"><label class="form-label"><strong>Withdrawal Method</strong></label><input class="form-control" type="text" name="withdrawalMethod" required value="<?php echo htmlentities($formValues['withdrawalMethod'] ?? $result->withMethod, ENT_QUOTES, 'UTF-8');?>"></div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-12 col-md-6">
-                                                        <div class="mb-3"><label class="form-label"><strong>Points Convert</strong></label><input class="form-control" type="text" name="pointsConvert" required value="<?php echo htmlentities($formValues['pointsConvert'] ?? $result->pointsConv, ENT_QUOTES, 'UTF-8');?>"></div>
-                                                    </div>
-                                                    <div class="col-12 col-md-6">
-                                                        <div class="mb-3"><label class="form-label"><strong>Withdrawal Note</strong></label><input class="form-control" type="text" name="note" required value="<?php echo htmlentities($formValues['note'] ?? $result->withNote, ENT_QUOTES, 'UTF-8');?>"></div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-12 col-md-6">
-                                                        <div class="mb-3"><label class="form-label"><strong>Minimum Withdrawal</strong></label><input class="form-control" type="text" name="minPoints" required value="<?php echo htmlentities($formValues['minPoints'] ?? $result->withMin, ENT_QUOTES, 'UTF-8');?>"></div>
-                                                    </div>
-                                                    <div class="col-12 col-md-6">
-                                                        <div class="mb-3"><label class="form-label"><strong>App Version</strong></label><input class="form-control" type="text" name="appVersion" required value="<?php echo htmlentities($formValues['appVersion'] ?? $result->appVersion, ENT_QUOTES, 'UTF-8');?>"></div>
-                                                    </div>
-                                                </div>
-                                                <div class="mb-3"><button class="btn btn-primary btn-sm" name="submit" type="submit">Save Settings</button></div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
+<div id="wrapper">
+    <?php include __DIR__ . '/../includes/leftbar.php'; ?>
+    <main class="container-fluid">
+        <div class="page-heading">
+            <div>
+                <h1>App Settings</h1>
+                <p>Manage the values used by the TokıBoom Android app.</p>
+            </div>
+        </div>
+
+        <?php if ($msg !== ''): ?>
+            <div id="succWrap" class="alert alert-<?php echo admin_h($msgType); ?>" role="alert">
+                <?php echo admin_h($msg); ?>
+            </div>
+        <?php endif; ?>
+
+        <section class="card">
+            <div class="card-header">Withdrawal and app settings</div>
+            <div class="card-body">
+                <form method="post">
+                    <?php echo admin_csrf_field(); ?>
+                    <div class="form-grid">
+                        <div>
+                            <label for="withdrawalName">Withdrawal name</label>
+                            <input id="withdrawalName" class="form-control" type="text" name="withdrawalName" required maxlength="150" value="<?php echo admin_h($formValues['withdrawalName'] ?? $result->withName); ?>">
+                        </div>
+                        <div>
+                            <label for="withdrawalMethod">Withdrawal method</label>
+                            <input id="withdrawalMethod" class="form-control" type="text" name="withdrawalMethod" required maxlength="200" value="<?php echo admin_h($formValues['withdrawalMethod'] ?? $result->withMethod); ?>">
+                        </div>
+                        <div>
+                            <label for="pointsConvert">Points conversion</label>
+                            <input id="pointsConvert" class="form-control" type="text" name="pointsConvert" required maxlength="300" value="<?php echo admin_h($formValues['pointsConvert'] ?? $result->pointsConv); ?>">
+                            <span class="form-help">Example: 10000 points = $1.0</span>
+                        </div>
+                        <div>
+                            <label for="note">Withdrawal note</label>
+                            <input id="note" class="form-control" type="text" name="note" required maxlength="500" value="<?php echo admin_h($formValues['note'] ?? $result->withNote); ?>">
+                        </div>
+                        <div>
+                            <label for="minPoints">Minimum withdrawal</label>
+                            <input id="minPoints" class="form-control" type="number" name="minPoints" min="1" step="1" required maxlength="100" value="<?php echo admin_h($formValues['minPoints'] ?? $result->withMin); ?>">
+                        </div>
+                        <div>
+                            <label for="appVersion">App version</label>
+                            <input id="appVersion" class="form-control" type="text" name="appVersion" required maxlength="50" value="<?php echo admin_h($formValues['appVersion'] ?? $result->appVersion); ?>">
                         </div>
                     </div>
-                </div>
+                    <div class="mb-3">
+                        <button class="btn btn-primary" name="submit" type="submit">Save settings</button>
+                    </div>
+                </form>
             </div>
-            <footer class="bg-white sticky-footer">
-                <div class="container my-auto">
-                    <div class="text-center my-auto copyright"><span>Copyright © TokıBoom <?php echo date('Y'); ?></span></div>
-                </div>
-            </footer>
-        </div>
+        </section>
+    </main>
+</div><!-- #content -->
+<footer class="sticky-footer">
+    <div class="container my-auto">
+        <div class="text-center my-auto copyright">Copyright © TokıBoom <?php echo date('Y'); ?></div>
     </div>
-    </body>
-
+</footer>
+</div><!-- #content-wrapper -->
+</div><!-- #wrapper -->
+</body>
 </html>
-
