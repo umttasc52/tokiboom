@@ -13,13 +13,13 @@ Open/clone this repository root directly in CodeAssist IDE. The Android project 
 
 ## Build
 
-The Android app requires the deployed HTTPS API base URL:
+The Android app has a default HTTPS API base URL configured in `app/build.gradle`:
 
 ```bash
-./gradlew assembleDebug -PvopniraApiBaseUrl=https://YOUR-LIVE-DOMAIN
+./gradlew assembleDebug
 ```
 
-Alternatively provide `VOPNIRA_API_BASE_URL` in the build environment or `vopniraApiBaseUrl` in a user-level Gradle properties file outside this repository. Include the hosting subdirectory if required, without a trailing slash. The build intentionally fails if the value is missing or is not HTTPS.
+To override it, pass `-PvopniraApiBaseUrl=https://your-domain/path` or set `VOPNIRA_API_BASE_URL` in the build environment. Include the hosting subdirectory if required, without a trailing slash. Non-HTTPS values are rejected by the build.
 
 ## AppLovin Quality Service
 
