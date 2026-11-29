@@ -107,7 +107,7 @@ public class AdsManager {
         showInterstitial(null);
     }
 
-    public void showInterstitial(@NonNull Runnable afterAd) {
+    public void showInterstitial(Runnable afterAd) {
         if (!isActivityReady()) {
             if (afterAd != null) afterAd.run();
             return;
