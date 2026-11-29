@@ -1,8 +1,8 @@
-package com.example.match3game2.util;
+package com.app.tokiboom.util;
 
 import static android.content.Context.MODE_PRIVATE;
-import static com.example.match3game2.Config.DELETE_ACCOUNT_URL;
-import static com.example.match3game2.Config.EMAIL_ADDRESS;
+import static com.app.tokiboom.Config.DELETE_ACCOUNT_URL;
+import static com.app.tokiboom.Config.EMAIL_ADDRESS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -31,8 +31,8 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
-import com.example.match3game2.R;
-import com.example.match3game2.activities.WelcomeActivity;
+import com.app.tokiboom.R;
+import com.app.tokiboom.activities.WelcomeActivity;
 
 import java.util.HashMap;
 import java.util.Map;
