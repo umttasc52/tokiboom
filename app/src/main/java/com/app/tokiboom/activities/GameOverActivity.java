@@ -1,5 +1,4 @@
 package com.app.tokiboom.activities;
-import static com.app.tokiboom.Config.ADS_NETWORK;
 import static com.app.tokiboom.Config.USER_GAME_REWARD_CLAIM_URL;
 import static com.app.tokiboom.Config.USER_GAME_REWARD_CANCEL_URL;
 import androidx.appcompat.app.AppCompatActivity;
@@ -41,20 +40,21 @@ public class GameOverActivity extends AppCompatActivity {
         Bundle b=getIntent().getExtras(); status=b==null?"lose":b.getString("gameStatus","lose"); token=b==null?"":b.getString("attemptToken","");
         SharedPreferences prefs=getSharedPreferences("User",MODE_PRIVATE); email=prefs.getString("userEmail",""); password=prefs.getString("userPassword","");
         adsManager=new AdsManager(this);
-        if(ADS_NETWORK.equals("admob")) { adsManager.showBannerAdmobAds(); adsManager.setInterAds(); adsManager.setRewardedAd(); }
-        else if(ADS_NETWORK.equals("applovin")) { adsManager.initApplovinAds(); adsManager.loadMaxInterstitialAd(); adsManager.loadMaxRewardsAd(); }
-        if("won".equals(status)) { btnNextLevel.setText("Ödülü tekrar dene"); showDialogAds(); }
+        adsManager.showBannerAdmobAds();
+        adsManager.setInterAds();
+        adsManager.setRewardedAd();
+        if("won".equals(status)) { btnNextLevel.setText("Ödül reklamını izle"); showDialogAds(); }
         else { txtGameResult.setText(getString(R.string.you_lose)); btnNextLevel.setText(getString(R.string.try_again)); btnNextLevel.setEnabled(false); cancelAttempt(); }
         btnNextLevel.setOnClickListener(v -> {
             if("lose".equals(status)) { if(cancelDone) startNextGame(); else cancelAttempt(); }
             else if(authFailed) { startActivity(new Intent(this,LoginActivity.class)); finish(); }
             else if(claimDone || expired) startNextGame();
-            else claimReward();
+            else showDialogAds();
         });
         btnMenuMain.setOnClickListener(v -> {
             if(!claimDone && !cancelDone) cancelAttempt();
             Tools.goToActivity(this,MainActivity.class);
-            if(ADS_NETWORK.equals("admob")) adsManager.showInterstitial(); else if(ADS_NETWORK.equals("applovin")) adsManager.showMaxInterstitialAd();
+            adsManager.showInterstitial();
             finish();
         });
     }
@@ -111,12 +111,24 @@ public class GameOverActivity extends AppCompatActivity {
         req.setShouldCache(false); Volley.newRequestQueue(getApplicationContext()).add(req);
     }
 
-    private void showNetworkAds() { if(ADS_NETWORK.equals("admob")) adsManager.showRewardsAs(); else if(ADS_NETWORK.equals("applovin")) adsManager.showMaxVideoAds(); }
+    private void showNetworkAds() {
+        btnNextLevel.setEnabled(false);
+        adsManager.showRewardsAs(
+                () -> {
+                    if (!isFinishing()) claimReward();
+                },
+                () -> {
+                    if (isFinishing()) return;
+                    btnNextLevel.setEnabled(true);
+                    btnNextLevel.setText("Reklamı tekrar dene");
+                    txtGameResult.setText("Ödül almak için reklam videosunu tamamlamalısın. Reklam hazır değilse tekrar dene.");
+                });
+    }
     private void showDialogAds() {
         Dialog d=new Dialog(this,R.style.CustomDialog); d.requestWindowFeature(Window.FEATURE_NO_TITLE); d.setContentView(R.layout.dialog_show_ad); d.setCancelable(false);
         d.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
         WindowManager.LayoutParams lp=new WindowManager.LayoutParams(); lp.copyFrom(d.getWindow().getAttributes()); lp.width=WindowManager.LayoutParams.WRAP_CONTENT; lp.height=WindowManager.LayoutParams.WRAP_CONTENT;
-        d.findViewById(R.id.bt_ok).setOnClickListener(v -> { showNetworkAds(); d.dismiss(); claimReward(); });
+        d.findViewById(R.id.bt_ok).setOnClickListener(v -> { d.dismiss(); showNetworkAds(); });
         d.show(); d.getWindow().setAttributes(lp);
     }
     @Override public void onBackPressed() { if(!claimDone && !cancelDone) cancelAttempt(); Tools.goToActivity(this,MainActivity.class); finish(); }
