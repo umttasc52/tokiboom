@@ -124,3 +124,9 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 - PHP authentication, CSRF handling, admin profile/password updates, settings save behavior, user status/edit/delete operations, and withdrawal paid/refund transactions were preserved.
 - No admin, user, payment, or settings data was changed; no database migrations were performed.
 - Latest FTP deploy run `46320573134` completed successfully; PHP 7.4 lint and both Node syntax checks passed. FTP logs confirmed deletion of the old Bootstrap asset folder and old stylesheet.
+## Privacy policy editor (2026-11-30)
+- Redesigned `privacy_policy.php` as a standalone, button-free privacy page with a centered, readable layout.
+- Added `admin/privacy.php` for admin-only editing of the public privacy text.
+- Added a Privacy Policy navigation entry in the shared admin sidebar.
+- The admin editor and public page use a `privacy_policy_content` table created with `CREATE TABLE IF NOT EXISTS`; content is stored as plain text and escaped when rendered (no HTML/script execution).
+- Admin edit requests use the existing admin login and CSRF protection. The page is independent of app API response formats and Android app settings.
