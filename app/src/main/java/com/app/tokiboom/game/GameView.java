@@ -2,6 +2,7 @@ package com.app.tokiboom.game;
 
 import static com.app.tokiboom.game.Constants.*;
 
+import android.app.Activity;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
@@ -29,7 +30,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public DrawThread thread;
     public SpriteSheet spriteSheet;
-    public Candies candies;
     public Candies [][] board;
     public float oldX;
     public float oldY;
@@ -44,7 +44,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     enum GameState{
         swapping, checkSwapping, crushing, update, nothing
     }
-    public GameState gameState;
+    public volatile GameState gameState;
+    private volatile boolean resultScreenOpened = false;
+    private static final Random RANDOM = new Random();
     public int swapIndex = 8;
 
     public boolean drop_stop;
@@ -73,8 +75,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         getHolder().addCallback(this);
         thread = new DrawThread(this);
         spriteSheet = new SpriteSheet(getContext());
-
-        candies = new Candies((int)drawX, (int)drawY, 0);
 
         // Game State
         gameState = GameState.nothing;
@@ -113,62 +113,59 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 break;
             case checkSwapping:
                 fillCrushing();
-                if (search.isEmpty())
-                {
+                if (search.isEmpty()) {
                     swap();
-                }else {
+                } else {
                     gameState = GameState.crushing;
                 }
                 break;
             case crushing:
-                for (int i = 0; i < search.size(); i++) {
-                    for (int j = 0; j < search.get(i).size(); j++) {
-                        board[search.get(i).get(j).x][search.get(i).get(j).y].color = 0;
-
-                        // Game Score
-                        new Handler(Looper.getMainLooper()).post(new Runnable(){
-                            @SuppressLint("SetTextI18n")
-                            @Override
-                            public void run() {
-                                // Game Score
-                                int newScore = score++;
-                                GameActivity.scoreTxt.setText(getContext().getString(R.string.score) + " " + (newScore));
-                            }
-                        });
+                if (!search.isEmpty()) {
+                    ArrayList<Point> matches = search.get(0);
+                    for (Point point : matches) {
+                        board[point.x][point.y].color = 0;
                     }
-                    search.remove(i);
-                    i--;
+                    score += matches.size();
+                    final int displayedScore = score;
+                    post(() -> {
+                        if (GameActivity.scoreTxt != null) {
+                            GameActivity.scoreTxt.setText(
+                                    getContext().getString(R.string.score) + " " + displayedScore);
+                        }
+                    });
                 }
-                if (search.isEmpty())
-                {
-                    gameState = GameState.update;
-                }
+                search.clear();
+                gameState = GameState.update;
                 break;
             case update:
                 drop();
                 fillTopBoard();
+                if (checkDrop()) {
+                    gameState = GameState.update;
+                    break;
+                }
                 fillCrushing();
-                if (search.isEmpty()) {
-                    if(!checkDrop()) {
-                        gameState = GameState.nothing;
-
-                        new Handler(Looper.getMainLooper()).post(new Runnable(){
-                            @SuppressLint("SetTextI18n")
-                            @Override
-                            public void run() {
-                                // Game Score
-                                if (score >= GameActivity.levelScore)
-                                {
-                                    showYouWonDialog();
-                                }
-                            }
-                        });
-                    }
-                }else {
+                if (!search.isEmpty()) {
                     gameState = GameState.crushing;
+                } else {
+                    gameState = GameState.nothing;
+                    finishLevelIfNeeded();
                 }
                 drop_stop = false;
                 break;
+            case nothing:
+                finishLevelIfNeeded();
+                break;
+        }
+    }
+
+    private void finishLevelIfNeeded()
+    {
+        if (resultScreenOpened) return;
+        if (score >= GameActivity.levelScore) {
+            showYouWonDialog();
+        } else if (userMoves > GameActivity.levelMoves) {
+            showGameOverDialog();
         }
     }
 
@@ -205,9 +202,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     private int generateNewCandies()
     {
-        Random random = new Random();
-
-        return random.nextInt(6) % 6 + 1;
+        return RANDOM.nextInt(6) + 1;
     }
 
     private void drop()
@@ -246,70 +241,58 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    @SuppressLint("SetTextI18n")
     public void fillCrushing()
     {
         search.clear();
-        for (int i = 0; i < board.length; i++)
-        {
-            for (int j = 0; j < board[0].length; j++)
-            {
-                if (board[i][j].color > 0)
-                {
-                    if (j < board.length - 2 && board[i][j].color == board[i][j+1].color && board[i][j+1].color == board[i][j+2].color)
-                    {
-                        search.add(new ArrayList<>());
-                        search.get(search.size() - 1).add(new Point(i,j));
-                        search.get(search.size() - 1).add(new Point(i,j + 1));
-                        search.get(search.size() - 1).add(new Point(i,j + 2));
-                        j = j + 2;
+        if (board == null || board.length == 0 || checkDrop()) return;
+
+        final int rows = board.length;
+        final int columns = board[0].length;
+        boolean[][] matched = new boolean[rows][columns];
+
+        // Find complete horizontal runs, including runs longer than three.
+        for (int row = 0; row < rows; row++) {
+            int start = 0;
+            while (start < columns) {
+                int color = board[row][start].color;
+                int end = start + 1;
+                if (color > 0) {
+                    while (end < columns && board[row][end].color == color) end++;
+                }
+                if (color > 0 && end - start >= 3) {
+                    for (int column = start; column < end; column++) {
+                        matched[row][column] = true;
                     }
                 }
+                start = end;
             }
         }
 
-        for (int i = 0; i < board.length; i++)
-        {
-            for (int j = 0; j < board[0].length; j++)
-            {
-                if (board[i][j].color > 0)
-                {
-                    if (i < board.length - 2 && board[i][j].color == board[i + 1][j].color && board[i+1][j].color == board[i+2][j].color)
-                    {
-                        search.add(new ArrayList<>());
-                        search.get(search.size() - 1).add(new Point(i, j));
-                        search.get(search.size() - 1).add(new Point(i + 1, j));
-                        search.get(search.size() - 1).add(new Point(i + 2, j));
-                        i = i + 2;
+        // Find complete vertical runs. The shared matrix deduplicates crossings.
+        for (int column = 0; column < columns; column++) {
+            int start = 0;
+            while (start < rows) {
+                int color = board[start][column].color;
+                int end = start + 1;
+                if (color > 0) {
+                    while (end < rows && board[end][column].color == color) end++;
+                }
+                if (color > 0 && end - start >= 3) {
+                    for (int row = start; row < end; row++) {
+                        matched[row][column] = true;
                     }
                 }
+                start = end;
             }
         }
 
-        for (int i = 0; i < search.size(); i++) {
-            if (!allowCrushing(search.get(i)))
-            {
-                search.remove(i);
-                i--;
+        ArrayList<Point> matches = new ArrayList<>();
+        for (int row = 0; row < rows; row++) {
+            for (int column = 0; column < columns; column++) {
+                if (matched[row][column]) matches.add(new Point(row, column));
             }
         }
-    }
-
-    private boolean allowCrushing(ArrayList<Point> points)
-    {
-        boolean allow = true;
-
-        for (int i = 0; i < points.size(); i++)
-        {
-            if (points.get(i).x < board.length - 1)
-            {
-                if (board[points.get(i).x + 1][points.get(i).y].color == 0)
-                {
-                    allow = false;
-                }
-            }
-        }
-        return allow;
+        if (!matches.isEmpty()) search.add(matches);
     }
 
     @Override
@@ -328,15 +311,21 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     @Override
     public synchronized void surfaceDestroyed(@NonNull SurfaceHolder surfaceHolder) {
         DrawThread oldThread = thread;
-        if (oldThread != null) {
-            oldThread.setRunning(false);
+        if (oldThread == null) return;
+
+        oldThread.setRunning(false);
+        boolean interrupted = false;
+        while (oldThread.isAlive()) {
             try {
-                oldThread.join(500);
+                oldThread.join();
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                interrupted = true;
+                oldThread.setRunning(false);
             }
-            thread = null;
         }
+
+        if (thread == oldThread) thread = null;
+        if (interrupted) Thread.currentThread().interrupt();
     }
 
     public void swap(){
@@ -420,28 +409,18 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(Color.BLACK); // cells color
 
-        for (int i = 0; i < 10; i++)
-        {
-            for (int j = 0; j < 9; j++)
-            {
-                canvas.drawLine(0, drawY + (i * cellWidth), cellWidth * 10, drawY + (i * cellWidth), p);
-                canvas.drawLine(j * cellWidth , drawY, j * cellWidth, drawY + cellWidth * 9, p);
-            }
+        for (int row = 0; row <= board.length; row++) {
+            float y = drawY + row * cellWidth;
+            canvas.drawLine(drawX, y, drawX + board[0].length * cellWidth, y, p);
+        }
+        for (int column = 0; column <= board[0].length; column++) {
+            float x = drawX + column * cellWidth;
+            canvas.drawLine(x, drawY, x, drawY + board.length * cellWidth, p);
         }
 
-        for (Candies[] candie: board)
-        {
-            for (Candies candies: candie)
-            {
-                candies.drawCandies(canvas, spriteSheet);
-            }
-        }
-
-        for(int i = 0; i < board.length; i++)
-        {
-            for(int j = 0; j < board[0].length; j++)
-            {
-                candies.drawCandies(canvas, spriteSheet);
+        for (Candies[] candyRow : board) {
+            for (Candies candy : candyRow) {
+                candy.drawCandies(canvas, spriteSheet);
             }
         }
 
@@ -451,115 +430,111 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-
-        final int action = event.getAction();
-
-        switch (action)
-        {
+        switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                move = false;
+                if (gameState != GameState.nothing || cellWidth <= 0) return true;
+
                 oldX = event.getX();
                 oldY = event.getY();
-                poseI = (int) (oldY - drawY) / cellWidth;
-                poseJ = (int) (oldX - drawX) / cellWidth;
+                float boardRight = drawX + board[0].length * cellWidth;
+                float boardBottom = drawY + board.length * cellWidth;
+                if (oldX < drawX || oldX >= boardRight
+                        || oldY < drawY || oldY >= boardBottom) {
+                    return true;
+                }
 
-                move = true;
+                poseI = (int) ((oldY - drawY) / cellWidth);
+                poseJ = (int) ((oldX - drawX) / cellWidth);
+                move = poseI >= 0 && poseI < board.length
+                        && poseJ >= 0 && poseJ < board[0].length;
                 break;
+
             case MotionEvent.ACTION_MOVE:
-                if(gameState == GameState.nothing)
-                {
+                if (move && gameState == GameState.nothing) {
                     float newX = event.getX();
                     float newY = event.getY();
                     float deltaX = Math.abs(newX - oldX);
                     float deltaY = Math.abs(newY - oldY);
 
-                    if(move && deltaX > 30 || deltaY > 30)
-                    {
-                        // check how many pixels our fingers moved
-                        // if we moved our finger more than 30 pixels we start checking in which direction
+                    if (deltaX > 30 || deltaY > 30) {
                         move = false;
-
-                        if (Math.abs(oldX- newX) > Math.abs(oldY - newY))
-                        {
-                            // if the first X touch - the end of the X touch is bigger than the
-                            // first Y touch - the end of the touch Y so the direction is in the X direction
-                            // now we will check which is bigger the oldX or newX for know if its left or right
-                            if(newX > oldX)
-                            {
-                                direction = "right";
-                                newPoseJ = (poseJ + 1);
-
-                            }else {
-                                direction = "left";
-                                newPoseJ = (poseJ - 1);
-                            }
+                        if (deltaX >= deltaY) {
+                            direction = newX > oldX ? "right" : "left";
                             newPoseI = poseI;
-                        }
-                        if (Math.abs(oldY - newY) > Math.abs(oldX - newX))
-                        {
-                            if(newY > oldY)
-                            {
-                                direction = "down";
-                                newPoseI = (poseI + 1);
-                            }else {
-                                direction = "up";
-                                newPoseI = (poseI - 1);
-                            }
+                            newPoseJ = poseJ + (newX > oldX ? 1 : -1);
+                        } else {
+                            direction = newY > oldY ? "down" : "up";
+                            newPoseI = poseI + (newY > oldY ? 1 : -1);
                             newPoseJ = poseJ;
                         }
-                        gameState = GameState.swapping;
+
+                        if (newPoseI >= 0 && newPoseI < board.length
+                                && newPoseJ >= 0 && newPoseJ < board[0].length) {
+                            swapIndex = 8;
+                            gameState = GameState.swapping;
+                        }
                     }
                 }
                 break;
 
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                move = false;
+                break;
         }
-
         return true;
     }
 
 
-    @SuppressLint("SetTextI18n")
     private void increaseUserMove()
     {
         userMoves++;
-        GameActivity.moveTxt.setText(getContext().getString(R.string.move) + " " + userMoves);
-
-        new Handler(Looper.getMainLooper()).post(new Runnable(){
-            @SuppressLint("SetTextI18n")
-            @Override
-            public void run() {
-                // User Moves
-                if (userMoves > GameActivity.levelMoves)
-                {
-                    // Game Over
-                    showGameOverDialog();
-                }
+        final int displayedMoves = userMoves;
+        post(() -> {
+            if (GameActivity.moveTxt != null) {
+                GameActivity.moveTxt.setText(
+                        getContext().getString(R.string.move) + " " + displayedMoves);
             }
         });
-
     }
 
-    @SuppressLint("SetTextI18n")
     private void showYouWonDialog()
     {
-        Bundle bundle = new Bundle();
-        bundle.putString("gameStatus", "won");
-        bundle.putString("gamePoints", String.valueOf(userPoints));
-        bundle.putString("attemptToken", GameActivity.attemptToken);
-        Intent intent = new Intent(getContext(), GameOverActivity.class);
-        intent.putExtras(bundle);
-        getContext().startActivity(intent);
+        if (resultScreenOpened) return;
+        resultScreenOpened = true;
+        post(() -> {
+            if (!(getContext() instanceof Activity)) return;
+            Activity activity = (Activity) getContext();
+            if (activity.isFinishing() || activity.isDestroyed()) return;
 
+            Bundle bundle = new Bundle();
+            bundle.putString("gameStatus", "won");
+            bundle.putString("gamePoints", String.valueOf(userPoints));
+            bundle.putString("attemptToken", GameActivity.attemptToken);
+            Intent intent = new Intent(activity, GameOverActivity.class);
+            intent.putExtras(bundle);
+            activity.startActivity(intent);
+        });
     }
 
     private void showGameOverDialog()
     {
-        Bundle bundle = new Bundle();
-        bundle.putString("gameStatus", "lose");
-        bundle.putString("gamePoints", "0");
-        bundle.putString("attemptToken", GameActivity.attemptToken);
-        Intent intent = new Intent(getContext(), GameOverActivity.class);
-        intent.putExtras(bundle);
-        getContext().startActivity(intent);
+        if (resultScreenOpened) return;
+        resultScreenOpened = true;
+        post(() -> {
+            if (!(getContext() instanceof Activity)) return;
+            Activity activity = (Activity) getContext();
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+
+            Bundle bundle = new Bundle();
+            bundle.putString("gameStatus", "lose");
+            bundle.putString("gamePoints", "0");
+            bundle.putString("attemptToken", GameActivity.attemptToken);
+            Intent intent = new Intent(activity, GameOverActivity.class);
+            intent.putExtras(bundle);
+            activity.startActivity(intent);
+        });
     }
 
 }
