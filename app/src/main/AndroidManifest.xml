@@ -20,10 +20,6 @@
         android:theme="@style/AppTheme"
         tools:targetApi="37">
         <activity
-            android:name=".activities.AchievementsActivity"
-            android:exported="false"
-            android:parentActivityName=".MainActivity"/>
-        <activity
             android:name=".activities.GameOverActivity"
             android:exported="false" />
         <activity
