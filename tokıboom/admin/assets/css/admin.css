@@ -338,3 +338,17 @@ form.d-inline{display:inline-flex;margin:0}
  .btn{padding-right:10px;padding-left:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto;transition:none!important;animation:none!important}}
+
+/* Collapsed desktop navigation */
+@media(min-width:768px){
+ body.sidebar-collapsed #adminSidebar.sidebar{flex-basis:78px;width:78px;min-width:78px;padding-right:10px;padding-left:10px}
+ body.sidebar-collapsed .sidebar-brand{justify-content:center;padding-right:0;padding-left:0}
+ body.sidebar-collapsed .sidebar-brand .brand-copy,
+ body.sidebar-collapsed .sidebar-section-label,
+ body.sidebar-collapsed #accordionSidebar .nav-link>span:last-child,
+ body.sidebar-collapsed .sidebar-bottom-card{display:none}
+ body.sidebar-collapsed #accordionSidebar .nav-link{justify-content:center;padding-right:5px;padding-left:5px}
+ body.sidebar-collapsed #accordionSidebar .nav-link.active{box-shadow:none}
+ body.sidebar-collapsed #content-wrapper{width:calc(100% - 78px)}
+ body.sidebar-collapsed .sidebar-bottom{padding-right:0;padding-left:0}
+}
