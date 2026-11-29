@@ -23,7 +23,6 @@ import android.widget.Toast;
 import com.app.tokiboom.MainActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.Constants;
-import com.ibrahimodeh.ibratoastlib.IbraToast;
 
 import org.json.JSONObject;
 
@@ -168,7 +167,7 @@ public class FeedbackActivity extends AppCompatActivity {
 
             if (result.contains("Feedback Send"))
             {
-                IbraToast.makeText(getApplicationContext(), "Your Feedback sent Successfully!", Toast.LENGTH_LONG, 1).show();
+                Toast.makeText(getApplicationContext(), "Your feedback was sent successfully!", Toast.LENGTH_LONG).show();
 
                 Intent intent = new Intent(FeedbackActivity.this, MainActivity.class);
                 startActivity(intent);
