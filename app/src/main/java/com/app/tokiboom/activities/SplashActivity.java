@@ -210,13 +210,11 @@ public class SplashActivity extends AppCompatActivity {
         @Override
         protected void onPostExecute(String result) {
 
-            if (result.equals("No Update"))
-            {
-                getTheData();
-            }
-            else {
+            if (result != null && result.trim().startsWith("Update required:")) {
                 showDialogNewUpdate();
-                //Toast.makeText(SplashActivity.this, "result: " + result, Toast.LENGTH_LONG).show();
+            } else {
+                // Continue if the server says no update or the check returns an unexpected response.
+                getTheData();
             }
 
         }
