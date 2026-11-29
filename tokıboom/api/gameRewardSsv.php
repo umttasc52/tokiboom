@@ -64,7 +64,20 @@ $queryString = (string)($_SERVER['QUERY_STRING'] ?? '');
  * but never credit a reward from it. Actual SSV reward callbacks must still
  * contain and pass signature/key_id verification below.
  */
-if ($queryString === '' || (strpos($queryString, 'signature=') === false || strpos($queryString, 'key_id=') === false)) {
+$probeParams = [];
+parse_str($queryString, $probeParams);
+
+/*
+ * AdMob's URL validation probe is not a reward callback. Only continue into
+ * signature verification/crediting when all reward callback metadata is
+ * present. Incomplete probes get HTTP 200 and can never grant a reward.
+ */
+if ($queryString === ''
+    || strpos($queryString, 'signature=') === false
+    || strpos($queryString, 'key_id=') === false
+    || empty($probeParams['transaction_id'])
+    || empty($probeParams['custom_data'])
+    || empty($probeParams['ad_unit'])) {
     app_game_reward_json(['status' => 'ok', 'message' => 'SSV callback endpoint reachable']);
     exit;
 }
