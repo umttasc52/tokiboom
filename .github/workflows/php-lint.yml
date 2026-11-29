@@ -22,5 +22,5 @@ jobs:
 
       - name: Check admin JavaScript syntax
         run: |
-          node --check admin/assets/js/theme.js
-          node --check admin/assets/js/bs-init.js
+          node --check tokıboom/admin/assets/js/theme.js
+          node --check tokıboom/admin/assets/js/bs-init.js

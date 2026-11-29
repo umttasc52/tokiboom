@@ -23,6 +23,11 @@ jobs:
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
 
+      - name: Check admin JavaScript syntax
+        run: |
+          node --check tokıboom/admin/assets/js/theme.js
+          node --check tokıboom/admin/assets/js/bs-init.js
+
       - name: Deploy files to hosting
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -51,3 +56,5 @@ jobs:
             **/settings.gradle
             **/gradle.properties
             **/local.properties
+            **/includes/config.php
+            **/logs/*.log
