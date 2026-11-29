@@ -1,4 +1,6 @@
 <?php
+header('Content-Type: text/plain; charset=utf-8');
+header('Cache-Control: no-store');
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__.'/../includes/config.php';require_once __DIR__.'/../includes/user-auth.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
