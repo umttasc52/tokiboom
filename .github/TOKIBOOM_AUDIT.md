@@ -21,6 +21,8 @@ Repository: umttasc52/tokiboom (main)
 - `app/src/main/java/com/app/tokiboom/activities/MyWalletActivity.java`: adds the expected form content type to both wallet POST calls and removes duplicate/confusing response toasts.
 - `app/src/main/java/com/app/tokiboom/activities/SignUpActivity.java`: validates the server's minimum password length and name/email limits before sending.
 - `app/src/main/java/com/app/tokiboom/activities/SplashActivity.java`: correctly form-encodes the version check expected by `appUpdate.php`.
+- `app/src/main/java/com/app/tokiboom/util/ErrorLogger.java`: guards the Android 11+ storage-manager API and falls back to app-scoped logging on older supported Android versions.
+- `tokıboom/includes/game-reward.php` and `tokıboom/api/profile.php`: mark token-bearing reward responses and personal profile data as no-store.
 - `tokıboom/api/App-Settings.php`: uses a stable `__DIR__` include, enforces POST and handles unavailable settings without warnings.
 - `app/build.gradle` + `Config.java`: one build-configured SevApp API base URL; removed the stale mobilprof fallback. Android workflow now publishes the tested debug APK as an artifact.
 
@@ -36,7 +38,7 @@ Repository: umttasc52/tokiboom (main)
 - Existing database migration files. No live SQL migration was applied.
 
 ## Remaining verification / known limits
-- FTP first failed with 553 because the previous sync manifest was stale. The workflow now uses `.ftp-deploy-sync-state-v2.json` and the fresh full sync completed successfully (run 46304680456). A second PHP deployment after the App-Settings fix also completed successfully (run 46304826808). Temporary test probes and notes are excluded from future deployments.
+- FTP first failed with 553 because the previous sync manifest was stale. The workflow now uses `.ftp-deploy-sync-state-v2.json`; the fresh sync and later PHP deployments completed successfully (runs 46304680456, 46304826808, 46305249222 and 46305252638). Temporary test probes and project notes are excluded from future deployments, and FTP runs are serialized with a concurrency group. Exclusions do not delete any copies previously uploaded to the remote server.
 - No database schema dump for `game_reward_attempts`, `game_reward_ledger` or `account_ledger` was available in the repository, so their exact production columns/indexes and end-to-end reward claim transaction cannot be fully verified from source alone.
 - Reward claim is initiated after the Android AdMob rewarded callback. AdMob server-side verification (SSV) is not configured in the inspected app/API sources; the server's 60-second minimum attempt duration is not equivalent to cryptographic ad verification. Configure and verify AdMob SSV before treating rewards as production-secure.
 - No live device test was performed for swipe/gameplay, app background/foreground, ad completion or reward posting. Use a test account and confirm one full level claim, retry behavior and next-level progression.
