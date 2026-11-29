@@ -12,7 +12,6 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -62,10 +61,7 @@ public class SignUpActivity extends AppCompatActivity {
 
         initViews();
 
-        deviceInfo = "Model: " + Build.MODEL + " /" +
-                "Serial: " + Build.SERIAL+ " /" +
-                "Hardware: " + Build.HARDWARE + " /" +
-                "Id: " + Build.ID;
+        deviceInfo = Build.MANUFACTURER + " " + Build.MODEL;
 
         signUpBtn.setOnClickListener(view -> {
 
@@ -128,10 +124,8 @@ public class SignUpActivity extends AppCompatActivity {
                 postDataParams.put("name", name);
                 postDataParams.put("email", email);
                 postDataParams.put("password", password);
-                postDataParams.put("points", 0);
                 postDataParams.put("deviceinfo", deviceInfo);
 
-                Log.e("params",postDataParams.toString());
 
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setReadTimeout(15000 /* milliseconds */);
