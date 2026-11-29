@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="65dp"
-        android:text="@string/welcome_to_candy_match_3"
+        android:text="@string/welcome_to_tokiboom"
         android:textColor="@color/white"
         android:textSize="35sp"
         android:textStyle="bold"
