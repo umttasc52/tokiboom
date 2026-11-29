@@ -1,6 +1,6 @@
-package com.example.match3game2.game;
+package com.app.tokiboom.game;
 
-import static com.example.match3game2.game.Constants.*;
+import static com.app.tokiboom.game.Constants.*;
 
 import android.content.Context;
 import android.content.res.AssetManager;
