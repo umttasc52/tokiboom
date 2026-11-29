@@ -1,3 +1,5 @@
 FTP deploy path verification trigger
 
 Deploy retry after FTP server-dir fix
+
+FTP target path retry: public_html/tokiboom
