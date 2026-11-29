@@ -130,3 +130,18 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 - Added a Privacy Policy navigation entry in the shared admin sidebar.
 - The admin editor and public page use a `privacy_policy_content` table created with `CREATE TABLE IF NOT EXISTS`; content is stored as plain text and escaped when rendered (no HTML/script execution).
 - Admin edit requests use the existing admin login and CSRF protection. The page is independent of app API response formats and Android app settings.
+## Admin source audit and cleanup (2026-11-30)
+- Reviewed all 22 PHP/JS/CSS admin/shared-include source files in the current repository tree, plus the FTP/PHP lint workflows.
+- Replaced leftover Bootstrap navigation class names with `admin-nav`, `admin-nav-item`, and `admin-nav-link`; shared CSS now styles both Workspace and Configuration menu groups, including collapsed state.
+- Removed unused legacy admin CSS helpers and stale grid rules; kept styles used by dynamic PHP status/alert classes and responsive overrides.
+- Simplified the App Settings form markup to one responsive `form-grid`; preserved field names, limits, points-conversion validation, settings-row checks, and Android settings fields.
+- Dashboard: removed redundant temporary SQL variables, clarified count variables, made all five metric cards consistent, aligned chart colors with the legend, and removed old data-binding naming.
+- Notifications: both count and list queries now filter `notireciver = 'Admin'` and exclude the retired Feedback notification type, matching the API writers and dashboard count.
+- Withdrawals: preserved paid/refund transactions and ledger writes; added flash feedback for success, stale requests, and failures.
+- Admin login: verifies the stored password hash once per login attempt; legacy MD5 upgrade remains supported and is only attempted for 32-character legacy hashes.
+- Privacy page/editor: moved default text and table access into `includes/privacy-policy-storage.php`, removed duplicated DDL/default text, and made public page reads read-only (admin editor creates the table if needed). Removed outdated achievement references from the fallback text.
+- Removed the unused privacy textarea class, unused large-grid CSS helper, and renamed chart config attribute away from Bootstrap Studio's `data-bss-chart`.
+- FTP workflow: retained exactly one exclusion each for live `includes/config.php` and logs; removed duplicate and obsolete DATABASE exclusion lines.
+- Kept the existing `admin-security.php`, CSRF/session protections, user edit/delete/status logic, balance ledger/audit writes, withdrawal transactions, Chart.js dependency, API endpoints, and app/auth code.
+- Validation: static HTML container/tag count balanced for every admin page after shared include expansion; CSS brace balance passed; all PHP files passed PHP 7.4 lint; both admin JS files passed Node syntax checks.
+- FTP deploy run `46326002205` completed successfully. No DB data, admin account, user records, Android source, or Android APK was changed.
