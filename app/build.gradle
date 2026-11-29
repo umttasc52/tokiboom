@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 def tokiboomApiBaseUrl = providers.gradleProperty("tokiboomApiBaseUrl")
     .orElse(providers.environmentVariable("TOKIBOOM_API_BASE_URL"))
-    .orElse("https://mobilprof.gt.tc/tok%C4%B1boom")
+    .orElse("https://sevapp.store/tok%C4%B1boom")
     .get()
 tokiboomApiBaseUrl = tokiboomApiBaseUrl.trim()
 while (tokiboomApiBaseUrl.endsWith("/")) {
@@ -17,6 +17,7 @@ android {
     compileSdk 37
     buildFeatures { buildConfig true }
     defaultConfig {
+        buildConfigField "String", "API_BASE_URL", "\"${tokiboomApiBaseUrl}\""
         applicationId "com.app.tokiboom"
         minSdk 24
         targetSdk 37
