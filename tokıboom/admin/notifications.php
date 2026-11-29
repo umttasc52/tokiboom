@@ -10,7 +10,7 @@ $total = (int)$dbh->query("SELECT COUNT(*) FROM notification WHERE notireciver =
 $totalPages = max(1, (int)ceil($total / $perPage));
 $page = min($page, $totalPages);
 $offset = ($page - 1) * $perPage;
-$stmt = $dbh->prepare("SELECT id, notitype, notiuser, time FROM notification WHERE COALESCE(notitype, '') <> 'Sent Feedback' ORDER BY id DESC LIMIT :offset, :limit");
+$stmt = $dbh->prepare("SELECT id, notitype, notiuser, time FROM notification WHERE notireciver = 'Admin' AND COALESCE(notitype, '') <> 'Sent Feedback' ORDER BY id DESC LIMIT :offset, :limit");
 $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
 $stmt->execute();
