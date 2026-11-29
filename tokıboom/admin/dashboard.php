@@ -75,8 +75,15 @@ $activeUsersChartConfig = [
                 <?php include('../includes/leftbar.php'); ?>
                 <main id="admin-dashboard-main" class="admin-dashboard-main">
                 <div class="container-fluid">
-                    <div class="d-sm-flex justify-content-between align-items-center mb-4">
-                        <h3 class="text-dark mb-0">Dashboard</h3>
+                    <div class="page-heading">
+                        <div>
+                            <h1>Dashboard</h1>
+                            <p>Your app activity, users and withdrawal overview.</p>
+                        </div>
+                        <div class="page-heading-actions">
+                            <a class="btn btn-outline-secondary" href="users-list.php">Manage users</a>
+                            <a class="btn btn-primary" href="settings.php">App settings</a>
+                        </div>
                     </div>
 <?php 
 $sql ="SELECT COUNT(*) AS total FROM users";
@@ -86,7 +93,7 @@ $bg=(int)$query->fetchColumn();
 ?>
                     <div class="row">
                         <div class="col-md-6 col-xl-3 mb-4">
-                            <div class="card shadow border-start-primary py-2">
+                            <div class="card shadow border-start-primary py-2 dashboard-stat">
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
@@ -107,7 +114,7 @@ $query12->execute(['reciver' => $reciver]);
 $regbd2 = (int)$query12->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
-                            <div class="card shadow border-start-info py-2">
+                            <div class="card shadow border-start-info py-2 dashboard-stat">
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
@@ -131,7 +138,7 @@ $query6->execute();
 $query = (int)$query6->fetchColumn();
 ?>
                         <div class="col-md-6 col-xl-3 mb-4">
-                            <div class="card shadow border-start-warning py-2">
+                            <div class="card shadow border-start-warning py-2 dashboard-stat">
                                 <div class="card-body">
                                     <div class="row align-items-center no-gutters">
                                         <div class="col me-2">
@@ -192,7 +199,7 @@ $query = (int)$query6->fetchColumn();
                                 </div>
                                 <div class="card-body">
                                     <div class="chart-area"><canvas data-bss-chart="<?php echo admin_h(json_encode($withdrawalsChartConfig, JSON_UNESCAPED_SLASHES)); ?>" class="chartjs-render-monitor"></canvas></div>
-                                    <div class="text-center small mt-4"><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Unpaid</span><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Paid</span></div>
+                                    <div class="chart-legend"><span><i class="legend-red"></i>Unpaid</span><span><i class="legend-green"></i>Paid</span></div>
                                 </div>
                             </div>
                         </div>
@@ -206,7 +213,7 @@ $query = (int)$query6->fetchColumn();
                                 </div>
                                 <div class="card-body">
                                     <div class="chart-area"><canvas data-bss-chart="<?php echo admin_h(json_encode($activeUsersChartConfig, JSON_UNESCAPED_SLASHES)); ?>" class="chartjs-render-monitor"></canvas></div>
-                                    <div class="text-center small mt-4"><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Blocked</span><span class="me-2"><span class="admin-icon" aria-hidden="true">●</span>&nbsp;Active</span></div>
+                                    <div class="chart-legend"><span><i class="legend-red"></i>Blocked</span><span><i class="legend-green"></i>Active</span></div>
                                 </div>
                             </div>
                         </div>
