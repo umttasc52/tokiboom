@@ -196,6 +196,9 @@ public class SplashActivity extends AppCompatActivity {
                 conn.setReadTimeout(15000 /* milliseconds */);
                 conn.setConnectTimeout(15000 /* milliseconds */);
                 conn.setRequestMethod("POST");
+                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                conn.setRequestProperty("Accept", "text/plain");
+                conn.setRequestProperty("User-Agent", "TokıBoom-Android");
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
@@ -208,25 +211,20 @@ public class SplashActivity extends AppCompatActivity {
                 writer.close();
                 os.close();
 
-                int responseCode=conn.getResponseCode();
-
-                if (responseCode == HttpsURLConnection.HTTP_OK)
-                {
-                    BufferedReader in=new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuffer sb = new StringBuffer("");
-                    String line = "";
-
-                    while((line = in.readLine()) != null)
-                    {
-                        sb.append(line);
-                        break;
+                int responseCode = conn.getResponseCode();
+                java.io.InputStream stream = responseCode >= 200 && responseCode < 400
+                        ? conn.getInputStream() : conn.getErrorStream();
+                StringBuilder body = new StringBuilder();
+                if (stream != null) {
+                    try (BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
                     }
-                    in.close();
-                    return sb.toString();
                 }
-                else {
-                    return new String("false : "+responseCode);
-                }
+                conn.disconnect();
+                if (responseCode == HttpsURLConnection.HTTP_OK) return body.toString();
+                return "HTTP_ERROR|" + responseCode + "|" + body;
             }
             catch(Exception e){
                 return new String("Exception: " + e.getMessage());
