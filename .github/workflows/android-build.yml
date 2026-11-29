@@ -8,6 +8,9 @@ on:
       - app/**
       - build.gradle
       - settings.gradle
+      - gradle.properties
+      - gradlew
+      - gradlew.bat
       - gradle/**
       - .github/workflows/android-build.yml
   pull_request:
