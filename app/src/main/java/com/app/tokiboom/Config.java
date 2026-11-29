@@ -18,6 +18,7 @@ public class Config {
     public static final String USER_GAME_REWARD_START_URL = API_URL + "/api/gameRewardStart.php";
     public static final String USER_GAME_REWARD_CLAIM_URL = API_URL + "/api/gameRewardClaim.php";
     public static final String USER_GAME_REWARD_CANCEL_URL = API_URL + "/api/gameRewardCancel.php";
+    public static final String USER_GAME_REWARD_BONUS_STATUS_URL = API_URL + "/api/gameRewardBonusStatus.php";
     @Deprecated public static final String USER_POINTS = API_URL + "/api/points.php";
     @Deprecated public static final String USER_LEVEL_URL = API_URL + "/api/userLevel.php";
 }
