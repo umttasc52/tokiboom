@@ -42,7 +42,7 @@ body.sidebar-collapsed #adminSidebar.sidebar{flex-basis:76px;width:76px;min-widt
 #adminSidebar.sidebar{position:fixed;top:0;bottom:0;left:0;z-index:1050;display:block;width:0;min-width:0;max-width:0;height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:linear-gradient(180deg,#172640,#20385e);box-shadow:none;transform:translateX(-100%);transition:width .22s ease,max-width .22s ease,transform .22s ease}
 #adminSidebar>.container-fluid{display:flex;flex-direction:column;align-items:stretch;width:250px;min-height:100%;padding:0 9px env(safe-area-inset-bottom)}
 #adminSidebar .sidebar-brand,#adminSidebar .sidebar-divider,#adminSidebar>.container-fluid>hr,#adminSidebar .text-center{display:none}
-#accordionSidebar{display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:100%;margin:0;padding:12px 0 18px}
+#accordionSidebar{display:flex;flex:0 0 auto;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;width:100%;margin:0;padding:8px 0 18px}
 #accordionSidebar>.nav-item{flex:0 0 auto;width:100%;margin:0}
 #accordionSidebar .nav-link{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:54px;height:auto;padding:10px 12px;border-radius:12px;font-size:13px;text-align:left;white-space:normal}
 #accordionSidebar .nav-link>span:last-child{display:block;max-width:none;text-align:left;overflow-wrap:anywhere}
