@@ -1,6 +1,6 @@
-package com.example.match3game2.game;
+package com.app.tokiboom.game;
 
-import static com.example.match3game2.game.Constants.*;
+import static com.app.tokiboom.game.Constants.*;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -18,9 +18,9 @@ import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
-import com.example.match3game2.R;
-import com.example.match3game2.activities.GameActivity;
-import com.example.match3game2.activities.GameOverActivity;
+import com.app.tokiboom.R;
+import com.app.tokiboom.activities.GameActivity;
+import com.app.tokiboom.activities.GameOverActivity;
 
 import java.util.ArrayList;
 import java.util.Random;
