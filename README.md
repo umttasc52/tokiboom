@@ -19,11 +19,7 @@ The Android app has a default HTTPS API base URL configured in `app/build.gradle
 ./gradlew assembleDebug
 ```
 
-To override it, pass `-PvopniraApiBaseUrl=https://your-domain/path` or set `VOPNIRA_API_BASE_URL` in the build environment. Include the hosting subdirectory if required, without a trailing slash. Non-HTTPS values are rejected by the build.
-
-## AppLovin Quality Service
-
-Provide `APPLOVIN_QUALITY_API_KEY` through the environment or `-PapplovinQualityApiKey=...`. Do not commit private API keys.
+To override it, pass `-PtokiboomApiBaseUrl=https://your-domain/path` or set `TOKIBOOM_API_BASE_URL` in the build environment. Include the hosting subdirectory if required, without a trailing slash. Non-HTTPS values are rejected by the build.
 
 ## FTP deployment
 
