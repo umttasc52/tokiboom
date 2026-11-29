@@ -16,12 +16,12 @@ Bu metin TokıBoom mobil uygulaması ve ilgili web hizmetlerinde kişisel verile
 1. İşlenen bilgiler
 Hesap bilgileri: kayıt sırasında ad, e-posta adresi ve parola. Parolalar sunucuda güvenli parola özeti olarak saklanır.
 Cihaz bilgisi: kayıt isteğiyle gönderilen cihaz üreticisi ve model bilgisi.
-Oyun ve hesap hareketleri: seviye, puan bakiyesi, başarımlar, ödül denemeleri ve işlem kayıtları.
+Oyun ve hesap hareketleri: seviye, puan bakiyesi, ödül denemeleri ve işlem kayıtları.
 Ödeme/çekim talepleri: talep edilen yöntem, hesap bilgisi, puan tutarı ve talep durumu. Hassas bilgileri bu alanlara yazmamanızı öneririz.
 Reklam ve teknik veriler: Google Mobile Ads (AdMob) reklam sunumu, ölçüm, dolandırıcılığın önlenmesi ve ilgili hizmetler için cihaz/reklam tanımlayıcıları veya teknik/kullanım verileri işleyebilir.
 
 2. Kullanım amaçları
-Hesap oluşturmak, oturum açmayı ve hesap güvenliğini sağlamak; oyun ilerlemesini, puanları, başarımları ve ödül işlemlerini yürütmek; çekim taleplerini değerlendirmek ve kötüye kullanımı önlemek; destek taleplerini yanıtlamak; reklamları göstermek ve ölçmek; yasal yükümlülükleri yerine getirmek.
+Hesap oluşturmak, oturum açmayı ve hesap güvenliğini sağlamak; oyun ilerlemesini, puanları ve ödül işlemlerini yürütmek; çekim taleplerini değerlendirmek ve kötüye kullanımı önlemek; destek taleplerini yanıtlamak; reklamları göstermek ve ölçmek; yasal yükümlülükleri yerine getirmek.
 
 3. Verilerin paylaşılması
 Hesap ve oyun verileri hizmetin barındırıldığı sunucu ve veritabanında işlenir. Reklam hizmetleri için Google, AdMob SDK'sı aracılığıyla veri işleyebilir. Teknik altyapı veya yasal zorunluluklar nedeniyle yetkili hizmet sağlayıcılarla veya yetkili kamu kurumlarıyla gerekli ölçüde paylaşım yapılabilir. Kişisel verileri satmayı amaçlamıyoruz.
@@ -65,9 +65,11 @@ function privacy_policy_ensure_table(PDO $dbh): void
     $ready = true;
 }
 
-function privacy_policy_get_record(PDO $dbh): ?object
+function privacy_policy_get_record(PDO $dbh, bool $createIfMissing = true): ?object
 {
-    privacy_policy_ensure_table($dbh);
+    if ($createIfMissing) {
+        privacy_policy_ensure_table($dbh);
+    }
 
     $query = $dbh->prepare(
         'SELECT content, updated_at
