@@ -106,15 +106,4 @@
         android:layout_alignParentBottom="true"
         ads:adSize="BANNER"
         ads:adUnitId="@string/admob_banner_id"/>
-
-    <com.applovin.mediation.ads.MaxAdView
-        xmlns:maxads="http://schemas.applovin.com/android/1.0"
-        android:id="@+id/MaxAdView"
-        maxads:adUnitId="YOUR_ID_HERE"
-        android:background="@android:color/transparent"
-        android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:layout_width="match_parent"
-        android:layout_height="50dp" />
-
 </RelativeLayout>
