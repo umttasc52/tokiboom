@@ -30,6 +30,7 @@ public class GameOverActivity extends AppCompatActivity {
     private Button btnNextLevel, btnMenuMain;
     private String status, token, email, password;
     private AdsManager adsManager;
+    private ProgressDialog claimProgress;
     private boolean claimDone, claimBusy, cancelDone, cancelBusy, expired, authFailed;
 
     @Override protected void onCreate(Bundle state) {
@@ -56,8 +57,9 @@ public class GameOverActivity extends AppCompatActivity {
             else showDialogAds();
         });
         btnMenuMain.setOnClickListener(v -> {
-            if(!claimDone && !cancelDone) cancelAttempt();
-            Tools.goToActivity(this,MainActivity.class);
+            if (claimBusy) return;
+            if (!claimDone && !cancelDone) cancelAttempt();
+            Tools.goToActivity(this, MainActivity.class);
             adsManager.showInterstitial();
             finish();
         });
@@ -68,19 +70,36 @@ public class GameOverActivity extends AppCompatActivity {
     private void claimReward() {
         if(claimBusy || claimDone) return;
         if(!token.matches("[a-fA-F0-9]{64}")) { txtGameResult.setText("Oyun denemesi anahtarı yok; seviyeyi yeniden başlat."); btnNextLevel.setText("Seviyeyi yeniden başlat"); expired=true; btnNextLevel.setEnabled(true); return; }
-        claimBusy=true; btnNextLevel.setEnabled(false);
-        ProgressDialog progress=ProgressDialog.show(this,"",getString(R.string.loading),true); progress.setCancelable(false);
+        claimBusy = true;
+        btnNextLevel.setEnabled(false);
+        btnMenuMain.setEnabled(false);
+        claimProgress = ProgressDialog.show(this, "", getString(R.string.loading), true);
+        claimProgress.setCancelable(false);
         StringRequest req=new StringRequest(Request.Method.POST,USER_GAME_REWARD_CLAIM_URL,response -> {
-            claimBusy=false; progress.dismiss();
+            claimBusy = false;
+            dismissClaimProgress();
+            if (isFinishing() || isDestroyed()) return;
             try {
                 JSONObject json=new JSONObject(response);
                 if(!"success".equals(json.optString("status"))) throw new Exception("Claim not successful");
                 claimDone=true;
                 int points=json.optInt("points",0), level=json.optInt("level",0); long balance=json.optLong("balance",0);
                 txtGameResult.setText(getString(R.string.congrats_you_earned)+" "+points+" "+getString(R.string.points)+"  •  Level "+level+"  •  Balance "+balance);
-                btnNextLevel.setText("Sonraki seviye"); btnNextLevel.setEnabled(true);
-            } catch(Exception e) { txtGameResult.setText("Ödül yanıtı okunamadı. Aynı anahtarla tekrar deneyebilirsin."); btnNextLevel.setText("Ödülü tekrar dene"); btnNextLevel.setEnabled(true); }
-        },error -> { claimBusy=false; progress.dismiss(); handleClaimError(error); }) {
+                btnNextLevel.setText("Sonraki seviye");
+                btnNextLevel.setEnabled(true);
+                btnMenuMain.setEnabled(true);
+            } catch(Exception e) {
+                txtGameResult.setText("Ödül yanıtı okunamadı. Aynı anahtarla tekrar deneyebilirsin.");
+                btnNextLevel.setText("Ödülü tekrar dene");
+                btnNextLevel.setEnabled(true);
+                btnMenuMain.setEnabled(true);
+            }
+        }, error -> {
+            claimBusy = false;
+            dismissClaimProgress();
+            if (isFinishing() || isDestroyed()) return;
+            handleClaimError(error);
+        }) {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); p.put("attempt_token",token); return p; }
         };
         req.setShouldCache(false); Volley.newRequestQueue(getApplicationContext()).add(req);
@@ -94,6 +113,14 @@ public class GameOverActivity extends AppCompatActivity {
         else if(code==503) { txtGameResult.setText("Ödül servisi hazır değil. Veritabanı migration ve sunucu ayarlarını kontrol et."); btnNextLevel.setText("Tekrar dene"); }
         else { txtGameResult.setText("Ödül doğrulanamadı: "+message+". Aynı istek tekrar denenebilir."); btnNextLevel.setText("Ödülü tekrar dene"); }
         btnNextLevel.setEnabled(true);
+        btnMenuMain.setEnabled(true);
+    }
+
+    private void dismissClaimProgress() {
+        if (claimProgress != null && claimProgress.isShowing()) {
+            claimProgress.dismiss();
+        }
+        claimProgress = null;
     }
 
     private String errorText(VolleyError error) {
@@ -109,7 +136,13 @@ public class GameOverActivity extends AppCompatActivity {
         if(!token.matches("[a-fA-F0-9]{64}")) { cancelDone=true; btnNextLevel.setEnabled(true); return; }
         cancelBusy=true;
         StringRequest req=new StringRequest(Request.Method.POST,USER_GAME_REWARD_CANCEL_URL,response -> { cancelBusy=false; cancelDone=true; btnNextLevel.setEnabled(true); },
-            error -> { cancelBusy=false; btnNextLevel.setEnabled(true); txtGameResult.setText("Deneme kapatılamadı. Yeniden dene veya 20 dakika bekle."); }) {
+            error -> {
+                cancelBusy = false;
+                btnNextLevel.setEnabled(true);
+                if (!isFinishing() && !isDestroyed()) {
+                    txtGameResult.setText("Deneme kapatılamadı. Yeniden deneyebilirsin; sonraki başlatmada eski kayıt güvenli şekilde yenilenecek.");
+                }
+            }) {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); p.put("attempt_token",token); return p; }
         };
         req.setShouldCache(false); Volley.newRequestQueue(getApplicationContext()).add(req);
@@ -135,5 +168,15 @@ public class GameOverActivity extends AppCompatActivity {
         d.findViewById(R.id.bt_ok).setOnClickListener(v -> { d.dismiss(); showNetworkAds(); });
         d.show(); d.getWindow().setAttributes(lp);
     }
-    @Override public void onBackPressed() { if(!claimDone && !cancelDone) cancelAttempt(); Tools.goToActivity(this,MainActivity.class); finish(); }
+    @Override public void onBackPressed() {
+        if (claimBusy) return;
+        if (!claimDone && !cancelDone) cancelAttempt();
+        Tools.goToActivity(this, MainActivity.class);
+        finish();
+    }
+
+    @Override protected void onDestroy() {
+        dismissClaimProgress();
+        super.onDestroy();
+    }
 }
