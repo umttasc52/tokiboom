@@ -15,43 +15,43 @@ $adminInitial = strtoupper(substr($adminLoginName, 0, 1));
             </a>
 
             <div class="sidebar-section-label">Workspace</div>
-            <ul class="navbar-nav" id="accordionSidebar">
-                <li class="nav-item">
-                    <a class="nav-link <?php echo $currentAdminPage === 'dashboard.php' ? 'active' : ''; ?>" href="dashboard.php">
+            <ul class="admin-nav">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo $currentAdminPage === 'dashboard.php' ? 'active' : ''; ?>" href="dashboard.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span>Overview</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?php echo in_array($currentAdminPage, ['users-list.php', 'edit-user.php'], true) ? 'active' : ''; ?>" href="users-list.php">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo in_array($currentAdminPage, ['users-list.php', 'edit-user.php'], true) ? 'active' : ''; ?>" href="users-list.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 20c.5-3.8 2.5-5.8 6.2-5.8s5.7 2 6.2 5.8M17 8h4M19 6v4M17 16.5c1.8.7 2.8 1.8 3.2 3.5"/></svg></span><span>Users</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?php echo $currentAdminPage === 'withdrawal-requests.php' ? 'active' : ''; ?>" href="withdrawal-requests.php">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo $currentAdminPage === 'withdrawal-requests.php' ? 'active' : ''; ?>" href="withdrawal-requests.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h4M16 13v4"/></svg></span><span>Withdrawals</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?php echo $currentAdminPage === 'notifications.php' ? 'active' : ''; ?>" href="notifications.php">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo $currentAdminPage === 'notifications.php' ? 'active' : ''; ?>" href="notifications.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Notifications</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?php echo $currentAdminPage === 'deleted-users.php' ? 'active' : ''; ?>" href="deleted-users.php">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo $currentAdminPage === 'deleted-users.php' ? 'active' : ''; ?>" href="deleted-users.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg></span><span>Deleted users</span>
                     </a>
                 </li>
             </ul>
 
             <div class="sidebar-section-label">Configuration</div>
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link <?php echo $currentAdminPage === 'settings.php' ? 'active' : ''; ?>" href="settings.php">
+            <ul class="admin-nav">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo $currentAdminPage === 'settings.php' ? 'active' : ''; ?>" href="settings.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.2h-2.6v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H6.2v-2.6h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h2.6v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2V14h-.2a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span>App settings</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?php echo $currentAdminPage === 'privacy.php' ? 'active' : ''; ?>" href="privacy.php">
+                <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo $currentAdminPage === 'privacy.php' ? 'active' : ''; ?>" href="privacy.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 2.8 8 7 10 4.2-2 7-5.5 7-10V6l-7-3z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Privacy policy</span>
                     </a>
                 </li>
