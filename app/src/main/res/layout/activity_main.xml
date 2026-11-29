@@ -114,16 +114,6 @@
                         android:textColor="@color/white"/>
 
                     <Button
-                        android:id="@+id/achievements_btn"
-                        android:layout_width="140dp"
-                        android:layout_height="60dp"
-                        android:background="@drawable/elements_bg"
-                        android:text="@string/my_achievements"
-                        android:textSize="13sp"
-                        android:fontFamily="@font/font2"
-                        android:textColor="@color/white"/>
-
-                    <Button
                         android:id="@+id/withdrawal_btn"
                         android:layout_width="140dp"
                         android:layout_height="60dp"
