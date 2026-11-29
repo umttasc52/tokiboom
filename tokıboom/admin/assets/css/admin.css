@@ -171,6 +171,7 @@ form.d-inline{display:inline-flex;margin:0}
 .alert-info{border-color:#d8e6fb;background:#f0f6ff;color:#41679c}
 .alert-success{border-color:#c9ebdb;background:var(--green-soft);color:#197b5c}
 .alert-danger{border-color:#f2cbd0;background:var(--red-soft);color:#b13b48}
+.alert-warning{border-color:#f3dfbd;background:var(--amber-soft);color:#97621d}
 
 /* Data tables */
 .table-responsive{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff;-webkit-overflow-scrolling:touch}
