@@ -6,8 +6,8 @@ declare(strict_types=1);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111827">
-  <meta name="description" content="TokıBoom — Candy Match 3 oyununa ait resmi web sitesi.">
-  <title>TokıBoom | Candy Match 3</title>
+  <meta name="description" content="TokıBoom mobil oyununun resmi web sitesi.">
+  <title>TokıBoom</title>
   <style>
     :root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--text:#f8fafc;--muted:#aab6ca;--accent:#8b5cf6;--accent2:#ec4899}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#25234b 0%,var(--bg) 58%);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text)}
@@ -23,7 +23,6 @@ declare(strict_types=1);
   <main>
     <div class="logo" aria-hidden="true">🍬</div>
     <h1>Tokı<span>Boom</span></h1>
-    <p class="tag">Candy Match 3</p>
     <p class="description">TokıBoom'un resmi web sayfasına hoş geldin. Oyunla ilgili destek, gizlilik ve hesap işlemleri için aşağıdaki bağlantıları kullanabilirsin.</p>
     <nav aria-label="Bağlantılar">
       <a class="btn" href="privacy_policy.php">Gizlilik Politikası</a>
