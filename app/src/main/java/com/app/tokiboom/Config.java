@@ -1,6 +1,6 @@
 package com.app.tokiboom;
 public class Config {
-    public static final String API_URL = BuildConfig.API_BASE_URL;
+    public static final String API_URL = "https://mobilprof.gt.tc/tok%C4%B1boom";
     public static final String EMAIL_ADDRESS = "umttasc@gmail.com";
     public static final String WEBSITE_HOME_URL = API_URL + "/";
     public static final String PRIVACY_POLICY_URL = API_URL + "/privacy_policy.php";
