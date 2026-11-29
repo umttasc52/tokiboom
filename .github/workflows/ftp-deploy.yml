@@ -40,6 +40,7 @@ jobs:
           local-dir: ./
           exclude: |
             **/.git*
+            **/.gitignore
             **/.git*/**
             **/.github/**
             **/.deploy-trigger

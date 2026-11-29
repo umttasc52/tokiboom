@@ -1,0 +1,5 @@
+# Server-only database credentials
+/tokıboom/includes/config.php
+
+# Runtime PHP logs (created by error-logger.php)
+/tokıboom/logs/*.log
