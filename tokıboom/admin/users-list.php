@@ -277,7 +277,7 @@ $users = $listQuery->fetchAll(PDO::FETCH_OBJ);
 
 <footer class="bg-white sticky-footer">
     <div class="container my-auto">
-        <div class="text-center my-auto copyright">VOPNIRA Admin</div>
+        <div class="text-center my-auto copyright">TokıBoom Admin</div>
     </div>
 </footer>
 </div><!-- #content-wrapper -->
