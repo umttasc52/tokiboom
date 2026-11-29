@@ -1,23 +1,10 @@
 package com.app.tokiboom.util;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.os.Handler;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.applovin.mediation.MaxAd;
-import com.applovin.mediation.MaxAdListener;
-import com.applovin.mediation.MaxError;
-import com.applovin.mediation.MaxReward;
-import com.applovin.mediation.MaxRewardedAdListener;
-import com.applovin.mediation.ads.MaxAdView;
-import com.applovin.mediation.ads.MaxInterstitialAd;
-import com.applovin.mediation.ads.MaxRewardedAd;
-import com.applovin.sdk.AppLovinSdk;
-import com.applovin.sdk.AppLovinSdkConfiguration;
-import com.applovin.sdk.AppLovinSdkInitializationConfiguration;
 import com.app.tokiboom.R;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -30,280 +17,174 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
-import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.List;
 
-public class AdsManager implements MaxAdListener, MaxRewardedAdListener {
-    static InterstitialAd mInterstitialAd;
-    RewardedAd mRewardedAd;
-    MaxRewardedAd rewardedAd;
-    static MaxInterstitialAd maxInterstitialAd;
-    int retryAttempt;
-    Activity activity;
+/** AdMob-only ad loading and presentation. */
+public class AdsManager {
+    private static boolean mobileAdsInitialized;
+    private static boolean mobileAdsInitializing;
+    private static final List<Runnable> initializationCallbacks = new ArrayList<>();
 
-    public AdsManager(Activity activity)
-    {
+    private final Activity activity;
+    private InterstitialAd interstitialAd;
+    private RewardedAd rewardedAd;
+
+    public AdsManager(Activity activity) {
         this.activity = activity;
     }
 
-    /**
-     * Show Banner Ads from Admob
-     */
-    public void showBannerAdmobAds()
-    {
-        MobileAds.initialize(activity, initializationStatus -> {
-        });
-        AdView mAdView = activity.findViewById(R.id.adView);
-        @SuppressLint("VisibleForTests")
-        AdRequest adRequest = new AdRequest.Builder().build();
-        mAdView.loadAd(adRequest);
+    private boolean isActivityReady() {
+        return !activity.isFinishing() && !activity.isDestroyed();
     }
 
-    /**
-     * Load Interstitial Ads for Admob
-     */
-    public void setInterAds()
-    {
-        AdRequest adRequest = new AdRequest.Builder().build();
+    private void runAfterInitialization(Runnable action) {
+        boolean runNow;
+        boolean startInitialization = false;
 
-        InterstitialAd.load(activity, activity.getString(R.string.admob_interstitial_id), adRequest,
+        synchronized (AdsManager.class) {
+            runNow = mobileAdsInitialized;
+            if (!runNow) {
+                initializationCallbacks.add(() -> {
+                    if (isActivityReady()) action.run();
+                });
+                if (!mobileAdsInitializing) {
+                    mobileAdsInitializing = true;
+                    startInitialization = true;
+                }
+            }
+        }
+
+        if (runNow) {
+            if (isActivityReady()) action.run();
+        } else if (startInitialization) {
+            MobileAds.initialize(activity, status -> {
+                List<Runnable> callbacks;
+                synchronized (AdsManager.class) {
+                    mobileAdsInitialized = true;
+                    mobileAdsInitializing = false;
+                    callbacks = new ArrayList<>(initializationCallbacks);
+                    initializationCallbacks.clear();
+                }
+                for (Runnable callback : callbacks) callback.run();
+            });
+        }
+    }
+
+    /** Load the AdMob banner placed in the current screen layout. */
+    public void showBannerAdmobAds() {
+        runAfterInitialization(() -> {
+            AdView adView = activity.findViewById(R.id.adView);
+            if (adView != null) {
+                adView.loadAd(new AdRequest.Builder().build());
+            }
+        });
+    }
+
+    /** Preload an AdMob interstitial. */
+    public void setInterAds() {
+        runAfterInitialization(() -> InterstitialAd.load(
+                activity,
+                activity.getString(R.string.admob_interstitial_id),
+                new AdRequest.Builder().build(),
                 new InterstitialAdLoadCallback() {
                     @Override
-                    public void onAdLoaded(@NonNull InterstitialAd interstitialAd) {
-                        // The mInterstitialAd reference will be null until
-                        // an ad is loaded.
-                        mInterstitialAd = interstitialAd;
-                        Log.i("Admob", "onAdLoaded");
-
-                        mInterstitialAd.setFullScreenContentCallback(new FullScreenContentCallback(){
-                            @Override
-                            public void onAdDismissedFullScreenContent() {
-                                // Called when fullscreen content is dismissed.
-                                Log.d("Admob", "The ad was dismissed.");
-                            }
-
-                            @Override
-                            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
-                                // Called when fullscreen content failed to show.
-                                Log.d("Admob", "The ad failed to show.");
-                            }
-
-                            @Override
-                            public void onAdShowedFullScreenContent() {
-                                mInterstitialAd = null;
-                                Log.d("Admob", "The ad was shown.");
-                            }
-                        });
+                    public void onAdLoaded(@NonNull InterstitialAd ad) {
+                        interstitialAd = ad;
+                        Log.d("AdMob", "Interstitial loaded");
                     }
 
                     @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        // Handle the error
-                        Log.i("Admob", loadAdError.getMessage());
-                        mInterstitialAd = null;
+                    public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                        interstitialAd = null;
+                        Log.w("AdMob", "Interstitial failed to load: " + error.getMessage());
                     }
-                });
+                }));
     }
 
-
-    /**
-     * Show Interstitial Ads for Admob
-     */
+    /** Show an interstitial if ready; otherwise preload one for the next opportunity. */
     public void showInterstitial() {
-
-        if (mInterstitialAd != null) {
-            mInterstitialAd.show(activity);
+        if (!isActivityReady()) return;
+        if (interstitialAd == null) {
             setInterAds();
-        } else {
-            Log.d("TAG", "The interstitial ad wasn't ready yet.");
+            return;
         }
-    }
 
-    /**
-     * Load Rewarded Ads for Admob
-     */
-    public void setRewardedAd() {
-        AdRequest adRequest = new AdRequest.Builder().build();
+        InterstitialAd ad = interstitialAd;
+        interstitialAd = null;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                setInterAds();
+            }
 
-        RewardedAd.load(activity, activity.getString(R.string.admob_reward_id),
-                adRequest, new RewardedAdLoadCallback() {
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError loadAdError) {
-                        // Handle the error.
-                        Log.d("Admob", loadAdError.getMessage());
-                        mRewardedAd = null;
-                    }
-                    @Override
-                    public void onAdLoaded(@NonNull RewardedAd rewardedAd) {
-                        mRewardedAd = rewardedAd;
-                        Log.d("Admob", "Ad was loaded.");
-
-                        mRewardedAd.setFullScreenContentCallback(new FullScreenContentCallback() {
-                            @Override
-                            public void onAdShowedFullScreenContent() {
-                                // Called when ad is shown.
-                                Log.d("Admob", "Ad was shown.");
-                            }
-
-                            @Override
-                            public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
-                                // Called when ad fails to show.
-                                Log.d("Admob", "Ad failed to show.");
-                            }
-
-                            @Override
-                            public void onAdDismissedFullScreenContent() {
-                                // Called when ad is dismissed.
-                                // Set the ad reference to null so you don't show the ad a second time.
-                                Log.d("Admob", "Ad was dismissed.");
-                                mRewardedAd = null;
-                            }
-                        });
-                    }
-                });
-    }
-
-
-    /**
-     * Show Rewarded Ads for Admob
-     */
-    public void showRewardsAs()
-    {
-        if (mRewardedAd != null) {
-            mRewardedAd.show(activity, rewardItem -> {
-                // Handle the reward.
-                Log.d("Admob", "The user earned the reward.");
-                setRewardedAd();
-            });
-        } else {
-            Log.d("Admob", "The rewarded ad wasn't ready yet.");
-            setRewardedAd();
-        }
-    }
-
-
-
-    // Applovin Ads - MaxAds -----------------------------------------------------
-    /**
-     * Initialize Applovin Ads
-     */
-    public void initApplovinAds() {
-        //initialization configuration
-        AppLovinSdkInitializationConfiguration configuration =
-                AppLovinSdkInitializationConfiguration.builder(activity.getString(R.string.applovin_sdk_key), activity)
-                        .setMediationProvider("max") // Set mediation provider on the configuration builder
-                        .build();
-
-        //configuration
-        AppLovinSdk.getInstance(activity).initialize(configuration, sdkConfiguration -> {
-            // AppLovin SDK initialization is complete, start loading ads
-            showMaxBannerAd();
+            @Override
+            public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
+                Log.w("AdMob", "Interstitial failed to show: " + error.getMessage());
+                setInterAds();
+            }
         });
+        ad.show(activity);
+    }
+
+    /** Preload an AdMob rewarded video. */
+    public void setRewardedAd() {
+        runAfterInitialization(() -> RewardedAd.load(
+                activity,
+                activity.getString(R.string.admob_reward_id),
+                new AdRequest.Builder().build(),
+                new RewardedAdLoadCallback() {
+                    @Override
+                    public void onAdLoaded(@NonNull RewardedAd ad) {
+                        rewardedAd = ad;
+                        Log.d("AdMob", "Rewarded ad loaded");
+                    }
+
+                    @Override
+                    public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                        rewardedAd = null;
+                        Log.w("AdMob", "Rewarded ad failed to load: " + error.getMessage());
+                    }
+                }));
     }
 
     /**
-     * Show Applovin Banner Ads
+     * Show a rewarded video. The earned callback is invoked only after the SDK reports
+     * that the user earned the reward. If no ad is ready or playback fails/is skipped,
+     * the unavailable callback is invoked and no reward claim should be sent.
      */
-    public void showMaxBannerAd()
-    {
-        MaxAdView maxBannerAdView = activity.findViewById(R.id.MaxAdView);
-        maxBannerAdView.loadAd();
-    }
+    public void showRewardsAs(@NonNull Runnable onRewardEarned,
+                              @NonNull Runnable onRewardUnavailable) {
+        if (!isActivityReady()) return;
 
-    /**
-     * Load Applovin Interstitial Ads
-     */
-    public void loadMaxInterstitialAd(){
-        maxInterstitialAd = new MaxInterstitialAd( activity.getString(R.string.appLovin_interstitial_id), activity );
-        maxInterstitialAd.setListener( this );
-
-        maxInterstitialAd.loadAd();
-    }
-
-    /**
-     * Show Applovin Interstitial Ads
-     */
-    public void showMaxInterstitialAd()
-    {
-        if ( maxInterstitialAd.isReady() )
-        {
-            maxInterstitialAd.showAd();
-        }else{
-            Log.d("Applovin", "The interstitial ad wasn't ready yet.");
-            loadMaxInterstitialAd();
+        if (rewardedAd == null) {
+            setRewardedAd();
+            onRewardUnavailable.run();
+            return;
         }
-    }
 
-    /**
-     * Ad Listener for Applovin Interstitial Ads
-     */
-    @Override
-    public void onAdLoaded(@NonNull final MaxAd maxAd)
-    {
-        retryAttempt = 0;
-    }
+        RewardedAd ad = rewardedAd;
+        rewardedAd = null;
+        final boolean[] earned = {false};
 
-    @Override
-    public void onAdLoadFailed(@NonNull final String adUnitId, @NonNull final MaxError error)
-    {
-        retryAttempt++;
-        long delayMillis = TimeUnit.SECONDS.toMillis( (long) Math.pow( 2, Math.min( 6, retryAttempt ) ) );
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                if (!earned[0] && isActivityReady()) onRewardUnavailable.run();
+                setRewardedAd();
+            }
 
-        new Handler().postDelayed(() -> {
-            maxInterstitialAd.loadAd();
-        }, delayMillis );
-    }
+            @Override
+            public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
+                Log.w("AdMob", "Rewarded ad failed to show: " + error.getMessage());
+                if (isActivityReady()) onRewardUnavailable.run();
+                setRewardedAd();
+            }
+        });
 
-    @Override
-    public void onAdDisplayFailed(@NonNull final MaxAd maxAd, @NonNull final MaxError error)
-    {
-        // Toast.makeText(getApplicationContext(), "onAdLoadFailed: " + error.getMessage(), Toast.LENGTH_LONG).show();
-        // ad failed to display. We recommend loading the next ad
-        maxInterstitialAd.loadAd();
-        rewardedAd.loadAd();
-    }
-
-    @Override
-    public void onAdDisplayed(@NonNull final MaxAd maxAd) {
-    }
-
-    @Override
-    public void onAdClicked(@NonNull final MaxAd maxAd) {}
-
-    @Override
-    public void onAdHidden(@NonNull final MaxAd maxAd)
-    {
-        // ad is hidden. Pre-load the next ad
-        maxInterstitialAd.loadAd();
-        rewardedAd.loadAd();
-    }
-
-
-    /**
-     * Load Rewards Ads for Applovin
-     */
-    public void loadMaxRewardsAd()
-    {
-        rewardedAd = MaxRewardedAd.getInstance( activity.getString(R.string.appLovin_rewards_id), activity );
-        rewardedAd.setListener( this );
-
-        rewardedAd.loadAd();
-    }
-
-
-    @Override
-    public void onUserRewarded(@NonNull final MaxAd maxAd, @NonNull final MaxReward maxReward)
-    {
-        // Rewarded ad was displayed and user should receive the reward
-    }
-
-    public void showMaxVideoAds()
-    {
-        if ( rewardedAd.isReady() )
-        {
-            rewardedAd.showAd();
-
-        }else{
-            Log.d("Applovin", "The rewarded ad wasn't ready yet.");
-        }
+        ad.show(activity, rewardItem -> {
+            earned[0] = true;
+            if (isActivityReady()) onRewardEarned.run();
+        });
     }
 }
