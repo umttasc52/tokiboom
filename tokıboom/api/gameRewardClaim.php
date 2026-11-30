@@ -13,9 +13,18 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
 $token = strtolower(trim((string)($_POST['attempt_token'] ?? '')));
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+$movesJson = (string)($_POST['moves_json'] ?? '');
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === ''
+    || !preg_match('/^[a-f0-9]{64}$/', $token) || $movesJson === ''
+    || strlen($movesJson) > 65536) {
     http_response_code(400);
     app_game_reward_json(['error' => 'Invalid claim request']);
+    exit;
+}
+$moves = json_decode($movesJson, true);
+if (!is_array($moves) || json_last_error() !== JSON_ERROR_NONE) {
+    http_response_code(400);
+    app_game_reward_json(['error' => 'Invalid move history']);
     exit;
 }
 
@@ -39,7 +48,6 @@ try {
         exit;
     }
     if ($attempt->status === 'claimed') {
-        // Idempotent retry: return the prior result without crediting again.
         $prior = $dbh->prepare('SELECT points,balance_after,level FROM game_reward_ledger WHERE attempt_id=:attempt LIMIT 1');
         $prior->execute(['attempt' => $attempt->id]);
         $ledgerRow = $prior->fetch(PDO::FETCH_OBJ);
@@ -86,6 +94,22 @@ try {
         app_game_reward_json(['error' => 'Reward policy mismatch']);
         exit;
     }
+
+    // Rebuild the board from the server-derived seed and replay every swipe.
+    // The client-provided "won" flag or score is never accepted as evidence.
+    $gameSeed = (int)hexdec(substr(hash('sha256', $token), 0, 12));
+    $verification = app_game_reward_verify_moves($level, $gameSeed, $moves);
+    if (empty($verification['won'])) {
+        $dbh->rollBack();
+        http_response_code(409);
+        app_game_reward_json([
+            'error' => $verification['error'] ?? 'Game was not won',
+            'verified_score' => (int)($verification['score'] ?? 0),
+            'verified_moves' => (int)($verification['moves'] ?? 0)
+        ]);
+        exit;
+    }
+
     $balanceText = (string)$user->mocions;
     if (!preg_match('/^\d{1,18}$/', $balanceText)) {
         $dbh->rollBack();
@@ -112,8 +136,6 @@ try {
     $ledger = $dbh->prepare('INSERT INTO game_reward_ledger(user_id,attempt_id,level,points,balance_before,balance_after,created_at) VALUES(:uid,:attempt,:level,:points,:before,:after,UTC_TIMESTAMP())');
     $ledger->execute(['uid' => $user->id, 'attempt' => $attempt->id, 'level' => $level, 'points' => $points, 'before' => $balanceBefore, 'after' => $balanceAfter]);
 
-    // Keep the central account ledger in sync with the game-specific reward ledger.
-    // The unique idempotency key prevents duplicate credits for the same attempt.
     $accountLedger = $dbh->prepare("INSERT INTO account_ledger(
         user_id,event_type,direction,amount,balance_before,balance_after,
         reference_type,reference_id,idempotency_key,actor,reason
@@ -136,7 +158,14 @@ try {
         exit;
     }
     $dbh->commit();
-    app_game_reward_json(['status' => 'success', 'level' => $level + 1, 'points' => $points, 'balance' => $balanceAfter]);
+    app_game_reward_json([
+        'status' => 'success',
+        'level' => $level + 1,
+        'points' => $points,
+        'balance' => $balanceAfter,
+        'verified_score' => (int)$verification['score'],
+        'verified_moves' => (int)$verification['moves']
+    ]);
 } catch (Throwable $e) {
     if ($dbh->inTransaction()) $dbh->rollBack();
     error_log('Game reward claim failed: ' . $e->getMessage());

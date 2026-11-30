@@ -119,12 +119,14 @@ public class GameActivity extends AppCompatActivity {
                 JSONObject json = new JSONObject(response);
                 String token = json.optString("attempt_token", "");
                 int level = json.optInt("level", 0), reward = json.optInt("points", -1);
+                long gameSeed = json.optLong("game_seed", -1L);
                 if (isFinishing() || isDestroyed()) {
                     closeProgressBar();
                     cancelRewardAttempt(token);
                     return;
                 }
-                if (!token.matches("[a-fA-F0-9]{64}") || level != profileLevel || reward != level + 9) {
+                if (!token.matches("[a-fA-F0-9]{64}") || level != profileLevel
+                        || reward != level + 9 || gameSeed < 0L || gameSeed > 281474976710655L) {
                     closeProgressBar();
                     Toast.makeText(this, "Sunucudan gelen seviye/ödül bilgisi geçersiz.", Toast.LENGTH_LONG).show();
                     return;
@@ -134,7 +136,7 @@ public class GameActivity extends AppCompatActivity {
                 showDialogGameLevel(String.valueOf(level));
                 Levels.setGameLevelDetails(getApplicationContext(), level);
                 GameView.userPoints = reward;
-                attachGameView(); closeProgressBar();
+                attachGameView(gameSeed); closeProgressBar();
             } catch (Exception e) {
                 closeProgressBar();
                 if (!isFinishing() && !isDestroyed()) {
@@ -161,9 +163,9 @@ public class GameActivity extends AppCompatActivity {
         req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
     }
 
-    private void attachGameView() {
+    private void attachGameView(long gameSeed) {
         if (gameCreated) return;
-        GameView view = new GameView(this);
+        GameView view = new GameView(this, gameSeed, levelScore, levelMoves);
         rootLayout.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         gameCreated = true;
     }

@@ -2,7 +2,6 @@
 require_once __DIR__ . '/../includes/error-logger.php';
 
 // A new authenticated start rotates the previous token, recovering abandoned sessions.
-// FTP publishing uses a refreshed sync manifest to reconcile server-side file state.
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/user-auth.php';
 require_once __DIR__ . '/../includes/game-reward.php';
@@ -23,6 +22,9 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
 
 $token = bin2hex(random_bytes(32));
 $tokenHash = hash('sha256', $token);
+// The seed is derived from the unguessable attempt token, so no DB schema
+// change is needed and the server can independently recreate the same board.
+$gameSeed = (int)hexdec(substr(hash('sha256', $token), 0, 12));
 try {
     $dbh->beginTransaction();
     $user = app_auth_user($dbh, $email, $password, true, true);
@@ -49,10 +51,6 @@ try {
         app_game_reward_json(['error' => 'Level reward already claimed']);
         exit;
     }
-    // A previous app process may have crashed or lost its network response.
-    // Reuse the per-user/per-level row and rotate its secret token instead of
-    // locking the player out until the old 20-minute expiry. The old token hash
-    // is replaced atomically, so an older game session can no longer claim.
     $recovered = $existing
         && $existing->status === 'started'
         && (int)$existing->is_active === 1;
@@ -67,6 +65,7 @@ try {
     $dbh->commit();
     app_game_reward_json([
         'attempt_token' => $token,
+        'game_seed' => (string)$gameSeed,
         'level' => $level,
         'points' => $points,
         'expires_in' => 1200,

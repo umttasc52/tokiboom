@@ -41,6 +41,7 @@ public class GameOverActivity extends AppCompatActivity {
 
     private String status;
     private String token;
+    private String movesJson = "[]";
     private String email;
     private String password;
 
@@ -85,6 +86,7 @@ public class GameOverActivity extends AppCompatActivity {
         Bundle extras = getIntent().getExtras();
         status = extras == null ? "lose" : extras.getString("gameStatus", "lose");
         token = extras == null ? "" : extras.getString("attemptToken", "");
+        movesJson = extras == null ? "[]" : extras.getString("movesJson", "[]");
 
         SecureUserStore.Credentials credentials = SecureUserStore.read(this);
         email = credentials.email;
@@ -285,6 +287,7 @@ public class GameOverActivity extends AppCompatActivity {
                 params.put("email", email);
                 params.put("password", password);
                 params.put("attempt_token", token);
+                params.put("moves_json", movesJson);
                 return params;
             }
         };
