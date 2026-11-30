@@ -29,7 +29,8 @@ public final class GameRulesParityTest {
         assertSpecialPattern(5, GameRules.SPECIAL_COLOR);
         assertSpecialPattern(6, GameRules.SPECIAL_COLOR);
         assertTJunction(GameRules.SPECIAL_BOMB);
-\n        GameRules rules = new GameRules(123456789L, 50, 30);
+
+        GameRules rules = new GameRules(123456789L, 50, 30);
         int[][] moves = {
                 {0, 0, 0, 1},
                 {4, 4, 4, 5},
