@@ -158,12 +158,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void handleExpiredProfileSession() {
-        com.app.tokiboom.util.SecureUserStore.clear(this);
-        Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
-        Intent intent = new Intent(this, com.app.tokiboom.activities.WelcomeActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
+        com.app.tokiboom.util.SessionManager.expire(this);
     }
 
     private void blockedAccountDialog()
