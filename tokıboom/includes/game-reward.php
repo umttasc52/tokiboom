@@ -84,54 +84,273 @@ function app_game_reward_initial_board(int &$seed): array {
     return $board;
 }
 
-/** Return a boolean match matrix, counting crossing cells only once. */
+/** Special tiles use type*10+baseColor; normal candies remain 1..6. */
+function app_game_reward_base_color(int $tile): int {
+    return $tile <= 0 ? 0 : $tile % 10;
+}
+function app_game_reward_is_special(int $tile): bool {
+    return $tile >= 11;
+}
+function app_game_reward_special_type(int $tile): int {
+    return intdiv($tile, 10);
+}
+function app_game_reward_has_horizontal_at(array $cells, int $row, int $column): bool {
+    $left = $column - 1;
+    while ($left >= 0 && $cells[$row][$left]) $left--;
+    $right = $column + 1;
+    while ($right < 9 && $cells[$row][$right]) $right++;
+    return $right - $left - 1 >= 3;
+}
+
+/** Find match runs and the shape needed to create a special tile. */
 function app_game_reward_find_matches(array $board): array {
-    $matched = array_fill(0, 9, array_fill(0, 9, false));
+    $cells = array_fill(0, 9, array_fill(0, 9, false));
+    $horizontalMax = 0;
+    $verticalMax = 0;
+    $hAnchorRow = -1;
+    $hAnchorColumn = -1;
+    $vAnchorRow = -1;
+    $vAnchorColumn = -1;
+    $intersectionRow = -1;
+    $intersectionColumn = -1;
+
     for ($row = 0; $row < 9; $row++) {
         $start = 0;
         while ($start < 9) {
-            $color = $board[$row][$start];
+            $color = app_game_reward_base_color($board[$row][$start]);
             $end = $start + 1;
             if ($color > 0) {
-                while ($end < 9 && $board[$row][$end] === $color) $end++;
+                while ($end < 9 && app_game_reward_base_color($board[$row][$end]) === $color) $end++;
             }
-            if ($color > 0 && $end - $start >= 3) {
-                for ($column = $start; $column < $end; $column++) $matched[$row][$column] = true;
+            $length = $end - $start;
+            if ($color > 0 && $length >= 3) {
+                for ($c = $start; $c < $end; $c++) $cells[$row][$c] = true;
+                if ($length > $horizontalMax) {
+                    $horizontalMax = $length;
+                    $hAnchorRow = $row;
+                    $hAnchorColumn = $start + intdiv($length, 2);
+                }
             }
             $start = $end;
         }
     }
+
     for ($column = 0; $column < 9; $column++) {
         $start = 0;
         while ($start < 9) {
-            $color = $board[$start][$column];
+            $color = app_game_reward_base_color($board[$start][$column]);
             $end = $start + 1;
             if ($color > 0) {
-                while ($end < 9 && $board[$end][$column] === $color) $end++;
+                while ($end < 9 && app_game_reward_base_color($board[$end][$column]) === $color) $end++;
             }
-            if ($color > 0 && $end - $start >= 3) {
-                for ($row = $start; $row < $end; $row++) $matched[$row][$column] = true;
+            $length = $end - $start;
+            if ($color > 0 && $length >= 3) {
+                for ($r = $start; $r < $end; $r++) {
+                    $cells[$r][$column] = true;
+                    if ($intersectionRow < 0 && app_game_reward_has_horizontal_at($cells, $r, $column)) {
+                        $intersectionRow = $r;
+                        $intersectionColumn = $column;
+                    }
+                }
+                if ($length > $verticalMax) {
+                    $verticalMax = $length;
+                    $vAnchorRow = $start + intdiv($length, 2);
+                    $vAnchorColumn = $column;
+                }
             }
             $start = $end;
         }
     }
+
     $count = 0;
-    for ($row = 0; $row < 9; $row++) {
-        for ($column = 0; $column < 9; $column++) {
-            if ($matched[$row][$column]) $count++;
-        }
-    }
-    return ['matrix' => $matched, 'count' => $count];
+    for ($r = 0; $r < 9; $r++) for ($c = 0; $c < 9; $c++) if ($cells[$r][$c]) $count++;
+    return [
+        'matrix' => $cells, 'count' => $count,
+        'horizontal_max' => $horizontalMax, 'vertical_max' => $verticalMax,
+        'intersection_row' => $intersectionRow, 'intersection_column' => $intersectionColumn,
+        'horizontal_anchor_row' => $hAnchorRow, 'horizontal_anchor_column' => $hAnchorColumn,
+        'vertical_anchor_row' => $vAnchorRow, 'vertical_anchor_column' => $vAnchorColumn
+    ];
 }
 
-/** Replay every submitted swipe using the server's own board and random stream. */
+function app_game_reward_choose_special_type(array $matches): int {
+    if ($matches['horizontal_max'] >= 5 || $matches['vertical_max'] >= 5) return 4;
+    if ($matches['intersection_row'] >= 0) return 3;
+    if ($matches['horizontal_max'] >= 4) return 1;
+    if ($matches['vertical_max'] >= 4) return 2;
+    return 0;
+}
+
+function app_game_reward_mark_cell(array &$clear, array &$queue, array $board, int $row, int $column): void {
+    $clear[$row][$column] = true;
+    if (app_game_reward_is_special($board[$row][$column])) $queue[] = [$row, $column];
+}
+function app_game_reward_mark_row(array &$clear, int $row): void {
+    for ($c = 0; $c < 9; $c++) $clear[$row][$c] = true;
+}
+function app_game_reward_mark_column(array &$clear, int $column): void {
+    for ($r = 0; $r < 9; $r++) $clear[$r][$column] = true;
+}
+function app_game_reward_mark_area(array &$clear, int $row, int $column, int $radius): void {
+    for ($r = max(0, $row - $radius); $r <= min(8, $row + $radius); $r++) {
+        for ($c = max(0, $column - $radius); $c <= min(8, $column + $radius); $c++) $clear[$r][$c] = true;
+    }
+}
+
+/** Resolve activated specials, including secondary specials hit by their blast. */
+function app_game_reward_apply_special_effects(array $board, array &$clear, array $queue, int $targetColor): void {
+    $processed = array_fill(0, 9, array_fill(0, 9, false));
+    while (count($queue) > 0) {
+        $position = array_shift($queue);
+        [$row, $column] = $position;
+        if ($row < 0 || $row > 8 || $column < 0 || $column > 8 || $processed[$row][$column]) continue;
+        $tile = $board[$row][$column];
+        if (!app_game_reward_is_special($tile)) continue;
+        $processed[$row][$column] = true;
+        $clear[$row][$column] = true;
+        $type = app_game_reward_special_type($tile);
+        if ($type === 1) {
+            for ($c = 0; $c < 9; $c++) app_game_reward_mark_cell($clear, $queue, $board, $row, $c);
+        } elseif ($type === 2) {
+            for ($r = 0; $r < 9; $r++) app_game_reward_mark_cell($clear, $queue, $board, $r, $column);
+        } elseif ($type === 3) {
+            for ($r = max(0, $row - 1); $r <= min(8, $row + 1); $r++) {
+                for ($c = max(0, $column - 1); $c <= min(8, $column + 1); $c++) {
+                    app_game_reward_mark_cell($clear, $queue, $board, $r, $c);
+                }
+            }
+        } elseif ($type === 4) {
+            $color = $targetColor > 0 ? $targetColor : app_game_reward_base_color($tile);
+            for ($r = 0; $r < 9; $r++) {
+                for ($c = 0; $c < 9; $c++) {
+                    if (app_game_reward_base_color($board[$r][$c]) === $color) {
+                        app_game_reward_mark_cell($clear, $queue, $board, $r, $c);
+                    }
+                }
+            }
+        }
+    }
+}
+
+function app_game_reward_clear_and_score(array &$board, array $clear, int &$score): void {
+    for ($r = 0; $r < 9; $r++) {
+        for ($c = 0; $c < 9; $c++) {
+            if ($clear[$r][$c] && $board[$r][$c] !== 0) {
+                $board[$r][$c] = 0;
+                $score++;
+            }
+        }
+    }
+}
+function app_game_reward_gravity(array &$board, int &$seed): void {
+    for ($c = 0; $c < 9; $c++) {
+        $write = 8;
+        for ($r = 8; $r >= 0; $r--) {
+            if ($board[$r][$c] !== 0) $board[$write--][$c] = $board[$r][$c];
+        }
+        while ($write >= 0) $board[$write--][$c] = app_game_reward_random_int($seed, 6) + 1;
+    }
+}
+
+function app_game_reward_resolve_matches(array &$board, int &$seed, int &$score, array $matches, int $preferredRow, int $preferredColumn): void {
+    while ($matches['count'] > 0) {
+        $specialType = app_game_reward_choose_special_type($matches);
+        $anchorRow = -1;
+        $anchorColumn = -1;
+        if ($specialType !== 0) {
+            if ($matches['matrix'][$preferredRow][$preferredColumn]) {
+                $anchorRow = $preferredRow;
+                $anchorColumn = $preferredColumn;
+            } elseif ($specialType === 3 && $matches['intersection_row'] >= 0) {
+                $anchorRow = $matches['intersection_row'];
+                $anchorColumn = $matches['intersection_column'];
+            } elseif ($specialType === 1) {
+                $anchorRow = $matches['horizontal_anchor_row'];
+                $anchorColumn = $matches['horizontal_anchor_column'];
+            } elseif ($specialType === 2) {
+                $anchorRow = $matches['vertical_anchor_row'];
+                $anchorColumn = $matches['vertical_anchor_column'];
+            } else {
+                for ($r = 0; $r < 9 && $anchorRow < 0; $r++) {
+                    for ($c = 0; $c < 9; $c++) if ($matches['matrix'][$r][$c]) {
+                        $anchorRow = $r; $anchorColumn = $c; break;
+                    }
+                }
+            }
+        }
+
+        $clear = $matches['matrix'];
+        if ($anchorRow >= 0) {
+            $board[$anchorRow][$anchorColumn] = $specialType * 10 + app_game_reward_base_color($board[$anchorRow][$anchorColumn]);
+            $clear[$anchorRow][$anchorColumn] = false;
+        }
+        $queue = [];
+        for ($r = 0; $r < 9; $r++) {
+            for ($c = 0; $c < 9; $c++) {
+                if ($clear[$r][$c] && app_game_reward_is_special($board[$r][$c])) $queue[] = [$r, $c];
+            }
+        }
+        app_game_reward_apply_special_effects($board, $clear, $queue, 0);
+        app_game_reward_clear_and_score($board, $clear, $score);
+        app_game_reward_gravity($board, $seed);
+        $matches = app_game_reward_find_matches($board);
+    }
+}
+
+function app_game_reward_resolve_special_swap(array &$board, int &$seed, int &$score, int $row, int $column, int $nextRow, int $nextColumn): void {
+    $first = $board[$row][$column];
+    $second = $board[$nextRow][$nextColumn];
+    $clear = array_fill(0, 9, array_fill(0, 9, false));
+    if (app_game_reward_is_special($first) && app_game_reward_is_special($second)) {
+        $firstType = app_game_reward_special_type($first);
+        $secondType = app_game_reward_special_type($second);
+        if ($firstType === 4 && $secondType === 4) {
+            $clear = array_fill(0, 9, array_fill(0, 9, true));
+        } elseif (($firstType === 1 || $firstType === 2) && ($secondType === 1 || $secondType === 2)) {
+            app_game_reward_mark_row($clear, $row);
+            app_game_reward_mark_column($clear, $column);
+            app_game_reward_mark_row($clear, $nextRow);
+            app_game_reward_mark_column($clear, $nextColumn);
+        } elseif ($firstType === 3 && $secondType === 3) {
+            app_game_reward_mark_area($clear, $row, $column, 2);
+            app_game_reward_mark_area($clear, $nextRow, $nextColumn, 2);
+        } else {
+            $queue = [[$row, $column], [$nextRow, $nextColumn]];
+            $target = app_game_reward_base_color($firstType === 4 ? $second : $first);
+            app_game_reward_apply_special_effects($board, $clear, $queue, $target);
+        }
+        if (!(($firstType === 4 && $secondType === 4))
+            && ((($firstType === 1 || $firstType === 2) && ($secondType === 1 || $secondType === 2))
+                || ($firstType === 3 && $secondType === 3))) {
+            $chain = [];
+            for ($r = 0; $r < 9; $r++) {
+                for ($c = 0; $c < 9; $c++) {
+                    if ($clear[$r][$c] && app_game_reward_is_special($board[$r][$c])) $chain[] = [$r, $c];
+                }
+            }
+            app_game_reward_apply_special_effects($board, $clear, $chain, 0);
+        }
+    } else {
+        $specialRow = app_game_reward_is_special($first) ? $row : $nextRow;
+        $specialColumn = app_game_reward_is_special($first) ? $column : $nextColumn;
+        $partner = app_game_reward_is_special($first) ? $second : $first;
+        $clear[$row][$column] = true;
+        $clear[$nextRow][$nextColumn] = true;
+        $queue = [[$specialRow, $specialColumn]];
+        app_game_reward_apply_special_effects($board, $clear, $queue, app_game_reward_base_color($partner));
+    }
+    app_game_reward_clear_and_score($board, $clear, $score);
+    app_game_reward_gravity($board, $seed);
+    $matches = app_game_reward_find_matches($board);
+    app_game_reward_resolve_matches($board, $seed, $score, $matches, $nextRow, $nextColumn);
+}
+
+/** Replay every swipe with the same special-tile rules and Java Random stream. */
 function app_game_reward_verify_moves(int $level, int $seed, array $moves): array {
     $rules = app_game_reward_level_rules($level);
     if (count($moves) < 1 || count($moves) > $rules['moves'] + 1) {
         return ['won' => false, 'error' => 'Invalid move history'];
     }
-
-    // Match java.util.Random(long): scramble the external seed before first draw.
     $seed = ($seed ^ 25214903917) & 281474976710655;
     $board = app_game_reward_initial_board($seed);
     $score = 0;
@@ -143,11 +362,8 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         if ($won || $lost || !is_array($move) || count($move) !== 4 || array_keys($move) !== [0, 1, 2, 3]) {
             return ['won' => false, 'error' => 'Invalid move history'];
         }
-        $values = array_values($move);
-        foreach ($values as $value) {
-            if (!is_int($value)) return ['won' => false, 'error' => 'Invalid move history'];
-        }
-        [$row, $column, $nextRow, $nextColumn] = $values;
+        foreach ($move as $value) if (!is_int($value)) return ['won' => false, 'error' => 'Invalid move history'];
+        [$row, $column, $nextRow, $nextColumn] = $move;
         if ($row < 0 || $row > 8 || $column < 0 || $column > 8
             || $nextRow < 0 || $nextRow > 8 || $nextColumn < 0 || $nextColumn > 8
             || abs($row - $nextRow) + abs($column - $nextColumn) !== 1) {
@@ -158,35 +374,18 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         $temporary = $board[$row][$column];
         $board[$row][$column] = $board[$nextRow][$nextColumn];
         $board[$nextRow][$nextColumn] = $temporary;
-        $matches = app_game_reward_find_matches($board);
-        if ($matches['count'] === 0) {
-            $temporary = $board[$row][$column];
-            $board[$row][$column] = $board[$nextRow][$nextColumn];
-            $board[$nextRow][$nextColumn] = $temporary;
+        $first = $board[$row][$column];
+        $second = $board[$nextRow][$nextColumn];
+        if (app_game_reward_is_special($first) || app_game_reward_is_special($second)) {
+            app_game_reward_resolve_special_swap($board, $seed, $score, $row, $column, $nextRow, $nextColumn);
         } else {
-            // Resolve every cascade before checking the level result, matching Android.
-            while ($matches['count'] > 0) {
-                $matrix = $matches['matrix'];
-                $score += $matches['count'];
-                for ($r = 0; $r < 9; $r++) {
-                    for ($c = 0; $c < 9; $c++) {
-                        if ($matrix[$r][$c]) $board[$r][$c] = 0;
-                    }
-                }
-                for ($c = 0; $c < 9; $c++) {
-                    $write = 8;
-                    for ($r = 8; $r >= 0; $r--) {
-                        if ($board[$r][$c] !== 0) {
-                            $board[$write][$c] = $board[$r][$c];
-                            $write--;
-                        }
-                    }
-                    while ($write >= 0) {
-                        $board[$write][$c] = app_game_reward_random_int($seed, 6) + 1;
-                        $write--;
-                    }
-                }
-                $matches = app_game_reward_find_matches($board);
+            $matches = app_game_reward_find_matches($board);
+            if ($matches['count'] === 0) {
+                $temporary = $board[$row][$column];
+                $board[$row][$column] = $board[$nextRow][$nextColumn];
+                $board[$nextRow][$nextColumn] = $temporary;
+            } else {
+                app_game_reward_resolve_matches($board, $seed, $score, $matches, $nextRow, $nextColumn);
             }
         }
 
@@ -194,13 +393,7 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         $lost = !$won && $moveCount > $rules['moves'];
     }
 
-    return [
-        'won' => $won,
-        'lost' => $lost,
-        'score' => $score,
-        'moves' => $moveCount,
-        'board' => $board
-    ];
+    return ['won' => $won, 'lost' => $lost, 'score' => $score, 'moves' => $moveCount, 'board' => $board];
 }
 
 function app_game_reward_json(array $data): void {
