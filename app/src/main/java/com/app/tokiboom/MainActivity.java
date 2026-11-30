@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
@@ -40,6 +41,8 @@ public class MainActivity extends AppCompatActivity {
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     SharedPreferences prefs;
     AdsManager adsManager;
+    private RequestQueue requestQueue;
+    private final Object requestTag = new Object();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +70,8 @@ public class MainActivity extends AppCompatActivity {
             finish();
             return;
         }
+
+        requestQueue = Volley.newRequestQueue(getApplicationContext());
 
         // Start Button Animation
         Tools.setAnimationBtn(this, playBtn, 1);
@@ -116,7 +121,6 @@ public class MainActivity extends AppCompatActivity {
     // Volley
     public void setVolley()
     {
-        RequestQueue MyRequestQueue = Volley.newRequestQueue(this);
         StringRequest MyStringRequest = new StringRequest(Request.Method.POST, USER_PROFILE, response -> {
             if (isFinishing() || isDestroyed()) return;
             try {
@@ -154,7 +158,8 @@ public class MainActivity extends AppCompatActivity {
             }
         };
 
-        MyRequestQueue.add(MyStringRequest);
+        MyStringRequest.setTag(requestTag);
+        requestQueue.add(MyStringRequest);
     }
 
     private void handleExpiredProfileSession() {
@@ -193,5 +198,15 @@ public class MainActivity extends AppCompatActivity {
         new Handler(Looper.getMainLooper()).postDelayed(() -> doubleBackToExitPressedOnce = false, 2000);
     }
 
+
+    @Override
+    protected void onDestroy() {
+        if (requestQueue != null) requestQueue.cancelAll(requestTag);
+        if (adsManager != null) {
+            adsManager.destroy();
+            adsManager = null;
+        }
+        super.onDestroy();
+    }
 
 }
