@@ -1,8 +1,35 @@
 package com.app.tokiboom.game;
 
 public final class GameRulesParityTest {
+    private static void assertSpecialPattern(int runLength, int expectedType) {
+        int[][] board = patternedBoard();
+        for (int column = 0; column < runLength; column++) board[0][column] = 1;
+        int actual = GameRules.detectSpecialTypeForTest(board);
+        if (actual != expectedType) throw new AssertionError("Expected special type " + expectedType + " for run " + runLength + ", got " + actual);
+    }
+
+    private static void assertTJunction(int expectedType) {
+        int[][] board = patternedBoard();
+        for (int column = 3; column <= 5; column++) board[4][column] = 1;
+        for (int row = 3; row <= 5; row++) board[row][4] = 1;
+        int actual = GameRules.detectSpecialTypeForTest(board);
+        if (actual != expectedType) throw new AssertionError("Expected T/L bomb type " + expectedType + ", got " + actual);
+    }
+
+    private static int[][] patternedBoard() {
+        int[][] board = new int[GameRules.SIZE][GameRules.SIZE];
+        for (int row = 0; row < GameRules.SIZE; row++)
+            for (int column = 0; column < GameRules.SIZE; column++)
+                board[row][column] = (row + column) % 6 + 1;
+        return board;
+    }
+
     public static void main(String[] args) {
-        GameRules rules = new GameRules(123456789L, 50, 30);
+        assertSpecialPattern(4, GameRules.SPECIAL_ROCKET_H);
+        assertSpecialPattern(5, GameRules.SPECIAL_COLOR);
+        assertSpecialPattern(6, GameRules.SPECIAL_COLOR);
+        assertTJunction(GameRules.SPECIAL_BOMB);
+\n        GameRules rules = new GameRules(123456789L, 50, 30);
         int[][] moves = {
                 {0, 0, 0, 1},
                 {4, 4, 4, 5},
