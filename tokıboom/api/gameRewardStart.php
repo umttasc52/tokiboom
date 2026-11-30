@@ -14,7 +14,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+    || ($password === '' && !app_request_has_access_token())) {
     http_response_code(400);
     app_game_reward_json(['error' => 'Invalid credentials']);
     exit;
