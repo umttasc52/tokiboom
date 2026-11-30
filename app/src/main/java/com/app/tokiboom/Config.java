@@ -9,7 +9,6 @@ public class Config {
     public static final String USER_LOGIN = API_URL + "/api/login.php";
     public static final String USER_WITHDRAWAL = API_URL + "/api/withdrawal.php";
     public static final String DELETE_ACCOUNT_URL = API_URL + "/api/delete-account.php";
-    public static final String PAY_LATEST = API_URL + "/api/latestWithdrawal.json";
     public static final String USER_REGISTER = API_URL + "/api/register.php";
     public static final String APP_SETTINGS_URL = API_URL + "/api/App-Settings.php";
     public static final String APP_UPDATE = API_URL + "/api/appUpdate.php";
