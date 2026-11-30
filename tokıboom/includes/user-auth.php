@@ -94,7 +94,7 @@ function app_auth_user(PDO $dbh, string $email, string $password, bool $activeOn
             FROM app_sessions s INNER JOIN users u ON u.id=s.user_id
             WHERE s.token_hash=:token AND s.revoked_at IS NULL
               AND s.expires_at>UTC_TIMESTAMP()
-              AND s.password_hash_snapshot=u.password
+              AND BINARY s.password_hash_snapshot = BINARY u.password
             LIMIT 1";
         if ($forUpdate) $sql .= " FOR UPDATE";
         $stmt = $dbh->prepare($sql);
