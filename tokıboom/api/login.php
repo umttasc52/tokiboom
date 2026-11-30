@@ -4,11 +4,12 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/user-auth.php';
+require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     header('Allow: POST');
-    echo json_encode(['error' => 'method_not_allowed']);
+    app_api_error('method_not_allowed', 405);
     exit;
 }
 
@@ -16,7 +17,7 @@ $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
     http_response_code(400);
-    echo json_encode(['error' => 'invalid_credentials']);
+    app_api_error('invalid_credentials', 400);
     exit;
 }
 
@@ -24,12 +25,12 @@ try {
     $user = app_auth_user($dbh, $email, $password, true, false);
     if (!$user) {
         http_response_code(401);
-        echo json_encode(['error' => 'authentication_failed']);
+        app_api_error('authentication_failed', 401);
         exit;
     }
 
     $accessToken = app_issue_session($dbh, $user);
-    echo json_encode([
+    app_api_json([
         'status' => 'success',
         'access_token' => $accessToken,
         'token_type' => 'Bearer',
@@ -38,5 +39,5 @@ try {
 } catch (Throwable $e) {
     error_log('Login/session creation failed: ' . $e->getMessage());
     http_response_code(503);
-    echo json_encode(['error' => 'session_service_unavailable']);
+    app_api_error('session_service_unavailable', 503);
 }
