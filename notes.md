@@ -145,3 +145,9 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 - Kept the existing `admin-security.php`, CSRF/session protections, user edit/delete/status logic, balance ledger/audit writes, withdrawal transactions, Chart.js dependency, API endpoints, and app/auth code.
 - Validation: static HTML container/tag count balanced for every admin page after shared include expansion; CSS brace balance passed; all PHP files passed PHP 7.4 lint; both admin JS files passed Node syntax checks.
 - FTP deploy run `46326002205` completed successfully. No DB data, admin account, user records, Android source, or Android APK was changed.
+## Withdrawal response fix and Latest Payments removal (2026-11-30)
+- Android withdrawal response handling now reads the full body for success and error HTTP codes, uses UTF-8, and handles the server's success token with trimming/substring tolerance so incidental whitespace/output after a committed request does not cause a false failure message.
+- Removed the Android home-screen Latest Payments button, navigation, Activity, adapter, model, layouts, manifest declaration, string resources, and endpoint constant.
+- Removed the public `api/latestWithdrawal.json` endpoint as it served only the retired Latest Payments feature.
+- Kept the admin withdrawal request queue, paid/reject-refund workflow, ledger/audit records, and dashboard withdrawal statistics/chart; these are operational/admin features rather than the public latest-payments list.
+- Android build workflow is manual-only, so an APK was not built in this change.
