@@ -58,30 +58,20 @@
 
 ## Android uygulama kodu denetimi — 2026-12-01
 
-### Bu denetim dalında yapılan uygulama düzeltmeleri
-- `Tools.goToActivity()`: Activity içinden normal gezinmede artık her seferinde `FLAG_ACTIVITY_NEW_TASK` eklenmiyor; uygulama dışı Context kullanıldığında ekleniyor. Geri tuşu/yığın davranışı korunuyor.
-- `MainActivity`: Çıkışta `System.exit(0)` kaldırıldı; Android'in Activity yaşam döngüsüne bırakıldı.
-- `ErrorLogger`: Global uncaught-exception handler artık SplashActivity örneğini tutmuyor; application context kullanıyor.
-- `LoginActivity`: E-posta/şifre alanları static olmaktan çıkarıldı.
-- `SplashActivity`: Eski `getAllNetworkInfo()` kontrolü yerine `NetworkCapabilities` kullanılıyor; çevrimdışı ekrandaki tekrar dene işlemi uygulama sürüm kontrolünü atlamıyor; HTTP bağlantısı finally içinde kapatılıyor; gecikmiş callback'ler Activity kapanınca temizleniyor.
-- Bu değişiklikler yalnızca `app/**` içindedir; PHP, API, veritabanı, hosting ve canlı kullanıcı/ödeme verilerine dokunulmadı.
+### Açık teknik borçlar ve testler
+1. **Yüksek — Entegrasyon testi:** Token oturumu oluşturma/doğrulama/sona erme/iptal, hatalı token, parola değişince geçersizleşme, kayıt-giriş-profil-cüzdan-oyun ödülü ve 401 yönlendirmesi için otomatik PHP/Android entegrasyon testleri eklenmeli. Şu an oyun motoru için temel JUnit testleri eklendi; bu tam uçtan uca kapsam değildir.
+2. **Yüksek — Canlı API/DB doğrulaması:** İlk yeni girişte app_sessions tablosu CREATE TABLE IF NOT EXISTS ile otomatik hazırlanır. SevApp veritabanı kullanıcısının CREATE yetkisi ve tablo oluşturma işlemi doğrulanmalı. Yetki yoksa token üretimi 503 döndürür. Mevcut kullanıcı, bakiye, ödeme ve ledger kayıtlarına dönük migration/silme yapılmadı.
+3. **Yüksek — Android çalışma zamanı testi:** Yeni token oturumu, eski şifreli oturumdan otomatik token'a geçiş, kayıt, giriş, çıkış/oturum süresi, hesap silme, oyun hamleleri, normal ödül ve AdMob SSV bonus akışı CodeAssist/cihaz üzerinde test edilmeli. Sadece kaynak ve CI kontrolü cihaz davranışını kanıtlamaz.
+4. **Orta — Oyun motoru test kapsamı:** app/src/test içine temel deterministik tahta, geçersiz hamle, roket/bomba oluşumu ve tahta kopyası testleri eklendi. Özel taş kombinasyonları, zincirleme patlamalar, hamle sınırı, kazanma/kaybetme ve animasyon/surface yaşam döngüsü için ek testler gerekli.
+5. **Orta — Yerelleştirme ve erişilebilirlik:** Türkçe values-tr/strings.xml eklendi ve ana ekran ikonlarına TalkBack açıklamaları/dokunma alanları eklendi. Java içinde kalan sabit metinler, diğer ikonlu kontroller, font ölçeklendirme ve TalkBack akışı taranmalı.
+6. **Orta — Ekran ölçüleri ve modern Android:** Bazı Activity'ler ekran boyutlarını global static alanlarda tutuyor; düzenlerde sabit dp ölçüleri bulunuyor. Küçük ekran, tablet, farklı en-boy oranı, yatay ekran, pencere inset/edge-to-edge ve hedef SDK 37 davranışları fiziksel cihazlarda test edilmeli.
+7. **Düşük — Paket boyutu:** app/src/main/res/drawable/video_icon.png yaklaşık 6.9 MB. Kullanım yeri ve görsel kalite doğrulandıktan sonra WebP/uygun çözünürlükle optimize edilmeli.
+8. **Düşük — Release kontrolü:** Android sürümü versionCode=2, versionName=1.0.1 yapıldı. Release imzalama, R8/minify doğrulaması, imzalı APK üretimi ve geri dönüş planı ayrıca doğrulanmalı.
 
-### Kod incelemesinde bulunan açık teknik borçlar ve geliştirme önerileri
-1. **Yüksek — Ağ istekleri Activity yaşam döngüsüne bağlı:** Login, kayıt, cüzdan ve Splash tarafında `AsyncTask` kullanımı devam ediyor. Ekran döndürme/Activity kapanması sırasında eski Activity'ye callback dönmesi, pencere sızıntısı ve iptal edilemeyen istek riski var. Tek bir API katmanı (Volley RequestQueue veya uygun Executor), lifecycle-aware durum yönetimi, istek iptali ve ortak timeout/error yönetimi uygulanmalı.
-2. **Yüksek — Oturum süresi dolunca davranışlar tutarsız:** Ana ekran 401'i temizleyip girişe dönüyor; oyun başlatma, oyun ödül/bonus, cüzdan ve hesap silme akışlarında aynı merkezi oturum yönetimi her yerde uygulanmıyor. Tek bir SessionManager ile 401 yakalama, güvenli kimlik bilgisini temizleme ve giriş ekranına yönlendirme birleştirilmeli.
-3. **Yüksek — Reklam yöneticisinin Activity referansları:** `AdsManager` içindeki static başlatma callback listesi Activity/AdsManager nesnelerini güçlü referansla tutabiliyor. Başlatma uzun sürerse kapanmış ekranlar bellekte kalabilir. Application seviyesinde tek seferlik SDK başlatma ve WeakReference/lifecycle kontrollü callback yapısına geçilmeli.
-7. **Orta — Oyun motoru test kapsamı:** Repoda Android `app/src/test` ve `app/src/androidTest` oyun testleri bulunmuyor. Başlangıç tahtası, geçersiz hamle, 3'lü eşleşme, 4/5'li özel taş, T/L, özel taş kombinasyonları, zincirleme, hamle sınırı, kazanma/kaybetme ve Java/PHP parity için otomatik testler eklenmeli.
-8. **Orta — API yanıt sözleşmesi:** Bazı ekranlar `M1...M2`, `L1...L2` gibi metin işaretçilerini/regex'i, bazıları düz metin anahtar kelimelerini kullanıyor. Uzun vadede tüm uçlar sürümlenmiş JSON şeması, sabit hata kodları ve tek bir parse katmanına taşınmalı; geçiş PHP ile birlikte planlanmalı.
-9. **Orta — Cüzdan işlemi UX'i:** Para çekme isteğinde yükleniyor durumu ve tekrar gönderimi engelleme akışı zayıf; ekran kapanması/istek sonucu ayrıca ele alınmalı. Tekrarlı tıklama engeli, işlem sürerken net durum göstergesi ve sunucu hata kodlarına göre kullanıcı mesajları eklenmeli. Payout adresi doğrulaması sunucu kuralıyla aynı olmalı.
-10. **Orta — Kimlik bilgisi mimarisi:** Şifre Android Keystore ile şifrelenerek saklanıyor; ancak uygulama API çağrılarında tekrar kullanılmak üzere uzun süreli parola tutuyor. API tarafı desteklediğinde kısa ömürlü, iptal edilebilir oturum token'ına geçilmeli.
-11. **Düşük — Yerelleştirme ve erişilebilirlik:** Ekranlarda Türkçe/İngilizce sabit metinler karışık ve bazı mesajlar doğrudan Java içinde. Metinler `strings.xml` kaynaklarına taşınmalı; erişilebilir etiketler, dokunma alanları, font ölçeklendirme ve TalkBack kontrol edilmeli.
-12. **Düşük — Ekran ölçüleri ve modern Android:** Ekran boyutları global static alanlarda tutuluyor ve bazı ekranlar sabit piksel ölçülerine dayanıyor. dp/constraint tabanlı düzen, pencere inset/edge-to-edge ve farklı en-boy oranlarında test yapılmalı; hedef SDK 37 davranışları gerçek cihazlarda doğrulanmalı.
-13. **Düşük — Paket boyutu:** `app/src/main/res/drawable/video_icon.png` yaklaşık 6.9 MB. Kullanım yeri ve kalite ihtiyacı kontrol edilip WebP/uygun çözünürlüklere dönüştürülerek APK boyutu azaltılmalı.
-14. **Düşük — Sürümleme ve release kontrolü:** Gradle'da `versionCode=1` ve `versionName=1.0.0`. Gerçek dağıtım öncesi sürüm artırma, release imzalama, R8/minify doğrulaması ve geri dönüş planı tanımlanmalı.
-
-### Sonraki Android inceleme turu — 2026-12-01
-- Gizlilik WebView'inde JavaScript kapatıldı; yalnızca politika URL'sinin HTTPS host'u WebView içinde kalıyor, diğer bağlantılar harici uygulamaya yönlendiriliyor.
-- `GameView` çiziminde çizgi/taş/efekt/özel taş `Paint` nesneleri yeniden kullanılıyor.
-- `GameView.surfaceDestroyed()` çizim thread'ini sınırsız beklemek yerine 500 ms sınırla bekliyor; thread hâlâ çalışıyorsa referans korunuyor ve sonraki `surfaceCreated()` tekrar thread başlatmıyor.
-- Bu düzeltmeler statik kod incelemesidir; Android build, APK, emülatör/cihaz testi ve performans profili yapılmadı. Davranış doğrulaması CodeAssist/cihaz testinde bekliyor.
-- Aşağıdaki açık maddeler, yalnızca kodla güvenli biçimde tamamlanmayan veya sunucu/cihaz testi gerektiren işlerdir; tamamlanmış maddeler listede tutulmaz.
+### API geçiş notları
+- Login/register artık 30 günlük, 256-bit rastgele bearer token üretir; DB'de yalnızca SHA-256 özeti saklanır. Parola hash snapshot'ı değişirse token kullanılamaz. Eski şifreli Android oturumu açılışta login endpoint'i üzerinden token'a yükseltilmeye çalışılır; geçici ağ hatasında eski parola tabanlı doğrulama geriye dönük çalışır.
+- Profil, cüzdan ayarları, para çekme, hesap silme ve uygulama sürüm kontrolü sürümlü JSON yanıtlarına geçirildi. Oyun ödülü uçları da token kabul eder; normal ödülün sunucu hamle tekrarı ve AdMob SSV bonus onayı değiştirilmedi.
+- Yeni JSON API nedeniyle eski APK sürümleri login/profile/wallet yanıtlarını doğru okuyamaz. Test için yeni 1.0.1 kaynaklarından APK oluşturulmalı.
+- app_sessions yalnızca ek bir oturum tablosudur. Kullanıcı, bakiye, ödeme, para çekme geçmişi, admin veya ledger kayıtlarını silen/değiştiren bir şema migration'ı yoktur.
+- PHP değişiklikleri main dalına alındığında FTP deploy tetiklenir; deploy başarısı Actions sonucu görülmeden doğrulanmış sayılmaz.
+- Android build ve cihaz testi henüz doğrulanmadı; PR CI build/test sonucu bekliyor.
