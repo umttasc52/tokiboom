@@ -20,6 +20,9 @@ jobs:
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
 
+      - name: Test deterministic game reward verification
+        run: php tests/game-reward-simulation.php
+
       - name: Check admin JavaScript syntax
         run: |
           node --check tokıboom/admin/assets/js/theme.js
