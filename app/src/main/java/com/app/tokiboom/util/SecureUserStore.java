@@ -11,17 +11,14 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.Key;
 import java.security.KeyStore;
+import java.util.Map;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.GCMParameterSpec;
 
-/**
- * Stores the app's existing password-based session credentials encrypted with an
- * AES-GCM key kept in Android Keystore. Legacy plaintext SharedPreferences are
- * migrated on first read and cleared after a successful migration.
- */
+/** Stores an API bearer token encrypted with a key held by Android Keystore. */
 public final class SecureUserStore {
     private static final String TAG = "SecureUserStore";
     private static final String PREFERENCES = "secure_user_credentials";
@@ -37,44 +34,63 @@ public final class SecureUserStore {
 
     public static final class Credentials {
         public final String email;
+        /** Present only for migrated pre-token installations. */
         public final String password;
+        public final String accessToken;
 
-        private Credentials(String email, String password) {
+        private Credentials(String email, String password, String accessToken) {
             this.email = email;
             this.password = password;
+            this.accessToken = accessToken;
         }
 
         public boolean isValid() {
             return email != null && !email.isEmpty()
-                    && password != null && !password.isEmpty();
+                    && ((accessToken != null && !accessToken.isEmpty())
+                    || (password != null && !password.isEmpty()));
         }
 
         private static Credentials empty() {
-            return new Credentials("", "");
+            return new Credentials("", "", "");
+        }
+
+        /** Adds only the bearer token for current sessions, with password fallback for older installs. */
+        public void addAuthParams(Map<String, String> params) {
+            params.put("email", email);
+            if (accessToken != null && !accessToken.isEmpty()) {
+                params.put("access_token", accessToken);
+            } else if (password != null && !password.isEmpty()) {
+                params.put("password", password);
+            }
         }
     }
 
+    /** Compatibility method for legacy password sessions; new app flows should use saveToken. */
     public static boolean save(Context context, String email, String password) {
-        if (email == null || email.isEmpty() || password == null || password.isEmpty()) {
-            return false;
-        }
+        if (email == null || email.isEmpty() || password == null || password.isEmpty()) return false;
+        return savePayload(context, email + "\n" + password);
+    }
 
+    public static boolean saveToken(Context context, String email, String accessToken) {
+        if (email == null || email.isEmpty() || accessToken == null
+                || !accessToken.matches("[a-fA-F0-9]{64}")) return false;
+        return savePayload(context, "v2\n" + email + "\n" + accessToken.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    private static boolean savePayload(Context context, String payload) {
         try {
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey());
-            byte[] plaintext = (email + "\n" + password).getBytes(StandardCharsets.UTF_8);
-            byte[] encrypted = cipher.doFinal(plaintext);
-
+            byte[] encrypted = cipher.doFinal(payload.getBytes(StandardCharsets.UTF_8));
             SharedPreferences secure = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
             boolean saved = secure.edit()
                     .putString(CIPHERTEXT_KEY, Base64.encodeToString(encrypted, Base64.NO_WRAP))
                     .putString(IV_KEY, Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP))
                     .commit();
-
             if (saved) clearLegacyCredentials(context);
             return saved;
         } catch (Exception exception) {
-            Log.e(TAG, "Could not encrypt account credentials", exception);
+            Log.e(TAG, "Could not encrypt session credentials", exception);
             return false;
         }
     }
@@ -83,44 +99,49 @@ public final class SecureUserStore {
         SharedPreferences secure = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE);
         String ciphertext = secure.getString(CIPHERTEXT_KEY, null);
         String encodedIv = secure.getString(IV_KEY, null);
-
-        if (ciphertext == null || encodedIv == null) {
-            return migrateLegacyCredentials(context);
-        }
+        if (ciphertext == null || encodedIv == null) return migrateLegacyCredentials(context);
 
         try {
             byte[] encrypted = Base64.decode(ciphertext, Base64.NO_WRAP);
             byte[] iv = Base64.decode(encodedIv, Base64.NO_WRAP);
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), new GCMParameterSpec(128, iv));
-            String plaintext = new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
-            int separator = plaintext.indexOf('\n');
-            if (separator <= 0 || separator == plaintext.length() - 1) {
-                throw new GeneralSecurityException("Invalid credential payload");
-            }
-            return new Credentials(plaintext.substring(0, separator), plaintext.substring(separator + 1));
+            return parsePayload(new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8));
         } catch (Exception exception) {
-            Log.e(TAG, "Stored credentials could not be decrypted; login is required", exception);
+            Log.e(TAG, "Stored session could not be decrypted; login is required", exception);
             clear(context);
             return Credentials.empty();
         }
+    }
+
+    private static Credentials parsePayload(String payload) throws GeneralSecurityException {
+        if (payload.startsWith("v2\n")) {
+            int separator = payload.indexOf('\n', 3);
+            if (separator <= 3 || separator == payload.length() - 1) {
+                throw new GeneralSecurityException("Invalid token payload");
+            }
+            String email = payload.substring(3, separator);
+            String token = payload.substring(separator + 1);
+            if (!token.matches("[a-fA-F0-9]{64}")) throw new GeneralSecurityException("Invalid token");
+            return new Credentials(email, "", token);
+        }
+        int separator = payload.indexOf('\n');
+        if (separator <= 0 || separator == payload.length() - 1) {
+            throw new GeneralSecurityException("Invalid legacy credential payload");
+        }
+        return new Credentials(payload.substring(0, separator), payload.substring(separator + 1), "");
     }
 
     private static Credentials migrateLegacyCredentials(Context context) {
         SharedPreferences legacy = context.getSharedPreferences(LEGACY_PREFERENCES, Context.MODE_PRIVATE);
         String email = legacy.getString(LEGACY_EMAIL_KEY, "");
         String password = legacy.getString(LEGACY_PASSWORD_KEY, "");
-
         if (email == null || email.isEmpty() || password == null || password.isEmpty()) {
             clearLegacyCredentials(context);
             return Credentials.empty();
         }
-
-        if (save(context, email, password)) {
-            return readEncrypted(context);
-        }
-
-        // Do not leave a plaintext password behind if encryption is unavailable.
+        // Keep legacy credentials encrypted during migration. The next successful login replaces them with a token.
+        if (save(context, email, password)) return readEncrypted(context);
         clearLegacyCredentials(context);
         return Credentials.empty();
     }
@@ -131,16 +152,12 @@ public final class SecureUserStore {
             String ciphertext = secure.getString(CIPHERTEXT_KEY, null);
             String encodedIv = secure.getString(IV_KEY, null);
             if (ciphertext == null || encodedIv == null) return Credentials.empty();
-
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(),
                     new GCMParameterSpec(128, Base64.decode(encodedIv, Base64.NO_WRAP)));
-            String plaintext = new String(
+            return parsePayload(new String(
                     cipher.doFinal(Base64.decode(ciphertext, Base64.NO_WRAP)),
-                    StandardCharsets.UTF_8);
-            int separator = plaintext.indexOf('\n');
-            if (separator <= 0 || separator == plaintext.length() - 1) return Credentials.empty();
-            return new Credentials(plaintext.substring(0, separator), plaintext.substring(separator + 1));
+                    StandardCharsets.UTF_8));
         } catch (Exception exception) {
             Log.e(TAG, "Credential migration verification failed", exception);
             clear(context);
@@ -151,17 +168,14 @@ public final class SecureUserStore {
     private static SecretKey getOrCreateKey() throws Exception {
         KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
         keyStore.load(null);
-
         if (keyStore.containsAlias(KEY_ALIAS)) {
             Key key = keyStore.getKey(KEY_ALIAS, null);
             if (key instanceof SecretKey) return (SecretKey) key;
         }
-
         KeyGenerator generator = KeyGenerator.getInstance(
                 KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
         KeyGenParameterSpec specification = new KeyGenParameterSpec.Builder(
-                KEY_ALIAS,
-                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setRandomizedEncryptionRequired(true)
@@ -173,22 +187,18 @@ public final class SecureUserStore {
 
     private static void clearLegacyCredentials(Context context) {
         context.getSharedPreferences(LEGACY_PREFERENCES, Context.MODE_PRIVATE)
-                .edit()
-                .remove(LEGACY_EMAIL_KEY)
-                .remove(LEGACY_PASSWORD_KEY)
-                .commit();
+                .edit().remove(LEGACY_EMAIL_KEY).remove(LEGACY_PASSWORD_KEY).commit();
     }
 
     public static void clear(Context context) {
         context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().clear().commit();
         clearLegacyCredentials(context);
-
         try {
             KeyStore keyStore = KeyStore.getInstance("AndroidKeyStore");
             keyStore.load(null);
             if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS);
         } catch (Exception exception) {
-            Log.w(TAG, "Could not remove credential encryption key", exception);
+            Log.w(TAG, "Could not remove session encryption key", exception);
         }
     }
 }
