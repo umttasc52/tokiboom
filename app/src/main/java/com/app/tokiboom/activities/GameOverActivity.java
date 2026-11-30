@@ -312,8 +312,7 @@ public class GameOverActivity extends AppCompatActivity {
             btnNextLevel.setText(R.string.game_retry_reward);
             btnNextLevel.setEnabled(true);
         } else if (code == 401) {
-            SecureUserStore.clear(this);
-            showLoginRequired();
+            com.app.tokiboom.util.SessionManager.expire(this);
         } else if (code == 503) {
             showClaimRetry("Ödül servisi şu anda kullanılamıyor. Normal ödül için tekrar deneyebilirsin.");
         } else {
@@ -378,8 +377,7 @@ public class GameOverActivity extends AppCompatActivity {
                     bonusCheckBusy = false;
                     if (!isFinishing() && !isDestroyed()) {
                         if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
-                            SecureUserStore.clear(this);
-                            showLoginRequired();
+                            com.app.tokiboom.util.SessionManager.expire(this);
                         } else {
                             scheduleOrFinishBonusPoll();
                         }
@@ -456,8 +454,7 @@ public class GameOverActivity extends AppCompatActivity {
                     cancelBusy = false;
                     if (!isFinishing() && !isDestroyed()) {
                         if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
-                            SecureUserStore.clear(this);
-                            showLoginRequired();
+                            com.app.tokiboom.util.SessionManager.expire(this);
                             return;
                         }
                         btnNextLevel.setEnabled(true);
