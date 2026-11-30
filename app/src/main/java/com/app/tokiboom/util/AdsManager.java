@@ -83,7 +83,13 @@ public class AdsManager {
         } else if (startInitialization) {
             // Use the process Application context; this callback does not capture an Activity.
             Activity owner = getActivity();
-            if (owner == null) return;
+            if (owner == null) {
+                synchronized (INIT_LOCK) {
+                    pendingActions.remove(this);
+                    mobileAdsInitializing = false;
+                }
+                return;
+            }
             MobileAds.initialize(owner.getApplicationContext(), status -> {
                 List<PendingCall> calls = new ArrayList<>();
                 synchronized (INIT_LOCK) {
@@ -304,6 +310,14 @@ public class AdsManager {
 
     /** Release view-bound ad resources when the owning Activity is destroyed. */
     public void destroy() {
+        Activity owner = getActivity();
+        if (owner != null) {
+            AdView banner = owner.findViewById(R.id.adView);
+            if (banner != null) banner.destroy();
+        }
+        synchronized (INIT_LOCK) {
+            pendingActions.remove(this);
+        }
         interstitialAd = null;
         rewardedAd = null;
     }
