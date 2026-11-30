@@ -9,6 +9,15 @@ function app_ensure_session_table(PDO $dbh): void {
     static $ready = false;
     if ($ready) return;
 
+    // Existing tables can be used without requiring CREATE privilege on every login.
+    try {
+        $dbh->query('SELECT 1 FROM app_sessions LIMIT 0');
+        $ready = true;
+        return;
+    } catch (Throwable $missingTable) {
+        // Create only when the table is actually absent.
+    }
+
     $dbh->exec("CREATE TABLE IF NOT EXISTS app_sessions (
         id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
         user_id BIGINT UNSIGNED NOT NULL,
@@ -29,6 +38,7 @@ function app_ensure_session_table(PDO $dbh): void {
 /** Create a 256-bit random bearer token; only its digest is persisted. */
 function app_issue_session(PDO $dbh, object $user): string {
     app_ensure_session_table($dbh);
+    $dbh->exec("DELETE FROM app_sessions WHERE expires_at < UTC_TIMESTAMP() OR (revoked_at IS NOT NULL AND revoked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY))");
     $token = bin2hex(random_bytes(32));
     $insert = $dbh->prepare("INSERT INTO app_sessions
         (user_id,token_hash,password_hash_snapshot,created_at,expires_at)
