@@ -2,7 +2,7 @@
 
 ## Proje yapısı
 - Repo: `umttasc52/tokiboom`, dal: `main`.
-- Android: `app/` (Java/XML); testleri kullanıcı CodeAssist ile yapar.
+- Android: `app/` (Java/XML); CodeAssist/cihaz testlerini kullanıcı yapar.
 - Web, API ve admin paneli: `tokıboom/` (noktasız Türkçe `ı` karakterini koru).
 - Hosting: SevApp FTP.
 
@@ -18,7 +18,7 @@
 - `tokıboom/includes/config.php` dosyasını değiştirme veya üzerine yazma.
 - FTP sırları yalnızca GitHub Actions secrets içinde tutulur: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
 - Eski veya giderilmiş sorunları güncel kanıt olmadan yeniden açma.
-- **Sorun takibi kuralı:** Bu dosyada listelenen bir sorun giderildiğinde, düzeltme ilgili kodda tamamlanıp kontrol edildikten sonra o sorun maddesini doğrudan `notes.md` dosyasından sil. Giderilmiş sorunları tamamlananlar listesinde tutma; yalnızca hâlâ açık olan sorunlar burada kalsın. Kullanıcı testi gerekiyorsa doğrulanana kadar açık olarak işaretle.
+- **Sorun takibi kuralı:** Bir sorun kodda düzeltilip kontrol edildiğinde sorun maddesini doğrudan bu dosyadan sil. Tamamlananlar listesi tutma; yalnızca açık sorunlar ve bekleyen kullanıcı testleri kalsın.
 
 ## CI/CD
 ### Web/PHP deploy
@@ -27,34 +27,30 @@
 - PHP 7.4 ve admin JavaScript kontrollerinden sonra `tokıboom/` içeriğini FTP ile sunucuya aktarır.
 - `includes/config.php`, loglar ve Android/Gradle dosyaları aktarılmaz.
 
-### PHP lint
+### PHP lint ve oyun doğrulaması
 - Workflow: `.github/workflows/php-lint.yml`.
-- Main dışındaki push ve PR'larda PHP/JavaScript kontrolleri yapar; deploy etmez.
+- Main dışındaki push ve PR'larda PHP 7.4 lint, deterministik oyun ödülü simülasyonu, Java/PHP oyun simülasyonu eşitliği ve admin JavaScript kontrollerini çalıştırır; deploy etmez.
 
 ### Android build
 - Workflow: `.github/workflows/android-build.yml`.
 - Manuel çalışır. Kullanıcı açıkça istemedikçe tetikleme veya APK üretme.
 
-## Android–PHP inceleme bulguları
-- **Yüksek – Ödül suistimali (kod düzeltildi, cihaz testi bekliyor):** `gameRewardClaim.php` artık oyun hamlelerini sunucuda tekrar oynatarak kazanımı doğruluyor. Android CodeAssist/cihaz testi tamamlanana kadar açık takip edilecek. Yeni API `moves_json` beklediğinden eski Android sürümleri normal oyun ödülü talep edemeyebilir; Android güncellemesiyle backend dağıtımı koordine edilmeli.
-- **Orta – Kayıt adı:** Android `name.length()` ile karakter sayıyor; PHP `strlen()` ile UTF-8 bayt sayıyor. Türkçe/çok baytlı karakter içeren 50 karakter altı adlar sunucuda reddedilebilir.
-- **Orta – Profil oturumu:** `profile.php` hatalı kimlik bilgilerini HTTP 200 ile metin olarak döndürüyor. `MainActivity` profil işaretini bulamazsa yalnızca tam `0` yanıtında engelli hesabı ele alıyor; oturum hatasında kullanıcıyı giriş ekranına yönlendirmiyor.
-- **Düşük – Hesap silme:** Bekleyen para çekme varsa PHP 409 ile açıklama döndürüyor; Android `Tools.deleteUserAccount()` hata gövdesini kullanıcıya göstermiyor.
-- **Orta – Depolama izni:** Hata kaydı için Android 11+ cihazlarda tüm dosyalara erişim izni isteniyor. Loglar uygulamaya özel depolamaya yazılarak bu geniş izinden kaçınılabilir.
+## Oyun özellikleri ve doğrulama durumu
+- 4'lü yatay/dikey eşleşme roket, 5+ düz eşleşme renk bombası, T/L kesişimi alan bombası oluşturur.
+- Özel taş kodlaması Android ve PHP'de aynıdır: normal taşlar 1–6, özel taşlar tür*10+renk.
+- Tek özel taş + normal taş takası, yalnızca geçerli 3+ eşleşme oluşturursa tetiklenir; eşleşme yoksa hamle geri alınır. Özel taş + özel taş kombinasyonları doğrudan çalışır.
+- Roket-roket çapraz çizgileri, bomba-bomba 5x5 alanı ve renk bombası kombinasyonları desteklenir; zincirlemeler sunucu simülasyonunda da doğrulanır.
+- GameView; takas, eşleşen taşların kaybolması, düşme, yeni taşların girişi ve özel taş patlama görsellerini oynatır.
+- Özel taşlar PR #6 ile `main` dalına alındı ve FTP deploy edildi. Tekli özel taş tetikleme kuralı PR #8 ile Android ve PHP tarafında eşitlendi.
+- İlk sürüm kapsamı dışında bırakılan sonraki geliştirmeler: seviye bazlı güç yükseltme, engeller, özel güç barı ve bölüm hedefleri.
 
-## Gelişmiş özel taşlar (geliştirme dalı)
-- `feature/advanced-special-candies` dalında özel taş mekaniği geliştiriliyor; henüz `main` dalına alınmadı ve FTP deploy yapılmadı.
-- 4'lü yatay/dikey eşleşme roket, 5+ eşleşme renk bombası, T/L kesişimi alan bombası oluşturur.
-- Özel taşlar eşleşmeyle tetiklenir; roket, 3x3 bomba, renk temizleme ve özel taş kombinasyonları zincirleme çalışır. Roket-roket çizgisel çapraz temizler; bomba-bomba 5x5 alanları patlatır; renk bombası kombinasyonları hedef renge göre çalışır.
-- Android GameRules ve PHP ödül doğrulayıcı aynı taş kodlamasını ve çözümleme sırasını kullanır: normal taşlar 1–6, özel taşlar tür*10+renk.
-- GameView özel taşları görsel işaretlerle çizer; patlama/yerçekimi animasyon kareleri üretilir.
-- Java/PHP özel eşleşme testleri, PHP 7.4 lint, deterministik simülasyon ve Java/PHP parity CI kontrolleri başarılı (run `46509623540`). CodeAssist/cihaz testi bekliyor; tam Android build çalıştırılmadı. PR #6 açık; `main` ve canlı FTP henüz değişmedi.
-- İlk sürümde seviye bazlı güç yükseltme, engeller, özel güç barı ve bölüm hedefleri henüz uygulanmadı; sonraki aşamalara bırakıldı.
+## Açık doğrulamalar
+- **CodeAssist/cihaz testi bekliyor:** Güncel Android kaynaklarıyla kayıt, süresi dolmuş oturumdan girişe dönüş, hesap silme hata mesajı, hata kaydı ve oyun akışı cihazda kontrol edilmeli. Tam Android build veya cihaz testi bu çalışma sırasında yapılmayacak.
+- **Oyun ödülü uyumluluğu:** Sunucu ödül talebinde `moves_json` ile hamle tekrar oynatımı bekler. Eski APK sürümleri normal oyun ödülü alamayabilir; oyun ödülü testinden önce güncel Android kaynaklarıyla yeni APK hazırlanmalı.
 
 ## Doğrulanan eşleşmeler
-- Giriş, kayıt, profil, cüzdan ayarları, para çekme ve yeni oyun ödül isteklerinin alanları/yanıt biçimleri genel olarak eşleşiyor.
+- Giriş, kayıt, profil, cüzdan ayarları, para çekme ve yeni oyun ödül isteklerinin temel alanları/yanıt biçimleri genel olarak eşleşiyor.
 - Android'deki 1–70 seviye ödülleri PHP'deki `level + 9` hesabıyla birebir aynı.
-- Rewarded reklam kimliği Android ayarındaki AdMob birimiyle SSV kontrolünde eşleşiyor.
-- Yeni oyun ödülü doğrulamasında PHP simülasyon testleri ve Java/PHP birebir simülasyon CI kontrolü başarılı oldu. Tam Android derlemesi ve CodeAssist/cihaz testi yapılmadı.
-- Oyun animasyonları Android tarafında geri eklendi: taş takası, eşleşen taşların küçülerek kaybolması, taşların yerçekimiyle düşmesi ve yeni taşların üstten girişi. Animasyon yalnızca GameRules tarafından üretilen görsel kareleri oynatır; hamle sırası, skor, rastgelelik ve sunucu doğrulama mantığı değiştirilmedi. CodeAssist/cihaz testi bekliyor.
-- İnceleme kaynak kod üzerinden statik yapıldı; canlı ortam testi yapılmadı.
+- Rewarded reklam kimliği Android ayarındaki AdMob birimiyle SSV kontrolünde eşleşiyor; SSV ödül akışı değiştirilmedi.
+- Oyun ödülü doğrulamasında PHP simülasyonu ve Java/PHP birebir simülasyon CI kontrolleri mevcut.
+- Kod incelemeleri statik yapılır; canlı DB, kullanıcı, ödeme verileri üzerinde test veya değişiklik yapılmaz.

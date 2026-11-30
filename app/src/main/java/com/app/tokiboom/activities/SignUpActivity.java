@@ -74,7 +74,7 @@ public class SignUpActivity extends AppCompatActivity {
                 nameTxt.setError("Enter Your Name");
                 return;
             }
-            else if (name.length() > 50)
+            else if (name.codePointCount(0, name.length()) > 50)
             {
                 nameTxt.setError("Name must be 50 characters or fewer");
                 return;

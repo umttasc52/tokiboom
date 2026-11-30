@@ -6,6 +6,7 @@ import static com.app.tokiboom.Config.EMAIL_ADDRESS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -34,6 +35,7 @@ import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.R;
 import com.app.tokiboom.activities.WelcomeActivity;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -189,11 +191,19 @@ public class Tools {
                 ((Activity) context).finish();
             }
             else {
-                Toast.makeText(context, "Error", Toast.LENGTH_SHORT).show();
+                showAccountDeletionError(context, response, 0);
             }
 
         }, error -> {
-            System.out.println(error.toString());
+            String responseBody = "";
+            int statusCode = 0;
+            if (error.networkResponse != null) {
+                statusCode = error.networkResponse.statusCode;
+                if (error.networkResponse.data != null) {
+                    responseBody = new String(error.networkResponse.data, StandardCharsets.UTF_8);
+                }
+            }
+            showAccountDeletionError(context, responseBody, statusCode);
         })
         {
             protected Map<String, String> getParams() {
@@ -204,6 +214,29 @@ public class Tools {
             }
         };
         MyRequestQueue.add(MyStringRequest);
+    }
+
+    private static void showAccountDeletionError(Context context, String responseBody, int statusCode) {
+        String message = responseBody == null ? "" : responseBody.trim();
+        if (message.isEmpty()) {
+            if (statusCode == 409) {
+                message = "Hesabınızı silmeden önce bekleyen para çekme işlemini sonuçlandırmalısınız.";
+            } else if (statusCode > 0) {
+                message = "Hesap silinemedi (HTTP " + statusCode + "). Lütfen tekrar deneyin.";
+            } else {
+                message = "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
+            }
+        }
+
+        if (context instanceof Activity && !((Activity) context).isFinishing()) {
+            new AlertDialog.Builder(context)
+                    .setTitle("Hesap silinemedi")
+                    .setMessage(message)
+                    .setPositiveButton("Tamam", null)
+                    .show();
+        } else {
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
+        }
     }
 
     /**
