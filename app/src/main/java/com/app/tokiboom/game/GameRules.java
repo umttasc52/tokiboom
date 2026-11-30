@@ -1,5 +1,7 @@
 package com.app.tokiboom.game;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -15,12 +17,14 @@ public final class GameRules {
         public final int moves;
         public final boolean won;
         public final boolean lost;
+        public final int[][][] animationFrames;
 
-        private Result(int score, int moves, boolean won, boolean lost) {
+        private Result(int score, int moves, boolean won, boolean lost, int[][][] animationFrames) {
             this.score = score;
             this.moves = moves;
             this.won = won;
             this.lost = lost;
+            this.animationFrames = animationFrames;
         }
     }
 
@@ -66,15 +70,22 @@ public final class GameRules {
             return result();
         }
 
+        List<int[][]> frames = new ArrayList<>();
+        frames.add(getBoard());
         moves++;
         swap(row, column, nextRow, nextColumn);
         boolean[][] matches = findMatches();
         if (!hasMatches(matches)) {
+            frames.add(getBoard());
             swap(row, column, nextRow, nextColumn);
+            frames.add(getBoard());
         } else {
+            frames.add(getBoard());
             while (hasMatches(matches)) {
                 clearMatches(matches);
+                frames.add(getBoard());
                 applyGravityAndRefill();
+                frames.add(getBoard());
                 matches = findMatches();
             }
         }
@@ -82,7 +93,7 @@ public final class GameRules {
         boolean won = score >= targetScore;
         boolean lost = !won && moves > maxMoves;
         finished = won || lost;
-        return new Result(score, moves, won, lost);
+        return new Result(score, moves, won, lost, frames.toArray(new int[frames.size()][][]));
     }
 
     private void swap(int row, int column, int nextRow, int nextColumn) {
@@ -185,6 +196,6 @@ public final class GameRules {
     }
 
     private Result result() {
-        return new Result(score, moves, false, finished);
+        return new Result(score, moves, false, finished, new int[][][]{getBoard()});
     }
 }
