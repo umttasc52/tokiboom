@@ -2,8 +2,8 @@
 declare(strict_types=1);
 
 /** Versioned JSON envelope shared by the Android API. */
-function app_api_json(array $payload, int $status = 200): void {
-    http_response_code($status);
+function app_api_json(array $payload, ?int $status = null): void {
+    if ($status !== null) http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
     header('Pragma: no-cache');
