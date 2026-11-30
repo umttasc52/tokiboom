@@ -40,6 +40,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private long animationFrameStartedAt;
     private volatile boolean isAnimating;
     private volatile String pendingResultStatus;
+    private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
@@ -120,15 +124,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (oldThread == null) return;
         oldThread.setRunning(false);
         boolean interrupted = false;
-        while (oldThread.isAlive()) {
-            try {
-                oldThread.join();
-            } catch (InterruptedException e) {
-                interrupted = true;
-                oldThread.setRunning(false);
-            }
+        try {
+            oldThread.join(500L);
+        } catch (InterruptedException e) {
+            interrupted = true;
         }
-        if (thread == oldThread) thread = null;
+        if (!oldThread.isAlive() && thread == oldThread) thread = null;
         if (interrupted) Thread.currentThread().interrupt();
     }
 
@@ -140,8 +141,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         canvas.drawBitmap(spriteSheet.bottomBG, 0, drawY + cellWidth * 9, null);
         canvas.drawBitmap(spriteSheet.bg_middle, 0, drawY, null);
 
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint paint = linePaint;
         paint.setColor(Color.BLACK);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(1f);
+        paint.setAlpha(255);
         for (int row = 0; row <= GameRules.SIZE; row++) {
             float y = drawY + row * cellWidth;
             canvas.drawLine(drawX, y, drawX + cellWidth * GameRules.SIZE, y, paint);
@@ -275,7 +279,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             default: candyColor = Color.WHITE;
         }
 
-        Paint effect = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint effect = effectPaint;
         effect.setStyle(Paint.Style.STROKE);
         effect.setStrokeWidth(Math.max(2f, cellWidth * 0.045f));
         effect.setColor(Color.WHITE);
@@ -313,9 +317,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         int specialType = tile / 10;
         android.graphics.Bitmap bitmap = bitmapForColor(color);
         if (bitmap == null) return;
-        Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        candyPaint.setAlpha(alpha);
-        canvas.drawBitmap(bitmap, x, y, candyPaint);
+        Paint paint = candyPaint;
+        paint.setAlpha(alpha);
+        paint.setStyle(Paint.Style.FILL);
+        canvas.drawBitmap(bitmap, x, y, paint);
         if (specialType > 0) drawSpecialOverlay(canvas, specialType, x, y, alpha);
     }
 
@@ -323,8 +328,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         float centerX = x + cellWidth / 2f;
         float centerY = y + cellWidth / 2f;
         float radius = cellWidth * 0.29f;
-        Paint marker = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Paint marker = markerPaint;
         marker.setAlpha(alpha);
+        marker.setStyle(Paint.Style.FILL);
+        marker.setTextAlign(Paint.Align.LEFT);
+        marker.setTextSize(12f);
+        marker.setFakeBoldText(false);
+        marker.setStrokeWidth(1f);
 
         marker.setColor(Color.WHITE);
         marker.setStyle(Paint.Style.FILL);
