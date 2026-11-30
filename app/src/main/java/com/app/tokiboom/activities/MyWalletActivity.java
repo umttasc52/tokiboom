@@ -163,27 +163,50 @@ public class MyWalletActivity extends AppCompatActivity {
 
         @Override
         protected void onPostExecute(String result) {
+            if (isFinishing() || isDestroyed()) return;
             requestBtn.setEnabled(true);
-            String response = result == null ? "" : result.trim();
+            String body = result == null ? "" : result.trim();
+            int responseCode = 200;
+            if (body.startsWith("HTTP ")) {
+                int separator = body.indexOf(':');
+                if (separator > 5) {
+                    try { responseCode = Integer.parseInt(body.substring(5, separator).trim()); }
+                    catch (NumberFormatException ignored) { responseCode = 500; }
+                    body = body.substring(separator + 1).trim();
+                }
+            }
 
-            if (response.contains("You need more Points")) {
-                Toast.makeText(getApplicationContext(), getString(R.string.no_minimum_withdrawal), Toast.LENGTH_LONG).show();
-            } else if (response.contains("Request Send")) {
-                Toast.makeText(getApplicationContext(), getString(R.string.withdrawal_request_sent), Toast.LENGTH_LONG).show();
-                finish();
-            } else if (response.startsWith("HTTP 401:")) {
+            String errorCode = "";
+            try {
+                JSONObject json = new JSONObject(body);
+                if ("success".equals(json.optString("status"))) {
+                    Toast.makeText(MyWalletActivity.this, getString(R.string.withdrawal_request_sent), Toast.LENGTH_LONG).show();
+                    finish();
+                    return;
+                }
+                errorCode = json.optString("error", "withdrawal_failed");
+            } catch (Exception ignored) {
+                errorCode = "invalid_server_response";
+            }
+
+            if (responseCode == 401 || "authentication_failed".equals(errorCode)) {
                 com.app.tokiboom.util.SecureUserStore.clear(MyWalletActivity.this);
                 Toast.makeText(MyWalletActivity.this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
                 Intent intent = new Intent(MyWalletActivity.this, WelcomeActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
                 finish();
-            } else {
-                Toast.makeText(getApplicationContext(), "Para çekme talebi gönderilemedi: " + response,
-                        Toast.LENGTH_LONG).show();
-                requestBtn.setEnabled(true);
+                return;
             }
-            //closeProgressBar();
+
+            String message;
+            switch (errorCode) {
+                case "insufficient_points": message = getString(R.string.no_minimum_withdrawal); break;
+                case "withdrawal_pending": message = "Zaten bekleyen bir para çekme talebin var."; break;
+                case "withdrawal_settings_unavailable": message = "Para çekme ayarları şu anda kullanılamıyor."; break;
+                default: message = "Para çekme talebi gönderilemedi. (" + errorCode + ")"; break;
+            }
+            Toast.makeText(MyWalletActivity.this, message, Toast.LENGTH_LONG).show();
         }
     }
 
