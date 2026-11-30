@@ -42,6 +42,15 @@
 - **Düşük – Hesap silme:** Bekleyen para çekme varsa PHP 409 ile açıklama döndürüyor; Android `Tools.deleteUserAccount()` hata gövdesini kullanıcıya göstermiyor.
 - **Orta – Depolama izni:** Hata kaydı için Android 11+ cihazlarda tüm dosyalara erişim izni isteniyor. Loglar uygulamaya özel depolamaya yazılarak bu geniş izinden kaçınılabilir.
 
+## Gelişmiş özel taşlar (geliştirme dalı)
+- `feature/advanced-special-candies` dalında özel taş mekaniği geliştiriliyor; henüz `main` dalına alınmadı ve FTP deploy yapılmadı.
+- 4'lü yatay/dikey eşleşme roket, 5+ eşleşme renk bombası, T/L kesişimi alan bombası oluşturur.
+- Özel taşlar eşleşmeyle tetiklenir; roket, 3x3 bomba, renk temizleme ve özel taş kombinasyonları zincirleme çalışır. Roket-roket çizgisel çapraz temizler; bomba-bomba 5x5 alanları patlatır; renk bombası kombinasyonları hedef renge göre çalışır.
+- Android GameRules ve PHP ödül doğrulayıcı aynı taş kodlamasını ve çözümleme sırasını kullanır: normal taşlar 1–6, özel taşlar tür*10+renk.
+- GameView özel taşları görsel işaretlerle çizer; patlama/yerçekimi animasyon kareleri üretilir.
+- Java/PHP parity testlerine özel eşleşme şekli kontrolleri eklendi. CI ve CodeAssist/cihaz testi bekliyor; tam Android build çalıştırılmadı.
+- İlk sürümde seviye bazlı güç yükseltme, engeller, özel güç barı ve bölüm hedefleri henüz uygulanmadı; sonraki aşamalara bırakıldı.
+
 ## Doğrulanan eşleşmeler
 - Giriş, kayıt, profil, cüzdan ayarları, para çekme ve yeni oyun ödül isteklerinin alanları/yanıt biçimleri genel olarak eşleşiyor.
 - Android'deki 1–70 seviye ödülleri PHP'deki `level + 9` hesabıyla birebir aynı.
