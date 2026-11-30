@@ -151,8 +151,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (isAnimating && animationFrames != null && animationFrameIndex + 1 < animationFrames.length) {
             float progress = Math.min(1f, (System.nanoTime() - animationFrameStartedAt)
                     / (float) currentAnimationDurationNanos());
-            drawBoardFrame(canvas, animationFrames[animationFrameIndex], Math.round(255f * (1f - progress)));
-            drawBoardFrame(canvas, animationFrames[animationFrameIndex + 1], Math.round(255f * progress));
+            drawAnimationTransition(canvas, animationFrames[animationFrameIndex],
+                    animationFrames[animationFrameIndex + 1], progress);
         } else {
             for (Candies[] candyRow : board) {
                 for (Candies candy : candyRow) candy.drawCandies(canvas, spriteSheet);
@@ -160,20 +160,114 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
-        if (alpha <= 0) return;
-        Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        candyPaint.setAlpha(alpha);
+    private void drawAnimationTransition(Canvas canvas, int[][] from, int[][] to, float progress) {
+        boolean hasEmptyTarget = false;
+        boolean hasEmptySource = false;
         for (int row = 0; row < GameRules.SIZE; row++) {
             for (int column = 0; column < GameRules.SIZE; column++) {
-                android.graphics.Bitmap bitmap = bitmapForColor(colors[row][column]);
-                if (bitmap != null) {
-                    int x = (int) drawX + cellWidth * column;
-                    int y = (int) drawY + cellWidth * row;
-                    canvas.drawBitmap(bitmap, x, y, candyPaint);
+                hasEmptyTarget |= to[row][column] == 0;
+                hasEmptySource |= from[row][column] == 0;
+            }
+        }
+
+        if (hasEmptyTarget) {
+            // Matched candies shrink and fade before the refill begins.
+            for (int row = 0; row < GameRules.SIZE; row++) {
+                for (int column = 0; column < GameRules.SIZE; column++) {
+                    int color = from[row][column];
+                    if (color == 0) continue;
+                    float scale = to[row][column] == 0 ? 1f - progress : 1f;
+                    int alpha = to[row][column] == 0 ? Math.round(255f * (1f - progress)) : 255;
+                    float centerX = drawX + column * cellWidth + cellWidth / 2f;
+                    float centerY = drawY + row * cellWidth + cellWidth / 2f;
+                    canvas.save();
+                    canvas.scale(scale, scale, centerX, centerY);
+                    drawCandy(canvas, color, (int) (drawX + column * cellWidth),
+                            (int) (drawY + row * cellWidth), alpha);
+                    canvas.restore();
+                }
+            }
+            return;
+        }
+
+        if (hasEmptySource) {
+            // Existing candies fall to their stable gravity destinations; new ones enter above the board.
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                int emptyCount = 0;
+                for (int row = 0; row < GameRules.SIZE; row++) {
+                    if (from[row][column] == 0) emptyCount++;
+                }
+                int oldIndex = 0;
+                for (int row = 0; row < GameRules.SIZE; row++) {
+                    int color = from[row][column];
+                    if (color == 0) continue;
+                    int destinationRow = emptyCount + oldIndex++;
+                    float y = drawY + (row + (destinationRow - row) * progress) * cellWidth;
+                    drawCandy(canvas, color, (int) (drawX + column * cellWidth), (int) y, 255);
+                }
+                for (int row = 0; row < emptyCount; row++) {
+                    float startY = drawY - (emptyCount - row) * cellWidth;
+                    float y = startY + (drawY + row * cellWidth - startY) * progress;
+                    drawCandy(canvas, to[row][column], (int) (drawX + column * cellWidth), (int) y, 255);
+                }
+            }
+            return;
+        }
+
+        // Adjacent swap (or swap-back when no match is made).
+        boolean[][] changed = new boolean[GameRules.SIZE][GameRules.SIZE];
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                changed[row][column] = from[row][column] != to[row][column];
+            }
+        }
+        boolean drewSwap = false;
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                if (!changed[row][column]) {
+                    drawCandy(canvas, from[row][column], (int) (drawX + column * cellWidth),
+                            (int) (drawY + row * cellWidth), 255);
+                    continue;
+                }
+                int destinationRow = -1;
+                int destinationColumn = -1;
+                for (int otherRow = 0; otherRow < GameRules.SIZE; otherRow++) {
+                    for (int otherColumn = 0; otherColumn < GameRules.SIZE; otherColumn++) {
+                        if ((otherRow != row || otherColumn != column)
+                                && changed[otherRow][otherColumn]
+                                && to[otherRow][otherColumn] == from[row][column]) {
+                            destinationRow = otherRow;
+                            destinationColumn = otherColumn;
+                        }
+                    }
+                }
+                if (destinationRow >= 0) {
+                    float x = drawX + (column + (destinationColumn - column) * progress) * cellWidth;
+                    float y = drawY + (row + (destinationRow - row) * progress) * cellWidth;
+                    drawCandy(canvas, from[row][column], (int) x, (int) y, 255);
+                    drewSwap = true;
                 }
             }
         }
+        if (!drewSwap) drawBoardFrame(canvas, to, 255);
+    }
+
+    private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                drawCandy(canvas, colors[row][column], (int) (drawX + column * cellWidth),
+                        (int) (drawY + row * cellWidth), alpha);
+            }
+        }
+    }
+
+    private void drawCandy(Canvas canvas, int color, int x, int y, int alpha) {
+        if (color <= 0 || alpha <= 0) return;
+        android.graphics.Bitmap bitmap = bitmapForColor(color);
+        if (bitmap == null) return;
+        Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        candyPaint.setAlpha(alpha);
+        canvas.drawBitmap(bitmap, x, y, candyPaint);
     }
 
     private android.graphics.Bitmap bitmapForColor(int color) {
