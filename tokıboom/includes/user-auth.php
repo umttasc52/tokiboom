@@ -43,7 +43,6 @@ function app_issue_session(PDO $dbh, object $user): string {
 
 /** Revoke every active session for an account. */
 function app_revoke_user_sessions(PDO $dbh, int $userId): void {
-    app_ensure_session_table($dbh);
     $stmt = $dbh->prepare("UPDATE app_sessions SET revoked_at=UTC_TIMESTAMP()
         WHERE user_id=:uid AND revoked_at IS NULL");
     $stmt->execute(['uid' => $userId]);
