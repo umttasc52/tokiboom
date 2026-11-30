@@ -44,6 +44,7 @@ public class GameActivity extends AppCompatActivity {
     public static TextView scoreTxt, moveTxt, levelTxt, gameLevelTxt, gameLevelRequireTxt;
     public static String attemptToken = "";
     public String email, password;
+    private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     private ProgressDialog pDialog;
     private FrameLayout rootLayout;
     private boolean gameCreated = false;
@@ -62,6 +63,7 @@ public class GameActivity extends AppCompatActivity {
         rootLayout = findViewById(R.id.root_layout);
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
+        authCredentials = credentials;
         email = credentials.email;
         password = credentials.password;
         if (!credentials.isValid()) {
@@ -105,10 +107,14 @@ public class GameActivity extends AppCompatActivity {
         }, error -> {
             closeProgressBar();
             if (!isFinishing() && !isDestroyed()) {
-                Toast.makeText(this, "Profil alınamadı: " + apiError(error), Toast.LENGTH_LONG).show();
+                if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
+                    handleExpiredSession();
+                } else {
+                    Toast.makeText(this, "Profil alınamadı: " + apiError(error), Toast.LENGTH_LONG).show();
+                }
             }
         }) {
-            @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); return p; }
+            @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); authCredentials.addAuthParams(p); return p; }
         };
         req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
     }
@@ -148,6 +154,7 @@ public class GameActivity extends AppCompatActivity {
             if (isFinishing() || isDestroyed()) return;
 
             int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
+            if (code == 401) { handleExpiredSession(); return; }
             String message = apiError(error);
             if (code == 409 && message.toLowerCase(java.util.Locale.ROOT).contains("already claimed")) {
                 message = "Bu seviyenin ödülü daha önce alınmış. Profilini yenileyip tekrar dene.";
@@ -161,6 +168,16 @@ public class GameActivity extends AppCompatActivity {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); return p; }
         };
         req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
+    }
+
+
+    private void handleExpiredSession() {
+        com.app.tokiboom.util.SecureUserStore.clear(this);
+        Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
+        android.content.Intent intent = new android.content.Intent(this, com.app.tokiboom.activities.WelcomeActivity.class);
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void attachGameView(long gameSeed) {
@@ -191,8 +208,7 @@ public class GameActivity extends AppCompatActivity {
                 }, error -> { }) {
             @Override protected Map<String,String> getParams() {
                 Map<String,String> p = new HashMap<>();
-                p.put("email", email);
-                p.put("password", password);
+                authCredentials.addAuthParams(p);
                 p.put("attempt_token", tokenToCancel);
                 return p;
             }
