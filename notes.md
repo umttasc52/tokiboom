@@ -1,121 +1,49 @@
-# TokıBoom - Yeni Sohbet Devam Notları
+# TokıBoom - Proje Devam Notları
 
-## Proje ve çalışma şekli
+## Proje yapısı
 - Repo: `umttasc52/tokiboom`, ana dal: `main`.
-- Android kaynakları: `app/` (Java/XML), CodeAssist üzerinden kullanıcı test ediyor.
-- Web/PHP yönetim sistemi: `tokıboom/` (admin, API, includes, privacy policy).
+- Android uygulaması: `app/` (Java/XML). Kullanıcı CodeAssist ile derleyip test eder.
+- Web sitesi, API ve yönetim paneli: `tokıboom/` (klasör adındaki Türkçe noktasız `ı` karakterini koru).
 - Hosting: SevApp FTP.
-- Android tarafında kaynak kod değişiklikleri yapılır; kullanıcı istemedikçe APK/build üretilmez.
-- PHP değişikliklerinde GitHub FTP deploy çalışır; deploy sonucunu Actions loglarından doğrulamadan “deploy oldu” denmemeli.
-- Canlı veritabanı/admin/kullanıcı verilerine dokunma, tabloları veya admin kaydını silme. SQL migration gerekiyorsa önce incele, yedek ve açık onay olmadan çalıştırma.
-- Kullanıcı değişiklikleri CodeAssist’te test ediyor; Android değişikliklerinde FTP deploy gerekmez.
 
-## GitHub ve deploy nasıl çalışıyor?
-### FTP deploy workflow
-Dosya: `.github/workflows/ftp-deploy.yml`
+## Çalışma kuralları
+- Her işe başlamadan önce ilgili dosyaların `main` dalındaki güncel hâlini ve SHA değerlerini al.
+- Küçük ve kontrollü değişiklikler yap; her dosya güncellemesinde güncel SHA kullan.
+- Android kaynaklarını düzenle; kullanıcı açıkça istemedikçe APK/build üretme veya Android workflow'unu çalıştırma.
+- Android değişiklikleri FTP deploy gerektirmez.
+- PHP dosyalarında `tokıboom/**` değişikliği `main` dalına gönderilince FTP deploy otomatik tetiklenir. Deploy başarılı demeden önce ilgili GitHub Actions çalışmasını ve loglarını doğrula.
+- Canlı veritabanına, admin hesabına, kullanıcı/ödeme kayıtlarına müdahale etme. Yıkıcı SQL veya migration işlemi için önce inceleme, yedek ve kullanıcının açık onayı gerekir.
+- `tokıboom/includes/config.php` canlı sunucu yapılandırmasıdır; oluşturma, üzerine yazma veya içeriğini değiştirme. FTP workflow bu dosyayı hariç tutar.
+- FTP bilgileri yalnızca GitHub Actions secrets olarak kalmalı: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. Bunları kaynak koda yazma.
+- Eski notlarda veya geçmiş konuşmalarda geçen sorunları güncel kanıt olmadan açık iş sayma; kullanıcı daha önce giderildiğini belirttiği sorunları yeniden açma.
 
-- Workflow adı: Deploy TokıBoom Website via FTP.
-- `main` dalına push yapıldığında yalnızca `tokıboom/**` altında değişiklik varsa otomatik tetiklenir.
-- GitHub Actions'tan manuel `workflow_dispatch` ile de çalıştırılabilir.
-- PHP 7.4 ortamında repo içindeki PHP dosyaları `php -l` ile syntax kontrolünden geçirilir.
-- Admin JavaScript dosyaları `node --check` ile kontrol edilir.
-- Kontrollerden sonra `SamKirkland/FTP-Deploy-Action@v4.3.5` kullanılır.
-- FTP secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` (GitHub Actions secrets; değerlerini koda yazma).
-- Workflow `local-dir: ./tokıboom/`, `server-dir: /` ile tokıboom içeriğini FTP hedef dizinine aktarır.
-- Deploy action state dosyası: `.ftp-deploy-sync-state-root-v3.json`. Concurrency grup adı `tokiboom-ftp-deploy`; aynı anda deploylar çakışmasın diye sıralanır.
-- FTP exclude listesinde `includes/config.php`, loglar, DATABASE klasörü, README/notes/app.md/test benzeri dosyalar ve Android/Gradle dosyaları gibi öğeler aktarım dışında bırakılır. Özellikle `includes/config.php` canlı sunucudaki bağlantı ayarlarını korumak için hariçtir.
-- FTP deploy workflow'u APK oluşturmaz, Android kaynaklarını sunucuya deploy etmez.
-- Bir PHP commit'i deploy workflow'unu tetikleyebilir; Android-only commit tetiklemez.
+## CI/CD bilgisi
+### Web/PHP FTP deploy
+- Dosya: `.github/workflows/ftp-deploy.yml`.
+- `main` dalında `tokıboom/**` değişince çalışır; ayrıca manuel `workflow_dispatch` desteği vardır.
+- PHP 7.4 lint ve admin JavaScript için `node --check` adımları deploy öncesi çalışır.
+- FTP aktarım kaynağı `./tokıboom/`, hedef dizin `/`.
+- `includes/config.php`, loglar ve Android/Gradle dosyaları aktarım dışında tutulur.
+- Deploy concurrency grubu: `tokiboom-ftp-deploy`.
 
-### PHP lint workflow
-Dosya: `.github/workflows/php-lint.yml`
-- Main dışındaki pushlar ve pull requestlerde PHP 7.4 syntax kontrolü ve admin JS kontrolü çalışır.
-- FTP deploy yapmaz.
+### PHP lint
+- Dosya: `.github/workflows/php-lint.yml`.
+- Main dışındaki push ve pull requestlerde PHP 7.4 ve admin JavaScript kontrollerini yapar; FTP deploy yapmaz.
 
-### Android workflow
-Dosya: `.github/workflows/android-build.yml`
-- Repo içinde mevcut; kullanıcı özellikle APK/build istemedikçe bu workflow'a müdahale etme veya APK üretme.
-- Android kaynak düzenlemesi yaparken yalnızca kaynak dosyalarını değiştir; kullanıcı CodeAssist'te derleyip test edecek.
+### Android build
+- Dosya: `.github/workflows/android-build.yml`.
+- Manuel tetiklemelidir. Kullanıcı özellikle istemedikçe çalıştırma veya APK üretme.
 
-## Mevcut son temizlik
-- `notes.md` daha önce repo temizliği sırasında silinmişti; bu dosya şimdi yeni sohbet için yeniden oluşturuluyor.
-- Geçici `tokıboom/test.php` silindi.
-- Eski `.github/TOKIBOOM_AUDIT.md` silindi.
-- Gereksiz `.deploy-trigger` dosyaları silindi.
-- Başarımlar özelliği kaldırıldı: Android menu button/Activity/layout, game-start achievement çağrıları, Config referansı ve strings, PHP `api/achievements.php` kaldırıldı; ortak auth sorgusunda kullanılmayan achiev kolonları kaldırıldı. Başarıma özel rocket/medal/lightning görselleri silindi.
-- Admin panelde başarımlar işlevi olmadığı için admin koduna gereksiz değişiklik yapılmadı.
-- Veritabanındaki eski achievement kolonları silinmedi; DB üzerinde destructive işlem yapılmadı.
-- `trophy_3d.png` oyun kazanma ekranı için kullanıldığı için korundu.
+## Tamamlanan düzenlemeler ve korunacak mevcut durum
+- My Wallet ekranında ayar yükleme hataları ve eksik cevaplar kullanıcıya bildirilecek şekilde düzenlendi; ayarlar yüklenmeden para çekme butonu kapalı kalır. Para çekme formunda boş giriş kontrolü ve HTTP bağlantısının kapatılması iyileştirildi. Android değişikliği CodeAssist'te kullanıcı tarafından test edilmelidir; bu işlem için APK üretilmedi.
+- Admin paneli responsive özel tasarıma geçirildi; eski Bootstrap tabanlı admin stilleri ve kullanılmayan yardımcı dosyalar kaldırıldı. PHP/JS kontrolleri ve önceki FTP deploylar başarılı olarak kaydedilmişti.
+- Gizlilik politikası için herkese açık sayfa ve admin tarafından düzenlenebilir metin alanı mevcut. Admin erişimi ve CSRF koruması korunmalı.
+- Feedback, Achievements ve Latest Payments kullanıcı özellikleri kaldırılmıştır; kullanıcı açıkça istemedikçe geri ekleme.
+- Latest Payments kaldırılmış olsa da admin para çekme kuyruğu, ödeme onay/iade akışı, hesap defteri ve ilgili dashboard istatistikleri korunmuştur.
+- Eski achievement ve feedback veritabanı kolonları/kayıtları üzerinde yıkıcı işlem yapılmadı. Mevcut admin, kullanıcı, ödeme, bildirim, ledger ve oyun ödül tablolarını kullanımları doğrulamadan silme.
+- AdMob Rewarded SSV akışı daha önce yapılandırıldı ve kullanıcı tarafından çalışır olarak onaylandı. Endpoint'i veya ödül doğrulama mantığını somut bir hata ve kaynak incelemesi olmadan değiştirme. Normal seviye ilerlemesi rewarded reklam callback'ine bağlanmamalı; bonus yalnızca earned callback ve sunucu doğrulamasıyla verilmeli.
 
-## My Wallet - mevcut durum (2026-11-30)
-- Önceki notlarda My Wallet alanlarının sürekli Loading kalması açık sorun gibi yazılmıştı; güncel Android ve PHP kaynakları tekrar karşılaştırıldığında ayar endpoint'i ile Android marker protokolü eşleşiyor.
-- Android tarafında HTTP hata kodu, boş cevap, bağlantı hatası ve eksik marker durumları artık kullanıcıya bildiriliyor; başarısız yüklemede para çekme butonu kapalı kalıyor.
-- Son düzenlemede para çekme butonu ayarlar başarıyla yüklenene kadar devre dışı bırakıldı; böylece ayar alınmadan "Unavailable/Loading" gibi değerlerle talep açılması önlendi.
-- Para çekme girişinde boşluklardan oluşan değerler geçersiz sayılıyor; doğrulama hatasında diyalog kapatılmıyor ve kullanıcı girdiyi düzeltebiliyor.
-- Para çekme HTTP bağlantısı işlem sonunda kapatılıyor; talep yanıtı geldikten sonra buton yeniden etkinleştiriliyor.
-- PHP endpoint ve canlı veritabanı yapılandırması değiştirilmedi. APK/build çalıştırılmadı; Android değişikliklerini kullanıcı CodeAssist'te test eder.
-
-## AdMob Rewarded SSV - önceki konu (başarılı yapılandırma)
-- Rewarded reklam birimi server-side verification URL ekranında yaşanan 404/400 sorunları sonunda kullanıcı ekran görüntüsünde URL ayarı doğru şekilde kabul edildi.
-- Endpoint URL: `https://sevapp.store/tokıboom/api/gameRewardSsv.php` (Türkçe dotted/dotless-i URL encoding kaynaklı sorunlar yaşanmıştı; final ekran görüntüsünde URL `https://sevapp.store/tokiboom/api/gameRewardSsv.php` olarak görünüyordu).
-- SSV endpoint, gerçek PHP kaynak ve hosting path doğrulaması gerekmeden tekrar değiştirilmemeli; kullanıcı “oldu” demişti.
-- GameOver ödül ve reklam akışında normal level ilerlemesi rewarded reklam callback'ine bağımlı olmamalı; bonus yalnızca earned callback/server doğrulama ile verilmeli.
-
-## Devam ederken
-- Önce güncel repo dosyalarını main'den tekrar fetch et; notes eskiyebilir.
-- Açık iş olarak doğrulanmamış eski sorunları tekrar açma; önce güncel kaynakları incele.
-- GitHub write işlemlerini tek dosya bazında güncel SHA ile yap; silme/değişiklik sonrası tree ve Actions doğrula.
-- Gereksiz dosya silme konusunda ihtiyatlı ol; test olduğu kesin olmayan kaynakları silme.
-- Kullanıcı istemedikçe APK/build, DB migration, admin/user data silme işlemi yapma.
-
-## Feature removal - Feedback
-- Feedback feature was removed from Android and the website admin as requested.
-- Android: removed the home-screen Feedback button/navigation, manifest activity registration, FeedbackActivity.java, activity_feedback.xml, USER_FEEDBACK endpoint constant, and Feedback-only strings.
-- Website: removed the admin sidebar link, dashboard Feedback card/query, admin/feedback.php page, and api/feedback.php submission endpoint.
-- Do not restore Feedback unless explicitly requested.
-- The database feedback table and historical rows were intentionally left untouched; no database migration or destructive data operation was performed.
-## Database cleanup review (2026-11-30)
-- Removed the repository's `tokıboom/DATABASE` SQL artifact/folder.
-- Reviewed the user-provided SQL dump against current PHP admin/API/include code.
-- `feedback` was the only unused table in the supplied schema; it was removed from the clean SQL output (not committed to repository).
-- Removed the orphaned `Sent Feedback` notification sample from the clean SQL output.
-- Kept `admin` and its existing row; kept `admin_audit_log`, `account_ledger`, `deleteduser`, `frontend`, `game_reward_attempts`, `game_reward_ledger`, `notification`, `payments`, `settings`, and `users` because current admin/backend code references them.
-- The cleaned SQL is provided outside the repository as a downloadable file; no database data was deployed or altered.
-## Admin panel redesign (2026-11-30)
-- Rebuilt the shared admin shell with a modern responsive dark sidebar, topbar, admin account menu, and mobile navigation.
-- Replaced Bootstrap styling with a self-contained stylesheet at `tokıboom/admin/assets/css/admin.css`.
-- Removed Bootstrap CSS/JS assets and the old `admin-responsive.css` file from the repository and FTP deployment.
-- Replaced Bootstrap-dependent theme interactions with vanilla JS in `tokıboom/admin/assets/js/theme.js`.
-- Renamed the small dashboard chart initializer to `charts.js`; kept Chart.js itself because the dashboard charts still use it.
-- Updated all admin pages to use the custom stylesheet; modernized dashboard heading/cards, login screen, and status chips.
-- Updated FTP and non-deploy PHP lint workflows to syntax-check `theme.js` and `charts.js`.
-- PHP authentication, CSRF handling, admin profile/password updates, settings save behavior, user status/edit/delete operations, and withdrawal paid/refund transactions were preserved.
-- No admin, user, payment, or settings data was changed; no database migrations were performed.
-- Latest FTP deploy run `46320573134` completed successfully; PHP 7.4 lint and both Node syntax checks passed. FTP logs confirmed deletion of the old Bootstrap asset folder and old stylesheet.
-## Privacy policy editor (2026-11-30)
-- Redesigned `privacy_policy.php` as a standalone, button-free privacy page with a centered, readable layout.
-- Added `admin/privacy.php` for admin-only editing of the public privacy text.
-- Added a Privacy Policy navigation entry in the shared admin sidebar.
-- The admin editor and public page use a `privacy_policy_content` table created with `CREATE TABLE IF NOT EXISTS`; content is stored as plain text and escaped when rendered (no HTML/script execution).
-- Admin edit requests use the existing admin login and CSRF protection. The page is independent of app API response formats and Android app settings.
-## Admin source audit and cleanup (2026-11-30)
-- Reviewed all 22 PHP/JS/CSS admin/shared-include source files in the current repository tree, plus the FTP/PHP lint workflows.
-- Replaced leftover Bootstrap navigation class names with `admin-nav`, `admin-nav-item`, and `admin-nav-link`; shared CSS now styles both Workspace and Configuration menu groups, including collapsed state.
-- Removed unused legacy admin CSS helpers and stale grid rules; kept styles used by dynamic PHP status/alert classes and responsive overrides.
-- Simplified the App Settings form markup to one responsive `form-grid`; preserved field names, limits, points-conversion validation, settings-row checks, and Android settings fields.
-- Dashboard: removed redundant temporary SQL variables, clarified count variables, made all five metric cards consistent, aligned chart colors with the legend, and removed old data-binding naming.
-- Notifications: both count and list queries now filter `notireciver = 'Admin'` and exclude the retired Feedback notification type, matching the API writers and dashboard count.
-- Withdrawals: preserved paid/refund transactions and ledger writes; added flash feedback for success, stale requests, and failures.
-- Admin login: verifies the stored password hash once per login attempt; legacy MD5 upgrade remains supported and is only attempted for 32-character legacy hashes.
-- Privacy page/editor: moved default text and table access into `includes/privacy-policy-storage.php`, removed duplicated DDL/default text, and made public page reads read-only (admin editor creates the table if needed). Removed outdated achievement references from the fallback text.
-- Removed the unused privacy textarea class, unused large-grid CSS helper, and renamed chart config attribute away from Bootstrap Studio's `data-bss-chart`.
-- FTP workflow: retained exactly one exclusion each for live `includes/config.php` and logs; removed duplicate and obsolete DATABASE exclusion lines.
-- Kept the existing `admin-security.php`, CSRF/session protections, user edit/delete/status logic, balance ledger/audit writes, withdrawal transactions, Chart.js dependency, API endpoints, and app/auth code.
-- Validation: static HTML container/tag count balanced for every admin page after shared include expansion; CSS brace balance passed; all PHP files passed PHP 7.4 lint; both admin JS files passed Node syntax checks.
-- FTP deploy run `46326002205` completed successfully. No DB data, admin account, user records, Android source, or Android APK was changed.
-## Withdrawal response fix and Latest Payments removal (2026-11-30)
-- Android withdrawal response handling now reads the full body for success and error HTTP codes, uses UTF-8, and handles the server's success token with trimming/substring tolerance so incidental whitespace/output after a committed request does not cause a false failure message.
-- Removed the Android home-screen Latest Payments button, navigation, Activity, adapter, model, layouts, manifest declaration, string resources, and endpoint constant.
-- Removed the public `api/latestWithdrawal.json` endpoint as it served only the retired Latest Payments feature.
-- Kept the admin withdrawal request queue, paid/reject-refund workflow, ledger/audit records, and dashboard withdrawal statistics/chart; these are operational/admin features rather than the public latest-payments list.
-- Android build workflow is manual-only, so an APK was not built in this change.
+## Açık işler
+- Şu anda doğrulanmış, bekleyen bir görev kaydı yok.
+- Yeni bir sorun bildirildiğinde önce güncel Android/PHP kaynaklarını, ilgili endpoint'leri ve workflow sonuçlarını incele; yalnızca doğrulanan soruna müdahale et.
+- Kullanıcının CodeAssist testi veya canlı ortam doğrulaması gereken değişiklikleri, test edilmeden tamamlanmış gibi sunma.
