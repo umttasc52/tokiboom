@@ -82,6 +82,7 @@ public class MyWalletActivity extends AppCompatActivity {
         }
 
 
+        requestBtn.setEnabled(false);
         requestBtn.setOnClickListener(view -> showDialogFullscreen());
 
         //openProgressBar();
@@ -98,10 +99,12 @@ public class MyWalletActivity extends AppCompatActivity {
 
     public class SendRequest extends AsyncTask<String, Void, String> {
 
-        protected void onPreExecute(){}
+        protected void onPreExecute(){
+            requestBtn.setEnabled(false);
+        }
 
         protected String doInBackground(String... arg0) {
-
+            HttpURLConnection conn = null;
             try{
                 URL url = new URL(USER_WITHDRAWAL);
 
@@ -112,7 +115,7 @@ public class MyWalletActivity extends AppCompatActivity {
 
                 // Do not log account credentials or payout wallet details.
 
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn = (HttpURLConnection) url.openConnection();
                 conn.setReadTimeout(15000 /* milliseconds */);
                 conn.setConnectTimeout(15000 /* milliseconds */);
                 conn.setRequestMethod("POST");
@@ -151,6 +154,8 @@ public class MyWalletActivity extends AppCompatActivity {
             }
             catch(Exception e){
                 return "Exception: " + e.getMessage();
+            } finally {
+                if (conn != null) conn.disconnect();
             }
         }
 
@@ -171,6 +176,7 @@ public class MyWalletActivity extends AppCompatActivity {
             } else {
                 Toast.makeText(getApplicationContext(), "Para çekme talebi gönderilemedi: " + response,
                         Toast.LENGTH_LONG).show();
+                requestBtn.setEnabled(true);
             }
             //closeProgressBar();
         }
@@ -245,6 +251,7 @@ public class MyWalletActivity extends AppCompatActivity {
                 withConvertTxt.setText(matcher2.group(1).trim());
                 withdrawalMethodTxt.setText(matcher3.group(1).trim());
                 withNote.setText(matcher4.group(1).trim());
+                requestBtn.setEnabled(true);
             } else {
                 setSettingsLoadError();
                 Toast.makeText(MyWalletActivity.this, "Wallet ayarları okunamadı. Daha sonra tekrar dene.", Toast.LENGTH_LONG).show();
@@ -253,6 +260,7 @@ public class MyWalletActivity extends AppCompatActivity {
     }
 
     private void setSettingsLoadError() {
+        requestBtn.setEnabled(false);
         withNameTxt.setText("Unavailable");
         withConvertTxt.setText("Unavailable");
         withdrawalMethodTxt.setText("Unavailable");
@@ -312,14 +320,14 @@ public class MyWalletActivity extends AppCompatActivity {
         close.setOnClickListener(view -> dialogBuilder.dismiss());
 
         SendRequest.setOnClickListener(view -> {
-            dialogBuilder.dismiss();
-
-            if (CoinbaseAddress.getText().toString().isEmpty())
-            {
-                CoinbaseAddress.setError("Enter Your Email");
+            String payoutAddress = CoinbaseAddress.getText().toString().trim();
+            if (payoutAddress.isEmpty()) {
+                CoinbaseAddress.setError("Enter your payout details");
+                CoinbaseAddress.requestFocus();
                 return;
             }
-            method = "" + CoinbaseAddress.getText().toString();
+            method = payoutAddress;
+            dialogBuilder.dismiss();
             // openProgressBar();
             new SendRequest().execute();
         });
