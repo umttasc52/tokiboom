@@ -136,8 +136,9 @@
 
                 <Button
                     android:id="@+id/share_btn"
-                    android:layout_width="45dp"
-                    android:layout_height="45dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/share_app"
                     android:background="@drawable/elements_circle_bg"
                     android:drawableStart="@drawable/ic_share_24"
                     app:drawableTint="@color/white"
@@ -151,8 +152,9 @@
 
                 <Button
                     android:id="@+id/rate_btn"
-                    android:layout_width="45dp"
-                    android:layout_height="45dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/rate_app"
                     android:background="@drawable/elements_circle_bg"
                     android:drawableStart="@drawable/ic_star_24"
                     app:drawableTint="@color/white"
@@ -166,8 +168,9 @@
 
                 <Button
                     android:id="@+id/about_btn"
-                    android:layout_width="45dp"
-                    android:layout_height="45dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/about_us"
                     android:background="@drawable/elements_circle_bg"
                     android:drawableStart="@drawable/ic_info_24"
                     app:drawableTint="@color/white"
