@@ -23,6 +23,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.lang.ref.WeakReference;
 
 /** AdMob loading and presentation without static Activity-retaining callbacks. */
 public class AdsManager {
@@ -34,6 +35,15 @@ public class AdsManager {
     // Weak keys prevent a pending SDK initialization from keeping a finished Activity alive.
     private static final WeakHashMap<AdsManager, EnumSet<PendingAction>> pendingActions =
             new WeakHashMap<>();
+
+    private static final class PendingCall {
+        final WeakReference<AdsManager> manager;
+        final EnumSet<PendingAction> actions;
+        PendingCall(AdsManager manager, EnumSet<PendingAction> actions) {
+            this.manager = new WeakReference<>(manager);
+            this.actions = EnumSet.copyOf(actions);
+        }
+    }
 
     private final Activity activity;
     private AdView bannerAd;
@@ -71,31 +81,23 @@ public class AdsManager {
         } else if (startInitialization) {
             // Use the process Application context; this callback does not capture an Activity.
             MobileAds.initialize(activity.getApplicationContext(), status -> {
-                List<AdsManager> managers = new ArrayList<>();
+                List<PendingCall> calls = new ArrayList<>();
                 synchronized (INIT_LOCK) {
                     mobileAdsInitialized = true;
                     mobileAdsInitializing = false;
-                    for (AdsManager manager : pendingActions.keySet()) {
-                        if (manager != null) managers.add(manager);
+                    for (Map.Entry<AdsManager, EnumSet<PendingAction>> entry : pendingActions.entrySet()) {
+                        AdsManager manager = entry.getKey();
+                        if (manager != null) calls.add(new PendingCall(manager, entry.getValue()));
                     }
                     pendingActions.clear();
                 }
-                for (AdsManager manager : managers) {
-                    if (!manager.isActivityReady()) continue;
-                    // Resolve the action set from the weak map snapshot before it was cleared.
-                    // Each manager's actions are copied during the synchronized drain below.
-                    manager.performPendingAfterInitialization();
+                for (PendingCall call : calls) {
+                    AdsManager manager = call.manager.get();
+                    if (manager == null || !manager.isActivityReady()) continue;
+                    for (PendingAction pending : call.actions) manager.perform(pending);
                 }
             });
         }
-    }
-
-    private void performPendingAfterInitialization() {
-        // Initialization completion can be shared by many screens. Re-request only
-        // actions still owned by this manager; no Activity reference is stored statically.
-        perform(PendingAction.BANNER);
-        perform(PendingAction.INTERSTITIAL);
-        perform(PendingAction.REWARDED);
     }
 
     private void perform(PendingAction action) {
