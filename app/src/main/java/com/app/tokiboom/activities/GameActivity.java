@@ -44,7 +44,7 @@ public class GameActivity extends AppCompatActivity {
     @SuppressLint("StaticFieldLeak")
     public static TextView scoreTxt, moveTxt, levelTxt, gameLevelTxt, gameLevelRequireTxt;
     public static String attemptToken = "";
-    public String email, password;
+
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     private ProgressDialog pDialog;
     private FrameLayout rootLayout;
@@ -68,8 +68,6 @@ public class GameActivity extends AppCompatActivity {
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
         authCredentials = credentials;
-        email = credentials.email;
-        password = credentials.password;
         if (!credentials.isValid()) {
             Tools.goToActivity(this, com.app.tokiboom.activities.WelcomeActivity.class);
             finish();
@@ -210,7 +208,7 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void cancelRewardAttempt(String token) {
-        if (token == null || token.isEmpty() || email == null || authCredentials == null || !authCredentials.isValid()) return;
+        if (token == null || token.isEmpty() || authCredentials == null || !authCredentials.isValid()) return;
         final String tokenToCancel = token;
         StringRequest req = new StringRequest(Request.Method.POST, USER_GAME_REWARD_CANCEL_URL,
                 response -> { }, error -> { }) {
