@@ -70,9 +70,6 @@
 1. **Yüksek — Ağ istekleri Activity yaşam döngüsüne bağlı:** Login, kayıt, cüzdan ve Splash tarafında `AsyncTask` kullanımı devam ediyor. Ekran döndürme/Activity kapanması sırasında eski Activity'ye callback dönmesi, pencere sızıntısı ve iptal edilemeyen istek riski var. Tek bir API katmanı (Volley RequestQueue veya uygun Executor), lifecycle-aware durum yönetimi, istek iptali ve ortak timeout/error yönetimi uygulanmalı.
 2. **Yüksek — Oturum süresi dolunca davranışlar tutarsız:** Ana ekran 401'i temizleyip girişe dönüyor; oyun başlatma, oyun ödül/bonus, cüzdan ve hesap silme akışlarında aynı merkezi oturum yönetimi her yerde uygulanmıyor. Tek bir SessionManager ile 401 yakalama, güvenli kimlik bilgisini temizleme ve giriş ekranına yönlendirme birleştirilmeli.
 3. **Yüksek — Reklam yöneticisinin Activity referansları:** `AdsManager` içindeki static başlatma callback listesi Activity/AdsManager nesnelerini güçlü referansla tutabiliyor. Başlatma uzun sürerse kapanmış ekranlar bellekte kalabilir. Application seviyesinde tek seferlik SDK başlatma ve WeakReference/lifecycle kontrollü callback yapısına geçilmeli.
-4. **Orta — WebView güvenliği:** Gizlilik ekranında JavaScript açık ve WebViewClient gezinmeyi alan adıyla sınırlandırmıyor. Gizlilik sayfası JavaScript gerektirmiyorsa kapatılmalı; gerekiyorsa yalnızca beklenen HTTPS alan adına izin verilmeli, dış bağlantılar tarayıcıda açılmalı.
-5. **Orta — Oyun çizim performansı:** `GameView` her taş/efekt çiziminde tekrar tekrar `Paint` oluşturuyor. Boya nesneleri ve efekt kaynakları yeniden kullanılmalı; düşük bellekli cihazlarda GC/jank ölçülmeli.
-6. **Orta — Surface yaşam döngüsü:** `GameView.surfaceDestroyed()` çizim thread'ini UI thread'inde join ederek bekliyor. Yavaş frame/Surface kapanışında arayüz takılabilir. Kontrollü durdurma, sınırlı bekleme ve yeniden oluşturma testleri eklenmeli.
 7. **Orta — Oyun motoru test kapsamı:** Repoda Android `app/src/test` ve `app/src/androidTest` oyun testleri bulunmuyor. Başlangıç tahtası, geçersiz hamle, 3'lü eşleşme, 4/5'li özel taş, T/L, özel taş kombinasyonları, zincirleme, hamle sınırı, kazanma/kaybetme ve Java/PHP parity için otomatik testler eklenmeli.
 8. **Orta — API yanıt sözleşmesi:** Bazı ekranlar `M1...M2`, `L1...L2` gibi metin işaretçilerini/regex'i, bazıları düz metin anahtar kelimelerini kullanıyor. Uzun vadede tüm uçlar sürümlenmiş JSON şeması, sabit hata kodları ve tek bir parse katmanına taşınmalı; geçiş PHP ile birlikte planlanmalı.
 9. **Orta — Cüzdan işlemi UX'i:** Para çekme isteğinde yükleniyor durumu ve tekrar gönderimi engelleme akışı zayıf; ekran kapanması/istek sonucu ayrıca ele alınmalı. Tekrarlı tıklama engeli, işlem sürerken net durum göstergesi ve sunucu hata kodlarına göre kullanıcı mesajları eklenmeli. Payout adresi doğrulaması sunucu kuralıyla aynı olmalı.
@@ -82,7 +79,9 @@
 13. **Düşük — Paket boyutu:** `app/src/main/res/drawable/video_icon.png` yaklaşık 6.9 MB. Kullanım yeri ve kalite ihtiyacı kontrol edilip WebP/uygun çözünürlüklere dönüştürülerek APK boyutu azaltılmalı.
 14. **Düşük — Sürümleme ve release kontrolü:** Gradle'da `versionCode=1` ve `versionName=1.0.0`. Gerçek dağıtım öncesi sürüm artırma, release imzalama, R8/minify doğrulaması ve geri dönüş planı tanımlanmalı.
 
-### Bu denetimin doğrulama sınırı
-- İnceleme GitHub `main` dalındaki Android kaynak kodu, manifest, Gradle ayarları ve kaynak dosyaları üzerinden statik yapıldı.
-- Bu dalda Android build, APK üretimi, emülatör/cihaz testi veya performans profili çalıştırılmadı.
-- Bu dalın CI kontrolü bekleniyor. Yukarıdaki teknik borç maddeleri öneri/açık iş olarak kalmalı; cihaz testi yapılmadan doğrulanmış sayılmamalı.
+### Sonraki Android inceleme turu — 2026-12-01
+- Gizlilik WebView'inde JavaScript kapatıldı; yalnızca politika URL'sinin HTTPS host'u WebView içinde kalıyor, diğer bağlantılar harici uygulamaya yönlendiriliyor.
+- `GameView` çiziminde çizgi/taş/efekt/özel taş `Paint` nesneleri yeniden kullanılıyor.
+- `GameView.surfaceDestroyed()` çizim thread'ini sınırsız beklemek yerine 500 ms sınırla bekliyor; thread hâlâ çalışıyorsa referans korunuyor ve sonraki `surfaceCreated()` tekrar thread başlatmıyor.
+- Bu düzeltmeler statik kod incelemesidir; Android build, APK, emülatör/cihaz testi ve performans profili yapılmadı. Davranış doğrulaması CodeAssist/cihaz testinde bekliyor.
+- Aşağıdaki açık maddeler, yalnızca kodla güvenli biçimde tamamlanmayan veya sunucu/cihaz testi gerektiren işlerdir; tamamlanmış maddeler listede tutulmaz.
