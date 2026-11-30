@@ -14,10 +14,7 @@ import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.provider.Settings;
 import android.os.Handler;
 import android.util.Log;
 import android.view.View;
@@ -62,7 +59,6 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
         com.app.tokiboom.util.ErrorLogger.install(this);
-        requestLogFolderAccess();
 
         View decorView = getWindow().getDecorView();
         decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
@@ -121,26 +117,6 @@ public class SplashActivity extends AppCompatActivity {
     }
 
 
-
-    private void requestLogFolderAccess() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            new AlertDialog.Builder(this)
-                    .setTitle("TokıBoom hata kayıtları")
-                    .setMessage("Hata kayıtlarının /storage/emulated/0/app/TokıBoom_error.log dosyasına yazılabilmesi için dosya erişim izni gerekiyor.")
-                    .setCancelable(true)
-                    .setPositiveButton("İzin ver", (dialog, which) -> {
-                        try {
-                            Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
-                            intent.setData(Uri.parse("package:" + getPackageName()));
-                            startActivity(intent);
-                        } catch (Exception e) {
-                            com.app.tokiboom.util.ErrorLogger.log(this, "STORAGE_PERMISSION", "Could not open permission settings", e);
-                        }
-                    })
-                    .setNegativeButton("Şimdi değil", null)
-                    .show();
-        }
-    }
 
     private void getTheData() {
         if (userEmail.isEmpty() || userPassword.isEmpty()) {
