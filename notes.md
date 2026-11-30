@@ -17,6 +17,7 @@
 - `tokıboom/includes/config.php` dosyasını değiştirme veya üzerine yazma.
 - FTP sırları yalnızca GitHub Actions secrets içinde tutulur: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
 - Eski veya giderilmiş sorunları güncel kanıt olmadan yeniden açma.
+- **Sorun takibi kuralı:** Bu dosyada listelenen bir sorun giderildiğinde, düzeltme ilgili kodda tamamlanıp kontrol edildikten sonra o sorun maddesini doğrudan `notes.md` dosyasından sil. Giderilmiş sorunları tamamlananlar listesinde tutma; yalnızca hâlâ açık olan sorunlar burada kalsın. Kullanıcı testi gerekiyorsa doğrulanana kadar açık olarak işaretle.
 
 ## CI/CD
 ### Web/PHP deploy
@@ -34,7 +35,7 @@
 - Manuel çalışır. Kullanıcı açıkça istemedikçe tetikleme veya APK üretme.
 
 ## Android–PHP inceleme bulguları
-- **Yüksek – Ödül suistimali:** `gameRewardClaim.php` geçerli token, seviye ve 60 saniyeyi kontrol ediyor; oyunun gerçekten kazanıldığını sunucuda doğrulamıyor. API doğrudan çağrılarak oyun kazanılmadan normal seviye ödülü alınabilir.
+- **Yüksek – Ödül suistimali:** `gameRewardClaim.php` geçerli token, seviye ve 60 saniyeyi kontrol ediyor; oyunun gerçekten kazanıldığını sunucuda doğrulamıyor. API doğrudan çağrılarak oyun kazanılmadan normal ödül alınabilir.
 - **Orta – Kayıt adı:** Android `name.length()` ile karakter sayıyor; PHP `strlen()` ile UTF-8 bayt sayıyor. Türkçe/çok baytlı karakter içeren 50 karakter altı adlar sunucuda reddedilebilir.
 - **Orta – Profil oturumu:** `profile.php` hatalı kimlik bilgilerini HTTP 200 ile metin olarak döndürüyor. `MainActivity` profil işaretini bulamazsa yalnızca tam `0` yanıtında engelli hesabı ele alıyor; oturum hatasında kullanıcıyı giriş ekranına yönlendirmiyor.
 - **Düşük – Hesap silme:** Bekleyen para çekme varsa PHP 409 ile açıklama döndürüyor; Android `Tools.deleteUserAccount()` hata gövdesini kullanıcıya göstermiyor.
