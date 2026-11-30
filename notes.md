@@ -32,3 +32,16 @@
 ### Android build
 - Workflow: `.github/workflows/android-build.yml`.
 - Manuel çalışır. Kullanıcı açıkça istemedikçe tetikleme veya APK üretme.
+
+## Android–PHP inceleme bulguları
+- **Yüksek – Ödül suistimali:** `gameRewardClaim.php` geçerli token, seviye ve 60 saniyeyi kontrol ediyor; oyunun gerçekten kazanıldığını sunucuda doğrulamıyor. API doğrudan çağrılarak oyun kazanılmadan normal ödül alınabilir.
+- **Orta – Kayıt adı:** Android `name.length()` ile karakter sayıyor; PHP `strlen()` ile UTF-8 bayt sayıyor. Türkçe/çok baytlı karakter içeren 50 karakter altı adlar sunucuda reddedilebilir.
+- **Orta – Profil oturumu:** `profile.php` hatalı kimlik bilgilerini HTTP 200 ile metin olarak döndürüyor. `MainActivity` yalnızca puan işaretini ve tam `0) yanıtını kontrol ediyor; oturum hatasında kullanıcıyı girişe yönlendirmiyor.
+- **Düşük – Hesap silme:** Bekleyen para çekme varsa PHP 409 ile açıklama döndürüyor; Android `Tools.deleteUserAccount()` hata gövdesini kullanıcıya göstermiyor.
+- **Orta – Depolama izni:** Hata kaydı için Android 11+ cihazlarda tüm dosyalara erişim izni isteniyor. Loglar uygulamaya özel depolamaya yazılarak bu geniş izinden kaçınılabilir.
+
+## Doğrulanan eşleşmeler
+- Giriş, kayıt, profil, cüzdan ayarları, para çekme ve yeni oyun ödül isteklerinin alanları/yanıt biçimleri genel olarak eşleşiyor.
+- Android'deki 1–70 seviye ödülleri PHP'deki `level + 9` hesabıyla birebir aynı.
+- Rewarded reklam kimliği Android ayarındaki AdMob birimiyle SSV kontrolünde eşleşiyor.
+- Bu inceleme kaynak kod üzerinden statik yapıldı; Android derlemesi ve CodeAssist/canlı ortam testi yapılmadı.
