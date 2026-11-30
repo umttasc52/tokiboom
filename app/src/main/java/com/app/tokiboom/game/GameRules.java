@@ -193,11 +193,25 @@ public final class GameRules {
                 int target = baseColor(firstType == SPECIAL_COLOR ? second : first);
                 applySpecialEffects(clear, queue, target);
             }
+            if (!(firstType == SPECIAL_COLOR && secondType == SPECIAL_COLOR)
+                    && ((firstType == SPECIAL_ROCKET_H || firstType == SPECIAL_ROCKET_V)
+                    && (secondType == SPECIAL_ROCKET_H || secondType == SPECIAL_ROCKET_V)
+                    || (firstType == SPECIAL_BOMB && secondType == SPECIAL_BOMB))) {
+                ArrayDeque<int[]> chain = new ArrayDeque<>();
+                for (int r = 0; r < SIZE; r++) {
+                    for (int c = 0; c < SIZE; c++) {
+                        if (clear[r][c] && isSpecial(board[r][c])) chain.add(new int[]{r, c});
+                    }
+                }
+                applySpecialEffects(clear, chain, 0);
+            }
         } else {
             ArrayDeque<int[]> queue = new ArrayDeque<>();
             int specialRow = isSpecial(first) ? row : nextRow;
             int specialColumn = isSpecial(first) ? column : nextColumn;
             int partner = isSpecial(first) ? second : first;
+            clear[row][column] = true;
+            clear[nextRow][nextColumn] = true;
             queue.add(new int[]{specialRow, specialColumn});
             applySpecialEffects(clear, queue, baseColor(partner));
         }
