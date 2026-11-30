@@ -40,6 +40,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private long animationFrameStartedAt;
     private volatile boolean isAnimating;
     private volatile String pendingResultStatus;
+    private volatile boolean surfaceAvailable;
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -107,11 +108,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     @Override
     public synchronized void surfaceCreated(@NonNull SurfaceHolder holder) {
-        if (thread == null || !thread.isAlive()) {
-            thread = new DrawThread(this);
-            thread.setRunning(true);
-            thread.start();
-        }
+        surfaceAvailable = true;
+        startDrawThreadIfNeeded();
+    }
+
+    private synchronized void startDrawThreadIfNeeded() {
+        if (!surfaceAvailable || (thread != null && thread.isAlive())) return;
+        thread = new DrawThread(this);
+        thread.setRunning(true);
+        thread.start();
     }
 
     @Override
@@ -120,17 +125,33 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     @Override
     public synchronized void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-        DrawThread oldThread = thread;
+        surfaceAvailable = false;
+        final DrawThread oldThread = thread;
         if (oldThread == null) return;
         oldThread.setRunning(false);
-        boolean interrupted = false;
-        try {
-            oldThread.join(500L);
-        } catch (InterruptedException e) {
-            interrupted = true;
-        }
-        if (!oldThread.isAlive() && thread == oldThread) thread = null;
-        if (interrupted) Thread.currentThread().interrupt();
+
+        // Never block the UI thread waiting for Surface teardown. If Android recreates
+        // the Surface before the old thread exits, restart only after the old thread ends.
+        Thread cleanupThread = new Thread(() -> {
+            boolean interrupted = false;
+            while (oldThread.isAlive()) {
+                try {
+                    oldThread.join();
+                } catch (InterruptedException e) {
+                    interrupted = true;
+                    oldThread.setRunning(false);
+                }
+            }
+            if (interrupted) Thread.currentThread().interrupt();
+            post(() -> {
+                synchronized (GameView.this) {
+                    if (thread == oldThread) thread = null;
+                    startDrawThreadIfNeeded();
+                }
+            });
+        }, "TokıBoomSurfaceCleanup");
+        cleanupThread.setDaemon(true);
+        cleanupThread.start();
     }
 
     @Override

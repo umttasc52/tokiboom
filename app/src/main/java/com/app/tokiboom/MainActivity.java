@@ -36,9 +36,12 @@ public class MainActivity extends AppCompatActivity {
 
     private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn;
     private TextView pointsTxt;
-    String email ,password;
+
+    private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     SharedPreferences prefs;
     AdsManager adsManager;
+    private RequestQueue requestQueue;
+    private final Object requestTag = new Object();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,13 +61,14 @@ public class MainActivity extends AppCompatActivity {
 
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
-        email = credentials.email;
-        password = credentials.password;
+        authCredentials = credentials;
         if (!credentials.isValid()) {
             Tools.goToActivity(this, com.app.tokiboom.activities.WelcomeActivity.class);
             finish();
             return;
         }
+
+        requestQueue = Volley.newRequestQueue(getApplicationContext());
 
         // Start Button Animation
         Tools.setAnimationBtn(this, playBtn, 1);
@@ -114,18 +118,18 @@ public class MainActivity extends AppCompatActivity {
     // Volley
     public void setVolley()
     {
-        RequestQueue MyRequestQueue = Volley.newRequestQueue(this);
         StringRequest MyStringRequest = new StringRequest(Request.Method.POST, USER_PROFILE, response -> {
-            Pattern pattern = Pattern.compile("M1(.*?)M2");
-            Matcher matcher = pattern.matcher(response);
-
-            if (matcher.find())
-            {
-                pointsTxt.setText(String.valueOf(matcher.group(1)));
-            }
-            if (response.equals("0"))
-            {
-                blockedAccountDialog();
+            if (isFinishing() || isDestroyed()) return;
+            try {
+                org.json.JSONObject json = new org.json.JSONObject(response);
+                if ("success".equals(json.optString("status"))) {
+                    org.json.JSONObject user = json.getJSONObject("user");
+                    pointsTxt.setText(user.optString("points", "0"));
+                } else if ("account_blocked".equals(json.optString("error"))) {
+                    blockedAccountDialog();
+                }
+            } catch (Exception exception) {
+                Toast.makeText(MainActivity.this, "Profil yanıtı okunamadı.", Toast.LENGTH_LONG).show();
             }
         }, error -> {
             if (error.networkResponse != null
@@ -133,28 +137,30 @@ public class MainActivity extends AppCompatActivity {
                 handleExpiredProfileSession();
                 return;
             }
-            Toast.makeText(MainActivity.this,
-                    "Profil bilgileri alınamadı. İnternet bağlantınızı kontrol edin.",
-                    Toast.LENGTH_LONG).show();
+            if (error.networkResponse != null
+                    && error.networkResponse.statusCode == 403) {
+                blockedAccountDialog();
+                return;
+            }
+            if (!isFinishing() && !isDestroyed()) {
+                Toast.makeText(MainActivity.this,
+                        "Profil bilgileri alınamadı. İnternet bağlantınızı kontrol edin.",
+                        Toast.LENGTH_LONG).show();
+            }
         }) {
             protected Map<String, String> getParams() {
-                Map<String, String> MyData = new HashMap<String, String>();
-                MyData.put("email", email);
-                MyData.put("password", password);
+                Map<String, String> MyData = new HashMap<>();
+                authCredentials.addAuthParams(MyData);
                 return MyData;
             }
         };
 
-        MyRequestQueue.add(MyStringRequest);
+        MyStringRequest.setTag(requestTag);
+        requestQueue.add(MyStringRequest);
     }
 
     private void handleExpiredProfileSession() {
-        com.app.tokiboom.util.SecureUserStore.clear(this);
-        Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
-        Intent intent = new Intent(this, com.app.tokiboom.activities.WelcomeActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
+        com.app.tokiboom.util.SessionManager.expire(this);
     }
 
     private void blockedAccountDialog()
@@ -189,5 +195,15 @@ public class MainActivity extends AppCompatActivity {
         new Handler(Looper.getMainLooper()).postDelayed(() -> doubleBackToExitPressedOnce = false, 2000);
     }
 
+
+    @Override
+    protected void onDestroy() {
+        if (requestQueue != null) requestQueue.cancelAll(requestTag);
+        if (adsManager != null) {
+            adsManager.destroy();
+            adsManager = null;
+        }
+        super.onDestroy();
+    }
 
 }

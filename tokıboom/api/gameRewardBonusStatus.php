@@ -15,7 +15,7 @@ $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
 $token = strtolower(trim((string)($_POST['attempt_token'] ?? '')));
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)
-    || $password === ''
+    || ($password === '' && !app_request_has_access_token())
     || !preg_match('/^[a-f0-9]{64}$/', $token)) {
     http_response_code(400);
     app_game_reward_json(['error' => 'Invalid bonus status request']);

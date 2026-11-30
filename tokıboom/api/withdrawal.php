@@ -2,20 +2,19 @@
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/user-auth.php';
+require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
     header('Allow: POST');
-    echo 'POST required';
+    app_api_error('method_not_allowed', 405);
     exit;
 }
 
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
 $method = trim((string)($_POST['method'] ?? ''));
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '' || $method === '' || strlen($method) > 200) {
-    http_response_code(400);
-    echo 'Invalid withdrawal request';
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $method === '' || strlen($method) > 200) {
+    app_api_error('invalid_withdrawal_request', 400);
     exit;
 }
 
@@ -24,16 +23,16 @@ try {
     $user = app_auth_user($dbh, $email, $password, true, true);
     if (!$user) {
         $dbh->rollBack();
-        http_response_code(401);
-        echo 'Sorry, your email or password is incorrect';
+        app_api_error('authentication_failed', 401);
         exit;
     }
 
+    // Always use the email bound to the authenticated user record, never the client-supplied value.
+    $accountEmail = (string)$user->email;
     $balanceText = trim((string)$user->mocions);
     if (!preg_match('/^\d{1,18}$/', $balanceText)) {
         $dbh->rollBack();
-        http_response_code(409);
-        echo 'Account balance requires review';
+        app_api_error('account_balance_requires_review', 409);
         exit;
     }
     $balance = (int)$balanceText;
@@ -41,14 +40,13 @@ try {
     $minText = trim((string)($settings->withMin ?? ''));
     if (!preg_match('/^\d{1,18}$/', $minText) || (int)$minText < 1) {
         $dbh->rollBack();
-        http_response_code(503);
-        echo 'Withdrawal settings unavailable';
+        app_api_error('withdrawal_settings_unavailable', 503);
         exit;
     }
     $minimum = (int)$minText;
     if ($balance < $minimum) {
         $dbh->rollBack();
-        echo 'You need more Points';
+        app_api_error('insufficient_points', 409, ['required_points' => $minimum, 'current_points' => $balance]);
         exit;
     }
 
@@ -56,13 +54,13 @@ try {
     $pending->execute(['uid' => $user->id]);
     if ($pending->fetch()) {
         $dbh->rollBack();
-        echo 'Request already pending';
+        app_api_error('withdrawal_pending', 409);
         exit;
     }
 
     $newBalance = $balance - $minimum;
     $insert = $dbh->prepare('INSERT INTO payments(user_id,sender,method,mocions,confirm) VALUES(:uid,:email,:method,:points,0)');
-    $insert->execute(['uid' => $user->id, 'email' => $email, 'method' => $method, 'points' => $minimum]);
+    $insert->execute(['uid' => $user->id, 'email' => $accountEmail, 'method' => $method, 'points' => $minimum]);
     $paymentId = (int)$dbh->lastInsertId();
 
     $debit = $dbh->prepare('UPDATE users SET mocions=:after WHERE id=:id AND mocions=:before');
@@ -71,7 +69,11 @@ try {
         throw new RuntimeException('Balance changed during withdrawal request');
     }
 
-    $ledger = $dbh->prepare("INSERT INTO account_ledger(user_id,event_type,direction,amount,balance_before,balance_after,reference_type,reference_id,idempotency_key,actor,reason) VALUES(:uid,'withdrawal_request','debit',:amount,:before,:after,'payment',:payment_id,:key,'user','Withdrawal request')");
+    $ledger = $dbh->prepare("INSERT INTO account_ledger(
+        user_id,event_type,direction,amount,balance_before,balance_after,
+        reference_type,reference_id,idempotency_key,actor,reason
+    ) VALUES(:uid,'withdrawal_request','debit',:amount,:before,:after,
+        'payment',:payment_id,:key,'user','Withdrawal request')");
     $ledger->execute([
         'uid' => $user->id, 'amount' => $minimum, 'before' => $balance,
         'after' => $newBalance, 'payment_id' => $paymentId,
@@ -79,13 +81,17 @@ try {
     ]);
 
     $notice = $dbh->prepare("INSERT INTO notification(notiuser,notireciver,notitype) VALUES(:user,'Admin','Payment Request')");
-    $notice->execute(['user' => $email]);
+    $notice->execute(['user' => $accountEmail]);
 
     $dbh->commit();
-    echo 'Request Send';
+    app_api_json([
+        'status' => 'success',
+        'payment_id' => $paymentId,
+        'points_debited' => $minimum,
+        'balance_after' => $newBalance
+    ]);
 } catch (Throwable $e) {
     if ($dbh->inTransaction()) $dbh->rollBack();
     error_log('Withdrawal request failed: ' . $e->getMessage());
-    http_response_code(500);
-    echo 'Server error';
+    app_api_error('withdrawal_failed', 500);
 }

@@ -1,30 +1,37 @@
 <?php
 require_once __DIR__ . '/../includes/error-logger.php';
-require_once __DIR__.'/../includes/config.php';
-require_once __DIR__.'/../includes/user-auth.php';
+require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/user-auth.php';
+require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
     header('Allow: POST');
-    echo 'POST required';
+    app_api_error('method_not_allowed', 405);
     exit;
 }
 
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
-    http_response_code(400);
-    echo 'Invalid request';
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    app_api_error('invalid_request', 400);
     exit;
 }
 
 try {
+    // Probe rather than execute DDL inside an account transaction. If no token table
+    // exists, password-authenticated legacy accounts simply have no bearer sessions to revoke.
+    $sessionTableAvailable = false;
+    try {
+        $dbh->query('SELECT 1 FROM app_sessions LIMIT 0');
+        $sessionTableAvailable = true;
+    } catch (Throwable $ignored) {
+        $sessionTableAvailable = false;
+    }
     $dbh->beginTransaction();
     $user = app_auth_user($dbh, $email, $password, false, true);
     if (!$user) {
         $dbh->rollBack();
-        http_response_code(401);
-        echo 'Sorry, your email or password is incorrect';
+        app_api_error('authentication_failed', 401);
         exit;
     }
 
@@ -32,24 +39,29 @@ try {
     $pending->execute(['uid' => $user->id, 'email' => $user->email]);
     if ($pending->fetch()) {
         $dbh->rollBack();
-        http_response_code(409);
-        echo 'Please resolve your pending withdrawal before deleting your account.';
+        app_api_error('pending_withdrawal', 409);
         exit;
     }
 
-    $dbh->prepare('INSERT INTO deleteduser(email) VALUES(:email)')->execute(['email' => $user->email]);
-    $dbh->prepare("INSERT INTO account_ledger(user_id,event_type,direction,amount,reference_type,reference_id,idempotency_key,actor,reason) VALUES(:uid,'account_deletion','info',0,'user',:uid2,:key,'user','User requested account deletion')")
+    $dbh->prepare('INSERT INTO deleteduser(email) VALUES(:email)')
+        ->execute(['email' => $user->email]);
+    $dbh->prepare("INSERT INTO account_ledger(
+        user_id,event_type,direction,amount,reference_type,reference_id,
+        idempotency_key,actor,reason
+    ) VALUES(:uid,'account_deletion','info',0,'user',:uid2,:key,'user','User requested account deletion')")
         ->execute([
             'uid' => $user->id,
             'uid2' => $user->id,
             'key' => 'account-deletion-user:' . $user->id . ':' . bin2hex(random_bytes(8))
         ]);
+
+    // Revoke access tokens before deleting the account row. Financial/audit rows remain intact.
+    if ($sessionTableAvailable) app_revoke_user_sessions($dbh, (int)$user->id);
     $dbh->prepare('DELETE FROM users WHERE id=:id')->execute(['id' => $user->id]);
     $dbh->commit();
-    echo 'Account Deleted Successfully';
+    app_api_json(['status' => 'success', 'message' => 'account_deleted']);
 } catch (Throwable $e) {
     if ($dbh->inTransaction()) $dbh->rollBack();
     error_log('Account deletion failed: ' . $e->getMessage());
-    http_response_code(500);
-    echo 'Error deleting account.';
+    app_api_error('account_deletion_failed', 500);
 }

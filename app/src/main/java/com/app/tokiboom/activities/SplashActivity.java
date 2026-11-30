@@ -1,6 +1,7 @@
 package com.app.tokiboom.activities;
 
 import static com.app.tokiboom.Config.APP_UPDATE;
+import static com.app.tokiboom.Config.USER_LOGIN;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -9,16 +10,13 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
@@ -29,37 +27,31 @@ import android.widget.Toast;
 
 import com.app.tokiboom.MainActivity;
 import com.app.tokiboom.R;
+import com.app.tokiboom.util.ApiRequestExecutor;
+import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
 import com.mikhaellopez.circularimageview.CircularImageView;
 
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.Iterator;
-
-import javax.net.ssl.HttpsURLConnection;
+import java.util.Collections;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
-
     private CircularImageView logo;
-    private String userEmail, userPassword;
     private ProgressBar progressBar;
-    private LinearLayout lytNoConnection;
+    private LinearLayout noConnectionLayout;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private ApiRequestExecutor.RequestHandle updateRequest;
+    private ApiRequestExecutor.RequestHandle sessionUpgradeRequest;
+    private SecureUserStore.Credentials storedCredentials;
+    private boolean hasSession;
+
     private final Runnable startupCheck = () -> {
         if (isFinishing() || isDestroyed()) return;
-        if (isConnectingToInternet(this)) new SendRequest().execute();
-        else showNoInterNet();
+        if (isConnectingToInternet(this)) startUpdateCheck();
+        else showNoInternet();
     };
+    private final ApiRequestExecutor.Callback updateCallback = this::handleUpdateResponse;
+    private final ApiRequestExecutor.Callback sessionUpgradeCallback = this::handleSessionUpgradeResponse;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,63 +68,107 @@ public class SplashActivity extends AppCompatActivity {
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
 
         logo = findViewById(R.id.app_logo);
-        TextView textApp = findViewById(R.id.textApp);
+        TextView appTitle = findViewById(R.id.textApp);
         progressBar = findViewById(R.id.progress_bar);
-        lytNoConnection = findViewById(R.id.lyt_no_connection);
-
+        noConnectionLayout = findViewById(R.id.lyt_no_connection);
         progressBar.setVisibility(View.GONE);
-        lytNoConnection.setVisibility(View.GONE);
+        noConnectionLayout.setVisibility(View.GONE);
 
-        Animation myanim = AnimationUtils.loadAnimation(this, R.anim.fade_in);
-        logo.startAnimation(myanim);
-        textApp.startAnimation(myanim);
-
-        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
-                com.app.tokiboom.util.SecureUserStore.read(this);
-        userEmail = credentials.email;
-        userPassword = credentials.password;
+        Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
+        logo.startAnimation(fadeIn);
+        appTitle.startAnimation(fadeIn);
+        storedCredentials = SecureUserStore.read(this);
+        hasSession = storedCredentials.isValid();
 
         mainHandler.postDelayed(startupCheck, 2500L);
-
-
-        lytNoConnection.setOnClickListener(v -> {
+        noConnectionLayout.setOnClickListener(view -> {
+            if (updateRequest != null) return;
             progressBar.setVisibility(View.VISIBLE);
-            lytNoConnection.setVisibility(View.GONE);
-
-            mainHandler.postDelayed(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (isConnectingToInternet(this)) {
-                    new SendRequest().execute();
-                } else {
-                    progressBar.setVisibility(View.GONE);
-                    lytNoConnection.setVisibility(View.VISIBLE);
-                }
-            }, 1000L);
+            noConnectionLayout.setVisibility(View.GONE);
+            mainHandler.postDelayed(startupCheck, 1000L);
         });
-
     }
 
+    private void startUpdateCheck() {
+        if (updateRequest != null || isFinishing() || isDestroyed()) return;
+        progressBar.setVisibility(View.VISIBLE);
+        java.util.Map<String, String> params = Collections.singletonMap(
+                "versionName", Tools.getVersionName(getApplicationContext()));
+        updateRequest = ApiRequestExecutor.post(APP_UPDATE, params, updateCallback);
+    }
 
-
-    private void getTheData() {
-        if (userEmail.isEmpty() || userPassword.isEmpty()) {
-            Intent intent = new Intent(SplashActivity.this, WelcomeActivity.class);
-            startActivity(intent);
-            finish();
+    private void handleUpdateResponse(ApiRequestExecutor.Response response) {
+        updateRequest = null;
+        if (isFinishing() || isDestroyed()) return;
+        progressBar.setVisibility(View.GONE);
+        boolean updateRequired = false;
+        String minimumVersion = "";
+        if (response.isSuccessful()) {
+            try {
+                org.json.JSONObject json = new org.json.JSONObject(response.body);
+                updateRequired = "success".equals(json.optString("status"))
+                        && json.optBoolean("update_required", false);
+                minimumVersion = json.optString("minimum_version", "");
+            } catch (Exception ignored) {
+                // A malformed update response is non-blocking.
+            }
+        }
+        if (updateRequired) {
+            showDialogNewUpdate(minimumVersion);
         } else {
-            Intent i = new Intent(SplashActivity.this, MainActivity.class);
-            i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-            finish();
+            getTheData();
         }
     }
 
-    private void showNoInterNet() {
-        logo.setVisibility(View.GONE);
+    private void getTheData() {
+        if (!hasSession) {
+            startActivity(new Intent(this, WelcomeActivity.class));
+            finish();
+            return;
+        }
 
+        // Convert older encrypted password sessions into revocable bearer tokens automatically.
+        if ((storedCredentials.accessToken == null || storedCredentials.accessToken.isEmpty())
+                && storedCredentials.password != null && !storedCredentials.password.isEmpty()) {
+            progressBar.setVisibility(View.VISIBLE);
+            java.util.Map<String, String> params = new java.util.HashMap<>();
+            params.put("email", storedCredentials.email);
+            params.put("password", storedCredentials.password);
+            sessionUpgradeRequest = ApiRequestExecutor.post(USER_LOGIN, params, sessionUpgradeCallback);
+            return;
+        }
+        openMainActivity();
+    }
+
+    private void handleSessionUpgradeResponse(ApiRequestExecutor.Response response) {
+        sessionUpgradeRequest = null;
+        if (isFinishing() || isDestroyed()) return;
         progressBar.setVisibility(View.GONE);
-        lytNoConnection.setVisibility(View.VISIBLE);
+        if (response.isSuccessful()) {
+            try {
+                org.json.JSONObject json = new org.json.JSONObject(response.body);
+                String accessToken = json.optString("access_token", "");
+                if (accessToken.matches("[a-fA-F0-9]{64}")) {
+                    SecureUserStore.saveToken(this, storedCredentials.email, accessToken);
+                }
+            } catch (Exception ignored) {
+                // Legacy credentials remain encrypted; the API supports them during migration.
+            }
+        }
+        // Retain legacy fallback if token exchange is temporarily unavailable.
+        openMainActivity();
+    }
 
+    private void openMainActivity() {
+        if (isFinishing() || isDestroyed()) return;
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
+    }
+
+    private void showNoInternet() {
+        if (logo != null) logo.setVisibility(View.GONE);
+        progressBar.setVisibility(View.GONE);
+        noConnectionLayout.setVisibility(View.VISIBLE);
     }
 
     public static boolean isConnectingToInternet(Context context) {
@@ -147,127 +183,42 @@ public class SplashActivity extends AppCompatActivity {
                 && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 
-    @SuppressLint("StaticFieldLeak")
-    public class SendRequest extends AsyncTask<String, Void, String> {
-
-        protected void onPreExecute(){}
-
-        protected String doInBackground(String... arg0) {
-            HttpURLConnection conn = null;
+    private void showDialogNewUpdate(String minimumVersion) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setIcon(R.drawable.ic_update);
+        builder.setTitle(getString(R.string.new_version));
+        builder.setMessage(getString(R.string.new_update_msg)
+                + (minimumVersion == null || minimumVersion.isEmpty() ? "" : " (" + minimumVersion + ")"));
+        builder.setCancelable(false);
+        builder.setPositiveButton(getString(R.string.close), (dialog, which) -> {
+            dialog.cancel();
+            finish();
+        });
+        builder.setNegativeButton(getString(R.string.update), (dialog, which) -> {
+            dialog.cancel();
+            finish();
             try {
-                URL url = new URL(APP_UPDATE);
-                JSONObject postDataParams = new JSONObject();
-                postDataParams.put("versionName", Tools.getVersionName(getApplicationContext()));
-
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setReadTimeout(15000);
-                conn.setConnectTimeout(15000);
-                conn.setRequestMethod("POST");
-                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
-                conn.setRequestProperty("Accept", "text/plain");
-                conn.setRequestProperty("User-Agent", "TokıBoom-Android");
-                conn.setDoInput(true);
-                conn.setDoOutput(true);
-
-                try (OutputStream os = conn.getOutputStream();
-                     BufferedWriter writer = new BufferedWriter(
-                             new OutputStreamWriter(os, StandardCharsets.UTF_8))) {
-                    writer.write(getPostDataString(postDataParams));
-                    writer.flush();
-                }
-
-                int responseCode = conn.getResponseCode();
-                java.io.InputStream stream = responseCode >= 200 && responseCode < 400
-                        ? conn.getInputStream() : conn.getErrorStream();
-                StringBuilder body = new StringBuilder();
-                if (stream != null) {
-                    try (BufferedReader reader = new BufferedReader(
-                            new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-                        String line;
-                        while ((line = reader.readLine()) != null) body.append(line);
-                    }
-                }
-                if (responseCode == HttpsURLConnection.HTTP_OK) return body.toString();
-                return "HTTP_ERROR|" + responseCode;
-            } catch (Exception e) {
-                return "NETWORK_ERROR";
-            } finally {
-                if (conn != null) conn.disconnect();
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("market://details?id=" + getPackageName())));
+            } catch (ActivityNotFoundException exception) {
+                startActivity(new Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
             }
-        }
-
-        @Override
-        protected void onPostExecute(String result) {
-            if (isFinishing() || isDestroyed()) return;
-            if (result != null && result.trim().startsWith("Update required:")) {
-                showDialogNewUpdate();
-            } else {
-                // A failed update check does not block sign-in; the server remains authoritative for API access.
-                getTheData();
-            }
-        }
+        });
+        builder.show();
     }
 
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacksAndMessages(null);
+        if (updateRequest != null) {
+            updateRequest.cancel();
+            updateRequest = null;
+        }
+        if (sessionUpgradeRequest != null) {
+            sessionUpgradeRequest.cancel();
+            sessionUpgradeRequest = null;
+        }
         super.onDestroy();
     }
-
-    public String getPostDataString(JSONObject params) throws Exception {
-
-        StringBuilder result = new StringBuilder();
-        boolean first = true;
-
-        Iterator<String> itr = params.keys();
-
-        while(itr.hasNext()){
-
-            String key= itr.next();
-            Object value = params.get(key);
-
-            if (first)
-                first = false;
-            else
-                result.append("&");
-
-            result.append(URLEncoder.encode(key, "UTF-8"));
-            result.append("=");
-            result.append(URLEncoder.encode(value.toString(), "UTF-8"));
-
-        }
-        return result.toString();
-    }
-
-    private void showDialogNewUpdate()
-    {
-        AlertDialog.Builder build = new AlertDialog.Builder(SplashActivity.this);
-        build.setIcon(R.drawable.ic_update);
-        build.setTitle(getString(R.string.new_version));
-        build.setMessage(getString(R.string.new_update_msg));
-
-        build.setCancelable(false);
-
-        build.setPositiveButton(getString(R.string.close), (dialog, which) -> {
-            dialog.cancel();
-            finish();
-        });
-
-        build.setNegativeButton(getString(R.string.update), (dialog, which) -> {
-            dialog.cancel();
-            finish();
-            try {
-                Uri uri = Uri.parse("market://details?id=" + getPackageName());
-                Intent goToMarket = new Intent(Intent.ACTION_VIEW, uri);
-                startActivity(goToMarket);
-            } catch (ActivityNotFoundException e) {
-                startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("http://play.google.com/store/apps/details?id=" + getPackageName())));
-            }
-        });
-
-        AlertDialog olustur = build.create();
-        olustur.show();
-    }
-
 }

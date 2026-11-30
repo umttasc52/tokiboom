@@ -17,6 +17,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import com.android.volley.Request;
+import com.android.volley.RequestQueue;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
@@ -42,10 +43,11 @@ public class GameOverActivity extends AppCompatActivity {
     private String status;
     private String token;
     private String movesJson = "[]";
-    private String email;
-    private String password;
+    private SecureUserStore.Credentials authCredentials;
 
     private AdsManager adsManager;
+    private RequestQueue requestQueue;
+    private final Object requestTag = new Object();
     private ProgressDialog claimProgress;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable bonusPollRunnable;
@@ -76,6 +78,7 @@ public class GameOverActivity extends AppCompatActivity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
         );
         setContentView(R.layout.activity_game_over);
+        requestQueue = Volley.newRequestQueue(getApplicationContext());
 
         txtGameResult = findViewById(R.id.txt_game_result);
         boardTitle = findViewById(R.id.boardTxt);
@@ -89,8 +92,7 @@ public class GameOverActivity extends AppCompatActivity {
         movesJson = extras == null ? "[]" : extras.getString("movesJson", "[]");
 
         SecureUserStore.Credentials credentials = SecureUserStore.read(this);
-        email = credentials.email;
-        password = credentials.password;
+        authCredentials = credentials;
         authFailed = !credentials.isValid();
 
         adsManager = new AdsManager(this);
@@ -284,8 +286,7 @@ public class GameOverActivity extends AppCompatActivity {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
-                params.put("email", email);
-                params.put("password", password);
+                authCredentials.addAuthParams(params);
                 params.put("attempt_token", token);
                 params.put("moves_json", movesJson);
                 return params;
@@ -293,7 +294,8 @@ public class GameOverActivity extends AppCompatActivity {
         };
 
         request.setShouldCache(false);
-        Volley.newRequestQueue(getApplicationContext()).add(request);
+        request.setTag(requestTag);
+        requestQueue.add(request);
     }
 
     private void handleClaimError(VolleyError error) {
@@ -311,7 +313,7 @@ public class GameOverActivity extends AppCompatActivity {
             btnNextLevel.setText(R.string.game_retry_reward);
             btnNextLevel.setEnabled(true);
         } else if (code == 401) {
-            showLoginRequired();
+            com.app.tokiboom.util.SessionManager.expire(this);
         } else if (code == 503) {
             showClaimRetry("Ödül servisi şu anda kullanılamıyor. Normal ödül için tekrar deneyebilirsin.");
         } else {
@@ -375,22 +377,26 @@ public class GameOverActivity extends AppCompatActivity {
                 error -> {
                     bonusCheckBusy = false;
                     if (!isFinishing() && !isDestroyed()) {
-                        scheduleOrFinishBonusPoll();
+                        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
+                            com.app.tokiboom.util.SessionManager.expire(this);
+                        } else {
+                            scheduleOrFinishBonusPoll();
+                        }
                     }
                 }
         ) {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
-                params.put("email", email);
-                params.put("password", password);
+                authCredentials.addAuthParams(params);
                 params.put("attempt_token", token);
                 return params;
             }
         };
 
         request.setShouldCache(false);
-        Volley.newRequestQueue(getApplicationContext()).add(request);
+        request.setTag(requestTag);
+        requestQueue.add(request);
     }
 
     private void scheduleOrFinishBonusPoll() {
@@ -449,6 +455,10 @@ public class GameOverActivity extends AppCompatActivity {
                 error -> {
                     cancelBusy = false;
                     if (!isFinishing() && !isDestroyed()) {
+                        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
+                            com.app.tokiboom.util.SessionManager.expire(this);
+                            return;
+                        }
                         btnNextLevel.setEnabled(true);
                         txtGameResult.setText(
                                 "Deneme kapatılamadı. Yeniden deneyebilirsin; sonraki başlatmada kayıt güvenli şekilde yenilenir."
@@ -459,15 +469,15 @@ public class GameOverActivity extends AppCompatActivity {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
-                params.put("email", email);
-                params.put("password", password);
+                authCredentials.addAuthParams(params);
                 params.put("attempt_token", token);
                 return params;
             }
         };
 
         request.setShouldCache(false);
-        Volley.newRequestQueue(getApplicationContext()).add(request);
+        request.setTag(requestTag);
+        requestQueue.add(request);
     }
 
     private void dismissClaimProgress() {
@@ -502,6 +512,8 @@ public class GameOverActivity extends AppCompatActivity {
             bonusPollRunnable = null;
         }
         dismissClaimProgress();
+        if (requestQueue != null) requestQueue.cancelAll(requestTag);
+        if (adsManager != null) { adsManager.destroy(); adsManager = null; }
         super.onDestroy();
     }
 }

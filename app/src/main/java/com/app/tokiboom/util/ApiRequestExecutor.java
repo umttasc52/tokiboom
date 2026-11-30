@@ -1,0 +1,137 @@
+package com.app.tokiboom.util;
+
+import android.os.Handler;
+import android.os.Looper;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.lang.ref.WeakReference;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
+/**
+ * Small lifecycle-safe form POST client.
+ * Worker tasks hold only a weak callback reference; Activities cancel their handles in onDestroy.
+ */
+public final class ApiRequestExecutor {
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(3);
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private ApiRequestExecutor() { }
+
+    public interface Callback {
+        void onComplete(Response response);
+    }
+
+    public static final class Response {
+        public final int statusCode;
+        public final String body;
+        public final boolean networkError;
+
+        private Response(int statusCode, String body, boolean networkError) {
+            this.statusCode = statusCode;
+            this.body = body == null ? "" : body;
+            this.networkError = networkError;
+        }
+
+        public boolean isSuccessful() {
+            return statusCode >= 200 && statusCode < 300;
+        }
+    }
+
+    public static final class RequestHandle {
+        private volatile Future<?> future;
+        private volatile HttpURLConnection connection;
+
+        private RequestHandle() { }
+
+        public void cancel() {
+            HttpURLConnection active = connection;
+            if (active != null) active.disconnect();
+            Future<?> task = future;
+            if (task != null) task.cancel(true);
+        }
+    }
+
+    public static RequestHandle post(String endpoint, Map<String, String> parameters, Callback callback) {
+        if (endpoint == null || endpoint.trim().isEmpty() || callback == null) {
+            throw new IllegalArgumentException("Endpoint and callback are required");
+        }
+        final Map<String, String> params = new HashMap<>(parameters == null
+                ? new HashMap<>() : parameters);
+        final WeakReference<Callback> callbackRef = new WeakReference<>(callback);
+        final RequestHandle handle = new RequestHandle();
+
+        handle.future = EXECUTOR.submit(() -> {
+            HttpURLConnection connection = null;
+            Response response;
+            try {
+                connection = (HttpURLConnection) new URL(endpoint).openConnection();
+                handle.connection = connection;
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setRequestMethod("POST");
+                connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setRequestProperty("User-Agent", "TokıBoom-Android");
+                connection.setDoInput(true);
+                connection.setDoOutput(true);
+
+                String encoded = encode(params);
+                try (OutputStream output = connection.getOutputStream()) {
+                    output.write(encoded.getBytes(StandardCharsets.UTF_8));
+                    output.flush();
+                }
+
+                int status = connection.getResponseCode();
+                InputStream stream = status >= 200 && status < 400
+                        ? connection.getInputStream() : connection.getErrorStream();
+                response = new Response(status, readBody(stream), false);
+            } catch (Exception exception) {
+                response = new Response(0, "NETWORK_ERROR", true);
+            } finally {
+                if (connection != null) connection.disconnect();
+                handle.connection = null;
+            }
+
+            if (Thread.currentThread().isInterrupted()) return;
+            Response completed = response;
+            MAIN.post(() -> {
+                Callback target = callbackRef.get();
+                if (target != null) target.onComplete(completed);
+            });
+        });
+        return handle;
+    }
+
+    private static String encode(Map<String, String> params) throws Exception {
+        StringBuilder result = new StringBuilder();
+        for (Map.Entry<String, String> entry : params.entrySet()) {
+            if (result.length() > 0) result.append('&');
+            result.append(URLEncoder.encode(entry.getKey(), "UTF-8"));
+            result.append('=');
+            result.append(URLEncoder.encode(entry.getValue() == null ? "" : entry.getValue(), "UTF-8"));
+        }
+        return result.toString();
+    }
+
+    private static String readBody(InputStream stream) throws Exception {
+        if (stream == null) return "";
+        StringBuilder result = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) result.append(line);
+        }
+        return result.toString();
+    }
+}
