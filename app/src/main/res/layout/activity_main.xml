@@ -123,16 +123,6 @@
                         android:fontFamily="@font/font2"
                         android:textColor="@color/white"/>
 
-                    <Button
-                        android:id="@+id/latestWithdrawal_btn"
-                        android:layout_width="140dp"
-                        android:layout_height="60dp"
-                        android:background="@drawable/elements_bg"
-                        android:text="@string/latest_payments"
-                        android:textSize="12sp"
-                        android:fontFamily="@font/font2"
-                        android:textColor="@color/white"/>
-
                 </LinearLayout>
 
 
