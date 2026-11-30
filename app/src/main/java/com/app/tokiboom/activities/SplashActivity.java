@@ -1,6 +1,7 @@
 package com.app.tokiboom.activities;
 
 import static com.app.tokiboom.Config.APP_UPDATE;
+import static com.app.tokiboom.Config.USER_LOGIN;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -40,6 +41,8 @@ public class SplashActivity extends AppCompatActivity {
     private LinearLayout noConnectionLayout;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ApiRequestExecutor.RequestHandle updateRequest;
+    private ApiRequestExecutor.RequestHandle sessionUpgradeRequest;
+    private SecureUserStore.Credentials storedCredentials;
     private boolean hasSession;
 
     private final Runnable startupCheck = () -> {
@@ -48,6 +51,7 @@ public class SplashActivity extends AppCompatActivity {
         else showNoInternet();
     };
     private final ApiRequestExecutor.Callback updateCallback = this::handleUpdateResponse;
+    private final ApiRequestExecutor.Callback sessionUpgradeCallback = this::handleSessionUpgradeResponse;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,7 +77,8 @@ public class SplashActivity extends AppCompatActivity {
         Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
         logo.startAnimation(fadeIn);
         appTitle.startAnimation(fadeIn);
-        hasSession = SecureUserStore.read(this).isValid();
+        storedCredentials = SecureUserStore.read(this);
+        hasSession = storedCredentials.isValid();
 
         mainHandler.postDelayed(startupCheck, 2500L);
         noConnectionLayout.setOnClickListener(view -> {
@@ -116,11 +121,47 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void getTheData() {
-        if (hasSession) {
-            startActivity(new Intent(this, MainActivity.class));
-        } else {
+        if (!hasSession) {
             startActivity(new Intent(this, WelcomeActivity.class));
+            finish();
+            return;
         }
+
+        // Convert older encrypted password sessions into revocable bearer tokens automatically.
+        if ((storedCredentials.accessToken == null || storedCredentials.accessToken.isEmpty())
+                && storedCredentials.password != null && !storedCredentials.password.isEmpty()) {
+            progressBar.setVisibility(View.VISIBLE);
+            java.util.Map<String, String> params = new java.util.HashMap<>();
+            params.put("email", storedCredentials.email);
+            params.put("password", storedCredentials.password);
+            sessionUpgradeRequest = ApiRequestExecutor.post(USER_LOGIN, params, sessionUpgradeCallback);
+            return;
+        }
+        openMainActivity();
+    }
+
+    private void handleSessionUpgradeResponse(ApiRequestExecutor.Response response) {
+        sessionUpgradeRequest = null;
+        if (isFinishing() || isDestroyed()) return;
+        progressBar.setVisibility(View.GONE);
+        if (response.isSuccessful()) {
+            try {
+                org.json.JSONObject json = new org.json.JSONObject(response.body);
+                String accessToken = json.optString("access_token", "");
+                if (accessToken.matches("[a-fA-F0-9]{64}")) {
+                    SecureUserStore.saveToken(this, storedCredentials.email, accessToken);
+                }
+            } catch (Exception ignored) {
+                // Legacy credentials remain encrypted; the API supports them during migration.
+            }
+        }
+        // Retain legacy fallback if token exchange is temporarily unavailable.
+        openMainActivity();
+    }
+
+    private void openMainActivity() {
+        if (isFinishing() || isDestroyed()) return;
+        startActivity(new Intent(this, MainActivity.class));
         finish();
     }
 
@@ -173,6 +214,10 @@ public class SplashActivity extends AppCompatActivity {
         if (updateRequest != null) {
             updateRequest.cancel();
             updateRequest = null;
+        }
+        if (sessionUpgradeRequest != null) {
+            sessionUpgradeRequest.cancel();
+            sessionUpgradeRequest = null;
         }
         super.onDestroy();
     }
