@@ -40,7 +40,7 @@ public class LoginActivity extends AppCompatActivity {
 
     private EditText emailEdtTxt, passwordEdtTxt;
     private ProgressDialog pDialog;
-    private static String email, password;
+    private String email, password;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

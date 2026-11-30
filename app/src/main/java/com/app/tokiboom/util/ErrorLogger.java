@@ -22,12 +22,14 @@ public final class ErrorLogger {
     public static synchronized void install(Context context) {
         if (installed) return;
         installed = true;
-        log(context, "SYSTEM", "Logger initialized. Android=" + Build.VERSION.RELEASE
-                + ", app=" + getVersion(context));
+        final Context appContext = context.getApplicationContext() != null
+                ? context.getApplicationContext() : context;
+        log(appContext, "SYSTEM", "Logger initialized. Android=" + Build.VERSION.RELEASE
+                + ", app=" + getVersion(appContext));
 
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
-            log(context, "CRASH", "Uncaught exception on thread " + thread.getName(), throwable);
+            log(appContext, "CRASH", "Uncaught exception on thread " + thread.getName(), throwable);
             if (previous != null) previous.uncaughtException(thread, throwable);
         });
     }
