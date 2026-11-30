@@ -96,11 +96,21 @@ public class SplashActivity extends AppCompatActivity {
         updateRequest = null;
         if (isFinishing() || isDestroyed()) return;
         progressBar.setVisibility(View.GONE);
-        if (response.isSuccessful()
-                && response.body.trim().startsWith("Update required:")) {
-            showDialogNewUpdate();
+        boolean updateRequired = false;
+        String minimumVersion = "";
+        if (response.isSuccessful()) {
+            try {
+                org.json.JSONObject json = new org.json.JSONObject(response.body);
+                updateRequired = "success".equals(json.optString("status"))
+                        && json.optBoolean("update_required", false);
+                minimumVersion = json.optString("minimum_version", "");
+            } catch (Exception ignored) {
+                // A malformed update response is non-blocking.
+            }
+        }
+        if (updateRequired) {
+            showDialogNewUpdate(minimumVersion);
         } else {
-            // A failed update check does not block sign-in; the API remains authoritative.
             getTheData();
         }
     }
@@ -132,11 +142,12 @@ public class SplashActivity extends AppCompatActivity {
                 && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 
-    private void showDialogNewUpdate() {
+    private void showDialogNewUpdate(String minimumVersion) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setIcon(R.drawable.ic_update);
         builder.setTitle(getString(R.string.new_version));
-        builder.setMessage(getString(R.string.new_update_msg));
+        builder.setMessage(getString(R.string.new_update_msg)
+                + (minimumVersion == null || minimumVersion.isEmpty() ? "" : " (" + minimumVersion + ")"));
         builder.setCancelable(false);
         builder.setPositiveButton(getString(R.string.close), (dialog, which) -> {
             dialog.cancel();
