@@ -47,45 +47,13 @@ Dosya: `.github/workflows/android-build.yml`
 - Veritabanındaki eski achievement kolonları silinmedi; DB üzerinde destructive işlem yapılmadı.
 - `trophy_3d.png` oyun kazanma ekranı için kullanıldığı için korundu.
 
-## Şu an çözülmesi gereken sorun: My Wallet yüklenmiyor
-Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar sürekli `Loading..` kalıyor:
-- Withdrawal Name / üstteki isim
-- Points conversion
-- Method
-- Withdrawal note (görselde method bilgisi)
-
-### İncelenen Android dosyası
-`app/src/main/java/com/app/tokiboom/activities/MyWalletActivity.java`
-- `SendRequest1` AsyncTask `APP_SETTINGS_URL` adresine POST gönderiyor.
-- POST gövdesinde email alanı gönderiliyor.
-- HTTP 200 olursa cevap tek satır okunup döndürülüyor.
-- `onPostExecute` şu marker formatını regex ile bekliyor:
-  - `N1...N2` withdrawal name
-  - `M1...M2` points conversion
-  - `E1...E2` withdrawal method
-  - `I1...I2` note
-- Dört marker bulunursa TextView'lar set ediliyor; marker eksik/HTTP hata/boş cevap durumunda ekrana hata gösterilmiyor ve varsayılan Loading.. metinleri kalıyor.
-- Dolayısıyla hata yönetimi eksik; kullanıcıya yükleme sonsuza kadar sürüyor gibi görünüyor.
-- Dosya ayrıca SendRequest adlı withdrawal AsyncTask içeriyor. Para çekme talebi akışını, doğrulamayı ve butonları koruyarak düzelt.
-- MyWalletActivity'de bazı eski/unused imports ve bir regex parse edilen ama kullanılmayan değişken bulunuyor; düzeltme sırasında güvenle temizlenebilir ancak ana akış korunmalı.
-
-### İncelenen PHP endpoint
-`tokıboom/api/App-Settings.php`
-- `POST` dışı isteğe 405 döndürüyor.
-- `includes/config.php` ve error logger include ediliyor.
-- `settings` tablosundan `withName, pointsConv, withMethod, withNote` alanları okunuyor.
-- Başarılı cevap marker protokolü ile yazdırılıyor: `N1...N2 M1...M2 E1...E2 I1...I2 T1...T2`.
-- Settings satırı bulunmazsa veya DB hatasında 503 döndürüyor.
-- `tokıboom/includes/config.php` repository tree'de bulunamadı; FTP deploy exclude listesi bu dosyayı hariç tuttuğu için sunucuda özel yapılandırma dosyası olabilir. İçeriğini/DB bağlantısını kullanıcıdan istemeden değiştirme veya dosyayı oluşturup overwrite etme.
-
-### My Wallet için sonraki yapılacaklar
-1. Endpoint ve Android parse protokolünü karşılıklı doğrula.
-2. HTTP response code, timeout, boş cevap ve parse failure için açık hata UI/Toast veya retry durumu ekle; sonsuz Loading.. bırakma.
-3. POST verisini, HTTP response handling ve stream okuma biçimini kontrol et.
-4. PHP endpoint'teki query/schema isimlerini ve settings row varlığını repo kodundan doğrula. DB şeması bilinmeden varsayım yapma.
-5. Settings değerleri yüklenince buton/withdrawal flow düzgün çalışıyor mu kontrol et.
-6. Android-only değişiklik: FTP deploy yok, APK build yok; kullanıcı CodeAssist'te test eder.
-7. PHP değişikliği varsa commit/push ile FTP workflow'u tetikle ve Actions sonucunu kontrol et.
+## My Wallet - mevcut durum (2026-11-30)
+- Önceki notlarda My Wallet alanlarının sürekli Loading kalması açık sorun gibi yazılmıştı; güncel Android ve PHP kaynakları tekrar karşılaştırıldığında ayar endpoint'i ile Android marker protokolü eşleşiyor.
+- Android tarafında HTTP hata kodu, boş cevap, bağlantı hatası ve eksik marker durumları artık kullanıcıya bildiriliyor; başarısız yüklemede para çekme butonu kapalı kalıyor.
+- Son düzenlemede para çekme butonu ayarlar başarıyla yüklenene kadar devre dışı bırakıldı; böylece ayar alınmadan "Unavailable/Loading" gibi değerlerle talep açılması önlendi.
+- Para çekme girişinde boşluklardan oluşan değerler geçersiz sayılıyor; doğrulama hatasında diyalog kapatılmıyor ve kullanıcı girdiyi düzeltebiliyor.
+- Para çekme HTTP bağlantısı işlem sonunda kapatılıyor; talep yanıtı geldikten sonra buton yeniden etkinleştiriliyor.
+- PHP endpoint ve canlı veritabanı yapılandırması değiştirilmedi. APK/build çalıştırılmadı; Android değişikliklerini kullanıcı CodeAssist'te test eder.
 
 ## AdMob Rewarded SSV - önceki konu (başarılı yapılandırma)
 - Rewarded reklam birimi server-side verification URL ekranında yaşanan 404/400 sorunları sonunda kullanıcı ekran görüntüsünde URL ayarı doğru şekilde kabul edildi.
@@ -95,7 +63,7 @@ Kullanıcı ekran görüntüsünde My Wallet sayfasında aşağıdaki alanlar s�
 
 ## Devam ederken
 - Önce güncel repo dosyalarını main'den tekrar fetch et; notes eskiyebilir.
-- Öncelikli iş My Wallet loading sorunu.
+- Açık iş olarak doğrulanmamış eski sorunları tekrar açma; önce güncel kaynakları incele.
 - GitHub write işlemlerini tek dosya bazında güncel SHA ile yap; silme/değişiklik sonrası tree ve Actions doğrula.
 - Gereksiz dosya silme konusunda ihtiyatlı ol; test olduğu kesin olmayan kaynakları silme.
 - Kullanıcı istemedikçe APK/build, DB migration, admin/user data silme işlemi yapma.
