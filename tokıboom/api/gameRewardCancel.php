@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/user-auth.php';
 require_once __DIR__ . '/../includes/game-reward.php';
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); header('Allow: POST'); app_game_reward_json(['error'=>'POST required']); exit; }
 $email=strtolower(trim((string)($_POST['email']??''))); $password=(string)($_POST['password']??''); $token=strtolower(trim((string)($_POST['attempt_token']??'')));
-if(!filter_var($email,FILTER_VALIDATE_EMAIL)||$password===''||!preg_match('/^[a-f0-9]{64}$/',$token)){http_response_code(400);app_game_reward_json(['error'=>'Invalid cancellation request']);exit;}
+if(!filter_var($email,FILTER_VALIDATE_EMAIL)||($password===''&&!app_request_has_access_token())||!preg_match('/^[a-f0-9]{64}$/',$token)){http_response_code(400);app_game_reward_json(['error'=>'Invalid cancellation request']);exit;}
 try {
  $dbh->beginTransaction(); $user=app_auth_user($dbh,$email,$password,true,true);
  if(!$user){$dbh->rollBack();http_response_code(401);app_game_reward_json(['error'=>'Authentication failed']);exit;}
