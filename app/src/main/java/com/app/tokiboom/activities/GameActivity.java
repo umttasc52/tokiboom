@@ -222,7 +222,8 @@ public class GameActivity extends AppCompatActivity {
             }
         };
         req.setShouldCache(false);
-        Volley.newRequestQueue(getApplicationContext()).add(req);
+        req.setTag(requestTag);
+        requestQueue.add(req);
     }
 
     @Override public void onBackPressed() {
