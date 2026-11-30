@@ -23,6 +23,14 @@ jobs:
       - name: Test deterministic game reward verification
         run: php tests/game-reward-simulation.php
 
+      - name: Compare Java and PHP game simulation
+        run: |
+          mkdir -p /tmp/game-rules-test
+          javac -d /tmp/game-rules-test app/src/main/java/com/app/tokiboom/game/GameRules.java tests/java/com/app/tokiboom/game/GameRulesParityTest.java
+          java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest > /tmp/java-game-vector.json
+          php tests/game-reward-simulation.php --vector > /tmp/php-game-vector.json
+          diff -u /tmp/java-game-vector.json /tmp/php-game-vector.json
+
       - name: Check admin JavaScript syntax
         run: |
           node --check tokıboom/admin/assets/js/theme.js
