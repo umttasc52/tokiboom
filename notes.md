@@ -47,4 +47,5 @@
 - Android'deki 1–70 seviye ödülleri PHP'deki `level + 9` hesabıyla birebir aynı.
 - Rewarded reklam kimliği Android ayarındaki AdMob birimiyle SSV kontrolünde eşleşiyor.
 - Yeni oyun ödülü doğrulamasında PHP simülasyon testleri ve Java/PHP birebir simülasyon CI kontrolü başarılı oldu. Tam Android derlemesi ve CodeAssist/cihaz testi yapılmadı.
+- Oyun animasyonları Android tarafında geri eklendi: taş takası, eşleşen taşların küçülerek kaybolması, taşların yerçekimiyle düşmesi ve yeni taşların üstten girişi. Animasyon yalnızca GameRules tarafından üretilen görsel kareleri oynatır; hamle sırası, skor, rastgelelik ve sunucu doğrulama mantığı değiştirilmedi. CodeAssist/cihaz testi bekliyor.
 - İnceleme kaynak kod üzerinden statik yapıldı; canlı ortam testi yapılmadı.
