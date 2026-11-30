@@ -81,8 +81,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             isAnimating = false;
             animationFrames = null;
             final String result = pendingResultStatus;
-            pendingResultStatus = null;
-            if (result != null) post(() -> showGameResult(result));
+            if (result != null) post(() -> {
+                pendingResultStatus = null;
+                showGameResult(result);
+            });
         }
     }
 
@@ -284,7 +286,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (resultScreenOpened || isAnimating) return true;
+        if (resultScreenOpened || isAnimating || pendingResultStatus != null) return true;
 
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -355,8 +357,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         else if (result.lost) pendingResultStatus = "lose";
         if (!isAnimating && pendingResultStatus != null) {
             final String status = pendingResultStatus;
-            pendingResultStatus = null;
-            post(() -> showGameResult(status));
+            post(() -> {
+                pendingResultStatus = null;
+                showGameResult(status);
+            });
         }
         invalidate();
     }
