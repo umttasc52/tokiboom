@@ -18,6 +18,8 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 
 try {
+    // Ensure the additive session table exists before starting a transaction (DDL may auto-commit).
+    app_ensure_session_table($dbh);
     $dbh->beginTransaction();
     $user = app_auth_user($dbh, $email, $password, false, true);
     if (!$user) {
