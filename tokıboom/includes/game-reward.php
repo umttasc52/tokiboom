@@ -127,7 +127,7 @@ function app_game_reward_find_matches(array $board): array {
 /** Replay every submitted swipe using the server's own board and random stream. */
 function app_game_reward_verify_moves(int $level, int $seed, array $moves): array {
     $rules = app_game_reward_level_rules($level);
-    if (count($moves) < 1 || count($moves) > $rules['moves']) {
+    if (count($moves) < 1 || count($moves) > $rules['moves'] + 1) {
         return ['won' => false, 'error' => 'Invalid move history'];
     }
 
@@ -140,7 +140,7 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
     $lost = false;
 
     foreach ($moves as $move) {
-        if ($won || $lost || !is_array($move) || count($move) !== 4) {
+        if ($won || $lost || !is_array($move) || count($move) !== 4 || array_keys($move) !== [0, 1, 2, 3]) {
             return ['won' => false, 'error' => 'Invalid move history'];
         }
         $values = array_values($move);
