@@ -88,21 +88,37 @@ public class LoginActivity extends AppCompatActivity {
         closeProgressDialog();
 
         String accessToken = "";
+        String sessionMode = "";
         String errorCode = result.networkError ? "network_error" : "authentication_failed";
+        boolean apiSuccess = false;
         try {
             JSONObject response = new JSONObject(result.body);
             accessToken = response.optString("access_token", "");
+            sessionMode = response.optString("session_mode", "");
             errorCode = response.optString("error", errorCode);
+            apiSuccess = "success".equals(response.optString("status"));
         } catch (Exception ignored) {
             errorCode = "invalid_server_response";
         }
 
-        if (result.isSuccessful() && accessToken.matches("[a-fA-F0-9]{64}")) {
+        if (result.isSuccessful() && apiSuccess
+                && accessToken.matches("[a-fA-F0-9]{64}")) {
             if (!SecureUserStore.saveToken(this, email, accessToken)) {
                 loginButton.setEnabled(true);
                 Toast.makeText(this, getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show();
                 return;
             }
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+            return;
+        }
+
+        if (result.isSuccessful() && apiSuccess
+                && "password_fallback".equals(sessionMode)
+                && SecureUserStore.save(this, email, password)) {
+            Toast.makeText(this,
+                    "Güvenli token oturumu kullanılamıyor; parola cihazda şifreli saklandı.",
+                    Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
