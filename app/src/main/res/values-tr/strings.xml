@@ -19,7 +19,7 @@
     <string name="press_back_exit">Çıkmak için GERİ tuşuna tekrar bas</string>
     <string name="no_minimum_withdrawal">Para çekmek için gereken minimum puana sahip değilsin.</string>
     <string name="withdrawal_request_sent">Para çekme talebin başarıyla gönderildi.</string>
-    <string name="welcome_to_tokiboom">TokıBoom'a&#10;Hoş Geldin</string>
+    <string name="welcome_to_tokiboom">TokıBoom\'a&#10;Hoş Geldin</string>
     <string name="login">Giriş Yap</string>
     <string name="sign_up">Kayıt Ol</string>
     <string name="welcome_back">Tekrar&#10;Hoş Geldin</string>
