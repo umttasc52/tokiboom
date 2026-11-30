@@ -179,9 +179,7 @@ public class MainActivity extends AppCompatActivity {
     public void onBackPressed() {
         if (doubleBackToExitPressedOnce) {
             super.onBackPressed();
-
             finishAffinity();
-            System.exit(0);
             return;
         }
 
