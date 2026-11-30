@@ -34,9 +34,9 @@
 - Manuel çalışır. Kullanıcı açıkça istemedikçe tetikleme veya APK üretme.
 
 ## Android–PHP inceleme bulguları
-- **Yüksek – Ödül suistimali:** `gameRewardClaim.php` geçerli token, seviye ve 60 saniyeyi kontrol ediyor; oyunun gerçekten kazanıldığını sunucuda doğrulamıyor. API doğrudan çağrılarak oyun kazanılmadan normal ödül alınabilir.
+- **Yüksek – Ödül suistimali:** `gameRewardClaim.php` geçerli token, seviye ve 60 saniyeyi kontrol ediyor; oyunun gerçekten kazanıldığını sunucuda doğrulamıyor. API doğrudan çağrılarak oyun kazanılmadan normal seviye ödülü alınabilir.
 - **Orta – Kayıt adı:** Android `name.length()` ile karakter sayıyor; PHP `strlen()` ile UTF-8 bayt sayıyor. Türkçe/çok baytlı karakter içeren 50 karakter altı adlar sunucuda reddedilebilir.
-- **Orta – Profil oturumu:** `profile.php` hatalı kimlik bilgilerini HTTP 200 ile metin olarak döndürüyor. `MainActivity` yalnızca puan işaretini ve tam `0) yanıtını kontrol ediyor; oturum hatasında kullanıcıyı girişe yönlendirmiyor.
+- **Orta – Profil oturumu:** `profile.php` hatalı kimlik bilgilerini HTTP 200 ile metin olarak döndürüyor. `MainActivity` profil işaretini bulamazsa yalnızca tam `0` yanıtında engelli hesabı ele alıyor; oturum hatasında kullanıcıyı giriş ekranına yönlendirmiyor.
 - **Düşük – Hesap silme:** Bekleyen para çekme varsa PHP 409 ile açıklama döndürüyor; Android `Tools.deleteUserAccount()` hata gövdesini kullanıcıya göstermiyor.
 - **Orta – Depolama izni:** Hata kaydı için Android 11+ cihazlarda tüm dosyalara erişim izni isteniyor. Loglar uygulamaya özel depolamaya yazılarak bu geniş izinden kaçınılabilir.
 
