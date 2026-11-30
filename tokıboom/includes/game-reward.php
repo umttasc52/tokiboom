@@ -376,9 +376,10 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         $board[$nextRow][$nextColumn] = $temporary;
         $first = $board[$row][$column];
         $second = $board[$nextRow][$nextColumn];
-        if (app_game_reward_is_special($first) || app_game_reward_is_special($second)) {
+        if (app_game_reward_is_special($first) && app_game_reward_is_special($second)) {
             app_game_reward_resolve_special_swap($board, $seed, $score, $row, $column, $nextRow, $nextColumn);
         } else {
+            // A single special candy activates only when the swap creates a 3+ match.
             $matches = app_game_reward_find_matches($board);
             if ($matches['count'] === 0) {
                 $temporary = $board[$row][$column];

@@ -90,11 +90,12 @@ public final class GameRules {
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
 
-        if (isSpecial(first) || isSpecial(second)) {
+        if (isSpecial(first) && isSpecial(second)) {
             frames.add(getBoard());
             resolveSpecialSwap(row, column, nextRow, nextColumn, frames);
             frames.add(getBoard());
         } else {
+            // A single special candy activates only when the swap creates a 3+ match.
             MatchInfo matches = findMatches();
             if (matches.count == 0) {
                 frames.add(getBoard());
