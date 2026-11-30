@@ -8,6 +8,23 @@ function game_reward_test_assert(bool $condition, string $message): void {
     }
 }
 
+if (($argv[1] ?? '') === '--vector') {
+    $moves = [
+        [0, 0, 0, 1],
+        [4, 4, 4, 5],
+        [8, 8, 7, 8],
+        [2, 3, 2, 4],
+        [5, 2, 5, 3]
+    ];
+    $result = app_game_reward_verify_moves(1, 123456789, $moves);
+    echo json_encode([
+        'board' => $result['board'],
+        'score' => $result['score'],
+        'moves' => $result['moves']
+    ], JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 // java.util.Random(0).nextInt(6) reference vector.
 $javaSeed = 25214903917;
 $expected = [0, 4, 1, 5, 5, 5, 5, 3, 3, 2];
