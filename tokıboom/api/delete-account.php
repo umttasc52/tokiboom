@@ -18,8 +18,15 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 
 try {
-    // Ensure the additive session table exists before starting a transaction (DDL may auto-commit).
-    app_ensure_session_table($dbh);
+    // Probe rather than execute DDL inside an account transaction. If no token table
+    // exists, password-authenticated legacy accounts simply have no bearer sessions to revoke.
+    $sessionTableAvailable = false;
+    try {
+        $dbh->query('SELECT 1 FROM app_sessions LIMIT 0');
+        $sessionTableAvailable = true;
+    } catch (Throwable $ignored) {
+        $sessionTableAvailable = false;
+    }
     $dbh->beginTransaction();
     $user = app_auth_user($dbh, $email, $password, false, true);
     if (!$user) {
@@ -49,7 +56,7 @@ try {
         ]);
 
     // Revoke access tokens before deleting the account row. Financial/audit rows remain intact.
-    app_revoke_user_sessions($dbh, (int)$user->id);
+    if ($sessionTableAvailable) app_revoke_user_sessions($dbh, (int)$user->id);
     $dbh->prepare('DELETE FROM users WHERE id=:id')->execute(['id' => $user->id]);
     $dbh->commit();
     app_api_json(['status' => 'success', 'message' => 'account_deleted']);
