@@ -398,8 +398,6 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
 }
 
 function app_game_reward_json(array $data): void {
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store, private');
-    header('Pragma: no-cache');
-    echo json_encode($data, JSON_UNESCAPED_SLASHES);
+    require_once __DIR__ . '/api-response.php';
+    app_api_json($data);
 }
