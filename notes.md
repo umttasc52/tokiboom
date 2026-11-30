@@ -13,6 +13,7 @@
 - Android kaynaklarını düzenle. Açıkça istenmedikçe APK üretme veya Android build çalıştırma.
 - Android değişiklikleri FTP deploy gerektirmez.
 - `tokıboom/**` içindeki PHP değişiklikleri `main` dalına gönderilince FTP deploy başlar. Başarılı olduğunu söylemeden önce GitHub Actions sonucunu kontrol et.
+- Kullanıcı açıkça doğrudan `main` dalına alma/deploy etme talimatı verdiğinde, ayrıca onay istemeden bu talimatı uygula; eski istemciler veya canlı sistem açısından önemli uyumluluk etkilerini önceden açıkça bildir.
 - Canlı veritabanı, admin, kullanıcı ve ödeme kayıtlarına dokunma. Yıkıcı DB işlemleri için inceleme, yedek ve açık onay gerekir.
 - `tokıboom/includes/config.php` dosyasını değiştirme veya üzerine yazma.
 - FTP sırları yalnızca GitHub Actions secrets içinde tutulur: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
@@ -35,7 +36,7 @@
 - Manuel çalışır. Kullanıcı açıkça istemedikçe tetikleme veya APK üretme.
 
 ## Android–PHP inceleme bulguları
-- **Yüksek – Ödül suistimali:** `gameRewardClaim.php` geçerli token, seviye ve 60 saniyeyi kontrol ediyor; oyunun gerçekten kazanıldığını sunucuda doğrulamıyor. API doğrudan çağrılarak oyun kazanılmadan normal ödül alınabilir.
+- **Yüksek – Ödül suistimali (kod düzeltildi, cihaz testi bekliyor):** `gameRewardClaim.php` artık oyun hamlelerini sunucuda tekrar oynatarak kazanımı doğruluyor. Android CodeAssist/cihaz testi tamamlanana kadar açık takip edilecek. Yeni API `moves_json` beklediğinden eski Android sürümleri normal oyun ödülü talep edemeyebilir; Android güncellemesiyle backend dağıtımı koordine edilmeli.
 - **Orta – Kayıt adı:** Android `name.length()` ile karakter sayıyor; PHP `strlen()` ile UTF-8 bayt sayıyor. Türkçe/çok baytlı karakter içeren 50 karakter altı adlar sunucuda reddedilebilir.
 - **Orta – Profil oturumu:** `profile.php` hatalı kimlik bilgilerini HTTP 200 ile metin olarak döndürüyor. `MainActivity` profil işaretini bulamazsa yalnızca tam `0` yanıtında engelli hesabı ele alıyor; oturum hatasında kullanıcıyı giriş ekranına yönlendirmiyor.
 - **Düşük – Hesap silme:** Bekleyen para çekme varsa PHP 409 ile açıklama döndürüyor; Android `Tools.deleteUserAccount()` hata gövdesini kullanıcıya göstermiyor.
@@ -45,4 +46,5 @@
 - Giriş, kayıt, profil, cüzdan ayarları, para çekme ve yeni oyun ödül isteklerinin alanları/yanıt biçimleri genel olarak eşleşiyor.
 - Android'deki 1–70 seviye ödülleri PHP'deki `level + 9` hesabıyla birebir aynı.
 - Rewarded reklam kimliği Android ayarındaki AdMob birimiyle SSV kontrolünde eşleşiyor.
-- Bu inceleme kaynak kod üzerinden statik yapıldı; Android derlemesi ve CodeAssist/canlı ortam testi yapılmadı.
+- Yeni oyun ödülü doğrulamasında PHP simülasyon testleri ve Java/PHP birebir simülasyon CI kontrolü başarılı oldu. Tam Android derlemesi ve CodeAssist/cihaz testi yapılmadı.
+- İnceleme kaynak kod üzerinden statik yapıldı; canlı ortam testi yapılmadı.
