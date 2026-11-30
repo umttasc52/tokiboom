@@ -42,6 +42,12 @@ game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find
 $five = game_reward_patterned_board();
 for ($column = 0; $column < 5; $column++) $five[0][$column] = 1;
 game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($five)) === 4, 'five horizontal candies create a color bomb');
+$six = game_reward_patterned_board();
+for ($column = 0; $column < 6; $column++) $six[0][$column] = 1;
+game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($six)) === 4, 'six horizontal candies create a color bomb');
+$vertical = game_reward_patterned_board();
+for ($row = 2; $row < 6; $row++) $vertical[$row][2] = 1;
+game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($vertical)) === 2, 'four vertical candies create a vertical rocket');
 $tShape = game_reward_patterned_board();
 for ($column = 3; $column <= 5; $column++) $tShape[4][$column] = 1;
 for ($row = 3; $row <= 5; $row++) $tShape[$row][4] = 1;
