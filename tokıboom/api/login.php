@@ -29,15 +29,24 @@ try {
         exit;
     }
 
-    $accessToken = app_issue_session($dbh, $user);
-    app_api_json([
-        'status' => 'success',
-        'access_token' => $accessToken,
-        'token_type' => 'Bearer',
-        'expires_in' => 2592000
-    ]);
+    try {
+        $accessToken = app_issue_session($dbh, $user);
+        app_api_json([
+            'status' => 'success',
+            'access_token' => $accessToken,
+            'token_type' => 'Bearer',
+            'expires_in' => 2592000
+        ]);
+    } catch (Throwable $sessionError) {
+        // Keep login usable on hosts where the DB account cannot create the additive session table.
+        error_log('Bearer session unavailable; using encrypted password fallback: ' . $sessionError->getMessage());
+        app_api_json([
+            'status' => 'success',
+            'session_mode' => 'password_fallback'
+        ]);
+    }
 } catch (Throwable $e) {
-    error_log('Login/session creation failed: ' . $e->getMessage());
+    error_log('Login authentication failed: ' . $e->getMessage());
     http_response_code(503);
-    app_api_error('session_service_unavailable', 503);
+    app_api_error('authentication_service_unavailable', 503);
 }
