@@ -17,6 +17,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import com.android.volley.Request;
+import com.android.volley.RequestQueue;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
@@ -47,6 +48,8 @@ public class GameOverActivity extends AppCompatActivity {
     private SecureUserStore.Credentials authCredentials;
 
     private AdsManager adsManager;
+    private RequestQueue requestQueue;
+    private final Object requestTag = new Object();
     private ProgressDialog claimProgress;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable bonusPollRunnable;
@@ -77,6 +80,7 @@ public class GameOverActivity extends AppCompatActivity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
         );
         setContentView(R.layout.activity_game_over);
+        requestQueue = Volley.newRequestQueue(getApplicationContext());
 
         txtGameResult = findViewById(R.id.txt_game_result);
         boardTitle = findViewById(R.id.boardTxt);
@@ -294,7 +298,8 @@ public class GameOverActivity extends AppCompatActivity {
         };
 
         request.setShouldCache(false);
-        Volley.newRequestQueue(getApplicationContext()).add(request);
+        request.setTag(requestTag);
+        requestQueue.add(request);
     }
 
     private void handleClaimError(VolleyError error) {
@@ -510,6 +515,8 @@ public class GameOverActivity extends AppCompatActivity {
             bonusPollRunnable = null;
         }
         dismissClaimProgress();
+        if (requestQueue != null) requestQueue.cancelAll(requestTag);
+        if (adsManager != null) { adsManager.destroy(); adsManager = null; }
         super.onDestroy();
     }
 }
