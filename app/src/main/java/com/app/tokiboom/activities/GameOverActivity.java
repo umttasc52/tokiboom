@@ -480,7 +480,8 @@ public class GameOverActivity extends AppCompatActivity {
         };
 
         request.setShouldCache(false);
-        Volley.newRequestQueue(getApplicationContext()).add(request);
+        request.setTag(requestTag);
+        requestQueue.add(request);
     }
 
     private void dismissClaimProgress() {
