@@ -64,7 +64,6 @@ function app_auth_user(PDO $dbh, string $email, string $password, bool $activeOn
 
     if ($token !== '') {
         if (!preg_match('/^[a-f0-9]{64}$/i', $token)) return null;
-        app_ensure_session_table($dbh);
         $sql = "SELECT u.id,u.name,u.email,u.password,u.mocions,u.deviceinfo,u.status,u.level
             FROM app_sessions s INNER JOIN users u ON u.id=s.user_id
             WHERE s.token_hash=:token AND s.revoked_at IS NULL
