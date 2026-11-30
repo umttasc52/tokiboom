@@ -220,12 +220,7 @@ public class MyWalletActivity extends AppCompatActivity {
     }
 
     private void expireSession() {
-        SecureUserStore.clear(this);
-        Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
-        Intent intent = new Intent(this, WelcomeActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
+        com.app.tokiboom.util.SessionManager.expire(this);
     }
 
     private void setToolbar() {
