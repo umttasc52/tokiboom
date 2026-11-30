@@ -183,12 +183,7 @@ public class GameActivity extends AppCompatActivity {
 
 
     private void handleExpiredSession() {
-        com.app.tokiboom.util.SecureUserStore.clear(this);
-        Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
-        android.content.Intent intent = new android.content.Intent(this, com.app.tokiboom.activities.WelcomeActivity.class);
-        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
-        finish();
+        com.app.tokiboom.util.SessionManager.expire(this);
     }
 
     private void attachGameView(long gameSeed) {
