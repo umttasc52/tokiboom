@@ -4,11 +4,12 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/user-auth.php';
+require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     header('Allow: POST');
-    echo json_encode(['error' => 'method_not_allowed']);
+    app_api_error('method_not_allowed', 405);
     exit;
 }
 
@@ -21,7 +22,7 @@ if ($name === '' || $nameCharacterCount === false || $nameCharacterCount > 50
     || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254
     || strlen($password) < 6 || strlen($device) > 120) {
     http_response_code(400);
-    echo json_encode(['error' => 'invalid_registration_details']);
+    app_api_error('invalid_registration_details', 400);
     exit;
 }
 
@@ -32,7 +33,7 @@ try {
     $q->execute(['e' => $email]);
     if ($q->fetch()) {
         http_response_code(409);
-        echo json_encode(['error' => 'email_already_used']);
+        app_api_error('email_already_used', 409);
         exit;
     }
 
@@ -54,7 +55,7 @@ try {
 
     $accessToken = app_issue_session($dbh, $user);
     $dbh->commit();
-    echo json_encode([
+    app_api_json([
         'status' => 'success',
         'access_token' => $accessToken,
         'token_type' => 'Bearer',
@@ -64,10 +65,10 @@ try {
     if ($dbh->inTransaction()) $dbh->rollBack();
     if ($e instanceof PDOException && (int)($e->errorInfo[1] ?? 0) === 1062) {
         http_response_code(409);
-        echo json_encode(['error' => 'email_already_used']);
+        app_api_error('email_already_used', 409);
         exit;
     }
     error_log('Registration failed: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => 'registration_failed']);
+    app_api_error('registration_failed', 500);
 }
