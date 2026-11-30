@@ -30,8 +30,8 @@ public class AdsManager {
     private enum PendingAction { BANNER, INTERSTITIAL, REWARDED }
 
     private static final Object INIT_LOCK = new Object();
-    private static boolean mobileAdsInitialized;
-    private static boolean mobileAdsInitializing;
+    private static volatile boolean mobileAdsInitialized;
+    private static volatile boolean mobileAdsInitializing;
     // Weak keys prevent a pending SDK initialization from keeping a finished Activity alive.
     private static final WeakHashMap<AdsManager, EnumSet<PendingAction>> pendingActions =
             new WeakHashMap<>();
@@ -228,12 +228,11 @@ public class AdsManager {
                               @NonNull Runnable onRewardUnavailable) {
         if (!isActivityReady()) return;
         if (rewardedAd == null) {
-            runAfterInitialization(PendingAction.REWARDED);
-            // If SDK initialization has completed, load immediately and show on success.
             if (mobileAdsInitialized) {
                 loadAndShowRewarded(customData, onRewardEarned, onRewardUnavailable);
             } else {
-                // The user can retry after initialization; do not retain UI callbacks globally.
+                // Queue only the preload. UI callbacks are never retained by global state.
+                runAfterInitialization(PendingAction.REWARDED);
                 onRewardUnavailable.run();
             }
             return;
