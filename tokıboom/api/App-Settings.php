@@ -1,35 +1,32 @@
 <?php
-header('Content-Type: text/plain; charset=utf-8');
-header('Cache-Control: no-store');
-
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/api-response.php';
 
-// The Android client posts this request using form-urlencoded data.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
     header('Allow: POST');
-    echo 'POST required';
+    app_api_error('method_not_allowed', 405);
     exit;
 }
 
 try {
     $query = $dbh->query('SELECT withName, pointsConv, withMethod, withNote FROM settings ORDER BY id LIMIT 1');
     $result = $query->fetch(PDO::FETCH_OBJ);
-
     if (!$result) {
-        http_response_code(503);
-        echo 'Settings unavailable';
+        app_api_error('settings_unavailable', 503);
         exit;
     }
-
-    echo 'N1' . (string)$result->withName . 'N2';
-    echo 'M1' . (string)$result->pointsConv . 'M2';
-    echo 'E1' . (string)$result->withMethod . 'E2';
-    echo 'I1' . (string)$result->withNote . 'I2';
-    echo 'T1' . date('Y-m-d') . 'T2';
+    app_api_json([
+        'status' => 'success',
+        'settings' => [
+            'withdrawal_name' => (string)$result->withName,
+            'points_conversion' => (string)$result->pointsConv,
+            'withdrawal_method' => (string)$result->withMethod,
+            'withdrawal_note' => (string)$result->withNote
+        ],
+        'server_date' => gmdate('Y-m-d')
+    ]);
 } catch (Throwable $e) {
     error_log('App settings read failed: ' . $e->getMessage());
-    http_response_code(503);
-    echo 'Settings unavailable';
+    app_api_error('settings_unavailable', 503);
 }
