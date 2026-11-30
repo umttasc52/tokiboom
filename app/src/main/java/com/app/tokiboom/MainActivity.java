@@ -37,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn;
     private TextView pointsTxt;
     String email ,password;
+    private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     SharedPreferences prefs;
     AdsManager adsManager;
 
@@ -58,6 +59,7 @@ public class MainActivity extends AppCompatActivity {
 
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
+        authCredentials = credentials;
         email = credentials.email;
         password = credentials.password;
         if (!credentials.isValid()) {
@@ -139,8 +141,7 @@ public class MainActivity extends AppCompatActivity {
         }) {
             protected Map<String, String> getParams() {
                 Map<String, String> MyData = new HashMap<String, String>();
-                MyData.put("email", email);
-                MyData.put("password", password);
+                authCredentials.addAuthParams(MyData);
                 return MyData;
             }
         };
