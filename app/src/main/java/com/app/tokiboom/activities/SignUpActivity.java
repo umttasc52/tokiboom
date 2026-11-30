@@ -158,28 +158,33 @@ public class SignUpActivity extends AppCompatActivity {
 
         @Override
         protected void onPostExecute(String result) {
-            if (result == null) result = "NETWORK_ERROR";
-            if (!result.contains("Registration Successful!")) com.app.tokiboom.util.ErrorLogger.log(SignUpActivity.this, "SIGNUP", "Registration request failed: " + result);
-            if (result.contains("Registration Successful!")) {
-                Toasty.success(getApplicationContext(), "Registration Successful", Toast.LENGTH_SHORT, true).show();
-                if (!com.app.tokiboom.util.SecureUserStore.save(SignUpActivity.this, email, password)) {
-                    Toast.makeText(getApplicationContext(), getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show(); closeProgressBar(); return;
-                }
-                Intent intent = new Intent(SignUpActivity.this, MainActivity.class); startActivity(intent); finish();
-            } else if (result.contains("This email is already used!")) {
-                Toasty.error(getApplicationContext(), "This email is already used !", Toast.LENGTH_LONG, true).show();
-            } else if (result.startsWith("API_BLOCKED|")) {
-                Toast.makeText(getApplicationContext(), "Sunucu güvenlik kontrolü API isteğini engelliyor. Hosting ayarları kontrol edilmeli.", Toast.LENGTH_LONG).show();
-            } else if (result.startsWith("HTTP_ERROR|")) {
-                Toast.makeText(getApplicationContext(), "Sunucu isteği reddetti (" + result.substring("HTTP_ERROR|".length()) + ").", Toast.LENGTH_LONG).show();
-            } else if (result.equals("NETWORK_ERROR")) {
-                Toast.makeText(getApplicationContext(), "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.", Toast.LENGTH_LONG).show();
-            } else if (result.contains("Something went wrong. Please try again")) {
-                Toasty.error(getApplicationContext(), "Something went wrong. Please try again", Toast.LENGTH_LONG, true).show();
-            } else {
-                Toast.makeText(getApplicationContext(), "Kayıt işlemi tamamlanamadı. Bilgileri kontrol edin.", Toast.LENGTH_LONG).show();
-            }
+            if (isFinishing() || isDestroyed()) return;
             closeProgressBar();
+            String accessToken = "";
+            String errorCode = "registration_failed";
+            try {
+                JSONObject response = new JSONObject(result == null ? "{}" : result);
+                accessToken = response.optString("access_token", "");
+                errorCode = response.optString("error", errorCode);
+            } catch (Exception ignored) {
+                errorCode = "invalid_server_response";
+            }
+            if (accessToken.matches("[a-fA-F0-9]{64}")) {
+                if (!com.app.tokiboom.util.SecureUserStore.saveToken(SignUpActivity.this, email, accessToken)) {
+                    Toast.makeText(SignUpActivity.this, getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Toasty.success(getApplicationContext(), "Registration Successful", Toast.LENGTH_SHORT, true).show();
+                Intent intent = new Intent(SignUpActivity.this, MainActivity.class);
+                startActivity(intent);
+                finish();
+            } else {
+                String message = "Kayıt tamamlanamadı. (" + errorCode + ")";
+                if ("email_already_used".equals(errorCode)) message = "Bu e-posta adresi zaten kullanılıyor.";
+                else if ("invalid_registration_details".equals(errorCode)) message = "Kayıt bilgilerini kontrol et.";
+                Toast.makeText(SignUpActivity.this, message, Toast.LENGTH_LONG).show();
+                com.app.tokiboom.util.ErrorLogger.log(SignUpActivity.this, "SIGNUP", "Registration failed: " + errorCode);
+            }
         }
     }
 
@@ -210,6 +215,7 @@ public class SignUpActivity extends AppCompatActivity {
 
 
     protected void openProgressBar(){
+        if (pDialog != null && pDialog.isShowing()) return;
         pDialog = new ProgressDialog(this);
         pDialog.setMessage(getString(R.string.loading));
         pDialog.show();
@@ -218,7 +224,8 @@ public class SignUpActivity extends AppCompatActivity {
     }
 
     protected void closeProgressBar(){
-        pDialog.dismiss();
+        if (pDialog != null && pDialog.isShowing()) pDialog.dismiss();
+        pDialog = null;
     }
 
 }
