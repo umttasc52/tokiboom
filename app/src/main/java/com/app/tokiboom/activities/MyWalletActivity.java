@@ -131,25 +131,23 @@ public class MyWalletActivity extends AppCompatActivity {
                 writer.close();
                 os.close();
 
-                int responseCode=conn.getResponseCode();
-
-                if (responseCode == HttpsURLConnection.HTTP_OK)
-                {
-                    BufferedReader in=new BufferedReader(new InputStreamReader(conn.getInputStream()));
-                    StringBuffer sb = new StringBuffer("");
-                    String line = "";
-
-                    while((line = in.readLine()) != null)
-                    {
-                        sb.append(line);
-                        break;
+                int responseCode = conn.getResponseCode();
+                java.io.InputStream responseStream = (responseCode >= 200 && responseCode < 300)
+                        ? conn.getInputStream() : conn.getErrorStream();
+                StringBuilder response = new StringBuilder();
+                if (responseStream != null) {
+                    try (BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(responseStream, StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            response.append(line);
+                        }
                     }
-                    in.close();
-                    return sb.toString();
                 }
-                else {
-                    return "false : " + responseCode;
+                if (responseCode < 200 || responseCode >= 300) {
+                    return "HTTP " + responseCode + ": " + response.toString();
                 }
+                return response.toString();
             }
             catch(Exception e){
                 return "Exception: " + e.getMessage();
@@ -159,25 +157,19 @@ public class MyWalletActivity extends AppCompatActivity {
         @Override
         protected void onPostExecute(String result) {
 
-            Pattern pattern2 = Pattern.compile("M1(.*?)M2");
-            Matcher matcher2 = pattern2.matcher(result);
+            String response = result == null ? "" : result.trim();
 
-            if (matcher2.find())
-            {
-                int mocouns = Integer.parseInt(matcher2.group(1));
-            }
-
-            if ("You need more Points".equals(result)) {
+            if (response.contains("You need more Points")) {
                 Toast.makeText(getApplicationContext(), getString(R.string.no_minimum_withdrawal), Toast.LENGTH_LONG).show();
-            } else if ("Request Send".equals(result)) {
+            } else if (response.contains("Request Send")) {
                 Toast.makeText(getApplicationContext(), getString(R.string.withdrawal_request_sent), Toast.LENGTH_LONG).show();
                 finish();
-            } else if (result != null && result.contains("Sorry, your email or password is incorrect")) {
+            } else if (response.contains("Sorry, your email or password is incorrect")) {
                 Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
                 startActivity(intent);
                 finish();
             } else {
-                Toast.makeText(getApplicationContext(), "Para çekme talebi gönderilemedi: " + result,
+                Toast.makeText(getApplicationContext(), "Para çekme talebi gönderilemedi: " + response,
                         Toast.LENGTH_LONG).show();
             }
             //closeProgressBar();
