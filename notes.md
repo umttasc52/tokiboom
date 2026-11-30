@@ -1,35 +1,34 @@
-# TokıBoom - Proje Devam Notları
+# TokıBoom - Proje Notları
 
 ## Proje yapısı
-- Repo: `umttasc52/tokiboom`, ana dal: `main`.
-- Android uygulaması: `app/` (Java/XML). Kullanıcı CodeAssist ile derleyip test eder.
-- Web sitesi, API ve yönetim paneli: `tokıboom/` (klasör adındaki Türkçe noktasız `ı` karakterini koru).
+- Repo: `umttasc52/tokiboom`, dal: `main`.
+- Android: `app/` (Java/XML); testleri kullanıcı CodeAssist ile yapar.
+- Web, API ve admin paneli: `tokıboom/` (noktasız Türkçe `ı` karakterini koru).
 - Hosting: SevApp FTP.
 
-## Çalışma kuralları
-- Her işe başlamadan önce ilgili dosyaların `main` dalındaki güncel hâlini ve SHA değerlerini al.
-- Küçük ve kontrollü değişiklikler yap; her dosya güncellemesinde güncel SHA kullan.
-- Android kaynaklarını düzenle; kullanıcı açıkça istemedikçe APK/build üretme veya Android workflow'unu çalıştırma.
+## Çalışma şekli ve kurallar
+- Her işe başlamadan ilgili dosyanın `main` dalındaki güncel hâlini ve SHA değerini kontrol et.
+- Küçük, kontrollü değişiklikler yap; güncel SHA ile kaydet.
+- Kısa ve net iletişim kur. Gereksiz uzun açıklama, tekrar ve ayrıntılardan kaçın; yapılan işi ve önemli sonucu belirt.
+- Android kaynaklarını düzenle. Açıkça istenmedikçe APK üretme veya Android build çalıştırma.
 - Android değişiklikleri FTP deploy gerektirmez.
-- PHP dosyalarında `tokıboom/**` değişikliği `main` dalına gönderilince FTP deploy otomatik tetiklenir. Deploy başarılı demeden önce ilgili GitHub Actions çalışmasını ve loglarını doğrula.
-- Canlı veritabanına, admin hesabına, kullanıcı/ödeme kayıtlarına müdahale etme. Yıkıcı SQL veya migration işlemi için önce inceleme, yedek ve kullanıcının açık onayı gerekir.
-- `tokıboom/includes/config.php` canlı sunucu yapılandırmasıdır; oluşturma, üzerine yazma veya içeriğini değiştirme. FTP workflow bu dosyayı hariç tutar.
-- FTP bilgileri yalnızca GitHub Actions secrets olarak kalmalı: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`. Bunları kaynak koda yazma.
-- Eski notlarda veya geçmiş konuşmalarda geçen sorunları güncel kanıt olmadan açık iş sayma; kullanıcı daha önce giderildiğini belirttiği sorunları yeniden açma.
+- `tokıboom/**` içindeki PHP değişiklikleri `main` dalına gönderilince FTP deploy başlar. Başarılı olduğunu söylemeden önce GitHub Actions sonucunu kontrol et.
+- Canlı veritabanı, admin, kullanıcı ve ödeme kayıtlarına dokunma. Yıkıcı DB işlemleri için inceleme, yedek ve açık onay gerekir.
+- `tokıboom/includes/config.php` dosyasını değiştirme veya üzerine yazma.
+- FTP sırları yalnızca GitHub Actions secrets içinde tutulur: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+- Eski veya giderilmiş sorunları güncel kanıt olmadan yeniden açma.
 
-## CI/CD bilgisi
-### Web/PHP FTP deploy
-- Dosya: `.github/workflows/ftp-deploy.yml`.
-- `main` dalında `tokıboom/**` değişince çalışır; ayrıca manuel `workflow_dispatch` desteği vardır.
-- PHP 7.4 lint ve admin JavaScript için `node --check` adımları deploy öncesi çalışır.
-- FTP aktarım kaynağı `./tokıboom/`, hedef dizin `/`.
-- `includes/config.php`, loglar ve Android/Gradle dosyaları aktarım dışında tutulur.
-- Deploy concurrency grubu: `tokiboom-ftp-deploy`.
+## CI/CD
+### Web/PHP deploy
+- Workflow: `.github/workflows/ftp-deploy.yml`.
+- `main` dalındaki `tokıboom/**` değişikliklerinde veya manuel tetiklemeyle çalışır.
+- PHP 7.4 ve admin JavaScript kontrollerinden sonra `tokıboom/` içeriğini FTP ile sunucuya aktarır.
+- `includes/config.php`, loglar ve Android/Gradle dosyaları aktarılmaz.
 
 ### PHP lint
-- Dosya: `.github/workflows/php-lint.yml`.
-- Main dışındaki push ve pull requestlerde PHP 7.4 ve admin JavaScript kontrollerini yapar; FTP deploy yapmaz.
+- Workflow: `.github/workflows/php-lint.yml`.
+- Main dışındaki push ve PR'larda PHP/JavaScript kontrolleri yapar; deploy etmez.
 
 ### Android build
-- Dosya: `.github/workflows/android-build.yml`.
-- Manuel tetiklemelidir. Kullanıcı özellikle istemedikçe çalıştırma veya APK üretme.
+- Workflow: `.github/workflows/android-build.yml`.
+- Manuel çalışır. Kullanıcı açıkça istemedikçe tetikleme veya APK üretme.
