@@ -45,6 +45,7 @@ import java.util.regex.Pattern;
 public class MyWalletActivity extends AppCompatActivity {
 
     String email, password, method;
+    private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     TextView withNameTxt, withConvertTxt, withdrawalMethodTxt, withNote;
     Button requestBtn;
     AdsManager adsManager;
@@ -69,6 +70,7 @@ public class MyWalletActivity extends AppCompatActivity {
 
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
+        authCredentials = credentials;
         email = credentials.email;
         password = credentials.password;
         if (!credentials.isValid()) {
@@ -106,7 +108,11 @@ public class MyWalletActivity extends AppCompatActivity {
 
                 JSONObject postDataParams = new JSONObject();
                 postDataParams.put("email", email);
-                postDataParams.put("password", password);
+                if (authCredentials.accessToken != null && !authCredentials.accessToken.isEmpty()) {
+                    postDataParams.put("access_token", authCredentials.accessToken);
+                } else {
+                    postDataParams.put("password", password);
+                }
                 postDataParams.put("method", method);
 
                 // Do not log account credentials or payout wallet details.
@@ -165,8 +171,11 @@ public class MyWalletActivity extends AppCompatActivity {
             } else if (response.contains("Request Send")) {
                 Toast.makeText(getApplicationContext(), getString(R.string.withdrawal_request_sent), Toast.LENGTH_LONG).show();
                 finish();
-            } else if (response.contains("Sorry, your email or password is incorrect")) {
-                Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
+            } else if (response.startsWith("HTTP 401:")) {
+                com.app.tokiboom.util.SecureUserStore.clear(MyWalletActivity.this);
+                Toast.makeText(MyWalletActivity.this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
+                Intent intent = new Intent(MyWalletActivity.this, WelcomeActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
                 finish();
             } else {
