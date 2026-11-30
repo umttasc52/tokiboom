@@ -7,7 +7,6 @@ require_once __DIR__ . '/../includes/user-auth.php';
 require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
     header('Allow: POST');
     app_api_error('method_not_allowed', 405);
     exit;
@@ -21,18 +20,14 @@ $nameCharacterCount = preg_match_all('/./us', $name);
 if ($name === '' || $nameCharacterCount === false || $nameCharacterCount > 50
     || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254
     || strlen($password) < 6 || strlen($device) > 120) {
-    http_response_code(400);
     app_api_error('invalid_registration_details', 400);
     exit;
 }
 
 try {
-    // Create the non-destructive session table before starting the account transaction.
-    app_ensure_session_table($dbh);
     $q = $dbh->prepare('SELECT id FROM users WHERE email=:e LIMIT 1');
     $q->execute(['e' => $email]);
     if ($q->fetch()) {
-        http_response_code(409);
         app_api_error('email_already_used', 409);
         exit;
     }
@@ -46,29 +41,37 @@ try {
             'p' => password_hash($password, PASSWORD_DEFAULT),
             'd' => $device
         ]);
-    $user = (object)[
-        'id' => (int)$dbh->lastInsertId(),
-        'password' => (string)$dbh->query('SELECT password FROM users WHERE id=' . (int)$dbh->lastInsertId())->fetchColumn()
-    ];
+    $userId = (int)$dbh->lastInsertId();
+    $userPassword = (string)$dbh->query(
+        'SELECT password FROM users WHERE id=' . $userId
+    )->fetchColumn();
     $dbh->prepare("INSERT INTO notification(notiuser,notireciver,notitype)
         VALUES(:u,'Admin','Create Account')")->execute(['u' => $email]);
-
-    $accessToken = app_issue_session($dbh, $user);
     $dbh->commit();
-    app_api_json([
-        'status' => 'success',
-        'access_token' => $accessToken,
-        'token_type' => 'Bearer',
-        'expires_in' => 2592000
-    ]);
+
+    $user = (object)['id' => $userId, 'password' => $userPassword];
+    try {
+        $accessToken = app_issue_session($dbh, $user);
+        app_api_json([
+            'status' => 'success',
+            'access_token' => $accessToken,
+            'token_type' => 'Bearer',
+            'expires_in' => 2592000
+        ]);
+    } catch (Throwable $sessionError) {
+        // Account creation must not be rolled back just because the host disallows session-table DDL.
+        error_log('Registration completed without bearer session: ' . $sessionError->getMessage());
+        app_api_json([
+            'status' => 'success',
+            'session_mode' => 'password_fallback'
+        ]);
+    }
 } catch (Throwable $e) {
     if ($dbh->inTransaction()) $dbh->rollBack();
     if ($e instanceof PDOException && (int)($e->errorInfo[1] ?? 0) === 1062) {
-        http_response_code(409);
         app_api_error('email_already_used', 409);
         exit;
     }
     error_log('Registration failed: ' . $e->getMessage());
-    http_response_code(500);
     app_api_error('registration_failed', 500);
 }
