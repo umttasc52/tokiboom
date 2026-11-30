@@ -118,16 +118,17 @@ public class MainActivity extends AppCompatActivity {
     {
         RequestQueue MyRequestQueue = Volley.newRequestQueue(this);
         StringRequest MyStringRequest = new StringRequest(Request.Method.POST, USER_PROFILE, response -> {
-            Pattern pattern = Pattern.compile("M1(.*?)M2");
-            Matcher matcher = pattern.matcher(response);
-
-            if (matcher.find())
-            {
-                pointsTxt.setText(String.valueOf(matcher.group(1)));
-            }
-            if (response.equals("0"))
-            {
-                blockedAccountDialog();
+            if (isFinishing() || isDestroyed()) return;
+            try {
+                org.json.JSONObject json = new org.json.JSONObject(response);
+                if ("success".equals(json.optString("status"))) {
+                    org.json.JSONObject user = json.getJSONObject("user");
+                    pointsTxt.setText(user.optString("points", "0"));
+                } else if ("account_blocked".equals(json.optString("error"))) {
+                    blockedAccountDialog();
+                }
+            } catch (Exception exception) {
+                Toast.makeText(MainActivity.this, "Profil yanıtı okunamadı.", Toast.LENGTH_LONG).show();
             }
         }, error -> {
             if (error.networkResponse != null
@@ -135,12 +136,19 @@ public class MainActivity extends AppCompatActivity {
                 handleExpiredProfileSession();
                 return;
             }
-            Toast.makeText(MainActivity.this,
-                    "Profil bilgileri alınamadı. İnternet bağlantınızı kontrol edin.",
-                    Toast.LENGTH_LONG).show();
+            if (error.networkResponse != null
+                    && error.networkResponse.statusCode == 403) {
+                blockedAccountDialog();
+                return;
+            }
+            if (!isFinishing() && !isDestroyed()) {
+                Toast.makeText(MainActivity.this,
+                        "Profil bilgileri alınamadı. İnternet bağlantınızı kontrol edin.",
+                        Toast.LENGTH_LONG).show();
+            }
         }) {
             protected Map<String, String> getParams() {
-                Map<String, String> MyData = new HashMap<String, String>();
+                Map<String, String> MyData = new HashMap<>();
                 authCredentials.addAuthParams(MyData);
                 return MyData;
             }
