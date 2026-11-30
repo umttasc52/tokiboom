@@ -48,6 +48,18 @@ function app_revoke_user_sessions(PDO $dbh, int $userId): void {
     $stmt->execute(['uid' => $userId]);
 }
 
+/** Whether this request carries a syntactically valid bearer token. */
+function app_request_has_access_token(): bool {
+    $token = trim((string)($_POST['access_token'] ?? ''));
+    if ($token === '') {
+        $authorization = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+        if (preg_match('/^Bearer\\s+([a-f0-9]{64})$/i', $authorization, $match)) {
+            $token = strtolower($match[1]);
+        }
+    }
+    return (bool)preg_match('/^[a-f0-9]{64}$/i', $token);
+}
+
 /**
  * Authenticate with access_token when supplied, otherwise use the legacy email/password.
  * Password snapshot matching automatically invalidates sessions after password changes.
