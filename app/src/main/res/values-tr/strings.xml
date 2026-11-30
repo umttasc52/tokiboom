@@ -19,14 +19,14 @@
     <string name="press_back_exit">Çıkmak için GERİ tuşuna tekrar bas</string>
     <string name="no_minimum_withdrawal">Para çekmek için gereken minimum puana sahip değilsin.</string>
     <string name="withdrawal_request_sent">Para çekme talebin başarıyla gönderildi.</string>
-    <string name="welcome_to_tokiboom">TokıBoom'a\nHoş Geldin</string>
+    <string name="welcome_to_tokiboom">TokıBoom'a&#10;Hoş Geldin</string>
     <string name="login">Giriş Yap</string>
     <string name="sign_up">Kayıt Ol</string>
-    <string name="welcome_back">Tekrar\nHoş Geldin</string>
+    <string name="welcome_back">Tekrar&#10;Hoş Geldin</string>
     <string name="your_name">Adın</string>
     <string name="password">Şifre</string>
     <string name="email">E-posta</string>
-    <string name="create_account">Hesap\nOluştur</string>
+    <string name="create_account">Hesap&#10;Oluştur</string>
     <string name="dont_have_account">Hesabın yok mu? Kayıt ol</string>
     <string name="have_account_login">Hesabın var mı? Giriş yap</string>
     <string name="wallet_alert">Yükleniyor…</string>
@@ -90,7 +90,7 @@
     <string name="app_version">Sürüm:</string>
     <string name="version_unknown">bilinmiyor</string>
     <string name="copied">Metin panoya kopyalandı</string>
-    <string name="Share_Text">Telefonundan para kazanabileceğin oyunu hemen indir: \n</string>
+    <string name="Share_Text">Telefonundan para kazanabileceğin oyunu hemen indir: &#10;</string>
     <string name="game_level">Oyun Seviyesi: -</string>
     <string name="level_require">Gerekli Seviye: -</string>
     <string name="you_lose">Kaybettin</string>
@@ -99,7 +99,7 @@
     <string name="next_level">Sonraki Seviye</string>
     <string name="amazing_job_keep_up">Harika iş, böyle devam :)</string>
     <string name="congrats_you_earned">Tebrikler, kazandığın puan:</string>
-    <string name="level_requires">Gerekli Seviye: \nSkor:</string>
+    <string name="level_requires">Gerekli Seviye: &#10;Skor:</string>
     <string name="moves">, Hamle:</string>
     <string name="menu_main">Ana Menü</string>
     <string name="try_again">Tekrar Dene</string>
