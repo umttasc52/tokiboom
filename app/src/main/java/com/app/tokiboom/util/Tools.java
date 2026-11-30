@@ -32,7 +32,6 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
-import com.android.volley.VolleyError;
 import com.app.tokiboom.R;
 import com.app.tokiboom.activities.WelcomeActivity;
 
