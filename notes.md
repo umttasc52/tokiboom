@@ -33,17 +33,3 @@
 ### Android build
 - Dosya: `.github/workflows/android-build.yml`.
 - Manuel tetiklemelidir. Kullanıcı özellikle istemedikçe çalıştırma veya APK üretme.
-
-## Tamamlanan düzenlemeler ve korunacak mevcut durum
-- My Wallet ekranında ayar yükleme hataları ve eksik cevaplar kullanıcıya bildirilecek şekilde düzenlendi; ayarlar yüklenmeden para çekme butonu kapalı kalır. Para çekme formunda boş giriş kontrolü ve HTTP bağlantısının kapatılması iyileştirildi. Android değişikliği CodeAssist'te kullanıcı tarafından test edilmelidir; bu işlem için APK üretilmedi.
-- Admin paneli responsive özel tasarıma geçirildi; eski Bootstrap tabanlı admin stilleri ve kullanılmayan yardımcı dosyalar kaldırıldı. PHP/JS kontrolleri ve önceki FTP deploylar başarılı olarak kaydedilmişti.
-- Gizlilik politikası için herkese açık sayfa ve admin tarafından düzenlenebilir metin alanı mevcut. Admin erişimi ve CSRF koruması korunmalı.
-- Feedback, Achievements ve Latest Payments kullanıcı özellikleri kaldırılmıştır; kullanıcı açıkça istemedikçe geri ekleme.
-- Latest Payments kaldırılmış olsa da admin para çekme kuyruğu, ödeme onay/iade akışı, hesap defteri ve ilgili dashboard istatistikleri korunmuştur.
-- Eski achievement ve feedback veritabanı kolonları/kayıtları üzerinde yıkıcı işlem yapılmadı. Mevcut admin, kullanıcı, ödeme, bildirim, ledger ve oyun ödül tablolarını kullanımları doğrulamadan silme.
-- AdMob Rewarded SSV akışı daha önce yapılandırıldı ve kullanıcı tarafından çalışır olarak onaylandı. Endpoint'i veya ödül doğrulama mantığını somut bir hata ve kaynak incelemesi olmadan değiştirme. Normal seviye ilerlemesi rewarded reklam callback'ine bağlanmamalı; bonus yalnızca earned callback ve sunucu doğrulamasıyla verilmeli.
-
-## Açık işler
-- Şu anda doğrulanmış, bekleyen bir görev kaydı yok.
-- Yeni bir sorun bildirildiğinde önce güncel Android/PHP kaynaklarını, ilgili endpoint'leri ve workflow sonuçlarını incele; yalnızca doğrulanan soruna müdahale et.
-- Kullanıcının CodeAssist testi veya canlı ortam doğrulaması gereken değişiklikleri, test edilmeden tamamlanmış gibi sunma.
