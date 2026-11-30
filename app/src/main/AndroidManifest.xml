@@ -31,10 +31,6 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
-            android:name=".activities.LatestWithActivity"
-            android:exported="false"
-            android:parentActivityName=".MainActivity" />
-        <activity
             android:name=".activities.AboutActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
