@@ -389,8 +389,7 @@ public class GameOverActivity extends AppCompatActivity {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
-                params.put("email", email);
-                params.put("password", password);
+                authCredentials.addAuthParams(params);
                 params.put("attempt_token", token);
                 return params;
             }
