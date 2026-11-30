@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
@@ -17,6 +18,7 @@ import android.widget.Toast;
 
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
+import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
@@ -127,8 +129,14 @@ public class MainActivity extends AppCompatActivity {
                 blockedAccountDialog();
             }
         }, error -> {
-            //This code is executed if there is an error.
-            Toast.makeText(MainActivity.this, "error: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            if (error.networkResponse != null
+                    && error.networkResponse.statusCode == 401) {
+                handleExpiredProfileSession();
+                return;
+            }
+            Toast.makeText(MainActivity.this,
+                    "Profil bilgileri alınamadı. İnternet bağlantınızı kontrol edin.",
+                    Toast.LENGTH_LONG).show();
         }) {
             protected Map<String, String> getParams() {
                 Map<String, String> MyData = new HashMap<String, String>();
@@ -139,6 +147,15 @@ public class MainActivity extends AppCompatActivity {
         };
 
         MyRequestQueue.add(MyStringRequest);
+    }
+
+    private void handleExpiredProfileSession() {
+        com.app.tokiboom.util.SecureUserStore.clear(this);
+        Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
+        Intent intent = new Intent(this, com.app.tokiboom.activities.WelcomeActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     private void blockedAccountDialog()
