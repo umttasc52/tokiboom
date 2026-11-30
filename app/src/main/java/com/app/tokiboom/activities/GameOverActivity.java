@@ -44,6 +44,7 @@ public class GameOverActivity extends AppCompatActivity {
     private String movesJson = "[]";
     private String email;
     private String password;
+    private SecureUserStore.Credentials authCredentials;
 
     private AdsManager adsManager;
     private ProgressDialog claimProgress;
@@ -89,6 +90,7 @@ public class GameOverActivity extends AppCompatActivity {
         movesJson = extras == null ? "[]" : extras.getString("movesJson", "[]");
 
         SecureUserStore.Credentials credentials = SecureUserStore.read(this);
+        authCredentials = credentials;
         email = credentials.email;
         password = credentials.password;
         authFailed = !credentials.isValid();
@@ -284,8 +286,7 @@ public class GameOverActivity extends AppCompatActivity {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
-                params.put("email", email);
-                params.put("password", password);
+                authCredentials.addAuthParams(params);
                 params.put("attempt_token", token);
                 params.put("moves_json", movesJson);
                 return params;
@@ -311,6 +312,7 @@ public class GameOverActivity extends AppCompatActivity {
             btnNextLevel.setText(R.string.game_retry_reward);
             btnNextLevel.setEnabled(true);
         } else if (code == 401) {
+            SecureUserStore.clear(this);
             showLoginRequired();
         } else if (code == 503) {
             showClaimRetry("Ödül servisi şu anda kullanılamıyor. Normal ödül için tekrar deneyebilirsin.");
@@ -375,7 +377,12 @@ public class GameOverActivity extends AppCompatActivity {
                 error -> {
                     bonusCheckBusy = false;
                     if (!isFinishing() && !isDestroyed()) {
-                        scheduleOrFinishBonusPoll();
+                        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
+                            SecureUserStore.clear(this);
+                            showLoginRequired();
+                        } else {
+                            scheduleOrFinishBonusPoll();
+                        }
                     }
                 }
         ) {
@@ -449,6 +456,11 @@ public class GameOverActivity extends AppCompatActivity {
                 error -> {
                     cancelBusy = false;
                     if (!isFinishing() && !isDestroyed()) {
+                        if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
+                            SecureUserStore.clear(this);
+                            showLoginRequired();
+                            return;
+                        }
                         btnNextLevel.setEnabled(true);
                         txtGameResult.setText(
                                 "Deneme kapatılamadı. Yeniden deneyebilirsin; sonraki başlatmada kayıt güvenli şekilde yenilenir."
