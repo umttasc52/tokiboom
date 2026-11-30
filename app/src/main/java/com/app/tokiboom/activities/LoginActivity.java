@@ -134,22 +134,33 @@ public class LoginActivity extends AppCompatActivity {
 
         @Override
         protected void onPostExecute(String result) {
-            if (result == null) result = "NETWORK_ERROR";
-            if (!result.contains("Success")) com.app.tokiboom.util.ErrorLogger.log(LoginActivity.this, "LOGIN", "Login request failed: " + result);
-            if (result.contains("Success")) {
-                if (!com.app.tokiboom.util.SecureUserStore.save(LoginActivity.this, email, password)) {
-                    Toast.makeText(getApplicationContext(), getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show(); closeProgressBar(); return;
-                }
-                Intent intent = new Intent(LoginActivity.this, MainActivity.class); startActivity(intent); finish();
-            } else {
-                String message;
-                if (result.startsWith("API_BLOCKED|")) message = "Sunucu güvenlik kontrolü API isteğini engelliyor. Hosting ayarları kontrol edilmeli.";
-                else if (result.startsWith("HTTP_ERROR|")) message = "Sunucu isteği reddetti (" + result.substring("HTTP_ERROR|".length()) + ").";
-                else if (result.equals("NETWORK_ERROR")) message = "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.";
-                else message = "E-posta veya şifre hatalı.";
-                Toast.makeText(getApplicationContext(), message, Toast.LENGTH_LONG).show();
-            }
+            if (isFinishing() || isDestroyed()) return;
             closeProgressBar();
+            String accessToken = "";
+            String errorCode = "authentication_failed";
+            try {
+                JSONObject response = new JSONObject(result == null ? "{}" : result);
+                accessToken = response.optString("access_token", "");
+                errorCode = response.optString("error", errorCode);
+            } catch (Exception ignored) {
+                errorCode = "invalid_server_response";
+            }
+            if (accessToken.matches("[a-fA-F0-9]{64}")) {
+                if (!com.app.tokiboom.util.SecureUserStore.saveToken(LoginActivity.this, email, accessToken)) {
+                    Toast.makeText(LoginActivity.this, getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                Intent intent = new Intent(LoginActivity.this, MainActivity.class);
+                startActivity(intent);
+                finish();
+            } else {
+                com.app.tokiboom.util.ErrorLogger.log(LoginActivity.this, "LOGIN", "Login failed: " + errorCode);
+                String message = "Bağlantı kurulamadı veya giriş başarısız oldu. (" + errorCode + ")";
+                if ("authentication_failed".equals(errorCode) || "invalid_credentials".equals(errorCode)) {
+                    message = "E-posta veya şifre hatalı.";
+                }
+                Toast.makeText(LoginActivity.this, message, Toast.LENGTH_LONG).show();
+            }
         }
     }
 
@@ -181,6 +192,7 @@ public class LoginActivity extends AppCompatActivity {
 
 
     protected void openProgressBar(){
+        if (pDialog != null && pDialog.isShowing()) return;
         pDialog = new ProgressDialog(this);
         pDialog.setMessage(getString(R.string.loading));
         pDialog.show();
@@ -189,6 +201,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     protected void closeProgressBar(){
-        pDialog.dismiss();
+        if (pDialog != null && pDialog.isShowing()) pDialog.dismiss();
+        pDialog = null;
     }
 }
