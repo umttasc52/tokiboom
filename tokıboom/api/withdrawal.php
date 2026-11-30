@@ -27,6 +27,8 @@ try {
         exit;
     }
 
+    // Always use the email bound to the authenticated user record, never the client-supplied value.
+    $accountEmail = (string)$user->email;
     $balanceText = trim((string)$user->mocions);
     if (!preg_match('/^\d{1,18}$/', $balanceText)) {
         $dbh->rollBack();
@@ -58,7 +60,7 @@ try {
 
     $newBalance = $balance - $minimum;
     $insert = $dbh->prepare('INSERT INTO payments(user_id,sender,method,mocions,confirm) VALUES(:uid,:email,:method,:points,0)');
-    $insert->execute(['uid' => $user->id, 'email' => $email, 'method' => $method, 'points' => $minimum]);
+    $insert->execute(['uid' => $user->id, 'email' => $accountEmail, 'method' => $method, 'points' => $minimum]);
     $paymentId = (int)$dbh->lastInsertId();
 
     $debit = $dbh->prepare('UPDATE users SET mocions=:after WHERE id=:id AND mocions=:before');
@@ -79,7 +81,7 @@ try {
     ]);
 
     $notice = $dbh->prepare("INSERT INTO notification(notiuser,notireciver,notitype) VALUES(:user,'Admin','Payment Request')");
-    $notice->execute(['user' => $email]);
+    $notice->execute(['user' => $accountEmail]);
 
     $dbh->commit();
     app_api_json([
