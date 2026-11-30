@@ -23,6 +23,7 @@ import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.android.volley.Request;
+import com.android.volley.RequestQueue;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
@@ -50,6 +51,8 @@ public class GameActivity extends AppCompatActivity {
     private boolean gameCreated = false;
     public static int levelScore, levelMoves;
     private AdsManager adsManager;
+    private RequestQueue requestQueue;
+    private final Object requestTag = new Object();
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -59,6 +62,7 @@ public class GameActivity extends AppCompatActivity {
         screenWidth = dm.widthPixels; screenHeight = dm.heightPixels;
         cellWidth = screenWidth / 9; drawX = (float)(screenWidth - cellWidth * 9) / 2; drawY = cellWidth * 3;
         setContentView(R.layout.activity_game);
+        requestQueue = Volley.newRequestQueue(getApplicationContext());
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
         rootLayout = findViewById(R.id.root_layout);
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
@@ -127,7 +131,7 @@ public class GameActivity extends AppCompatActivity {
         }) {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); authCredentials.addAuthParams(p); return p; }
         };
-        req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
+        req.setShouldCache(false); req.setTag(requestTag); requestQueue.add(req);
     }
 
     private void requestRewardAttempt(final int profileLevel) {
@@ -231,6 +235,8 @@ public class GameActivity extends AppCompatActivity {
 
     @Override protected void onDestroy() {
         closeProgressBar();
+        if (requestQueue != null) requestQueue.cancelAll(requestTag);
+        if (adsManager != null) { adsManager.destroy(); adsManager = null; }
         scoreTxt = null;
         moveTxt = null;
         levelTxt = null;
