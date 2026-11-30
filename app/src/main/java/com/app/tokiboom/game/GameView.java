@@ -35,6 +35,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private boolean trackingTouch;
     private float touchStartX;
     private float touchStartY;
+    private int[][][] animationFrames;
+    private int animationFrameIndex;
+    private long animationFrameStartedAt;
+    private boolean isAnimating;
+    private String pendingResultStatus;
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
@@ -63,9 +68,35 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    /** GameRules resolves each swipe deterministically; the draw thread only renders. */
+    /** GameRules resolves the move immediately; this loop only animates its recorded visual states. */
     public void update() {
-        // Intentionally empty. Game simulation runs once per accepted swipe.
+        if (!isAnimating || animationFrames == null) return;
+        long now = System.nanoTime();
+        long duration = currentAnimationDurationNanos();
+        if (now - animationFrameStartedAt < duration) return;
+
+        animationFrameIndex++;
+        animationFrameStartedAt = now;
+        if (animationFrameIndex >= animationFrames.length - 1) {
+            isAnimating = false;
+            animationFrames = null;
+            final String result = pendingResultStatus;
+            pendingResultStatus = null;
+            if (result != null) post(() -> showGameResult(result));
+        }
+    }
+
+    private long currentAnimationDurationNanos() {
+        if (animationFrames == null || animationFrameIndex + 1 >= animationFrames.length) {
+            return 120_000_000L;
+        }
+        int[][] next = animationFrames[animationFrameIndex + 1];
+        for (int[] row : next) {
+            for (int color : row) {
+                if (color == 0) return 105_000_000L;
+            }
+        }
+        return 145_000_000L;
     }
 
     @Override
@@ -117,16 +148,49 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             float x = drawX + column * cellWidth;
             canvas.drawLine(x, drawY, x, drawY + cellWidth * GameRules.SIZE, paint);
         }
-        for (Candies[] candyRow : board) {
-            for (Candies candy : candyRow) {
-                candy.drawCandies(canvas, spriteSheet);
+        if (isAnimating && animationFrames != null && animationFrameIndex + 1 < animationFrames.length) {
+            float progress = Math.min(1f, (System.nanoTime() - animationFrameStartedAt)
+                    / (float) currentAnimationDurationNanos());
+            drawBoardFrame(canvas, animationFrames[animationFrameIndex], Math.round(255f * (1f - progress)));
+            drawBoardFrame(canvas, animationFrames[animationFrameIndex + 1], Math.round(255f * progress));
+        } else {
+            for (Candies[] candyRow : board) {
+                for (Candies candy : candyRow) candy.drawCandies(canvas, spriteSheet);
             }
+        }
+    }
+
+    private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
+        if (alpha <= 0) return;
+        Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        candyPaint.setAlpha(alpha);
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                android.graphics.Bitmap bitmap = bitmapForColor(colors[row][column]);
+                if (bitmap != null) {
+                    int x = (int) drawX + cellWidth * column;
+                    int y = (int) drawY + cellWidth * row;
+                    canvas.drawBitmap(bitmap, x, y, candyPaint);
+                }
+            }
+        }
+    }
+
+    private android.graphics.Bitmap bitmapForColor(int color) {
+        switch (color) {
+            case 1: return spriteSheet.candy1;
+            case 2: return spriteSheet.candy2;
+            case 3: return spriteSheet.candy3;
+            case 4: return spriteSheet.candy4;
+            case 5: return spriteSheet.candy5;
+            case 6: return spriteSheet.candy6;
+            default: return null;
         }
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (resultScreenOpened) return true;
+        if (resultScreenOpened || isAnimating) return true;
 
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
@@ -180,6 +244,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         moveHistory.put(move);
 
         GameRules.Result result = rules.playMove(row, column, nextRow, nextColumn);
+        animationFrames = result.animationFrames;
+        animationFrameIndex = 0;
+        animationFrameStartedAt = System.nanoTime();
+        isAnimating = animationFrames != null && animationFrames.length > 1;
         syncBoard();
 
         if (GameActivity.scoreTxt != null) {
@@ -189,10 +257,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             GameActivity.moveTxt.setText(getContext().getString(R.string.move) + " " + result.moves);
         }
 
-        if (result.won) {
-            showGameResult("won");
-        } else if (result.lost) {
-            showGameResult("lose");
+        if (result.won) pendingResultStatus = "won";
+        else if (result.lost) pendingResultStatus = "lose";
+        if (!isAnimating && pendingResultStatus != null) {
+            final String status = pendingResultStatus;
+            pendingResultStatus = null;
+            post(() -> showGameResult(status));
         }
         invalidate();
     }
