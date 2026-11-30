@@ -48,7 +48,7 @@
 - Özel taşlar eşleşmeyle tetiklenir; roket, 3x3 bomba, renk temizleme ve özel taş kombinasyonları zincirleme çalışır. Roket-roket çizgisel çapraz temizler; bomba-bomba 5x5 alanları patlatır; renk bombası kombinasyonları hedef renge göre çalışır.
 - Android GameRules ve PHP ödül doğrulayıcı aynı taş kodlamasını ve çözümleme sırasını kullanır: normal taşlar 1–6, özel taşlar tür*10+renk.
 - GameView özel taşları görsel işaretlerle çizer; patlama/yerçekimi animasyon kareleri üretilir.
-- Java/PHP parity testlerine özel eşleşme şekli kontrolleri eklendi. CI ve CodeAssist/cihaz testi bekliyor; tam Android build çalıştırılmadı.
+- Java/PHP özel eşleşme testleri, PHP 7.4 lint, deterministik simülasyon ve Java/PHP parity CI kontrolleri başarılı (run `46509623540`). CodeAssist/cihaz testi bekliyor; tam Android build çalıştırılmadı. PR #6 açık; `main` ve canlı FTP henüz değişmedi.
 - İlk sürümde seviye bazlı güç yükseltme, engeller, özel güç barı ve bölüm hedefleri henüz uygulanmadı; sonraki aşamalara bırakıldı.
 
 ## Doğrulanan eşleşmeler
