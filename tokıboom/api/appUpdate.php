@@ -19,13 +19,19 @@ if (!is_string($rawVersion)) {
 $appVersion = trim($rawVersion);
 if ($appVersion === '' || strlen($appVersion) > 50 || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._+-]{0,49}$/', $appVersion)) {
     http_response_code(400);
-    echo 'Invalid version';
+    app_api_error('invalid_version', 400);
     exit;
 }
 
-$query = $dbh->prepare('SELECT appVersion FROM settings WHERE id=1 LIMIT 1');
-$query->execute();
-$result = $query->fetch(PDO::FETCH_OBJ);
+try {
+    $query = $dbh->prepare('SELECT appVersion FROM settings WHERE id=1 LIMIT 1');
+    $query->execute();
+    $result = $query->fetch(PDO::FETCH_OBJ);
+} catch (Throwable $e) {
+    error_log('App update check failed: ' . $e->getMessage());
+    app_api_error('update_service_unavailable', 503);
+    exit;
+}
 if (!$result) {
     http_response_code(503);
     app_api_error('update_service_unavailable', 503);
