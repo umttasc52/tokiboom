@@ -35,11 +35,11 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private boolean trackingTouch;
     private float touchStartX;
     private float touchStartY;
-    private int[][][] animationFrames;
+    private volatile int[][][] animationFrames;
     private int animationFrameIndex;
     private long animationFrameStartedAt;
-    private boolean isAnimating;
-    private String pendingResultStatus;
+    private volatile boolean isAnimating;
+    private volatile String pendingResultStatus;
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
