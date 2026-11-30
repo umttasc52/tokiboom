@@ -165,7 +165,7 @@ public class GameActivity extends AppCompatActivity {
             }
             Toast.makeText(this, "Oyun başlatılamadı: " + message, Toast.LENGTH_LONG).show();
         }) {
-            @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); p.put("email",email); p.put("password",password); return p; }
+            @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); authCredentials.addAuthParams(p); return p; }
         };
         req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
     }
