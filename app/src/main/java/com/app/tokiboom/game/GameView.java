@@ -263,13 +263,71 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    private void drawCandy(Canvas canvas, int color, int x, int y, int alpha) {
-        if (color <= 0 || alpha <= 0) return;
+    private void drawCandy(Canvas canvas, int tile, int x, int y, int alpha) {
+        if (tile <= 0 || alpha <= 0) return;
+        int color = tile % 10;
+        int specialType = tile / 10;
         android.graphics.Bitmap bitmap = bitmapForColor(color);
         if (bitmap == null) return;
         Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         candyPaint.setAlpha(alpha);
         canvas.drawBitmap(bitmap, x, y, candyPaint);
+        if (specialType > 0) drawSpecialOverlay(canvas, specialType, x, y, alpha);
+    }
+
+    private void drawSpecialOverlay(Canvas canvas, int type, int x, int y, int alpha) {
+        float centerX = x + cellWidth / 2f;
+        float centerY = y + cellWidth / 2f;
+        float radius = cellWidth * 0.29f;
+        Paint marker = new Paint(Paint.ANTI_ALIAS_FLAG);
+        marker.setAlpha(alpha);
+
+        marker.setColor(Color.WHITE);
+        marker.setStyle(Paint.Style.FILL);
+        canvas.drawCircle(centerX, centerY, radius, marker);
+        marker.setStyle(Paint.Style.STROKE);
+        marker.setStrokeWidth(Math.max(2f, cellWidth * 0.055f));
+
+        if (type == GameRules.SPECIAL_ROCKET_H || type == GameRules.SPECIAL_ROCKET_V) {
+            marker.setColor(type == GameRules.SPECIAL_ROCKET_H ? Color.rgb(235, 65, 65) : Color.rgb(40, 125, 235));
+            canvas.drawLine(
+                    type == GameRules.SPECIAL_ROCKET_H ? centerX - radius * 0.65f : centerX,
+                    type == GameRules.SPECIAL_ROCKET_H ? centerY : centerY - radius * 0.65f,
+                    type == GameRules.SPECIAL_ROCKET_H ? centerX + radius * 0.65f : centerX,
+                    type == GameRules.SPECIAL_ROCKET_H ? centerY : centerY + radius * 0.65f,
+                    marker);
+            marker.setStyle(Paint.Style.FILL);
+            float arrow = radius * 0.32f;
+            if (type == GameRules.SPECIAL_ROCKET_H) {
+                canvas.drawCircle(centerX - arrow, centerY, arrow * 0.45f, marker);
+                canvas.drawCircle(centerX + arrow, centerY, arrow * 0.45f, marker);
+            } else {
+                canvas.drawCircle(centerX, centerY - arrow, arrow * 0.45f, marker);
+                canvas.drawCircle(centerX, centerY + arrow, arrow * 0.45f, marker);
+            }
+        } else if (type == GameRules.SPECIAL_BOMB) {
+            marker.setStyle(Paint.Style.FILL);
+            marker.setColor(Color.rgb(245, 135, 25));
+            canvas.drawCircle(centerX, centerY, radius * 0.68f, marker);
+            marker.setColor(Color.WHITE);
+            marker.setTextAlign(Paint.Align.CENTER);
+            marker.setTextSize(radius * 0.82f);
+            marker.setFakeBoldText(true);
+            canvas.drawText("T", centerX, centerY + radius * 0.29f, marker);
+        } else if (type == GameRules.SPECIAL_COLOR) {
+            int[] colors = {Color.RED, Color.rgb(255, 145, 0), Color.YELLOW,
+                    Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA};
+            marker.setStyle(Paint.Style.FILL);
+            float dotRadius = radius * 0.22f;
+            for (int i = 0; i < colors.length; i++) {
+                double angle = (Math.PI * 2d * i / colors.length) - Math.PI / 2d;
+                marker.setColor(colors[i]);
+                canvas.drawCircle(centerX + (float) Math.cos(angle) * radius * 0.56f,
+                        centerY + (float) Math.sin(angle) * radius * 0.56f, dotRadius, marker);
+            }
+            marker.setColor(Color.WHITE);
+            canvas.drawCircle(centerX, centerY, dotRadius * 0.85f, marker);
+        }
     }
 
     private android.graphics.Bitmap bitmapForColor(int color) {
