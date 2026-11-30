@@ -95,10 +95,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         int[][] next = animationFrames[animationFrameIndex + 1];
         for (int[] row : next) {
             for (int color : row) {
-                if (color == 0) return 105_000_000L;
+                if (color == 0) return 240_000_000L;
             }
         }
-        return 145_000_000L;
+        return 190_000_000L;
     }
 
     @Override
@@ -189,6 +189,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                     drawCandy(canvas, color, (int) (drawX + column * cellWidth),
                             (int) (drawY + row * cellWidth), alpha);
                     canvas.restore();
+                    if (to[row][column] == 0) {
+                        drawMatchBurst(canvas, color, row, column, progress);
+                    }
                 }
             }
             return;
@@ -254,6 +257,45 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             }
         }
         if (!drewSwap) drawBoardFrame(canvas, to, 255);
+    }
+
+
+    private void drawMatchBurst(Canvas canvas, int tile, int row, int column, float progress) {
+        float centerX = drawX + column * cellWidth + cellWidth / 2f;
+        float centerY = drawY + row * cellWidth + cellWidth / 2f;
+        float baseRadius = cellWidth * 0.20f;
+        int candyColor;
+        switch (tile % 10) {
+            case 1: candyColor = Color.rgb(235, 75, 85); break;
+            case 2: candyColor = Color.rgb(65, 145, 245); break;
+            case 3: candyColor = Color.rgb(245, 190, 45); break;
+            case 4: candyColor = Color.rgb(65, 190, 105); break;
+            case 5: candyColor = Color.rgb(175, 90, 220); break;
+            case 6: candyColor = Color.rgb(245, 125, 45); break;
+            default: candyColor = Color.WHITE;
+        }
+
+        Paint effect = new Paint(Paint.ANTI_ALIAS_FLAG);
+        effect.setStyle(Paint.Style.STROKE);
+        effect.setStrokeWidth(Math.max(2f, cellWidth * 0.045f));
+        effect.setColor(Color.WHITE);
+        effect.setAlpha(Math.round(190f * (1f - progress)));
+        canvas.drawCircle(centerX, centerY, baseRadius + cellWidth * 0.34f * progress, effect);
+
+        effect.setStyle(Paint.Style.FILL);
+        effect.setColor(candyColor);
+        for (int particle = 0; particle < 8; particle++) {
+            double angle = (Math.PI * 2d * particle / 8d) + ((row * 7 + column * 3) % 9) * 0.11d;
+            float distance = cellWidth * (0.12f + 0.48f * progress);
+            float px = centerX + (float) Math.cos(angle) * distance;
+            float py = centerY + (float) Math.sin(angle) * distance;
+            float size = Math.max(1.5f, cellWidth * 0.055f * (1f - progress * 0.55f));
+            effect.setAlpha(Math.round(255f * (1f - progress)));
+            canvas.drawCircle(px, py, size, effect);
+        }
+        effect.setColor(Color.WHITE);
+        effect.setAlpha(Math.round(220f * (1f - progress)));
+        canvas.drawCircle(centerX, centerY, Math.max(1f, cellWidth * 0.07f * (1f - progress)), effect);
     }
 
     private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
