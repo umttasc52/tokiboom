@@ -43,8 +43,6 @@ public class GameOverActivity extends AppCompatActivity {
     private String status;
     private String token;
     private String movesJson = "[]";
-    private String email;
-    private String password;
     private SecureUserStore.Credentials authCredentials;
 
     private AdsManager adsManager;
@@ -95,8 +93,6 @@ public class GameOverActivity extends AppCompatActivity {
 
         SecureUserStore.Credentials credentials = SecureUserStore.read(this);
         authCredentials = credentials;
-        email = credentials.email;
-        password = credentials.password;
         authFailed = !credentials.isValid();
 
         adsManager = new AdsManager(this);
