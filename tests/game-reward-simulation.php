@@ -25,6 +25,28 @@ if (($argv[1] ?? '') === '--vector') {
     exit;
 }
 
+// Special-pattern rules: 4/5/6 runs and T/L intersections.
+function game_reward_patterned_board(): array {
+    $board = [];
+    for ($row = 0; $row < 9; $row++) {
+        $board[$row] = [];
+        for ($column = 0; $column < 9; $column++) {
+            $board[$row][$column] = (($row + $column) % 6) + 1;
+        }
+    }
+    return $board;
+}
+$four = game_reward_patterned_board();
+for ($column = 0; $column < 4; $column++) $four[0][$column] = 1;
+game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($four)) === 1, 'four horizontal candies create a horizontal rocket');
+$five = game_reward_patterned_board();
+for ($column = 0; $column < 5; $column++) $five[0][$column] = 1;
+game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($five)) === 4, 'five horizontal candies create a color bomb');
+$tShape = game_reward_patterned_board();
+for ($column = 3; $column <= 5; $column++) $tShape[4][$column] = 1;
+for ($row = 3; $row <= 5; $row++) $tShape[$row][4] = 1;
+game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($tShape)) === 3, 'T/L intersection creates a wrapped bomb');
+
 // java.util.Random(0).nextInt(6) reference vector.
 $javaSeed = 25214903917;
 $expected = [0, 4, 1, 5, 5, 5, 5, 3, 3, 2];
