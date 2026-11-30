@@ -97,13 +97,24 @@ public class GameActivity extends AppCompatActivity {
     private void getGameLevel() {
         StringRequest req = new StringRequest(Request.Method.POST, USER_PROFILE, response -> {
             if (isFinishing() || isDestroyed()) return;
-            Matcher m = Pattern.compile("L1(.*?)L2").matcher(response);
-            if (!m.find()) { closeProgressBar(); Toast.makeText(this, "Profil/seviye alınamadı. Hesabını kontrol et.", Toast.LENGTH_LONG).show(); return; }
             try {
-                int level = Integer.parseInt(m.group(1));
-                if (level < 1 || level > 70) { closeProgressBar(); Toast.makeText(this, "Desteklenen tüm seviyeler tamamlandı.", Toast.LENGTH_LONG).show(); return; }
+                JSONObject json = new JSONObject(response);
+                if (!"success".equals(json.optString("status"))) {
+                    closeProgressBar();
+                    Toast.makeText(this, "Profil/seviye alınamadı.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                int level = json.getJSONObject("user").optInt("level", 0);
+                if (level < 1 || level > 70) {
+                    closeProgressBar();
+                    Toast.makeText(this, "Desteklenen tüm seviyeler tamamlandı.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 requestRewardAttempt(level);
-            } catch (NumberFormatException e) { closeProgressBar(); Toast.makeText(this, "Geçersiz seviye bilgisi.", Toast.LENGTH_LONG).show(); }
+            } catch (Exception e) {
+                closeProgressBar();
+                Toast.makeText(this, "Profil yanıtı okunamadı.", Toast.LENGTH_LONG).show();
+            }
         }, error -> {
             closeProgressBar();
             if (!isFinishing() && !isDestroyed()) {
