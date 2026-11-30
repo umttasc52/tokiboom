@@ -38,7 +38,12 @@ function app_ensure_session_table(PDO $dbh): void {
 /** Create a 256-bit random bearer token; only its digest is persisted. */
 function app_issue_session(PDO $dbh, object $user): string {
     app_ensure_session_table($dbh);
-    $dbh->exec("DELETE FROM app_sessions WHERE expires_at < UTC_TIMESTAMP() OR (revoked_at IS NOT NULL AND revoked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY))");
+    try {
+        $dbh->exec("DELETE FROM app_sessions WHERE expires_at < UTC_TIMESTAMP() OR (revoked_at IS NOT NULL AND revoked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY))");
+    } catch (Throwable $cleanupError) {
+        // Token issuance must not depend on optional housekeeping privileges.
+        error_log('Expired session cleanup skipped: ' . $cleanupError->getMessage());
+    }
     $token = bin2hex(random_bytes(32));
     $insert = $dbh->prepare("INSERT INTO app_sessions
         (user_id,token_hash,password_hash_snapshot,created_at,expires_at)
