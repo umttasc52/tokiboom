@@ -21,7 +21,6 @@ import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
 import com.app.tokiboom.activities.GameActivity;
-import com.app.tokiboom.activities.LatestWithActivity;
 import com.app.tokiboom.activities.MyWalletActivity;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Constants;
@@ -34,7 +33,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn, latestWithdrawalBtn;
+    private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn;
     private TextView pointsTxt;
     String email ,password;
     SharedPreferences prefs;
@@ -82,11 +81,6 @@ public class MainActivity extends AppCompatActivity {
             Tools.goToActivity(this, MyWalletActivity.class);
         });
 
-        latestWithdrawalBtn.setOnClickListener(v->
-        {
-            Tools.goToActivity(this, LatestWithActivity.class);
-        });
-
         aboutBtn.setOnClickListener(v->
         {
             Tools.goToActivity(this, AboutActivity.class);
@@ -114,7 +108,6 @@ public class MainActivity extends AppCompatActivity {
         pointsTxt = findViewById(R.id.points_txt);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
-        latestWithdrawalBtn = findViewById(R.id.latestWithdrawal_btn);
     }
 
     // Volley
