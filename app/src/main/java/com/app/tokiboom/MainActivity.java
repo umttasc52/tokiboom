@@ -36,7 +36,7 @@ public class MainActivity extends AppCompatActivity {
 
     private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn;
     private TextView pointsTxt;
-    String email ,password;
+
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     SharedPreferences prefs;
     AdsManager adsManager;
@@ -62,8 +62,6 @@ public class MainActivity extends AppCompatActivity {
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
         authCredentials = credentials;
-        email = credentials.email;
-        password = credentials.password;
         if (!credentials.isValid()) {
             Tools.goToActivity(this, com.app.tokiboom.activities.WelcomeActivity.class);
             finish();
