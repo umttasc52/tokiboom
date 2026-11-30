@@ -1,0 +1,48 @@
+<?php
+require_once __DIR__ . '/../tokıboom/includes/game-reward.php';
+
+function game_reward_test_assert(bool $condition, string $message): void {
+    if (!$condition) {
+        fwrite(STDERR, "FAIL: " . $message . PHP_EOL);
+        exit(1);
+    }
+}
+
+// java.util.Random(0).nextInt(6) reference vector.
+$javaSeed = 25214903917;
+$expected = [0, 4, 1, 5, 5, 5, 5, 3, 3, 2];
+$actual = [];
+for ($i = 0; $i < count($expected); $i++) {
+    $actual[] = app_game_reward_random_int($javaSeed, 6);
+}
+game_reward_test_assert($actual === $expected, 'PHP random stream must match java.util.Random');
+
+$boardSeed = 25214903917;
+$board = app_game_reward_initial_board($boardSeed);
+game_reward_test_assert(count($board) === 9, 'initial board must have 9 rows');
+foreach ($board as $row) {
+    game_reward_test_assert(count($row) === 9, 'initial board rows must have 9 cells');
+}
+game_reward_test_assert(
+    app_game_reward_find_matches($board)['count'] === 0,
+    'initial board must not contain free matches'
+);
+
+$validAttempt = app_game_reward_verify_moves(1, 0, [[0, 0, 0, 1]]);
+game_reward_test_assert(
+    !empty($validAttempt['moves']) && $validAttempt['moves'] === 1,
+    'a legal swipe must be replayed'
+);
+game_reward_test_assert(empty($validAttempt['won']), 'one swipe must not grant an unearned level win');
+
+$invalidAttempt = app_game_reward_verify_moves(1, 0, [[-1, 0, 0, 0]]);
+game_reward_test_assert(
+    isset($invalidAttempt['error']) && $invalidAttempt['error'] === 'Invalid move history',
+    'out-of-board swipes must be rejected'
+);
+
+$rules = app_game_reward_level_rules(70);
+game_reward_test_assert($rules['score'] === 755 && $rules['moves'] === 400, 'level 70 rules must match Android');
+game_reward_test_assert(app_game_reward_points(70) === 79, 'level 70 reward must remain unchanged');
+
+echo "Game reward simulation tests passed." . PHP_EOL;
