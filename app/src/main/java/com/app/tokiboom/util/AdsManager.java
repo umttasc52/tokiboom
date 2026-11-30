@@ -45,17 +45,19 @@ public class AdsManager {
         }
     }
 
-    private final Activity activity;
-    private AdView bannerAd;
+    private final WeakReference<Activity> activityRef;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
 
     public AdsManager(Activity activity) {
-        this.activity = activity;
+        this.activityRef = new WeakReference<>(activity);
     }
 
+    private Activity getActivity() { return activityRef.get(); }
+
     private boolean isActivityReady() {
-        return !activity.isFinishing() && !activity.isDestroyed();
+        Activity owner = getActivity();
+        return owner != null && !owner.isFinishing() && !owner.isDestroyed();
     }
 
     private void runAfterInitialization(PendingAction action) {
@@ -80,7 +82,9 @@ public class AdsManager {
             perform(action);
         } else if (startInitialization) {
             // Use the process Application context; this callback does not capture an Activity.
-            MobileAds.initialize(activity.getApplicationContext(), status -> {
+            Activity owner = getActivity();
+            if (owner == null) return;
+            MobileAds.initialize(owner.getApplicationContext(), status -> {
                 List<PendingCall> calls = new ArrayList<>();
                 synchronized (INIT_LOCK) {
                     mobileAdsInitialized = true;
@@ -104,9 +108,10 @@ public class AdsManager {
         if (!isActivityReady()) return;
         switch (action) {
             case BANNER:
-                AdView view = activity.findViewById(R.id.adView);
+                Activity owner = getActivity();
+                if (owner == null) return;
+                AdView view = owner.findViewById(R.id.adView);
                 if (view != null) {
-                    bannerAd = view;
                     view.loadAd(new AdRequest.Builder().build());
                 }
                 break;
@@ -131,9 +136,11 @@ public class AdsManager {
 
     private void loadInterstitial() {
         if (!isActivityReady()) return;
+        Activity owner = getActivity();
+        if (owner == null) return;
         InterstitialAd.load(
-                activity,
-                activity.getString(R.string.admob_interstitial_id),
+                owner,
+                owner.getString(R.string.admob_interstitial_id),
                 new AdRequest.Builder().build(),
                 new InterstitialAdLoadCallback() {
                     @Override
@@ -178,7 +185,8 @@ public class AdsManager {
                 if (afterAd != null && isActivityReady()) afterAd.run();
             }
         });
-        ad.show(activity);
+        Activity owner = getActivity();
+        if (owner != null && isActivityReady()) ad.show(owner);
     }
 
     /** Preload a rewarded video. */
@@ -188,9 +196,11 @@ public class AdsManager {
 
     private void loadRewarded() {
         if (!isActivityReady()) return;
+        Activity owner = getActivity();
+        if (owner == null) return;
         RewardedAd.load(
-                activity,
-                activity.getString(R.string.admob_reward_id),
+                owner,
+                owner.getString(R.string.admob_reward_id),
                 new AdRequest.Builder().build(),
                 new RewardedAdLoadCallback() {
                     @Override
@@ -283,7 +293,9 @@ public class AdsManager {
                 setRewardedAd();
             }
         });
-        ad.show(activity, rewardItem -> {
+        Activity owner = getActivity();
+        if (owner == null) return;
+        ad.show(owner, rewardItem -> {
             earned[0] = true;
             if (isActivityReady()) onRewardEarned.run();
         });
@@ -291,10 +303,6 @@ public class AdsManager {
 
     /** Release view-bound ad resources when the owning Activity is destroyed. */
     public void destroy() {
-        if (bannerAd != null) {
-            bannerAd.destroy();
-            bannerAd = null;
-        }
         interstitialAd = null;
         rewardedAd = null;
     }
