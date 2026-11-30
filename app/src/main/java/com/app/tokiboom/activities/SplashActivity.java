@@ -11,11 +11,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.animation.Animation;
@@ -50,9 +52,14 @@ public class SplashActivity extends AppCompatActivity {
 
     private CircularImageView logo;
     private String userEmail, userPassword;
-    SharedPreferences prefs;
     private ProgressBar progressBar;
     private LinearLayout lytNoConnection;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable startupCheck = () -> {
+        if (isFinishing() || isDestroyed()) return;
+        if (isConnectingToInternet(this)) new SendRequest().execute();
+        else showNoInterNet();
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,33 +92,22 @@ public class SplashActivity extends AppCompatActivity {
         userEmail = credentials.email;
         userPassword = credentials.password;
 
-        int splashTimeOut = 2500;
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-
-                if (isConnectingToInternet(SplashActivity.this)) {
-                    new SendRequest().execute();
-                } else {
-                    showNoInterNet();
-                }
-
-            }
-        }, splashTimeOut);
+        mainHandler.postDelayed(startupCheck, 2500L);
 
 
         lytNoConnection.setOnClickListener(v -> {
             progressBar.setVisibility(View.VISIBLE);
             lytNoConnection.setVisibility(View.GONE);
 
-            new Handler().postDelayed(() -> {
-                if (isConnectingToInternet(SplashActivity.this)) {
-                    getTheData();
+            mainHandler.postDelayed(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (isConnectingToInternet(this)) {
+                    new SendRequest().execute();
                 } else {
                     progressBar.setVisibility(View.GONE);
                     lytNoConnection.setVisibility(View.VISIBLE);
                 }
-            }, 1000);
+            }, 1000L);
         });
 
     }
@@ -141,17 +137,14 @@ public class SplashActivity extends AppCompatActivity {
 
     public static boolean isConnectingToInternet(Context context) {
         ConnectivityManager connectivity =
-                (ConnectivityManager) context.getSystemService(
-                        Context.CONNECTIVITY_SERVICE);
-        if (connectivity != null) {
-            NetworkInfo[] info = connectivity.getAllNetworkInfo();
-            if (info != null)
-                for (int i = 0; i < info.length; i++)
-                    if (info[i].getState() == NetworkInfo.State.CONNECTED) {
-                        return true;
-                    }
-        }
-        return false;
+                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (connectivity == null) return false;
+        Network activeNetwork = connectivity.getActiveNetwork();
+        if (activeNetwork == null) return false;
+        NetworkCapabilities capabilities = connectivity.getNetworkCapabilities(activeNetwork);
+        return capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
     }
 
     @SuppressLint("StaticFieldLeak")
@@ -160,17 +153,15 @@ public class SplashActivity extends AppCompatActivity {
         protected void onPreExecute(){}
 
         protected String doInBackground(String... arg0) {
-
-            try{
+            HttpURLConnection conn = null;
+            try {
                 URL url = new URL(APP_UPDATE);
-
                 JSONObject postDataParams = new JSONObject();
-                postDataParams.put("versionName", Tools.getVersionName(SplashActivity.this));
-                Log.e("params",postDataParams.toString());
+                postDataParams.put("versionName", Tools.getVersionName(getApplicationContext()));
 
-                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-                conn.setReadTimeout(15000 /* milliseconds */);
-                conn.setConnectTimeout(15000 /* milliseconds */);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setReadTimeout(15000);
+                conn.setConnectTimeout(15000);
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
                 conn.setRequestProperty("Accept", "text/plain");
@@ -178,14 +169,12 @@ public class SplashActivity extends AppCompatActivity {
                 conn.setDoInput(true);
                 conn.setDoOutput(true);
 
-                OutputStream os = conn.getOutputStream();
-                BufferedWriter writer = new BufferedWriter(
-                        new OutputStreamWriter(os, StandardCharsets.UTF_8));
-                writer.write(getPostDataString(postDataParams));
-
-                writer.flush();
-                writer.close();
-                os.close();
+                try (OutputStream os = conn.getOutputStream();
+                     BufferedWriter writer = new BufferedWriter(
+                             new OutputStreamWriter(os, StandardCharsets.UTF_8))) {
+                    writer.write(getPostDataString(postDataParams));
+                    writer.flush();
+                }
 
                 int responseCode = conn.getResponseCode();
                 java.io.InputStream stream = responseCode >= 200 && responseCode < 400
@@ -198,26 +187,31 @@ public class SplashActivity extends AppCompatActivity {
                         while ((line = reader.readLine()) != null) body.append(line);
                     }
                 }
-                conn.disconnect();
                 if (responseCode == HttpsURLConnection.HTTP_OK) return body.toString();
-                return "HTTP_ERROR|" + responseCode + "|" + body;
-            }
-            catch(Exception e){
-                return new String("Exception: " + e.getMessage());
+                return "HTTP_ERROR|" + responseCode;
+            } catch (Exception e) {
+                return "NETWORK_ERROR";
+            } finally {
+                if (conn != null) conn.disconnect();
             }
         }
 
         @Override
         protected void onPostExecute(String result) {
-
+            if (isFinishing() || isDestroyed()) return;
             if (result != null && result.trim().startsWith("Update required:")) {
                 showDialogNewUpdate();
             } else {
-                // Continue if the server says no update or the check returns an unexpected response.
+                // A failed update check does not block sign-in; the server remains authoritative for API access.
                 getTheData();
             }
-
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     public String getPostDataString(JSONObject params) throws Exception {
@@ -257,7 +251,6 @@ public class SplashActivity extends AppCompatActivity {
         build.setPositiveButton(getString(R.string.close), (dialog, which) -> {
             dialog.cancel();
             finish();
-            System.exit(0);
         });
 
         build.setNegativeButton(getString(R.string.update), (dialog, which) -> {
