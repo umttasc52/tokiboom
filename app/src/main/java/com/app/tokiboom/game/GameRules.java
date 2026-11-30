@@ -92,7 +92,7 @@ public final class GameRules {
 
         if (isSpecial(first) || isSpecial(second)) {
             frames.add(getBoard());
-            resolveSpecialSwap(row, column, nextRow, nextColumn);
+            resolveSpecialSwap(row, column, nextRow, nextColumn, frames);
             frames.add(getBoard());
         } else {
             MatchInfo matches = findMatches();
@@ -168,7 +168,7 @@ public final class GameRules {
         return 0;
     }
 
-    private void resolveSpecialSwap(int row, int column, int nextRow, int nextColumn) {
+    private void resolveSpecialSwap(int row, int column, int nextRow, int nextColumn, List<int[][]> frames) {
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
         boolean[][] clear = new boolean[SIZE][SIZE];
@@ -202,12 +202,11 @@ public final class GameRules {
             applySpecialEffects(clear, queue, baseColor(partner));
         }
         clearAndScore(clear);
+        frames.add(getBoard());
         applyGravityAndRefill();
+        frames.add(getBoard());
         MatchInfo matches = findMatches();
-        while (matches.count > 0) {
-            resolveMatches(matches, nextRow, nextColumn, new ArrayList<int[][]>());
-            matches = findMatches();
-        }
+        if (matches.count > 0) resolveMatches(matches, nextRow, nextColumn, frames);
     }
 
     private void applySpecialEffects(boolean[][] clear, ArrayDeque<int[]> queue, int targetColor) {
