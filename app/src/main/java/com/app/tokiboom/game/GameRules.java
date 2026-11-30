@@ -378,6 +378,14 @@ public final class GameRules {
         }
     }
 
+    static int detectSpecialTypeForTest(int[][] testBoard) {
+        GameRules probe = new GameRules(0L, Integer.MAX_VALUE, 400);
+        for (int row = 0; row < SIZE; row++) {
+            System.arraycopy(testBoard[row], 0, probe.board[row], 0, SIZE);
+        }
+        return probe.chooseSpecialType(probe.findMatches());
+    }
+
     public int[][] getBoard() {
         int[][] copy = new int[SIZE][SIZE];
         for (int row = 0; row < SIZE; row++) System.arraycopy(board[row], 0, copy[row], 0, SIZE);
