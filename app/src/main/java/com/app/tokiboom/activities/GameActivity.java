@@ -182,7 +182,7 @@ public class GameActivity extends AppCompatActivity {
         }) {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); authCredentials.addAuthParams(p); return p; }
         };
-        req.setShouldCache(false); Volley.newRequestQueue(this).add(req);
+        req.setShouldCache(false); req.setTag(requestTag); requestQueue.add(req);
     }
 
 
@@ -210,12 +210,10 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void cancelRewardAttempt(String token) {
-        if (token == null || token.isEmpty() || email == null || password == null) return;
+        if (token == null || token.isEmpty() || email == null || authCredentials == null || !authCredentials.isValid()) return;
         final String tokenToCancel = token;
         StringRequest req = new StringRequest(Request.Method.POST, USER_GAME_REWARD_CANCEL_URL,
-                response -> {
-                    if (tokenToCancel.equals(attemptToken)) attemptToken = "";
-                }, error -> { }) {
+                response -> { }, error -> { }) {
             @Override protected Map<String,String> getParams() {
                 Map<String,String> p = new HashMap<>();
                 authCredentials.addAuthParams(p);
