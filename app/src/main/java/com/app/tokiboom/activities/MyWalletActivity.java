@@ -32,8 +32,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MyWalletActivity extends AppCompatActivity {
-    private String email;
-    private String password;
     private SecureUserStore.Credentials authCredentials;
     private TextView withNameTxt;
     private TextView withConvertTxt;
@@ -67,8 +65,6 @@ public class MyWalletActivity extends AppCompatActivity {
         adsManager.showBannerAdmobAds();
 
         authCredentials = SecureUserStore.read(this);
-        email = authCredentials.email;
-        password = authCredentials.password;
         if (!authCredentials.isValid()) {
             Toast.makeText(this, getString(R.string.session_expired), Toast.LENGTH_LONG).show();
             finish();
@@ -89,9 +85,7 @@ public class MyWalletActivity extends AppCompatActivity {
     }
 
     private void loadSettings() {
-        Map<String, String> params = new HashMap<>();
-        params.put("email", email == null ? "" : email);
-        settingsRequest = ApiRequestExecutor.post(APP_SETTINGS_URL, params, settingsCallback);
+        settingsRequest = ApiRequestExecutor.post(APP_SETTINGS_URL, new HashMap<>(), settingsCallback);
     }
 
     private void handleSettingsResponse(ApiRequestExecutor.Response response) {
