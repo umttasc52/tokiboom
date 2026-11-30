@@ -319,10 +319,23 @@ function app_game_reward_resolve_special_swap(array &$board, int &$seed, int &$s
             $target = app_game_reward_base_color($firstType === 4 ? $second : $first);
             app_game_reward_apply_special_effects($board, $clear, $queue, $target);
         }
+        if (!(($firstType === 4 && $secondType === 4))
+            && ((($firstType === 1 || $firstType === 2) && ($secondType === 1 || $secondType === 2))
+                || ($firstType === 3 && $secondType === 3))) {
+            $chain = [];
+            for ($r = 0; $r < 9; $r++) {
+                for ($c = 0; $c < 9; $c++) {
+                    if ($clear[$r][$c] && app_game_reward_is_special($board[$r][$c])) $chain[] = [$r, $c];
+                }
+            }
+            app_game_reward_apply_special_effects($board, $clear, $chain, 0);
+        }
     } else {
         $specialRow = app_game_reward_is_special($first) ? $row : $nextRow;
         $specialColumn = app_game_reward_is_special($first) ? $column : $nextColumn;
         $partner = app_game_reward_is_special($first) ? $second : $first;
+        $clear[$row][$column] = true;
+        $clear[$nextRow][$nextColumn] = true;
         $queue = [[$specialRow, $specialColumn]];
         app_game_reward_apply_special_effects($board, $clear, $queue, app_game_reward_base_color($partner));
     }
