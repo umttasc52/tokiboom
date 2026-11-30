@@ -9,9 +9,7 @@ import androidx.appcompat.widget.Toolbar;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -43,12 +41,10 @@ import java.util.Iterator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.net.ssl.HttpsURLConnection;
 
 public class MyWalletActivity extends AppCompatActivity {
 
-    String email ,password, method;
-    SharedPreferences prefs;
+    String email, password, method;
     TextView withNameTxt, withConvertTxt, withdrawalMethodTxt, withNote;
     Button requestBtn;
     AdsManager adsManager;
@@ -161,7 +157,7 @@ public class MyWalletActivity extends AppCompatActivity {
 
         @Override
         protected void onPostExecute(String result) {
-
+            requestBtn.setEnabled(true);
             String response = result == null ? "" : result.trim();
 
             if (response.contains("You need more Points")) {
