@@ -1,0 +1,121 @@
+package com.app.tokiboom.game;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class GameRulesTest {
+    private int[][] patternedBoard() {
+        int[][] board = new int[GameRules.SIZE][GameRules.SIZE];
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                board[row][column] = ((row + column) % 6) + 1;
+            }
+        }
+        return board;
+    }
+
+    private boolean hasImmediateMatch(int[][] board) {
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE - 2; column++) {
+                int color = board[row][column] % 10;
+                if (color == board[row][column + 1] % 10
+                        && color == board[row][column + 2] % 10) return true;
+            }
+        }
+        for (int column = 0; column < GameRules.SIZE; column++) {
+            for (int row = 0; row < GameRules.SIZE - 2; row++) {
+                int color = board[row][column] % 10;
+                if (color == board[row + 1][column] % 10
+                        && color == board[row + 2][column] % 10) return true;
+            }
+        }
+        return false;
+    }
+
+    @Test
+    public void sameSeedProducesSameInitialBoard() {
+        GameRules first = new GameRules(987654321L, 500, 30);
+        GameRules second = new GameRules(987654321L, 500, 30);
+        assertArrayEquals(first.getBoard(), second.getBoard());
+    }
+
+    @Test
+    public void initialBoardHasNoAutomaticThreeMatch() {
+        GameRules rules = new GameRules(42L, 500, 30);
+        int[][] board = rules.getBoard();
+        assertEquals(GameRules.SIZE, board.length);
+        for (int[] row : board) assertEquals(GameRules.SIZE, row.length);
+        assertFalse(hasImmediateMatch(board));
+        for (int[] row : board) {
+            for (int tile : row) assertTrue(tile >= 1 && tile <= 6);
+        }
+    }
+
+    @Test
+    public void invalidAndNonAdjacentMovesDoNotChangeBoardOrMoveCount() {
+        GameRules rules = new GameRules(7L, 500, 30);
+        int[][] before = rules.getBoard();
+
+        GameRules.Result invalid = rules.playMove(-1, 0, 0, 0);
+        assertEquals(0, invalid.moves);
+        assertArrayEquals(before, rules.getBoard());
+
+        GameRules.Result nonAdjacent = rules.playMove(0, 0, 2, 0);
+        assertEquals(0, nonAdjacent.moves);
+        assertArrayEquals(before, rules.getBoard());
+    }
+
+    @Test
+    public void horizontalFourCreatesHorizontalRocket() {
+        int[][] board = patternedBoard();
+        for (int column = 0; column < 4; column++) board[0][column] = 1;
+        assertEquals(GameRules.SPECIAL_ROCKET_H,
+                GameRules.detectSpecialTypeForTest(board));
+    }
+
+    @Test
+    public void verticalFourCreatesVerticalRocket() {
+        int[][] board = patternedBoard();
+        for (int row = 2; row < 6; row++) board[row][2] = 1;
+        assertEquals(GameRules.SPECIAL_ROCKET_V,
+                GameRules.detectSpecialTypeForTest(board));
+    }
+
+    @Test
+    public void fiveOrMoreInStraightLineCreatesColorBomb() {
+        int[][] horizontal = patternedBoard();
+        for (int column = 0; column < 5; column++) horizontal[0][column] = 1;
+        assertEquals(GameRules.SPECIAL_COLOR,
+                GameRules.detectSpecialTypeForTest(horizontal));
+
+        int[][] vertical = patternedBoard();
+        for (int row = 1; row < 6; row++) vertical[row][5] = 2;
+        assertEquals(GameRules.SPECIAL_COLOR,
+                GameRules.detectSpecialTypeForTest(vertical));
+    }
+
+    @Test
+    public void tAndLIntersectionsCreateWrappedBomb() {
+        int[][] tShape = patternedBoard();
+        for (int column = 3; column <= 5; column++) tShape[4][column] = 1;
+        for (int row = 3; row <= 5; row++) tShape[row][4] = 1;
+        assertEquals(GameRules.SPECIAL_BOMB,
+                GameRules.detectSpecialTypeForTest(tShape));
+
+        int[][] lShape = patternedBoard();
+        for (int row = 2; row <= 4; row++) lShape[row][2] = 3;
+        for (int column = 2; column <= 4; column++) lShape[4][column] = 3;
+        assertEquals(GameRules.SPECIAL_BOMB,
+                GameRules.detectSpecialTypeForTest(lShape));
+    }
+
+    @Test
+    public void boardGetterReturnsIndependentCopy() {
+        GameRules rules = new GameRules(19L, 500, 30);
+        int[][] first = rules.getBoard();
+        int original = first[0][0];
+        first[0][0] = 99;
+        assertEquals(original, rules.getBoard()[0][0]);
+    }
+}
