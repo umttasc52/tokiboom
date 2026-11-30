@@ -246,18 +246,19 @@ public class MyWalletActivity extends AppCompatActivity {
                 return;
             }
 
-            Matcher matcher = Pattern.compile("N1(.*?)N2", Pattern.DOTALL).matcher(result);
-            Matcher matcher2 = Pattern.compile("M1(.*?)M2", Pattern.DOTALL).matcher(result);
-            Matcher matcher3 = Pattern.compile("E1(.*?)E2", Pattern.DOTALL).matcher(result);
-            Matcher matcher4 = Pattern.compile("I1(.*?)I2", Pattern.DOTALL).matcher(result);
-
-            if (matcher.find() && matcher2.find() && matcher3.find() && matcher4.find()) {
-                withNameTxt.setText(matcher.group(1).trim());
-                withConvertTxt.setText(matcher2.group(1).trim());
-                withdrawalMethodTxt.setText(matcher3.group(1).trim());
-                withNote.setText(matcher4.group(1).trim());
-                requestBtn.setEnabled(true);
-            } else {
+            try {
+                JSONObject json = new JSONObject(result);
+                if (!"success".equals(json.optString("status"))) {
+                    throw new IllegalStateException("Wallet settings response is not successful");
+                }
+                JSONObject settings = json.getJSONObject("settings");
+                withNameTxt.setText(settings.optString("withdrawal_name", ""));
+                withConvertTxt.setText(settings.optString("points_conversion", ""));
+                withdrawalMethodTxt.setText(settings.optString("withdrawal_method", ""));
+                withNote.setText(settings.optString("withdrawal_note", ""));
+                boolean ready = !withdrawalMethodTxt.getText().toString().trim().isEmpty();
+                requestBtn.setEnabled(ready);
+            } catch (Exception exception) {
                 setSettingsLoadError();
                 Toast.makeText(MyWalletActivity.this, "Wallet ayarları okunamadı. Daha sonra tekrar dene.", Toast.LENGTH_LONG).show();
             }
