@@ -131,6 +131,8 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         return ['won' => false, 'error' => 'Invalid move history'];
     }
 
+    // Match java.util.Random(long): scramble the external seed before first draw.
+    $seed = ($seed ^ 25214903917) & 281474976710655;
     $board = app_game_reward_initial_board($seed);
     $score = 0;
     $moveCount = 0;
