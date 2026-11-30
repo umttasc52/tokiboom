@@ -8,6 +8,13 @@ public final class GameRulesParityTest {
         if (actual != expectedType) throw new AssertionError("Expected special type " + expectedType + " for run " + runLength + ", got " + actual);
     }
 
+    private static void assertVerticalSpecialPattern(int runLength, int expectedType) {
+        int[][] board = patternedBoard();
+        for (int row = 2; row < 2 + runLength; row++) board[row][2] = 1;
+        int actual = GameRules.detectSpecialTypeForTest(board);
+        if (actual != expectedType) throw new AssertionError("Expected vertical special type " + expectedType + ", got " + actual);
+    }
+
     private static void assertTJunction(int expectedType) {
         int[][] board = patternedBoard();
         for (int column = 3; column <= 5; column++) board[4][column] = 1;
@@ -28,6 +35,7 @@ public final class GameRulesParityTest {
         assertSpecialPattern(4, GameRules.SPECIAL_ROCKET_H);
         assertSpecialPattern(5, GameRules.SPECIAL_COLOR);
         assertSpecialPattern(6, GameRules.SPECIAL_COLOR);
+        assertVerticalSpecialPattern(4, GameRules.SPECIAL_ROCKET_V);
         assertTJunction(GameRules.SPECIAL_BOMB);
 
         GameRules rules = new GameRules(123456789L, 50, 30);
