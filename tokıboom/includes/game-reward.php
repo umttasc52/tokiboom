@@ -198,7 +198,8 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         'won' => $won,
         'lost' => $lost,
         'score' => $score,
-        'moves' => $moveCount
+        'moves' => $moveCount,
+        'board' => $board
     ];
 }
 
