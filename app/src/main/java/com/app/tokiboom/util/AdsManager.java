@@ -247,9 +247,11 @@ public class AdsManager {
     private void loadAndShowRewarded(String customData,
                                      @NonNull Runnable onRewardEarned,
                                      @NonNull Runnable onRewardUnavailable) {
+        Activity owner = getActivity();
+        if (owner == null) return;
         RewardedAd.load(
-                activity,
-                activity.getString(R.string.admob_reward_id),
+                owner,
+                owner.getString(R.string.admob_reward_id),
                 new AdRequest.Builder().build(),
                 new RewardedAdLoadCallback() {
                     @Override
