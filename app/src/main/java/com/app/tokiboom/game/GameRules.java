@@ -74,6 +74,7 @@ public final class GameRules {
                 board[row][column] = color;
             }
         }
+        if (!hasLegalMove()) shuffleBoard();
     }
 
     public Result playMove(int row, int column, int nextRow, int nextColumn) {
