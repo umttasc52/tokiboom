@@ -35,6 +35,10 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/crystal_panel_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="@dimen/spacing_mxlarge">
@@ -45,7 +49,7 @@
                     android:layout_height="70dp"
                     android:src="@drawable/logo"
                     app:civ_border="true"
-                    app:civ_border_color="@color/amber_50"
+                    app:civ_border_color="@color/colorAccent"
                     app:civ_border_width="1dp"
                     app:civ_shadow="true"
                     app:civ_shadow_radius="1dp" />
@@ -83,7 +87,10 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/spacing_middle"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/crystal_panel_bg"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:padding="@dimen/spacing_middle">
