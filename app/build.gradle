@@ -8,7 +8,7 @@ def configuredApiBaseUrl = providers.gradleProperty('tokiboomApiBaseUrl')
 
 if (!configuredApiBaseUrl.startsWith('https://')
         || configuredApiBaseUrl.contains('"')
-        || configuredApiBaseUrl.any { Character.isWhitespace(it) }) {
+        || configuredApiBaseUrl.any { Character.isWhitespace(it.charAt(0)) }) {
     throw new GradleException('TokıBoom API base URL must be an HTTPS URL without quotes or whitespace.')
 }
 
