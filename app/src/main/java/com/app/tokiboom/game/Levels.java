@@ -169,6 +169,15 @@ public final class Levels {
         Requirements requirements = getRequirements(level);
         if (requirements == null) {
             if (GameActivity.gameLevelRequireTxt != null) {
+                GameActivity.gameLevelRequireTxt.setText("Hedef puan yok");
+            }
+            if (GameActivity.gameLevelMovesTxt != null) {
+                GameActivity.gameLevelMovesTxt.setText("Hamle yok");
+            }
+            return;
+        }
+
+        if (GameActivity.gameLevelRequireTxt != null) {
             GameActivity.gameLevelRequireTxt.setText("⭐  " + requirements.targetScore);
         }
         if (GameActivity.gameLevelMovesTxt != null) {
