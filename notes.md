@@ -29,6 +29,7 @@
 19. Kullanıcı istemedikçe `notes.md` dosyasında `KOD SORUNLARI` bölümü dışında değişiklik yapma. Bu bölüm yalnızca 5. ve 6. kurallara göre güncellenebilir.
 20. Kodlarda gereksiz dosya veya kod bırakma.
 21. Bir işi yaparken o işten bağımsız başka bir sorun bulursan `KOD SORUNLARI` bölümüne ekle.
+22. `notes.md` dosyasını ilk okuduğunda `ÇALIŞMA ŞEKLİ` bölümünü oku ve çalışma boyunca bu kuralları belleğinde tutarak uygula.
 
 ## ANDROID BUILD
 - Workflow: `.github/workflows/android-build.yml`
