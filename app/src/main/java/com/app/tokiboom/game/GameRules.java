@@ -95,22 +95,17 @@ public final class GameRules {
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
 
-        if (isSpecial(first) || isSpecial(second)) {
-            // Swapping a special candy is an explicit activation, even without a normal 3+ match.
-            // resolveSpecialSwap handles both special+normal and special+special combinations.
+        MatchInfo matches = findMatches();
+        boolean swappedTileMatched = matches.cells[row][column] || matches.cells[nextRow][nextColumn];
+        if (matches.count == 0 || !swappedTileMatched) {
+            // Special tiles obey the same match-3 rule as every other tile.
+            // A swap alone never activates a special; it must be part of a real match.
             frames.add(getBoard());
-            resolveSpecialSwap(row, column, nextRow, nextColumn, frames);
+            swap(row, column, nextRow, nextColumn);
             frames.add(getBoard());
         } else {
-            MatchInfo matches = findMatches();
-            if (matches.count == 0) {
-                frames.add(getBoard());
-                swap(row, column, nextRow, nextColumn);
-                frames.add(getBoard());
-            } else {
-                frames.add(getBoard());
-                resolveMatches(matches, nextRow, nextColumn, frames);
-            }
+            frames.add(getBoard());
+            resolveMatches(matches, nextRow, nextColumn, frames);
         }
 
         boolean won = score >= targetScore;
