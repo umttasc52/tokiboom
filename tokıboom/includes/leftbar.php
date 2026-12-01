@@ -3,6 +3,21 @@ $currentAdminPage = basename($_SERVER['PHP_SELF']);
 $adminBrandName = admin_app_name($dbh);
 $adminLoginName = (string) ($_SESSION['alogin'] ?? 'Admin');
 $adminInitial = strtoupper(substr($adminLoginName, 0, 1));
+
+$adminPageMeta = [
+    'dashboard.php' => ['Dashboard', 'A clear view of users, activity and payouts'],
+    'users-list.php' => ['User management', 'Find accounts and review their activity'],
+    'edit-user.php' => ['Edit user', 'Update account details and balance'],
+    'withdrawal-requests.php' => ['Payout center', 'Review and process withdrawal requests'],
+    'app-error-logs.php' => ['Android diagnostics', 'Inspect reports received from the app'],
+    'notifications.php' => ['Notifications', 'Manage messages and app announcements'],
+    'deleted-users.php' => ['Deleted users', 'Review removed accounts'],
+    'settings.php' => ['App settings', 'Configure app and withdrawal options'],
+    'privacy.php' => ['Privacy policy', 'Manage the published policy text'],
+    'profile.php' => ['Admin profile', 'Manage your administrator profile'],
+    'change-password.php' => ['Security settings', 'Keep administrator access secure'],
+];
+[$adminPageTitle, $adminPageSubtitle] = $adminPageMeta[$currentAdminPage] ?? ['Control center', 'Secure administration workspace'];
 ?>
 <aside id="adminSidebar" class="sidebar" aria-label="Admin navigation">
         <div class="container-fluid">
@@ -83,8 +98,8 @@ $adminInitial = strtoupper(substr($adminLoginName, 0, 1));
                             <span class="admin-icon" aria-hidden="true">☰</span>
                         </button>
                         <div class="topbar-context">
-                            <strong><?php echo admin_h($adminBrandName); ?> workspace</strong>
-                            <span>Administration · Secure control panel</span>
+                            <strong><?php echo admin_h($adminPageTitle); ?></strong>
+                            <span><?php echo admin_h($adminPageSubtitle); ?></span>
                         </div>
                     </div>
                     <div class="topbar-right">
