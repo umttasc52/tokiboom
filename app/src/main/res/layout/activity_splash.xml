@@ -42,7 +42,8 @@
     </LinearLayout>
 
     <include
+        android:id="@+id/noInternetOverlay"
         layout="@layout/no_internet"
-        android:visibility="visible" />
+        android:visibility="gone" />
 
 </RelativeLayout>
