@@ -26,7 +26,6 @@ import org.json.JSONArray;
 public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     public DrawThread thread;
     public SpriteSheet spriteSheet;
-    public Candies[][] board;
     public static int userPoints;
 
     private final GameRules rules;
@@ -50,27 +49,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         super(context);
         rules = new GameRules(seed, targetScore, maxMoves);
         spriteSheet = new SpriteSheet(context);
-        board = new Candies[GameRules.SIZE][GameRules.SIZE];
-        syncBoard();
         getHolder().addCallback(this);
         thread = new DrawThread(this);
-    }
-
-    private void syncBoard() {
-        int[][] colors = rules.getBoard();
-        for (int row = 0; row < GameRules.SIZE; row++) {
-            for (int column = 0; column < GameRules.SIZE; column++) {
-                int x = (int) drawX + cellWidth * column;
-                int y = (int) drawY + cellWidth * row;
-                if (board[row][column] == null) {
-                    board[row][column] = new Candies(x, y, colors[row][column]);
-                } else {
-                    board[row][column].poseX = x;
-                    board[row][column].poseY = y;
-                    board[row][column].color = colors[row][column];
-                }
-            }
-        }
     }
 
     /** GameRules resolves the move immediately; this loop only animates its recorded visual states. */
@@ -477,7 +457,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         animationFrameIndex = 0;
         animationFrameStartedAt = System.nanoTime();
         isAnimating = animationFrames != null && animationFrames.length > 1;
-        syncBoard();
 
         if (GameActivity.scoreTxt != null) {
             GameActivity.scoreTxt.setText(getContext().getString(R.string.score) + " " + result.score);
