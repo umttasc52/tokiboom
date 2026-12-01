@@ -8,9 +8,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
-import android.content.Intent;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
@@ -23,7 +21,6 @@ import android.widget.Toast;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.ApiRequestExecutor;
-import com.app.tokiboom.util.Constants;
 import com.app.tokiboom.util.SecureUserStore;
 
 import org.json.JSONObject;
@@ -54,10 +51,6 @@ public class MyWalletActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        DisplayMetrics metrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        Constants.SCREEN_WIDTH = metrics.widthPixels;
-        Constants.SCREEN_HEIGHT = metrics.heightPixels;
         setContentView(R.layout.activity_my_wallet);
 
         setToolbar();
