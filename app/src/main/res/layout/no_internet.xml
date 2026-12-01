@@ -55,7 +55,7 @@
                     android:layout_marginEnd="@dimen/spacing_medium"
                     android:layout_marginRight="@dimen/spacing_medium"
                     app:srcCompat="@drawable/ic_refresh"
-                    app:tint="@color/grey_90" />
+                    app:tint="@color/colorAccent" />
 
                 <TextView
                     android:layout_width="wrap_content"
