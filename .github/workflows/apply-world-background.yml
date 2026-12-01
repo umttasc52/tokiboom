@@ -130,7 +130,7 @@ jobs:
       - name: Run Android unit tests
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:testDebugUnitTest
+          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
       - name: Commit changes to main
         run: |
           git config user.name "github-actions[bot]"
