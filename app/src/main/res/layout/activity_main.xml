@@ -32,8 +32,8 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
+            android:layout_height="match_parent"
+            android:gravity="center"
             android:orientation="vertical">
 
             <LinearLayout
@@ -111,18 +111,20 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="184dp"
-                android:layout_marginTop="4dp">
+                android:layout_marginTop="4dp"
+                android:foregroundGravity="center">
 
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:adjustViewBounds="true"
+                    android:gravity="center"
                     android:paddingStart="12dp"
                     android:paddingEnd="12dp"
-                    android:adjustViewBounds="true"
                     android:scaleType="fitCenter"
                     android:src="@drawable/tokiboom_logo"
                     android:contentDescription="@string/app_name" />
-            </FrameLayout>FrameLayout>
+            </FrameLayout>
 
             <Button
                 android:id="@+id/btn_play"
