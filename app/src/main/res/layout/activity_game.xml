@@ -84,6 +84,22 @@
         </LinearLayout>
     </LinearLayout>
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="84dp"
+        android:background="@drawable/menu_pill_bg"
+        android:fontFamily="sans-serif-bold"
+        android:letterSpacing="0.10"
+        android:paddingStart="13dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="13dp"
+        android:paddingBottom="6dp"
+        android:text="SWAP  •  MATCH  •  COMBO"
+        android:textColor="@color/colorAccent"
+        android:textSize="9sp" />
+
     <com.google.android.gms.ads.AdView
         android:id="@+id/adView"
         android:layout_width="wrap_content"
