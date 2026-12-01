@@ -26,22 +26,31 @@
             app:tint="@color/crystal_muted"
             tools:ignore="ContentDescription" />
 
+        <ImageView
+            android:id="@+id/levelGem"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="-4dp"
+            android:contentDescription="@string/app_name"
+            android:scaleType="fitCenter" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:fontFamily="sans-serif-medium"
+            android:layout_marginTop="4dp"
+            android:fontFamily="sans-serif-bold"
             android:gravity="center"
-            android:letterSpacing="0.12"
-            android:text="READY?"
-            android:textColor="@color/crystal_muted"
-            android:textSize="11sp" />
+            android:letterSpacing="0.16"
+            android:text="✦  CRYSTAL CHALLENGE  ✦"
+            android:textColor="@color/colorAccent"
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/gameLevelTxt"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="8dp"
             android:fontFamily="sans-serif-black"
             android:gravity="center"
             android:text="@string/game_level"
