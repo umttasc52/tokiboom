@@ -117,7 +117,7 @@
                         android:id="@+id/withdrawal_btn"
                         android:layout_width="140dp"
                         android:layout_height="60dp"
-                        android:background="@drawable/elements_bg"
+                        android:background="@drawable/crystal_button_primary"
                         android:text="@string/withdrawal"
                         android:textSize="15sp"
                         android:fontFamily="@font/font2"
