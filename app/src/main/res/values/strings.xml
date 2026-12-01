@@ -4,20 +4,15 @@
 
     <!-- Toolbar Strings -->
     <string name="toolbar_about">About Game</string>
-    <string name="toolbar_profile">My Profile</string>
     <string name="toolbar_myWallet">My Wallet</string>
-    <string name="toolbar_login">Login</string>
-    <string name="toolbar_signup">Signup</string>
     <string name="toolbar_privacy">Privacy Policy</string>
 
     <!-- Main Activity -->
     <string name="score">Score:</string>
     <string name="move">Move:</string>
-    <string name="level">Level:</string>
     <string name="zero">0</string>
     <string name="start_play">Play</string>
     <string name="game_board">Game Board</string>
-    <string name="play">Play</string>
     <string name="withdrawal">My Wallet</string>
     <string name="your_points">Your Points:</string>
     <string name="press_back_exit">Please click BACK again to exit</string>
@@ -32,7 +27,6 @@
     <string name="invalid_withdrawal_request">Check your withdrawal details and try again.</string>
     <string name="network_connection_error">Could not connect to the server. Check your internet connection.</string>
     <string name="withdrawal_failed">Withdrawal request failed. (%1$s)</string>
-    <string name="too_many_login_attempts">Too many sign-in attempts. Please wait and try again.</string>
     <string name="withdrawal_request_sent">Withdrawal request has been sent successfully</string>
 
     <!-- Welcome/Login/SignUp Activity -->
@@ -50,8 +44,6 @@
 
     <!-- My Wallet Activity -->
     <string name="wallet_alert">Loading..</string>
-    <string name="wallet_mas">Please enter the email address that you would like to use:</string>
-    <string name="wallet_req">The minimum withdrawal amount is shown above.</string>
     <string name="wallet_request">Request</string>
     <string name="wallet_convert">Loading..</string>
     <string name="wallet_send">Send Request</string>
@@ -64,7 +56,6 @@
     <!-- About -->
     <string name="contact_us">Contact Us</string>
     <string name="about_us">About App</string>
-    <string name="rate_app">Rate App</string>
     <string name="share_app">Share App</string>
     <string name="our_website">Our Website</string>
     <string name="privacy_policy">Privacy Policy</string>
@@ -95,29 +86,10 @@
     <string name="game_bonus_check">CHECK BONUS</string>
     <string name="game_bonus_received">2X REWARD RECEIVED</string>
     <string name="game_reward_ad_retry">TRY REWARDED AD AGAIN</string>
-    <string name="game_reward_prompt">Your base reward has been added to your account. Watch an ad to earn the same amount as a bonus.</string>
     <string name="game_reward_ad_pending">The ad is complete. Your bonus is being verified by the server; your level progress is saved.</string>
-    <string name="game_reward_ad_unavailable">The ad is unavailable or was not completed. Your base reward and level progress are unaffected. You can try again.</string>
     <string name="game_bonus_waiting">The bonus has not yet been verified by the server. Please check again shortly.</string>
-    <string name="best_score">Best Score</string>
-    <string name="touch">Touch To Start</string>
-
     <!-- Game Over Activity -->
-    <string name="start">Start</string>
-    <string name="play_again">Play Again</string>
-    <string name="go_home">Go Home</string>
-
     <!-- Profile -->
-    <string name="profile_Points">Your Points</string>
-    <string name="profile_myProfile">MY PROFILE</string>
-    <string name="profile_others">OTHERS</string>
-    <string name="profile_name">Name</string>
-    <string name="profile_email">Email</string>
-    <string name="profile_contact">Contact Us</string>
-    <string name="profile_report">Report a problem</string>
-    <string name="profile_about">About Game</string>
-    <string name="developer_by">Developed by TokıBoom Team</string>
-
     <!-- New App Update String -->
     <string name="new_version">New Version</string>
     <string name="new_update_msg">You must update the app for the new version</string>
@@ -134,21 +106,13 @@
     <string name="game_level">Game Level: -</string>
     <string name="level_require">Level Require: -</string>
     <string name="you_lose">You Lose</string>
-    <string name="good_luck_next_time">Good Luck Next Time :)</string>
     <string name="you_won">You Won</string>
     <string name="next_level">Next Level</string>
-    <string name="amazing_job_keep_up">Amazing Job, Keep Up :)</string>
-    <string name="congrats_you_earned">Congrats, you earned:</string>
     <string name="level_requires">Level Require: \nscore:</string>
     <string name="moves">, Moves:</string>
 
     <string name="menu_main">Menu Main</string>
-    <string name="try_again">Try Again</string>
-    <string name="points">Points</string>
     <string name="Ok">OK</string>
-    <string name="showAds">Show Ads</string>
-    <string name="short_video_ads">To get your points you must see short video ads</string>
-    <string name="short_video">Short Video</string>
     <string name="sorry">Sorry !</string>
     <string name="account_blocked">Your account is blocked, please contact us on our email for more details.</string>
     <string name="delete_account">Delete Account</string>
