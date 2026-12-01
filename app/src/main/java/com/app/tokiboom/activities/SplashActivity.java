@@ -39,6 +39,7 @@ public class SplashActivity extends AppCompatActivity {
     private CircularImageView logo;
     private ProgressBar progressBar;
     private LinearLayout noConnectionLayout;
+    private View noInternetOverlay;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ApiRequestExecutor.RequestHandle updateRequest;
     private ApiRequestExecutor.RequestHandle sessionUpgradeRequest;
@@ -75,6 +76,7 @@ public class SplashActivity extends AppCompatActivity {
         TextView appTitle = findViewById(R.id.textApp);
         progressBar = findViewById(R.id.progress_bar);
         noConnectionLayout = findViewById(R.id.lyt_no_connection);
+        noInternetOverlay = findViewById(R.id.noInternetOverlay);
         progressBar.setVisibility(View.GONE);
         noConnectionLayout.setVisibility(View.GONE);
 
@@ -173,7 +175,10 @@ public class SplashActivity extends AppCompatActivity {
 
     private void showNoInternet() {
         if (logo != null) logo.setVisibility(View.GONE);
+        View appTitle = findViewById(R.id.textApp);
+        if (appTitle != null) appTitle.setVisibility(View.GONE);
         progressBar.setVisibility(View.GONE);
+        noInternetOverlay.setVisibility(View.VISIBLE);
         noConnectionLayout.setVisibility(View.VISIBLE);
     }
 
