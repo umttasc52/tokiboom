@@ -8,7 +8,10 @@ declare(strict_types=1);
  */
 function app_rate_limit_update(callable $mutator): array
 {
-    $directory = dirname(__DIR__) . '/logs';
+    $configuredDirectory = getenv('TOKIBOOM_RATE_LIMIT_DIR');
+    $directory = is_string($configuredDirectory) && $configuredDirectory !== ''
+        ? $configuredDirectory
+        : dirname(__DIR__) . '/logs';
     if (!is_dir($directory) && !@mkdir($directory, 0750, true) && !is_dir($directory)) {
         error_log('Rate limiter storage directory is unavailable.');
         return ['allowed' => true, 'retry_after' => 0, 'degraded' => true];
