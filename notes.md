@@ -41,9 +41,9 @@
 - Migration CI/FTP dağıtımı tarafından otomatik çalıştırılmaz.
 
 ## Bekleyen doğrulamalar
-1. **PR CI:** Android derleme/JUnit, PHP lint, PHP ödül testi, Java/PHP deterministik parite ve rate-limit testi başarılı olmalı.
+1. **CI doğrulandı:** `aa29d0a9` commitinde Android debug build/JUnit ve PHP 7.4 lint, oyun simülasyonu, rate-limit, normal/karıştırılmış Java-PHP paritesi ve admin JS kontrolleri başarılı. Sonraki uygulama/kural kodu değişikliklerinde yeniden çalıştır.
 2. **Canlı şema:** Migration'daki tablolar mevcutsa tanım ve indeksleri karşılaştır; farklı şema varsa yedek sonrası ayrı bir uyumluluk migration'ı hazırla.
-3. **FTPS hosting:** Hosting explicit FTPS ve geçerli sertifika destekliyor mu doğrula. Merge sonrasında deploy workflow'unun gerçek sonucu görülmeden dağıtım başarılı sayılmaz.
+3. **FTPS hosting:** Workflow explicit FTPS ve strict sertifika doğrulamasıyla hazırlandı; SevApp hosting'in bunu desteklediği henüz doğrulanmadı. PR merge edilmedi ve canlı deploy yapılmadı. Merge sonrasında deploy sonucunu ayrıca kontrol et.
 4. **Cihaz testi:** İngilizce arayüz; yeni/eski token oturumu, kayıt, giriş, hesap silme, cüzdan minimum tutarı, bakiye yenileme, tam hamle sınırı, kilitli tahtanın karıştırılması, normal ödül ve AdMob SSV bonusu kontrol edilmeli.
 5. **Ekran/erişilebilirlik:** Küçük ekran, tablet, farklı en-boy oranı, font ölçeği, TalkBack ve Android 37 edge-to-edge davranışı cihazda denenmeli.
 6. **Yayın:** Yeni Android sürümü `1.0.2` / `versionCode 3`. Yayın öncesi admin App Settings içindeki minimum sürümü `1.0.2` olarak ayarla; imzalama ve R8 release build ayrıca doğrulanmalı.
