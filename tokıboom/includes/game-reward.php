@@ -428,18 +428,16 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         $board[$nextRow][$nextColumn] = $temporary;
         $first = $board[$row][$column];
         $second = $board[$nextRow][$nextColumn];
-        if (app_game_reward_is_special($first) && app_game_reward_is_special($second)) {
-            app_game_reward_resolve_special_swap($board, $seed, $score, $row, $column, $nextRow, $nextColumn);
+        // Every swap, including special-to-special, must create a 3+ match
+        // that contains at least one of the swapped tiles before any special activates.
+        $matches = app_game_reward_find_matches($board);
+        $swappedTileMatched = $matches['matrix'][$row][$column] || $matches['matrix'][$nextRow][$nextColumn];
+        if ($matches['count'] === 0 || !$swappedTileMatched) {
+            $temporary = $board[$row][$column];
+            $board[$row][$column] = $board[$nextRow][$nextColumn];
+            $board[$nextRow][$nextColumn] = $temporary;
         } else {
-            // A single special candy activates only when the swap creates a 3+ match.
-            $matches = app_game_reward_find_matches($board);
-            if ($matches['count'] === 0) {
-                $temporary = $board[$row][$column];
-                $board[$row][$column] = $board[$nextRow][$nextColumn];
-                $board[$nextRow][$nextColumn] = $temporary;
-            } else {
-                app_game_reward_resolve_matches($board, $seed, $score, $matches, $nextRow, $nextColumn);
-            }
+            app_game_reward_resolve_matches($board, $seed, $score, $matches, $nextRow, $nextColumn);
         }
 
         $won = $score >= $rules['score'];
