@@ -1,4 +1,4 @@
-name: Deploy TokıBoom Website via FTP
+name: Deploy TokıBoom Website via FTPS
 
 concurrency:
   group: tokiboom-ftp-deploy
@@ -14,7 +14,7 @@ on:
 
 jobs:
   deploy:
-    name: FTP deploy
+    name: FTPS deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -64,6 +64,7 @@ jobs:
           exclude: |
             **/includes/config.php
             **/logs/*.log
+            **/logs/auth-rate-limit.json
             **/.git*
             **/.gitignore
             **/.git*/**
