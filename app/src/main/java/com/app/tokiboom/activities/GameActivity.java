@@ -159,7 +159,7 @@ public class GameActivity extends AppCompatActivity {
             } catch (Exception e) {
                 closeProgressBar();
                 if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(this, "Ödül yanıtı okunamadı.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "The reward response could not be read.", Toast.LENGTH_LONG).show();
                 }
             }
         }, error -> {
@@ -200,7 +200,7 @@ public class GameActivity extends AppCompatActivity {
             String body=new String(error.networkResponse.data, StandardCharsets.UTF_8);
             try { return new JSONObject(body).optString("error",body); } catch (Exception ignored) { return body; }
         }
-        return error.getMessage()==null ? "Bağlantı hatası" : error.getMessage();
+        return error.getMessage()==null ? "Connection error" : error.getMessage();
     }
 
     private void cancelRewardAttempt() {
