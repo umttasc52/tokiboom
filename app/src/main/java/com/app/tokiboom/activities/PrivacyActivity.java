@@ -44,6 +44,7 @@ public class PrivacyActivity extends AppCompatActivity {
     private void setWebView()
     {
         WebView webView = findViewById(R.id.webView);
+        webView.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         webView.getSettings().setJavaScriptEnabled(false);
         webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
         webView.getSettings().setSupportMultipleWindows (false);

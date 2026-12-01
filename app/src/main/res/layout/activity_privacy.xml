@@ -7,6 +7,20 @@
     tools:context=".activities.PrivacyActivity"
     android:fitsSystemWindows="true"
     android:background="@drawable/color_bg">
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/tokiboom_world_background"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#100D1E54"
+        android:importantForAccessibility="no" />
+
 
     <include layout="@layout/action_bar" />
 
@@ -15,6 +29,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="@dimen/actionBarSize"
-        android:background="@color/crystal_navy"/>
+        android:background="@android:color/transparent"/>
 
 </RelativeLayout>

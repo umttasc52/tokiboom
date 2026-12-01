@@ -8,6 +8,20 @@
     android:background="@drawable/color_bg"
     android:fitsSystemWindows="true"
     tools:context=".activities.MyWalletActivity">
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/tokiboom_world_background"
+        android:contentDescription="@null"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#100D1E54"
+        android:importantForAccessibility="no" />
+
 
     <include
         android:id="@+id/toolbar"

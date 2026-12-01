@@ -8,6 +8,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -16,7 +19,6 @@ import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
 import android.os.Bundle;
-import android.graphics.drawable.Drawable;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -47,7 +49,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private volatile boolean isAnimating;
     private volatile String pendingResultStatus;
     private volatile boolean surfaceAvailable;
-    private final Drawable fantasyBackground;
+    private final Bitmap fantasyBackground;
+    private final Rect backgroundSourceRect = new Rect();
+    private final Rect backgroundDestinationRect = new Rect();
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -73,7 +77,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
-        fantasyBackground = context.getDrawable(R.drawable.tokiboom_background);
+        fantasyBackground = BitmapFactory.decodeResource(context.getResources(), R.drawable.tokiboom_world_background);
         rules = new GameRules(seed, targetScore, maxMoves);
         syncBoardFrame();
         spriteSheet = new SpriteSheet(context);
@@ -176,12 +180,21 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         Paint paint = linePaint;
         paint.setStyle(Paint.Style.FILL);
         paint.setAlpha(255);
-        if (fantasyBackground != null) {
-            fantasyBackground.setBounds(0, 0, getWidth(), getHeight());
-            fantasyBackground.draw(canvas);
-            paint.setColor(0x180E3C9B);
-            canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
-        } else {
+        if (fantasyBackground != null && getWidth() > 0 && getHeight() > 0) {
+    float scale = Math.max(getWidth() / (float) fantasyBackground.getWidth(),
+            getHeight() / (float) fantasyBackground.getHeight());
+    float sourceWidth = getWidth() / scale;
+    float sourceHeight = getHeight() / scale;
+    int sourceLeft = Math.max(0, Math.round((fantasyBackground.getWidth() - sourceWidth) / 2f));
+    int sourceTop = Math.max(0, Math.round((fantasyBackground.getHeight() - sourceHeight) / 2f));
+    backgroundSourceRect.set(sourceLeft, sourceTop,
+            Math.min(fantasyBackground.getWidth(), Math.round(sourceLeft + sourceWidth)),
+            Math.min(fantasyBackground.getHeight(), Math.round(sourceTop + sourceHeight)));
+    backgroundDestinationRect.set(0, 0, getWidth(), getHeight());
+    canvas.drawBitmap(fantasyBackground, backgroundSourceRect, backgroundDestinationRect, backgroundPaint);
+    paint.setColor(0x080E3C9B);
+    canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
+} else {
             paint.setShader(new LinearGradient(0f, 0f, 0f, getHeight(),
                     new int[]{0xFF376CC1, 0xFF536CB6, 0xFF254982},
                     null, Shader.TileMode.CLAMP));
