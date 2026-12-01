@@ -1,21 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_enabled="false">
-        <shape android:shape="rectangle">
-            <solid android:color="#41475A" />
-            <corners android:radius="16dp" />
-        </shape>
-    </item>
-    <item android:state_pressed="true">
-        <shape android:shape="rectangle">
-            <solid android:color="#5A4AD0" />
-            <corners android:radius="16dp" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <gradient android:angle="0" android:startColor="#8877FF" android:endColor="#6F5AE8" />
-            <corners android:radius="16dp" />
-        </shape>
-    </item>
+    <item android:state_enabled="false"><shape android:shape="rectangle"><solid android:color="#748DB6" /><corners android:radius="18dp" /></shape></item>
+    <item android:state_pressed="true"><shape android:shape="rectangle"><gradient android:angle="0" android:startColor="#0A9B61" android:endColor="#087D6D" /><corners android:radius="18dp" /><stroke android:width="1dp" android:color="#9FFFF0C0" /></shape></item>
+    <item><shape android:shape="rectangle"><gradient android:angle="0" android:startColor="#53F09A" android:endColor="#09B96A" /><corners android:radius="18dp" /><stroke android:width="1dp" android:color="#C0FFE6" /></shape></item>
 </selector>

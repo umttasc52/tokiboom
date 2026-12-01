@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -30,7 +31,8 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private Button aboutBtn, playBtn, withdrawalBtn;
-    private TextView pointsTxt, currentLevelTxt;
+    private TextView pointsTxt, currentLevelTxt, headerPointsTxt, levelProgressLabel;
+    private ProgressBar levelProgress;
     private ImageView menuGemLeft, menuGemCenter, menuGemRight;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
@@ -88,6 +90,9 @@ public class MainActivity extends AppCompatActivity {
         aboutBtn = findViewById(R.id.about_btn);
         pointsTxt = findViewById(R.id.points_txt);
         currentLevelTxt = findViewById(R.id.current_level_txt);
+        headerPointsTxt = findViewById(R.id.header_points_txt);
+        levelProgress = findViewById(R.id.level_progress);
+        levelProgressLabel = findViewById(R.id.level_progress_label);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
         menuGemLeft = findViewById(R.id.menuGemLeft);
@@ -126,8 +131,14 @@ public class MainActivity extends AppCompatActivity {
                 org.json.JSONObject json = new org.json.JSONObject(response);
                 if ("success".equals(json.optString("status"))) {
                     org.json.JSONObject user = json.getJSONObject("user");
-                    pointsTxt.setText(user.optString("points", "0"));
-                    currentLevelTxt.setText("LEVEL " + user.optString("level", "1"));
+                    String points = user.optString("points", "0");
+                    int level = Math.max(1, Math.min(70, user.optInt("level", 1)));
+                    pointsTxt.setText(points);
+                    headerPointsTxt.setText(points);
+                    currentLevelTxt.setText("SEVİYE " + level);
+                    levelProgress.setMax(70);
+                    levelProgress.setProgress(level);
+                    levelProgressLabel.setText(level + " / 70");
                 } else if ("account_blocked".equals(json.optString("error"))) {
                     blockedAccountDialog();
                 }

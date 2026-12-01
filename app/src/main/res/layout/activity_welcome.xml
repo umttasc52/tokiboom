@@ -7,6 +7,18 @@
     android:fitsSystemWindows="true"
     tools:context=".activities.WelcomeActivity">
 
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:src="@drawable/fantasy_valley"
+        android:contentDescription="@null" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#281D328A" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"

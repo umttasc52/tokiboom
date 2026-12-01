@@ -60,12 +60,14 @@ public class GameActivity extends AppCompatActivity {
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         screenWidth = dm.widthPixels;
-        cellWidth = screenWidth / 9; drawX = (float)(screenWidth - cellWidth * 9) / 2; drawY = cellWidth * 3;
+        cellWidth = screenWidth / 9; drawX = (float)(screenWidth - cellWidth * 9) / 2; drawY = cellWidth * 6.6f;
         setContentView(R.layout.activity_game);
         requestQueue = Volley.newRequestQueue(getApplicationContext());
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
         goalTxt = findViewById(R.id.goalTxt); goalProgress = findViewById(R.id.goalProgress);
         goalPanel = findViewById(R.id.goalPanel);
+        findViewById(R.id.btnGameBack).setOnClickListener(v -> onBackPressed());
+        findViewById(R.id.btnGameSettings).setOnClickListener(v -> showGameGuide());
         ImageView goalGem = findViewById(R.id.goalGem);
         goalGem.setImageBitmap(FantasyGemRenderer.createGem(Math.round(44f * getResources().getDisplayMetrics().density), 3));
         rootLayout = findViewById(R.id.root_layout);
@@ -97,7 +99,7 @@ public class GameActivity extends AppCompatActivity {
         ImageView levelGem = dialog.findViewById(R.id.levelGem);
         levelGem.setImageBitmap(FantasyGemRenderer.createGem(
                 Math.round(88f * getResources().getDisplayMetrics().density), 5));
-        gameLevelTxt.setText("LEVEL " + level);
+        gameLevelTxt.setText("SEVİYE " + level);
         dialog.findViewById(R.id.bt_ok).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.bt_close).setOnClickListener(v -> { cancelRewardAttempt(); dialog.dismiss(); finish(); });
         dialog.show(); dialog.getWindow().setAttributes(lp);
@@ -205,8 +207,10 @@ public class GameActivity extends AppCompatActivity {
         GameView view = new GameView(this, gameSeed, levelScore, levelMoves);
         rootLayout.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (goalPanel != null) goalPanel.bringToFront();
+        android.view.View gameTopBar = findViewById(R.id.gameTopBar);
         android.view.View gameHud = findViewById(R.id.gameHud);
         android.view.View gameHint = findViewById(R.id.gameHint);
+        if (gameTopBar != null) gameTopBar.bringToFront();
         if (gameHud != null) gameHud.bringToFront();
         if (gameHint != null) gameHint.bringToFront();
         gameCreated = true;
@@ -239,6 +243,14 @@ public class GameActivity extends AppCompatActivity {
         req.setShouldCache(false);
         // Keep this best-effort cancellation request alive when the Activity finishes.
         requestQueue.add(req);
+    }
+
+    private void showGameGuide() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("NASIL OYNANIR?")
+                .setMessage("Yan yana iki kristalin yerini değiştir. Aynı renkten en az üç kristali eşleştirerek puan kazan. Hedef puana ulaşmak için hamlelerini dikkatli kullan; art arda eşleşmeler daha büyük kombolar oluşturur.")
+                .setPositiveButton("ANLADIM", (dialog, which) -> dialog.dismiss())
+                .show();
     }
 
     @Override public void onBackPressed() {

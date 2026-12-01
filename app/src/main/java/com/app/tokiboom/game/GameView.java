@@ -8,6 +8,9 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -46,6 +49,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private volatile boolean isAnimating;
     private volatile String pendingResultStatus;
     private volatile boolean surfaceAvailable;
+    private final Bitmap fantasyBackground;
+    private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -70,6 +75,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
+        fantasyBackground = BitmapFactory.decodeResource(context.getResources(), R.drawable.fantasy_valley);
         rules = new GameRules(seed, targetScore, maxMoves);
         syncBoardFrame();
         spriteSheet = new SpriteSheet(context);
@@ -172,10 +178,18 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         Paint paint = linePaint;
         paint.setStyle(Paint.Style.FILL);
         paint.setAlpha(255);
-        paint.setShader(new LinearGradient(0f, 0f, 0f, getHeight(),
-                new int[]{0xFF10131D, 0xFF151B29, 0xFF111722},
-                null, Shader.TileMode.CLAMP));
-        canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
+        if (fantasyBackground != null) {
+            canvas.drawBitmap(fantasyBackground, null,
+                    new Rect(0, 0, getWidth(), getHeight()), backgroundPaint);
+            paint.setColor(0x180E3C9B);
+            canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
+        } else {
+            paint.setShader(new LinearGradient(0f, 0f, 0f, getHeight(),
+                    new int[]{0xFF376CC1, 0xFF536CB6, 0xFF254982},
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
+            paint.setShader(null);
+        }
         paint.setShader(null);
         drawAmbientAtmosphere(canvas);
 
@@ -193,7 +207,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         canvas.drawRoundRect(boardLeft - 3f, boardTop - 3f, boardRight + 3f, boardBottom + 3f,
                 cellWidth * 0.22f, cellWidth * 0.22f, paint);
         paint.setShader(null);
-        paint.setColor(0xFF111827);
+        paint.setColor(0xE51B3F7D);
         canvas.drawRoundRect(boardLeft, boardTop, boardRight, boardBottom,
                 cellWidth * 0.19f, cellWidth * 0.19f, paint);
         paint.setStyle(Paint.Style.STROKE);
@@ -211,14 +225,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 float top = drawY + row * cellWidth + cellInset;
                 float right = drawX + (column + 1) * cellWidth - cellInset;
                 float bottom = drawY + (row + 1) * cellWidth - cellInset;
-                paint.setColor(((row + column) & 1) == 0 ? 0xFF20293A : 0xFF1D2535);
+                paint.setColor(((row + column) & 1) == 0 ? 0xFF2A62A8 : 0xFF225394);
                 canvas.drawRoundRect(left, top, right, bottom,
                         cellRadius, cellRadius, paint);
             }
         }
 
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(0xFF343E52);
+        paint.setColor(0xAA9DD9FF);
         paint.setStrokeWidth(Math.max(1f, cellWidth * 0.018f));
         for (int row = 0; row <= GameRules.SIZE; row++) {
             float y = drawY + row * cellWidth;
