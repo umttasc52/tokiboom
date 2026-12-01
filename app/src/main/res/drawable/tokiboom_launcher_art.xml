@@ -1,28 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-    <path android:pathData="M0,0h108v108h-108z">
-        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108"><item android:offset="0" android:color="#FF075BEA"/><item android:offset="0.58" android:color="#FF2A37B6"/><item android:offset="1" android:color="#FF8A13D9"/></gradient></aapt:attr>
-    </path>
-    <path android:pathData="M8,8h92v92h-92z" android:fillColor="#3323C8FF" android:strokeColor="#BFFFFFFF" android:strokeWidth="2"/>
-    <path android:pathData="M54,8 L89,38 L80,82 L54,101 L28,82 L19,38 Z" android:strokeColor="#FF7131B5" android:strokeWidth="5">
-        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="20" android:startY="12" android:endX="88" android:endY="98"><item android:offset="0" android:color="#FFFFE7FF"/><item android:offset="0.35" android:color="#FFE64CFF"/><item android:offset="0.72" android:color="#FF9A16E8"/><item android:offset="1" android:color="#FF42109B"/></gradient></aapt:attr>
-    </path>
-    <path android:pathData="M54,8 L54,101 L28,82 L19,38Z" android:fillColor="#886B16C8"/>
-    <path android:pathData="M54,8 L89,38 L80,82 L54,101Z" android:fillColor="#AAEF61FF"/>
-    <path android:pathData="M54,8 L54,52 L19,38Z" android:fillColor="#FFFFD8FF"/>
-    <path android:pathData="M54,8 L89,38 L54,52Z" android:fillColor="#FFFFAFFF"/>
-    <path android:pathData="M19,38 L54,52 L28,82Z" android:fillColor="#FF9A20E8"/>
-    <path android:pathData="M89,38 L54,52 L80,82Z" android:fillColor="#FFCA36F2"/>
-    <path android:pathData="M28,82 L54,52 L54,101Z" android:fillColor="#FF5D10B9"/>
-    <path android:pathData="M80,82 L54,52 L54,101Z" android:fillColor="#FFB31CE8"/>
-    <path android:pathData="M54,8 L54,101 M19,38 L54,52 L89,38 M28,82 L54,52 L80,82" android:strokeColor="#BFFFFFFF" android:strokeWidth="1.2" android:fillColor="#00000000"/>
-    <path android:pathData="M8,78 L20,62 L31,78 L26,95 L13,95Z" android:fillColor="#FF16CFFF"/>
-    <path android:pathData="M20,66 L20,62 L31,78 L22,77Z" android:fillColor="#FFD8FFFF"/>
-    <path android:pathData="M77,80 L89,60 L101,80 L96,97 L82,97Z" android:fillColor="#FFFFC21C"/>
-    <path android:pathData="M89,65 L89,60 L101,80 L92,78Z" android:fillColor="#FFFFFFC7"/>
-    <path android:pathData="M12,24 L15,17 L18,24 L25,27 L18,30 L15,37 L12,30 L5,27Z M87,20 L90,13 L93,20 L100,23 L93,26 L90,33 L87,26 L80,23Z" android:fillColor="#FFFFF3B8"/>
-    <path android:pathData="M0,94 C14,83 24,88 34,108 L0,108Z M108,94 C94,83 84,88 74,108 L108,108Z" android:fillColor="#FF1E7C4C"/>
-</vector>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/tokiboom_launcher_foreground"
+    android:gravity="center" />
