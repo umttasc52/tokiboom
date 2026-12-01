@@ -1,4 +1,4 @@
-name: Android build
+name: Android source checks
 
 on:
   workflow_dispatch:
@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  source-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -56,14 +56,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build and test debug variant
+      - name: Compile and test without producing an APK
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: TokıBoom-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          ./gradlew --no-daemon :app:processDebugResources :app:compileDebugJavaWithJavac :app:testDebugUnitTest
