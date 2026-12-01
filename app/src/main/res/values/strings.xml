@@ -32,6 +32,7 @@
     <string name="invalid_withdrawal_request">Check your withdrawal details and try again.</string>
     <string name="network_connection_error">Could not connect to the server. Check your internet connection.</string>
     <string name="withdrawal_failed">Withdrawal request failed. (%1$s)</string>
+    <string name="too_many_login_attempts">Too many sign-in attempts. Please wait and try again.</string>
     <string name="withdrawal_request_sent">Withdrawal request has been sent successfully</string>
 
     <!-- Welcome/Login/SignUp Activity -->
