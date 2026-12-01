@@ -5,10 +5,18 @@ require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/user-auth.php';
 require_once __DIR__ . '/../includes/api-response.php';
+require_once __DIR__ . '/../includes/rate-limiter.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     app_api_error('method_not_allowed', 405);
+    exit;
+}
+
+$registrationIdentity = app_rate_limit_identity('registration');
+$registrationRate = app_rate_limit_check('user-registration', $registrationIdentity, 8, 3600);
+if (!$registrationRate['allowed']) {
+    app_api_error('registration_rate_limited', 429, ['retry_after' => $registrationRate['retry_after']]);
     exit;
 }
 
@@ -19,7 +27,7 @@ $device = trim((string)($_POST['deviceinfo'] ?? ''));
 $nameCharacterCount = preg_match_all('/./us', $name);
 if ($name === '' || $nameCharacterCount === false || $nameCharacterCount > 50
     || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 254
-    || strlen($password) < 6 || strlen($device) > 120) {
+    || strlen($password) < 10 || strlen($device) > 120) {
     app_api_error('invalid_registration_details', 400);
     exit;
 }
