@@ -177,15 +177,31 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 null, Shader.TileMode.CLAMP));
         canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
         paint.setShader(null);
+        drawAmbientAtmosphere(canvas);
 
         float boardPadding = Math.max(5f, cellWidth * 0.13f);
         float boardLeft = drawX - boardPadding;
         float boardTop = drawY - boardPadding;
         float boardRight = drawX + cellWidth * GameRules.SIZE + boardPadding;
         float boardBottom = drawY + cellWidth * GameRules.SIZE + boardPadding;
-        paint.setColor(0xFF171E2B);
+
+        // A warm gold setting makes the board feel like a crystal game board.
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(new LinearGradient(boardLeft, boardTop, boardRight, boardBottom,
+                new int[]{0xFFFFE3A0, 0xFFB8792D, 0xFF6E4726},
+                null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(boardLeft - 3f, boardTop - 3f, boardRight + 3f, boardBottom + 3f,
+                cellWidth * 0.22f, cellWidth * 0.22f, paint);
+        paint.setShader(null);
+        paint.setColor(0xFF111827);
         canvas.drawRoundRect(boardLeft, boardTop, boardRight, boardBottom,
-                cellWidth * 0.20f, cellWidth * 0.20f, paint);
+                cellWidth * 0.19f, cellWidth * 0.19f, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(Math.max(1.5f, cellWidth * 0.025f));
+        paint.setColor(0x99FFE4A0);
+        canvas.drawRoundRect(boardLeft + 1f, boardTop + 1f, boardRight - 1f, boardBottom - 1f,
+                cellWidth * 0.18f, cellWidth * 0.18f, paint);
+        paint.setStyle(Paint.Style.FILL);
 
         float cellInset = Math.max(1.5f, cellWidth * 0.035f);
         float cellRadius = cellWidth * 0.075f;
@@ -221,6 +237,67 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         } else {
             drawBoardFrame(canvas, boardFrame, 255);
         }
+    }
+
+    private void drawAmbientAtmosphere(Canvas canvas) {
+        Paint paint = linePaint;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShader(new RadialGradient(getWidth() * 0.18f, getHeight() * 0.30f,
+                getWidth() * 0.58f,
+                new int[]{0x443F72D8, 0x163C55A0, 0x003C55A0},
+                new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
+        canvas.drawCircle(getWidth() * 0.18f, getHeight() * 0.30f,
+                getWidth() * 0.58f, paint);
+        paint.setShader(new RadialGradient(getWidth() * 0.84f, getHeight() * 0.78f,
+                getWidth() * 0.48f,
+                new int[]{0x3326BFAE, 0x1026BFAE, 0x0026BFAE},
+                null, Shader.TileMode.CLAMP));
+        canvas.drawCircle(getWidth() * 0.84f, getHeight() * 0.78f,
+                getWidth() * 0.48f, paint);
+        paint.setShader(null);
+
+        for (int i = 0; i < 34; i++) {
+            float x = (i * 97f + 31f) % Math.max(1, getWidth());
+            float y = (i * 173f + 47f) % Math.max(1, getHeight());
+            if (x > drawX - cellWidth && x < drawX + cellWidth * GameRules.SIZE
+                    && y > drawY - cellWidth && y < drawY + cellWidth * GameRules.SIZE) {
+                continue;
+            }
+            paint.setColor(i % 4 == 0 ? 0xAAFFE8A5 : 0x5579CFFF);
+            float radius = i % 5 == 0 ? 2.4f : 1.3f;
+            canvas.drawCircle(x, y, radius, paint);
+            if (i % 7 == 0) {
+                canvas.drawLine(x - 5f, y, x + 5f, y, paint);
+                canvas.drawLine(x, y - 5f, x, y + 5f, paint);
+            }
+        }
+
+        float lowerY = Math.min(getHeight() - 105f,
+                drawY + cellWidth * GameRules.SIZE + 118f);
+        drawAmbientGem(canvas, getWidth() * 0.13f, lowerY, cellWidth * 0.43f, 0xFF36B8F4);
+        drawAmbientGem(canvas, getWidth() * 0.87f, lowerY + 34f, cellWidth * 0.34f, 0xFFB978F0);
+    }
+
+    private void drawAmbientGem(Canvas canvas, float centerX, float centerY, float size, int color) {
+        Path gem = new Path();
+        gem.moveTo(centerX, centerY - size);
+        gem.lineTo(centerX + size * 0.72f, centerY - size * 0.28f);
+        gem.lineTo(centerX + size * 0.52f, centerY + size * 0.62f);
+        gem.lineTo(centerX, centerY + size);
+        gem.lineTo(centerX - size * 0.52f, centerY + size * 0.62f);
+        gem.lineTo(centerX - size * 0.72f, centerY - size * 0.28f);
+        gem.close();
+        Paint paint = effectPaint;
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(color);
+        paint.setAlpha(38);
+        canvas.drawPath(gem, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2f);
+        paint.setColor(0x66D8E8FF);
+        canvas.drawPath(gem, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setAlpha(255);
     }
 
     private void drawAnimationTransition(Canvas canvas, int[][] from, int[][] to, float progress) {
