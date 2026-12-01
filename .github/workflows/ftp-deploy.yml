@@ -54,7 +54,9 @@ jobs:
       - name: Deploy files to hosting
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          # Use the hostname covered by the hosting provider's FTPS certificate.
+          # Keep strict certificate validation enabled; do not disable TLS verification.
+          server: cpanel01-web-host-cl.turkticaret.net
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /
