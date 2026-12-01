@@ -61,6 +61,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientGemPath = new Path();
     private final Shader boardFrameShader;
+    private final Shader boardCellShader;
     private Shader fallbackBackgroundShader;
     private int fallbackBackgroundHeight = -1;
     private Shader ambientLeftShader;
@@ -77,6 +78,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         float boardBottom = drawY + cellWidth * GameRules.SIZE + boardPadding;
         boardFrameShader = new LinearGradient(boardLeft, boardTop, boardRight, boardBottom,
                 new int[]{0xFFB8A5FF, 0xFF673DE0, 0xFF28146E},
+                null, Shader.TileMode.CLAMP);
+        boardCellShader = new LinearGradient(boardLeft, boardTop, boardLeft, boardBottom,
+                new int[]{0xFF302A70, 0xFF211D55, 0xFF17163F},
                 null, Shader.TileMode.CLAMP);
         fantasyBackground = loadBackground(context);
         rules = new GameRules(seed, targetScore, maxMoves);
@@ -261,19 +265,22 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 cellWidth * 0.18f, cellWidth * 0.18f, paint);
         paint.setStyle(Paint.Style.FILL);
 
+        // Unified violet crystal platform: subtle glass-like depth without the distracting checkerboard.
         float cellInset = Math.max(1.5f, cellWidth * 0.035f);
         float cellRadius = cellWidth * 0.075f;
+        paint.setShader(boardCellShader);
+        paint.setColor(Color.WHITE);
         for (int row = 0; row < GameRules.SIZE; row++) {
             for (int column = 0; column < GameRules.SIZE; column++) {
                 float left = drawX + column * cellWidth + cellInset;
                 float top = drawY + row * cellWidth + cellInset;
                 float right = drawX + (column + 1) * cellWidth - cellInset;
                 float bottom = drawY + (row + 1) * cellWidth - cellInset;
-                paint.setColor(((row + column) & 1) == 0 ? 0xFF142B62 : 0xFF0D214F);
                 canvas.drawRoundRect(left, top, right, bottom,
                         cellRadius, cellRadius, paint);
             }
         }
+        paint.setShader(null);
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setColor(0x887BA8FF);
