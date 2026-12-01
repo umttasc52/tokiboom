@@ -6,11 +6,11 @@ import android.util.Log;
 
 public class DrawThread extends Thread {
     private static final String TAG = "TokıBoomDrawThread";
+    private static final int MAX_FPS = 60;
+    private static final int MAX_UPS = 60;
 
     public final GameView gameView;
     private volatile boolean running = false;
-    public static int fps;
-    public static int ups;
 
     public DrawThread(GameView gameView) {
         this.gameView = gameView;
@@ -23,25 +23,22 @@ public class DrawThread extends Thread {
 
     @Override
     public void run() {
-        final int MAX_FPS = 60;
-        final int MAX_UPS = 60;
-        final long fOPTIMAL_TIME = 1000000000L / MAX_FPS;
-        final long uOPTIMAL_TIME = 1000000000L / MAX_UPS;
+        final long frameInterval = 1000000000L / MAX_FPS;
+        final long updateInterval = 1000000000L / MAX_UPS;
 
-        long uDeltaTime = 0, fDeltaTime = 0;
-        int frames = 0, updates = 0;
-        long startTime = System.nanoTime();
-        long timer = System.currentTimeMillis();
+        long updateAccumulator = 0L;
+        long frameAccumulator = 0L;
+        long previousFrameTime = System.nanoTime();
         SurfaceHolder holder = gameView.getHolder();
 
         while (running && !isInterrupted()) {
-            long currentTime = System.nanoTime();
-            long elapsed = currentTime - startTime;
-            startTime = currentTime;
-            uDeltaTime += elapsed;
-            fDeltaTime += elapsed;
+            long currentFrameTime = System.nanoTime();
+            long elapsed = currentFrameTime - previousFrameTime;
+            previousFrameTime = currentFrameTime;
+            updateAccumulator += elapsed;
+            frameAccumulator += elapsed;
 
-            while (running && uDeltaTime >= uOPTIMAL_TIME) {
+            while (running && updateAccumulator >= updateInterval) {
                 try {
                     gameView.update();
                 } catch (RuntimeException e) {
@@ -49,13 +46,12 @@ public class DrawThread extends Thread {
                     running = false;
                     break;
                 }
-                updates++;
-                uDeltaTime -= uOPTIMAL_TIME;
+                updateAccumulator -= updateInterval;
             }
 
             if (!running) break;
 
-            if (fDeltaTime >= fOPTIMAL_TIME) {
+            if (frameAccumulator >= frameInterval) {
                 Canvas canvas = null;
                 try {
                     if (holder.getSurface() != null && holder.getSurface().isValid()) {
@@ -81,16 +77,7 @@ public class DrawThread extends Thread {
                         }
                     }
                 }
-                if (running) frames++;
-                fDeltaTime %= fOPTIMAL_TIME;
-            }
-
-            if (System.currentTimeMillis() - timer >= 1000) {
-                fps = frames;
-                ups = updates;
-                updates = 0;
-                frames = 0;
-                timer += 1000;
+                frameAccumulator %= frameInterval;
             }
 
             // Avoid a busy loop when no frame/update is due.
