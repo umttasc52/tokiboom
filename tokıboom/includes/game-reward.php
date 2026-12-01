@@ -267,8 +267,9 @@ function app_game_reward_has_legal_move(array $board): bool {
                 $second = $board[$nextRow][$nextColumn];
                 $board[$row][$column] = $second;
                 $board[$nextRow][$nextColumn] = $first;
-                $legal = (app_game_reward_is_special($second) && app_game_reward_is_special($first))
-                    || app_game_reward_find_matches($board)['count'] > 0;
+                $matches = app_game_reward_find_matches($board);
+                $legal = $matches['count'] > 0
+                    && ($matches['matrix'][$row][$column] || $matches['matrix'][$nextRow][$nextColumn]);
                 $board[$row][$column] = $first;
                 $board[$nextRow][$nextColumn] = $second;
                 if ($legal) return true;
