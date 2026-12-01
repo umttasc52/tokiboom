@@ -87,13 +87,7 @@ game_reward_test_assert(
 );
 
 // A fully alternating board has no possible 3+ match until it is shuffled.
-$lockedBoard = [];
-for ($row = 0; $row < 9; $row++) {
-    $lockedBoard[$row] = [];
-    for ($column = 0; $column < 9; $column++) {
-        $lockedBoard[$row][$column] = ($column % 2) + 1;
-    }
-}
+$lockedBoard = game_reward_patterned_board();
 game_reward_test_assert(!app_game_reward_has_legal_move($lockedBoard), 'dead board is detected');
 $shuffleSeed = 4242 ^ 25214903917;
 $shuffleSeed &= 281474976710655;
