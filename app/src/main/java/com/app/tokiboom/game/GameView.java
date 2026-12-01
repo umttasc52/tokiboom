@@ -49,6 +49,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private volatile boolean isAnimating;
     private volatile String pendingResultStatus;
     private volatile boolean surfaceAvailable;
+    private volatile boolean renderingEnabled = true;
     private volatile int comboDisplayCount;
     private long comboDisplayStartedAt;
     private final Bitmap fantasyBackground;
@@ -135,25 +136,28 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private synchronized void startDrawThreadIfNeeded() {
-        if (!surfaceAvailable || (thread != null && thread.isAlive())) return;
+        if (!surfaceAvailable || !renderingEnabled || (thread != null && thread.isAlive())) return;
         thread = new DrawThread(this);
         thread.setRunning(true);
         thread.start();
     }
 
-    @Override
-    public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
+    public synchronized void pauseRendering() {
+        renderingEnabled = false;
+        stopDrawThread();
     }
 
-    @Override
-    public synchronized void surfaceDestroyed(@NonNull SurfaceHolder holder) {
-        surfaceAvailable = false;
+    public synchronized void resumeRendering() {
+        renderingEnabled = true;
+        startDrawThreadIfNeeded();
+    }
+
+    private synchronized void stopDrawThread() {
         final DrawThread oldThread = thread;
         if (oldThread == null) return;
         oldThread.setRunning(false);
 
-        // Never block the UI thread waiting for Surface teardown. If Android recreates
-        // the Surface before the old thread exits, restart only after the old thread ends.
+        // Wait off the UI thread, then restart only if both Activity and Surface are active.
         Thread cleanupThread = new Thread(() -> {
             boolean interrupted = false;
             while (oldThread.isAlive()) {
@@ -174,6 +178,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }, "TokıBoomSurfaceCleanup");
         cleanupThread.setDaemon(true);
         cleanupThread.start();
+    }
+
+    @Override
+    public void surfaceChanged(@NonNull SurfaceHolder holder, int format, int width, int height) {
+    }
+
+    @Override
+    public synchronized void surfaceDestroyed(@NonNull SurfaceHolder holder) {
+        surfaceAvailable = false;
+        stopDrawThread();
     }
 
     @Override
