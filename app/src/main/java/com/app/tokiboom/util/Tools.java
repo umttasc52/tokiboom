@@ -1,17 +1,13 @@
 package com.app.tokiboom.util;
 
-import static android.content.Context.MODE_PRIVATE;
 import static com.app.tokiboom.Config.EMAIL_ADDRESS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.ColorDrawable;
@@ -24,7 +20,6 @@ import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.app.tokiboom.R;
 
@@ -103,13 +98,6 @@ public class Tools {
         activity.startActivity(Intent.createChooser(email, "Choose an Email client :"));
     }
 
-    public static void copyToClipboard(Context context, String data) {
-        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-        ClipData clip = ClipData.newPlainText("clipboard", data);
-        clipboard.setPrimaryClip(clip);
-        Toast.makeText(context, context.getString(R.string.copied), Toast.LENGTH_SHORT).show();
-    }
-
     /**
      * Show Custom Dialog
      */
@@ -153,10 +141,4 @@ public class Tools {
         dialog.getWindow().setAttributes(lp);
     }
 
-    /**
-     * Clear all SharedPreferences data
-     */
-    public static void clearAllSharedPreferences(Context context) {
-        SecureUserStore.clear(context);
-    }
 }
