@@ -21,10 +21,13 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
     exit;
 }
 
-$rateIdentity = app_rate_limit_identity($email);
-$rateLimit = app_rate_limit_check('user-login', $rateIdentity, 10, 900);
-if (!$rateLimit['allowed']) {
-    app_api_error('too_many_attempts', 429, ['retry_after' => $rateLimit['retry_after']]);
+$ipIdentity = app_rate_limit_identity();
+$accountIdentity = hash('sha256', $email);
+$ipRateLimit = app_rate_limit_check('user-login-ip', $ipIdentity, 60, 900);
+$accountRateLimit = app_rate_limit_check('user-login-account', $accountIdentity, 10, 900);
+if (!$ipRateLimit['allowed'] || !$accountRateLimit['allowed']) {
+    $retryAfter = max($ipRateLimit['retry_after'], $accountRateLimit['retry_after']);
+    app_api_error('too_many_attempts', 429, ['retry_after' => $retryAfter]);
     exit;
 }
 
@@ -36,7 +39,7 @@ try {
         exit;
     }
 
-    app_rate_limit_clear('user-login', $rateIdentity);
+    app_rate_limit_clear('user-login-account', $accountIdentity);
 
     try {
         $accessToken = app_issue_session($dbh, $user);
