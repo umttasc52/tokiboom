@@ -103,19 +103,19 @@ public class GameActivity extends AppCompatActivity {
                 JSONObject json = new JSONObject(response);
                 if (!"success".equals(json.optString("status"))) {
                     closeProgressBar();
-                    Toast.makeText(this, "Profil/seviye alınamadı.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Could not load profile or level information.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 int level = json.getJSONObject("user").optInt("level", 0);
                 if (level < 1 || level > 70) {
                     closeProgressBar();
-                    Toast.makeText(this, "Desteklenen tüm seviyeler tamamlandı.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "All supported levels have been completed.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 requestRewardAttempt(level);
             } catch (Exception e) {
                 closeProgressBar();
-                Toast.makeText(this, "Profil yanıtı okunamadı.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "The profile response could not be read.", Toast.LENGTH_LONG).show();
             }
         }, error -> {
             closeProgressBar();
@@ -123,7 +123,7 @@ public class GameActivity extends AppCompatActivity {
                 if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
                     handleExpiredSession();
                 } else {
-                    Toast.makeText(this, "Profil alınamadı: " + apiError(error), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Could not load profile: " + apiError(error), Toast.LENGTH_LONG).show();
                 }
             }
         }) {
@@ -147,7 +147,7 @@ public class GameActivity extends AppCompatActivity {
                 if (!token.matches("[a-fA-F0-9]{64}") || level != profileLevel
                         || reward != level + 9 || gameSeed < 0L || gameSeed > 281474976710655L) {
                     closeProgressBar();
-                    Toast.makeText(this, "Sunucudan gelen seviye/ödül bilgisi geçersiz.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "The level or reward information returned by the server is invalid.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 attemptToken = token;
@@ -170,13 +170,13 @@ public class GameActivity extends AppCompatActivity {
             if (code == 401) { handleExpiredSession(); return; }
             String message = apiError(error);
             if (code == 409 && message.toLowerCase(java.util.Locale.ROOT).contains("already claimed")) {
-                message = "Bu seviyenin ödülü daha önce alınmış. Profilini yenileyip tekrar dene.";
+                message = "The reward for this level has already been claimed. Refresh your profile and try again.";
             } else if (code == 409 && message.toLowerCase(java.util.Locale.ROOT).contains("level does not match")) {
-                message = "Seviye bilgisi değişmiş. Ana menüye dönüp tekrar başlat.";
+                message = "Your level has changed. Return to the main menu and start again.";
             } else if (code == 503) {
-                message = "Ödül servisi şu anda kullanılamıyor. Sunucu/veritabanı günlüklerini kontrol et.";
+                message = "The reward service is unavailable. Check the server and database logs.";
             }
-            Toast.makeText(this, "Oyun başlatılamadı: " + message, Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Could not start the game: " + message, Toast.LENGTH_LONG).show();
         }) {
             @Override protected Map<String,String> getParams() { Map<String,String> p=new HashMap<>(); authCredentials.addAuthParams(p); return p; }
         };
