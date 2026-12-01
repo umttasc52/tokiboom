@@ -81,6 +81,9 @@ function app_game_reward_initial_board(int &$seed): array {
             $board[$row][$column] = $color;
         }
     }
+    if (!app_game_reward_has_legal_move($board)) {
+        app_game_reward_shuffle_board($board, $seed);
+    }
     return $board;
 }
 
