@@ -27,8 +27,9 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="236dp">
+                android:layout_height="252dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
                 <View
                     android:layout_width="180dp"
@@ -96,18 +97,20 @@
 
                 <ImageView
                     android:id="@+id/menuGemLeft"
-                    android:layout_width="66dp"
-                    android:layout_height="66dp"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:scaleType="fitCenter"
                     android:layout_gravity="bottom|start"
-                    android:layout_marginStart="48dp"
+                    android:layout_marginStart="34dp"
                     android:layout_marginBottom="5dp"
                     android:rotation="-13"
                     android:contentDescription="@string/app_name" />
 
                 <ImageView
                     android:id="@+id/menuGemCenter"
-                    android:layout_width="92dp"
-                    android:layout_height="92dp"
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
+                    android:scaleType="fitCenter"
                     android:layout_gravity="bottom|center_horizontal"
                     android:layout_marginBottom="-3dp"
                     android:elevation="8dp"
@@ -115,10 +118,11 @@
 
                 <ImageView
                     android:id="@+id/menuGemRight"
-                    android:layout_width="62dp"
-                    android:layout_height="62dp"
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:scaleType="fitCenter"
                     android:layout_gravity="bottom|end"
-                    android:layout_marginEnd="48dp"
+                    android:layout_marginEnd="34dp"
                     android:layout_marginBottom="7dp"
                     android:rotation="12"
                     android:contentDescription="@string/app_name" />
