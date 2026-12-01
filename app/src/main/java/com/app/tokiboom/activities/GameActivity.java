@@ -5,14 +5,11 @@ import static com.app.tokiboom.Config.USER_GAME_REWARD_CANCEL_URL;
 import static com.app.tokiboom.game.Constants.cellWidth;
 import static com.app.tokiboom.game.Constants.drawX;
 import static com.app.tokiboom.game.Constants.drawY;
-import static com.app.tokiboom.game.Constants.screenHeight;
 import static com.app.tokiboom.game.Constants.screenWidth;
 import androidx.appcompat.app.AppCompatActivity;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.app.ProgressDialog;
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -37,8 +34,6 @@ import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class GameActivity extends AppCompatActivity {
     @SuppressLint("StaticFieldLeak")
@@ -59,7 +54,7 @@ public class GameActivity extends AppCompatActivity {
         DisplayMetrics dm = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        screenWidth = dm.widthPixels; screenHeight = dm.heightPixels;
+        screenWidth = dm.widthPixels;
         cellWidth = screenWidth / 9; drawX = (float)(screenWidth - cellWidth * 9) / 2; drawY = cellWidth * 3;
         setContentView(R.layout.activity_game);
         requestQueue = Volley.newRequestQueue(getApplicationContext());
