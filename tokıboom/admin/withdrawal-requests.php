@@ -111,7 +111,7 @@ $query->execute();
 $rows = $query->fetchAll(PDO::FETCH_OBJ);
 ?>
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Withdrawals - <?php echo admin_h(admin_app_name($dbh)); ?></title>
