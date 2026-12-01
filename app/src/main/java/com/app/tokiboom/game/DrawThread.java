@@ -1,6 +1,7 @@
 package com.app.tokiboom.game;
 
 import android.graphics.Canvas;
+import android.os.Build;
 import android.util.Log;
 import android.view.SurfaceHolder;
 
@@ -58,7 +59,19 @@ public class DrawThread extends Thread {
                 Canvas canvas = null;
                 try {
                     if (holder.getSurface() != null && holder.getSurface().isValid()) {
-                        canvas = holder.lockCanvas();
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            try {
+                                // lockCanvas() is CPU/software rendering. Prefer the GPU-backed
+                                // surface canvas on supported Android versions.
+                                canvas = holder.lockHardwareCanvas();
+                            } catch (IllegalStateException hardwareUnavailable) {
+                                Log.w(TAG, "Hardware canvas unavailable; using software fallback",
+                                        hardwareUnavailable);
+                                canvas = holder.lockCanvas();
+                            }
+                        } else {
+                            canvas = holder.lockCanvas();
+                        }
                         if (canvas != null && running && holder.getSurface().isValid()) {
                             gameView.draw(canvas);
                         }
