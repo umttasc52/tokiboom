@@ -40,7 +40,7 @@
 - APK'yı kullanıcı CodeAssist üzerinden alır; kullanıcı istemedikçe APK artifact'i üretme veya teslim etmeye çalışma.
 
 ## KOD SORUNLARI
-1.
+1. `tokıboom/index.php` still displays the unrelated `MOBİLPROF` placeholder title instead of the TokıBoom brand.
 2.
 3.
 4.

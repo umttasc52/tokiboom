@@ -5,7 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/color_bg"
-    android:fitsSystemWindows="true"
     tools:context=".MainActivity">
 
     <ImageView
@@ -18,7 +17,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#16091D58" />
+        android:background="#0B091D58" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -27,9 +26,9 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:paddingStart="15dp"
-        android:paddingTop="13dp"
+        android:paddingTop="7dp"
         android:paddingEnd="15dp"
-        android:paddingBottom="13dp">
+        android:paddingBottom="9dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -121,7 +120,7 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="190dp"
+                android:layout_height="184dp"
                 android:layout_marginTop="4dp"
                 android:clipChildren="false"
                 android:clipToPadding="false">
@@ -160,17 +159,17 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginTop="28dp"
+                    android:layout_marginTop="24dp"
                     android:fontFamily="sans-serif-black"
                     android:gravity="center"
                     android:letterSpacing="-0.02"
                     android:shadowColor="#FF3A087E"
                     android:shadowDx="0"
                     android:shadowDy="5"
-                    android:shadowRadius="10"
+                    android:shadowRadius="14"
                     android:text="TokiBoom"
                     android:textColor="#FFF6A8"
-                    android:textSize="42sp" />
+                    android:textSize="44sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
