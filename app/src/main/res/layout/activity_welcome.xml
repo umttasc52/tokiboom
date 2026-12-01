@@ -22,6 +22,21 @@
             android:gravity="center"
             android:orientation="vertical">
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="18dp"
+                android:background="@drawable/menu_pill_bg"
+                android:fontFamily="sans-serif-bold"
+                android:letterSpacing="0.14"
+                android:paddingStart="15dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="15dp"
+                android:paddingBottom="8dp"
+                android:text="✦  CRYSTAL MATCH ADVENTURE  ✦"
+                android:textColor="@color/colorAccent"
+                android:textSize="10sp" />
+
             <com.mikhaellopez.circularimageview.CircularImageView
                 android:id="@+id/app_logo"
                 android:layout_width="132dp"
@@ -45,7 +60,7 @@
                 android:layout_marginTop="10dp"
                 android:fontFamily="sans-serif"
                 android:gravity="center"
-                android:text="A fresh match-three adventure."
+                android:text="Match brilliant crystals. Build combos. Conquer every level."
                 android:textColor="@color/crystal_muted"
                 android:textSize="15sp" />
 

@@ -684,14 +684,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         isAnimating = animationFrames != null && animationFrames.length > 1;
 
         if (GameActivity.scoreTxt != null) {
-            GameActivity.scoreTxt.setText(getContext().getString(R.string.score) + " " + result.score);
+            GameActivity.scoreTxt.setText(String.valueOf(result.score));
         }
         if (GameActivity.moveTxt != null) {
-            GameActivity.moveTxt.setText(getContext().getString(R.string.move) + " " + result.moves);
+            GameActivity.moveTxt.setText(String.valueOf(result.moves));
         }
         if (GameActivity.goalTxt != null) {
-            GameActivity.goalTxt.setText("TARGET: " + Math.min(result.score, GameActivity.levelScore)
-                    + " / " + GameActivity.levelScore);
+            GameActivity.goalTxt.setText(Math.min(result.score, GameActivity.levelScore) + " / " + GameActivity.levelScore);
         }
         if (GameActivity.goalProgress != null) {
             GameActivity.goalProgress.setProgress(Math.min(result.score, GameActivity.levelScore));

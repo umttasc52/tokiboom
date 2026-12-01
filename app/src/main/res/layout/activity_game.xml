@@ -14,6 +14,7 @@
         android:layout_height="match_parent" />
 
     <LinearLayout
+        android:id="@+id/gameHud"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="14dp"
@@ -24,27 +25,36 @@
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="62dp"
+            android:layout_height="68dp"
             android:layout_weight="1"
             android:background="@drawable/crystal_panel_bg"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="6dp">
+            android:padding="5dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-bold"
+                android:letterSpacing="0.14"
+                android:text="SCORE"
+                android:textColor="@color/crystal_muted"
+                android:textSize="9sp" />
 
             <TextView
                 android:id="@+id/scoreTxt"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fontFamily="sans-serif-bold"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
                 android:gravity="center"
-                android:text="@string/score"
+                android:text="@string/zero"
                 android:textColor="@color/white"
-                android:textSize="14sp" />
+                android:textSize="23sp" />
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="66dp"
-            android:layout_height="66dp"
+            android:layout_width="72dp"
+            android:layout_height="72dp"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:background="@drawable/crystal_circle_button"
@@ -53,71 +63,91 @@
             android:padding="5dp">
 
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-bold"
+                android:letterSpacing="0.10"
+                android:text="LEVEL"
+                android:textColor="@color/crystal_muted"
+                android:textSize="8sp" />
+
+            <TextView
                 android:id="@+id/levelTxt"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-black"
                 android:gravity="center"
                 android:text="@string/zero"
                 android:textColor="@color/colorAccent"
-                android:textSize="19sp" />
+                android:textSize="22sp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="62dp"
+            android:layout_height="68dp"
             android:layout_weight="1"
             android:background="@drawable/crystal_panel_bg"
             android:gravity="center"
             android:orientation="vertical"
-            android:padding="6dp">
+            android:padding="5dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-bold"
+                android:letterSpacing="0.14"
+                android:text="MOVES"
+                android:textColor="@color/crystal_muted"
+                android:textSize="9sp" />
 
             <TextView
                 android:id="@+id/moveTxt"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:fontFamily="sans-serif-bold"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
                 android:gravity="center"
-                android:text="@string/move"
+                android:text="@string/zero"
                 android:textColor="@color/white"
-                android:textSize="14sp" />
+                android:textSize="23sp" />
         </LinearLayout>
     </LinearLayout>
 
     <TextView
+        android:id="@+id/gameHint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
-        android:layout_marginTop="84dp"
+        android:layout_marginTop="94dp"
         android:background="@drawable/menu_pill_bg"
         android:fontFamily="sans-serif-bold"
         android:letterSpacing="0.10"
-        android:paddingStart="13dp"
-        android:paddingTop="6dp"
-        android:paddingEnd="13dp"
-        android:paddingBottom="6dp"
-        android:text="SWAP  •  MATCH  •  COMBO"
+        android:paddingStart="14dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="7dp"
+        android:text="✦  CRYSTAL ARENA  •  MATCH 3  ✦"
         android:textColor="@color/colorAccent"
         android:textSize="9sp" />
 
     <LinearLayout
         android:id="@+id/goalPanel"
         android:layout_width="match_parent"
-        android:layout_height="76dp"
+        android:layout_height="82dp"
         android:layout_alignParentBottom="true"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
         android:layout_marginBottom="66dp"
         android:background="@drawable/crystal_panel_bg"
+        android:elevation="14dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
 
         <ImageView
             android:id="@+id/goalGem"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:contentDescription="@string/app_name"
             android:scaleType="fitCenter" />
 
@@ -132,10 +162,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-bold"
-                android:letterSpacing="0.10"
+                android:letterSpacing="0.12"
                 android:text="LEVEL GOAL"
                 android:textColor="@color/colorAccent"
-                android:textSize="10sp" />
+                android:textSize="9sp" />
 
             <TextView
                 android:id="@+id/goalTxt"
@@ -143,9 +173,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:fontFamily="sans-serif-black"
-                android:text="TARGET SCORE: 0"
+                android:text="0 / 0"
                 android:textColor="@color/white"
-                android:textSize="14sp" />
+                android:textSize="15sp" />
 
             <ProgressBar
                 android:id="@+id/goalProgress"

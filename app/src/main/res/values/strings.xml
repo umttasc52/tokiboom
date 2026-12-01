@@ -109,8 +109,8 @@
     <string name="you_lose">You Lose</string>
     <string name="you_won">You Won</string>
     <string name="next_level">Next Level</string>
-    <string name="level_requires">Level Require: \nscore:</string>
-    <string name="moves">, Moves:</string>
+    <string name="level_requires">SCORE GOAL:</string>
+    <string name="moves">  •  MOVES:</string>
 
     <string name="menu_main">Menu Main</string>
     <string name="Ok">OK</string>

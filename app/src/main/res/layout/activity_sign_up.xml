@@ -23,6 +23,21 @@
             android:orientation="vertical">
 
             <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="20dp"
+                android:background="@drawable/menu_pill_bg"
+                android:fontFamily="sans-serif-bold"
+                android:letterSpacing="0.14"
+                android:paddingStart="14dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="7dp"
+                android:text="✦  JOIN THE ADVENTURE  ✦"
+                android:textColor="@color/colorAccent"
+                android:textSize="10sp" />
+
+            <TextView
                 android:id="@+id/textView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -37,7 +52,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="Create your account and start matching"
+                android:text="Create your player profile and start matching."
                 android:textColor="@color/crystal_muted"
                 android:textSize="14sp" />
 

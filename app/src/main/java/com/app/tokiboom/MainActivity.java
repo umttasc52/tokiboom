@@ -30,7 +30,7 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private Button aboutBtn, playBtn, withdrawalBtn;
-    private TextView pointsTxt;
+    private TextView pointsTxt, currentLevelTxt;
     private ImageView menuGemLeft, menuGemCenter, menuGemRight;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
@@ -87,6 +87,7 @@ public class MainActivity extends AppCompatActivity {
     {
         aboutBtn = findViewById(R.id.about_btn);
         pointsTxt = findViewById(R.id.points_txt);
+        currentLevelTxt = findViewById(R.id.current_level_txt);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
         menuGemLeft = findViewById(R.id.menuGemLeft);
@@ -126,6 +127,7 @@ public class MainActivity extends AppCompatActivity {
                 if ("success".equals(json.optString("status"))) {
                     org.json.JSONObject user = json.getJSONObject("user");
                     pointsTxt.setText(user.optString("points", "0"));
+                    currentLevelTxt.setText("LEVEL " + user.optString("level", "1"));
                 } else if ("account_blocked".equals(json.optString("error"))) {
                     blockedAccountDialog();
                 }

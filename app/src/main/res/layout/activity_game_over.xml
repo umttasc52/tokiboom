@@ -29,6 +29,28 @@
             android:paddingEnd="22dp"
             android:paddingBottom="28dp">
 
+            <ImageView
+                android:id="@+id/resultGem"
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:layout_marginBottom="12dp"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/menu_pill_bg"
+                android:fontFamily="sans-serif-bold"
+                android:letterSpacing="0.15"
+                android:paddingStart="13dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="13dp"
+                android:paddingBottom="6dp"
+                android:text="CRYSTAL RUN"
+                android:textColor="@color/colorAccent"
+                android:textSize="9sp" />
+
             <TextView
                 android:id="@+id/boardTxt"
                 android:layout_width="match_parent"

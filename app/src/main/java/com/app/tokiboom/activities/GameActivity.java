@@ -47,6 +47,7 @@ public class GameActivity extends AppCompatActivity {
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     private ProgressDialog pDialog;
     private FrameLayout rootLayout;
+    private android.view.View goalPanel;
     private boolean gameCreated = false;
     public static int levelScore, levelMoves;
     private AdsManager adsManager;
@@ -64,6 +65,7 @@ public class GameActivity extends AppCompatActivity {
         requestQueue = Volley.newRequestQueue(getApplicationContext());
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
         goalTxt = findViewById(R.id.goalTxt); goalProgress = findViewById(R.id.goalProgress);
+        goalPanel = findViewById(R.id.goalPanel);
         ImageView goalGem = findViewById(R.id.goalGem);
         goalGem.setImageBitmap(FantasyGemRenderer.createGem(Math.round(44f * getResources().getDisplayMetrics().density), 3));
         rootLayout = findViewById(R.id.root_layout);
@@ -95,7 +97,7 @@ public class GameActivity extends AppCompatActivity {
         ImageView levelGem = dialog.findViewById(R.id.levelGem);
         levelGem.setImageBitmap(FantasyGemRenderer.createGem(
                 Math.round(88f * getResources().getDisplayMetrics().density), 5));
-        gameLevelTxt.setText("Level: " + level);
+        gameLevelTxt.setText("LEVEL " + level);
         dialog.findViewById(R.id.bt_ok).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.bt_close).setOnClickListener(v -> { cancelRewardAttempt(); dialog.dismiss(); finish(); });
         dialog.show(); dialog.getWindow().setAttributes(lp);
@@ -159,9 +161,9 @@ public class GameActivity extends AppCompatActivity {
                 levelTxt.setText(String.valueOf(level));
                 showDialogGameLevel(String.valueOf(level));
                 Levels.setGameLevelDetails(getApplicationContext(), level);
-                scoreTxt.setText(getString(R.string.score) + " 0");
-                moveTxt.setText(getString(R.string.move) + " " + levelMoves);
-                goalTxt.setText("TARGET SCORE: " + levelScore);
+                scoreTxt.setText("0");
+                moveTxt.setText(String.valueOf(levelMoves));
+                goalTxt.setText("0 / " + levelScore);
                 goalProgress.setMax(Math.max(1, levelScore));
                 goalProgress.setProgress(0);
                 GameView.userPoints = reward;
@@ -202,6 +204,11 @@ public class GameActivity extends AppCompatActivity {
         if (gameCreated) return;
         GameView view = new GameView(this, gameSeed, levelScore, levelMoves);
         rootLayout.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (goalPanel != null) goalPanel.bringToFront();
+        android.view.View gameHud = findViewById(R.id.gameHud);
+        android.view.View gameHint = findViewById(R.id.gameHint);
+        if (gameHud != null) gameHud.bringToFront();
+        if (gameHint != null) gameHint.bringToFront();
         gameCreated = true;
     }
 

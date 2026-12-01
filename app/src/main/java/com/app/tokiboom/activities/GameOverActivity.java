@@ -14,6 +14,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import com.android.volley.Request;
@@ -23,6 +24,7 @@ import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.MainActivity;
 import com.app.tokiboom.R;
+import com.app.tokiboom.game.FantasyGemRenderer;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
@@ -88,6 +90,12 @@ public class GameOverActivity extends AppCompatActivity {
 
         Bundle extras = getIntent().getExtras();
         status = extras == null ? "lose" : extras.getString("gameStatus", "lose");
+        ImageView resultGem = findViewById(R.id.resultGem);
+        if (resultGem != null) {
+            int crystalColor = "won".equals(status) ? 3 : 1;
+            int crystalSize = Math.round(112f * getResources().getDisplayMetrics().density);
+            resultGem.setImageBitmap(FantasyGemRenderer.createGem(crystalSize, crystalColor));
+        }
         token = extras == null ? "" : extras.getString("attemptToken", "");
         movesJson = extras == null ? "[]" : extras.getString("movesJson", "[]");
 
