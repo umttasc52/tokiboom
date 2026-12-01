@@ -101,7 +101,7 @@ jobs:
           cat > app/src/main/res/drawable/tokiboom_launcher_art.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-              android:src="@drawable-nodpi/tokiboom_launcher_foreground"
+              android:src="@drawable/tokiboom_launcher_foreground"
               android:gravity="center" />
           XML
           python - <<'PY'
@@ -109,7 +109,7 @@ jobs:
           path = Path("app/src/main/res/layout/activity_splash.xml")
           text = path.read_text(encoding="utf-8")
           text = text.replace('android:layout_width="172dp"\n            android:layout_height="172dp"', 'android:layout_width="match_parent"\n            android:layout_height="220dp"')
-          text = text.replace('android:src="@drawable/tokiboom_launcher_art"', 'android:src="@drawable-nodpi/tokiboom_logo"')
+          text = text.replace('android:src="@drawable/tokiboom_launcher_art"', 'android:src="@drawable/tokiboom_logo"')
           text = text.replace('android:layout_marginTop="16dp"\n            android:fontFamily="sans-serif-black"', 'android:layout_marginTop="16dp"\n            android:visibility="gone"\n            android:fontFamily="sans-serif-black"')
           path.write_text(text, encoding="utf-8")
           PY
