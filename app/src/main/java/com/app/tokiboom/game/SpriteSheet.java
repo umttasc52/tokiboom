@@ -59,7 +59,7 @@ public class SpriteSheet {
                 && bounds.outHeight / (options.inSampleSize * 2) >= targetSize) {
             options.inSampleSize *= 2;
         }
-        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
         options.inScaled = false;
 
         try (InputStream stream = context.getAssets().open("images/" + fileName)) {
