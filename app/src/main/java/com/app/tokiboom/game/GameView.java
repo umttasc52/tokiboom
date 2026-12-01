@@ -60,6 +60,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientGemPath = new Path();
+    private final Shader boardFrameShader;
+    private Shader fallbackBackgroundShader;
+    private int fallbackBackgroundHeight = -1;
     private Shader ambientLeftShader;
     private Shader ambientRightShader;
     private int ambientShaderWidth = -1;
@@ -67,6 +70,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
+        float boardPadding = Math.max(5f, cellWidth * 0.13f);
+        float boardLeft = drawX - boardPadding;
+        float boardTop = drawY - boardPadding;
+        float boardRight = drawX + cellWidth * GameRules.SIZE + boardPadding;
+        float boardBottom = drawY + cellWidth * GameRules.SIZE + boardPadding;
+        boardFrameShader = new LinearGradient(boardLeft, boardTop, boardRight, boardBottom,
+                new int[]{0xFFB8A5FF, 0xFF673DE0, 0xFF28146E},
+                null, Shader.TileMode.CLAMP);
         fantasyBackground = loadBackground(context);
         rules = new GameRules(seed, targetScore, maxMoves);
         syncBoardFrame();
@@ -215,9 +226,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     paint.setColor(0x080E3C9B);
     canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
 } else {
-            paint.setShader(new LinearGradient(0f, 0f, 0f, getHeight(),
-                    new int[]{0xFF376CC1, 0xFF536CB6, 0xFF254982},
-                    null, Shader.TileMode.CLAMP));
+            if (fallbackBackgroundShader == null || fallbackBackgroundHeight != getHeight()) {
+                fallbackBackgroundHeight = getHeight();
+                fallbackBackgroundShader = new LinearGradient(0f, 0f, 0f, Math.max(1, getHeight()),
+                        new int[]{0xFF376CC1, 0xFF536CB6, 0xFF254982},
+                        null, Shader.TileMode.CLAMP);
+            }
+            paint.setShader(fallbackBackgroundShader);
             canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
             paint.setShader(null);
         }
@@ -232,9 +247,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
         // A warm gold setting makes the board feel like a crystal game board.
         paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new LinearGradient(boardLeft, boardTop, boardRight, boardBottom,
-                new int[]{0xFFB8A5FF, 0xFF673DE0, 0xFF28146E},
-                null, Shader.TileMode.CLAMP));
+        paint.setShader(boardFrameShader);
         canvas.drawRoundRect(boardLeft - 3f, boardTop - 3f, boardRight + 3f, boardBottom + 3f,
                 cellWidth * 0.22f, cellWidth * 0.22f, paint);
         paint.setShader(null);
