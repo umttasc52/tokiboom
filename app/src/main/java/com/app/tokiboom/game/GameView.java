@@ -17,7 +17,6 @@ import android.graphics.Path;
 import android.graphics.LinearGradient;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
-import android.graphics.SweepGradient;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -59,25 +58,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path specialPath = new Path();
-    private final Shader specialGoldShader = new LinearGradient(22, 18, 106, 110,
-            new int[]{0xFFFFF6C9, 0xFFFFD05A, 0xFFB86A12},
-            null, Shader.TileMode.CLAMP);
-    private final Shader specialSapphireShader = new RadialGradient(58, 55, 25,
-            new int[]{0xFFFFFFFF, 0xFF66DFFF, 0xFF0755A8},
-            null, Shader.TileMode.CLAMP);
-    private final Shader specialBombShader = new RadialGradient(49, 43, 58,
-            new int[]{0xFFFFF4B6, 0xFFFFB52E, 0xFFDF4D16},
-            null, Shader.TileMode.CLAMP);
-    private final Shader specialRainbowShader = new SweepGradient(64, 64,
-            new int[]{Color.RED, 0xFFFFB52E, Color.YELLOW, Color.GREEN,
-                    Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED},
-            null);
-    private final Shader specialColorCoreShader = new RadialGradient(57, 54, 35,
-            new int[]{Color.WHITE, 0xFFFFF1B9, 0xFFFFB62C},
-            null, Shader.TileMode.CLAMP);
+    private final Path ambientGemPath = new Path();
+    private Shader ambientLeftShader;
+    private Shader ambientRightShader;
+    private int ambientShaderWidth = -1;
+    private int ambientShaderHeight = -1;
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
@@ -346,20 +332,27 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private void drawAmbientAtmosphere(Canvas canvas) {
+        int width = getWidth();
+        int height = getHeight();
+        if (width <= 0 || height <= 0) return;
+        if (ambientShaderWidth != width || ambientShaderHeight != height) {
+            ambientShaderWidth = width;
+            ambientShaderHeight = height;
+            ambientLeftShader = new RadialGradient(width * 0.18f, height * 0.30f,
+                    width * 0.58f,
+                    new int[]{0x443F72D8, 0x163C55A0, 0x003C55A0},
+                    new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP);
+            ambientRightShader = new RadialGradient(width * 0.84f, height * 0.78f,
+                    width * 0.48f,
+                    new int[]{0x3326BFAE, 0x1026BFAE, 0x0026BFAE},
+                    null, Shader.TileMode.CLAMP);
+        }
         Paint paint = linePaint;
         paint.setStyle(Paint.Style.FILL);
-        paint.setShader(new RadialGradient(getWidth() * 0.18f, getHeight() * 0.30f,
-                getWidth() * 0.58f,
-                new int[]{0x443F72D8, 0x163C55A0, 0x003C55A0},
-                new float[]{0f, 0.48f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawCircle(getWidth() * 0.18f, getHeight() * 0.30f,
-                getWidth() * 0.58f, paint);
-        paint.setShader(new RadialGradient(getWidth() * 0.84f, getHeight() * 0.78f,
-                getWidth() * 0.48f,
-                new int[]{0x3326BFAE, 0x1026BFAE, 0x0026BFAE},
-                null, Shader.TileMode.CLAMP));
-        canvas.drawCircle(getWidth() * 0.84f, getHeight() * 0.78f,
-                getWidth() * 0.48f, paint);
+        paint.setShader(ambientLeftShader);
+        canvas.drawCircle(width * 0.18f, height * 0.30f, width * 0.58f, paint);
+        paint.setShader(ambientRightShader);
+        canvas.drawCircle(width * 0.84f, height * 0.78f, width * 0.48f, paint);
         paint.setShader(null);
 
         for (int i = 0; i < 34; i++) {
@@ -385,7 +378,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private void drawAmbientGem(Canvas canvas, float centerX, float centerY, float size, int color) {
-        Path gem = new Path();
+        Path gem = ambientGemPath;
+        gem.reset();
         gem.moveTo(centerX, centerY - size);
         gem.lineTo(centerX + size * 0.72f, centerY - size * 0.28f);
         gem.lineTo(centerX + size * 0.52f, centerY + size * 0.62f);
@@ -618,138 +612,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         candyDestinationRect.set(x, y, x + Math.max(1, (int) cellWidth),
                 y + Math.max(1, (int) cellWidth));
         canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
-    }
-
-    private void drawSpecialOverlay(Canvas canvas, int type, int x, int y, int alpha) {
-        canvas.save();
-        canvas.translate(x, y);
-        canvas.scale(cellWidth / 128f, cellWidth / 128f);
-
-        Paint marker = markerPaint;
-        marker.setAlpha(alpha);
-        marker.setAntiAlias(true);
-        marker.setStrokeCap(Paint.Cap.ROUND);
-        marker.setStrokeJoin(Paint.Join.ROUND);
-        marker.setShader(null);
-
-        if (type == GameRules.SPECIAL_ROCKET_H || type == GameRules.SPECIAL_ROCKET_V) {
-            // A double-ended gold arrow clearly communicates the rocket direction.
-            specialPath.reset();
-            if (type == GameRules.SPECIAL_ROCKET_H) {
-                specialPath.moveTo(18, 64);
-                specialPath.lineTo(39, 47);
-                specialPath.lineTo(39, 57);
-                specialPath.lineTo(89, 57);
-                specialPath.lineTo(89, 47);
-                specialPath.lineTo(110, 64);
-                specialPath.lineTo(89, 81);
-                specialPath.lineTo(89, 71);
-                specialPath.lineTo(39, 71);
-                specialPath.lineTo(39, 81);
-            } else {
-                specialPath.moveTo(64, 18);
-                specialPath.lineTo(81, 39);
-                specialPath.lineTo(71, 39);
-                specialPath.lineTo(71, 89);
-                specialPath.lineTo(81, 89);
-                specialPath.lineTo(64, 110);
-                specialPath.lineTo(47, 89);
-                specialPath.lineTo(57, 89);
-                specialPath.lineTo(57, 39);
-                specialPath.lineTo(47, 39);
-            }
-            specialPath.close();
-
-            marker.setStyle(Paint.Style.STROKE);
-            marker.setStrokeWidth(10f);
-            marker.setColor(0xCC54250A);
-            canvas.drawPath(specialPath, marker);
-            marker.setStyle(Paint.Style.FILL);
-            marker.setShader(specialGoldShader);
-            canvas.drawPath(specialPath, marker);
-            marker.setShader(null);
-
-            // Small sapphire core ties the power-up back to the board's crystal style.
-            specialPath.reset();
-            specialPath.moveTo(64, 48);
-            specialPath.lineTo(78, 64);
-            specialPath.lineTo(64, 80);
-            specialPath.lineTo(50, 64);
-            specialPath.close();
-            marker.setShader(specialSapphireShader);
-            canvas.drawPath(specialPath, marker);
-            marker.setShader(null);
-            marker.setStyle(Paint.Style.STROKE);
-            marker.setStrokeWidth(2.2f);
-            marker.setColor(0xFFFFE8A0);
-            canvas.drawPath(specialPath, marker);
-        } else if (type == GameRules.SPECIAL_BOMB) {
-            // Wrapped bomb: a faceted sunburst with a bright golden rim.
-            specialPath.reset();
-            for (int point = 0; point < 16; point++) {
-                double angle = -Math.PI / 2d + Math.PI * point / 8d;
-                float radius = point % 2 == 0 ? 37f : 25f;
-                float px = 64f + (float) Math.cos(angle) * radius;
-                float py = 64f + (float) Math.sin(angle) * radius;
-                if (point == 0) specialPath.moveTo(px, py);
-                else specialPath.lineTo(px, py);
-            }
-            specialPath.close();
-
-            marker.setStyle(Paint.Style.FILL);
-            marker.setShader(specialBombShader);
-            canvas.drawPath(specialPath, marker);
-            marker.setShader(null);
-            marker.setStyle(Paint.Style.STROKE);
-            marker.setStrokeWidth(4f);
-            marker.setColor(0xFFFFE7A0);
-            canvas.drawPath(specialPath, marker);
-
-            specialPath.reset();
-            specialPath.moveTo(64, 45);
-            specialPath.lineTo(70, 59);
-            specialPath.lineTo(84, 64);
-            specialPath.lineTo(70, 69);
-            specialPath.lineTo(64, 83);
-            specialPath.lineTo(58, 69);
-            specialPath.lineTo(44, 64);
-            specialPath.lineTo(58, 59);
-            specialPath.close();
-            marker.setStyle(Paint.Style.FILL);
-            marker.setColor(Color.WHITE);
-            canvas.drawPath(specialPath, marker);
-            canvas.drawCircle(64, 25, 4, marker);
-        } else if (type == GameRules.SPECIAL_COLOR) {
-            // Color bomb: a bright rainbow ring with a faceted white center.
-            marker.setStyle(Paint.Style.STROKE);
-            marker.setStrokeWidth(13f);
-            marker.setColor(0xCC4D1D70);
-            canvas.drawCircle(64, 64, 34, marker);
-            marker.setStrokeWidth(9f);
-            marker.setShader(specialRainbowShader);
-            canvas.drawCircle(64, 64, 34, marker);
-            marker.setShader(null);
-
-            specialPath.reset();
-            specialPath.moveTo(64, 43);
-            specialPath.lineTo(83, 64);
-            specialPath.lineTo(64, 85);
-            specialPath.lineTo(45, 64);
-            specialPath.close();
-            marker.setStyle(Paint.Style.FILL);
-            marker.setShader(specialColorCoreShader);
-            canvas.drawPath(specialPath, marker);
-            marker.setShader(null);
-            marker.setStyle(Paint.Style.STROKE);
-            marker.setStrokeWidth(2f);
-            marker.setColor(0xFFFFE9A8);
-            canvas.drawPath(specialPath, marker);
-        }
-
-        marker.setShader(null);
-        marker.setAlpha(255);
-        marker.setStyle(Paint.Style.FILL);
-        canvas.restore();
     }
 
     private android.graphics.Bitmap bitmapForSpecial(int type) {
