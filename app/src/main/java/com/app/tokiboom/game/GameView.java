@@ -29,6 +29,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     public static int userPoints;
 
     private final GameRules rules;
+    private final int[][] boardFrame = new int[GameRules.SIZE][GameRules.SIZE];
     private final JSONArray moveHistory = new JSONArray();
     private volatile boolean resultScreenOpened;
     private boolean trackingTouch;
@@ -48,9 +49,17 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
         rules = new GameRules(seed, targetScore, maxMoves);
+        syncBoardFrame();
         spriteSheet = new SpriteSheet(context);
         getHolder().addCallback(this);
         thread = new DrawThread(this);
+    }
+
+    private void syncBoardFrame() {
+        int[][] currentBoard = rules.getBoard();
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            System.arraycopy(currentBoard[row], 0, boardFrame[row], 0, GameRules.SIZE);
+        }
     }
 
     /** GameRules resolves the move immediately; this loop only animates its recorded visual states. */
@@ -161,7 +170,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             drawAnimationTransition(canvas, animationFrames[animationFrameIndex],
                     animationFrames[animationFrameIndex + 1], progress);
         } else {
-            drawBoardFrame(canvas, rules.getBoard(), 255);
+            drawBoardFrame(canvas, boardFrame, 255);
         }
     }
 
@@ -449,6 +458,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         moveHistory.put(move);
 
         GameRules.Result result = rules.playMove(row, column, nextRow, nextColumn);
+        syncBoardFrame();
         animationFrames = result.animationFrames;
         animationFrameIndex = 0;
         animationFrameStartedAt = System.nanoTime();
