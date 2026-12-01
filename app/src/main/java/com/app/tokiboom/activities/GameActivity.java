@@ -17,6 +17,8 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.android.volley.Request;
@@ -27,6 +29,7 @@ import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.MainActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.game.GameView;
+import com.app.tokiboom.game.FantasyGemRenderer;
 import com.app.tokiboom.game.Levels;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
@@ -37,7 +40,8 @@ import java.util.Map;
 
 public class GameActivity extends AppCompatActivity {
     @SuppressLint("StaticFieldLeak")
-    public static TextView scoreTxt, moveTxt, levelTxt, gameLevelTxt, gameLevelRequireTxt;
+    public static TextView scoreTxt, moveTxt, levelTxt, gameLevelTxt, gameLevelRequireTxt, goalTxt;
+    public static ProgressBar goalProgress;
     public static String attemptToken = "";
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
@@ -59,6 +63,9 @@ public class GameActivity extends AppCompatActivity {
         setContentView(R.layout.activity_game);
         requestQueue = Volley.newRequestQueue(getApplicationContext());
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
+        goalTxt = findViewById(R.id.goalTxt); goalProgress = findViewById(R.id.goalProgress);
+        ImageView goalGem = findViewById(R.id.goalGem);
+        goalGem.setImageBitmap(FantasyGemRenderer.createGem(Math.round(44f * getResources().getDisplayMetrics().density), 3));
         rootLayout = findViewById(R.id.root_layout);
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
@@ -149,6 +156,11 @@ public class GameActivity extends AppCompatActivity {
                 levelTxt.setText(String.valueOf(level));
                 showDialogGameLevel(String.valueOf(level));
                 Levels.setGameLevelDetails(getApplicationContext(), level);
+                scoreTxt.setText(getString(R.string.score) + " 0");
+                moveTxt.setText(getString(R.string.move) + " " + levelMoves);
+                goalTxt.setText("TARGET SCORE: " + levelScore);
+                goalProgress.setMax(Math.max(1, levelScore));
+                goalProgress.setProgress(0);
                 GameView.userPoints = reward;
                 attachGameView(gameSeed); closeProgressBar();
             } catch (Exception e) {
@@ -234,6 +246,8 @@ public class GameActivity extends AppCompatActivity {
         levelTxt = null;
         gameLevelTxt = null;
         gameLevelRequireTxt = null;
+        goalTxt = null;
+        goalProgress = null;
         super.onDestroy();
     }
 
