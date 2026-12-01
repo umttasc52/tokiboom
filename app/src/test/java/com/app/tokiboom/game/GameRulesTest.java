@@ -112,12 +112,7 @@ public class GameRulesTest {
 
     @Test
     public void deadBoardIsShuffledIntoPlayableMatchFreeBoard() {
-        int[][] dead = new int[GameRules.SIZE][GameRules.SIZE];
-        for (int row = 0; row < GameRules.SIZE; row++) {
-            for (int column = 0; column < GameRules.SIZE; column++) {
-                dead[row][column] = (column % 2) + 1;
-            }
-        }
+        int[][] dead = patternedBoard();
         assertFalse(GameRules.hasLegalMoveForTest(dead));
         int[][] shuffled = GameRules.shuffleBoardForTest(dead, 4242L);
         assertFalse(hasImmediateMatch(shuffled));
