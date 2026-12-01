@@ -496,7 +496,7 @@ public class GameOverActivity extends AppCompatActivity {
                 return body;
             }
         }
-        return error.getMessage() == null ? "Bağlantı hatası" : error.getMessage();
+        return error.getMessage() == null ? "Connection error" : error.getMessage();
     }
 
     @Override
