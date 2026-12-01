@@ -2,6 +2,7 @@
 package com.app.tokiboom.activities;
 
 import static com.app.tokiboom.Config.WEBSITE_HOME_URL;
+import static com.app.tokiboom.Config.DELETE_ACCOUNT_URL;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -9,6 +10,7 @@ import androidx.appcompat.widget.Toolbar;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.app.ProgressDialog;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -18,12 +20,20 @@ import android.widget.TextView;
 
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.Constants;
+import com.app.tokiboom.util.ApiRequestExecutor;
+import com.app.tokiboom.util.SecureUserStore;
+import org.json.JSONObject;
+import java.util.HashMap;
+import java.util.Map;
 import com.app.tokiboom.util.Tools;
 
 public class AboutActivity extends AppCompatActivity {
 
     TextView appVersionTxt;
     LinearLayout contactBtn, rateBtn, shareBtn, privacyBtn, websiteBtn, deleteAccountBtn;
+    private ApiRequestExecutor.RequestHandle deletionRequest;
+    private ProgressDialog deletionProgress;
+    private final ApiRequestExecutor.Callback deletionCallback = this::handleDeletionResponse;
 
     @SuppressLint("SetTextI18n")
     @Override
@@ -74,9 +84,64 @@ public class AboutActivity extends AppCompatActivity {
             Tools.customDialog(this, R.drawable.trash, getString(R.string.delete_account),
                     getString(R.string.delete_your_account), getString(R.string.delete), v2->
                     {
-                        Tools.deleteUserAccount(this);
+                        deleteAccount();
                     });
         });
+    }
+
+    private void deleteAccount() {
+        if (deletionRequest != null || isFinishing() || isDestroyed()) return;
+        SecureUserStore.Credentials credentials = SecureUserStore.read(this);
+        if (!credentials.isValid()) {
+            com.app.tokiboom.util.SessionManager.expire(this);
+            return;
+        }
+
+        Map<String, String> params = new HashMap<>();
+        credentials.addAuthParams(params);
+        deletionProgress = new ProgressDialog(this);
+        deletionProgress.setMessage(getString(R.string.loading));
+        deletionProgress.setCancelable(false);
+        deletionProgress.show();
+        deletionRequest = ApiRequestExecutor.post(DELETE_ACCOUNT_URL, params, deletionCallback);
+    }
+
+    private void handleDeletionResponse(ApiRequestExecutor.Response response) {
+        deletionRequest = null;
+        if (deletionProgress != null && deletionProgress.isShowing()) deletionProgress.dismiss();
+        deletionProgress = null;
+        if (isFinishing() || isDestroyed()) return;
+
+        String errorCode = "account_deletion_failed";
+        try {
+            JSONObject json = new JSONObject(response.body);
+            if (response.isSuccessful() && "success".equals(json.optString("status"))) {
+                SecureUserStore.clear(this);
+                Intent intent = new Intent(this, com.app.tokiboom.activities.WelcomeActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+                return;
+            }
+            errorCode = json.optString("error", errorCode);
+        } catch (Exception ignored) { }
+
+        String message;
+        if (response.networkError) {
+            message = "The server could not be reached. Check your connection and try again.";
+        } else if ("pending_withdrawal".equals(errorCode)) {
+            message = "Resolve your pending withdrawal request before deleting your account.";
+        } else if (response.statusCode == 401 || "authentication_failed".equals(errorCode)) {
+            com.app.tokiboom.util.SessionManager.expire(this);
+            return;
+        } else {
+            message = "Account deletion failed. (" + errorCode + ")";
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("Account deletion failed")
+                .setMessage(message)
+                .setPositiveButton("OK", null)
+                .show();
     }
 
     private void setToolbar() {
@@ -88,6 +153,17 @@ public class AboutActivity extends AppCompatActivity {
         actionBar.setDisplayHomeAsUpEnabled(true);
         actionBar.setHomeButtonEnabled(false);
         actionBar.setDisplayShowTitleEnabled(false);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (deletionRequest != null) {
+            deletionRequest.cancel();
+            deletionRequest = null;
+        }
+        if (deletionProgress != null && deletionProgress.isShowing()) deletionProgress.dismiss();
+        deletionProgress = null;
+        super.onDestroy();
     }
 
     private void initViews()
