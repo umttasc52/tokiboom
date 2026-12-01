@@ -98,7 +98,7 @@ jobs:
                               "    private final Bitmap fantasyBackground;\n    private final Rect backgroundSourceRect = new Rect();\n    private final Rect backgroundDestinationRect = new Rect();\n")
           text = text.replace("        fantasyBackground = context.getDrawable(R.drawable.tokiboom_background);",
                               "        fantasyBackground = BitmapFactory.decodeResource(context.getResources(), R.drawable.tokiboom_world_background);")
-          pattern = r"        if \\(fantasyBackground != null\\) \\{\\n.*?        \\} else \\{"
+          pattern = r"        if \(fantasyBackground != null\) \{\n.*?        \} else \{"
           new = """        if (fantasyBackground != null && getWidth() > 0 && getHeight() > 0) {
               float scale = Math.max(getWidth() / (float) fantasyBackground.getWidth(),
                       getHeight() / (float) fantasyBackground.getHeight());
