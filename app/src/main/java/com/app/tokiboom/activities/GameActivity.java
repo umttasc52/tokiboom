@@ -50,6 +50,7 @@ public class GameActivity extends AppCompatActivity {
     private FrameLayout rootLayout;
     private android.view.View goalPanel;
     private boolean gameCreated = false;
+    private GameView gameView;
     public static int levelScore, levelMoves;
     private AdsManager adsManager;
     private RequestQueue requestQueue;
@@ -223,6 +224,7 @@ public class GameActivity extends AppCompatActivity {
     private void attachGameView(long gameSeed) {
         if (gameCreated) return;
         GameView view = new GameView(this, gameSeed, levelScore, levelMoves);
+        gameView = view;
         rootLayout.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         if (goalPanel != null) goalPanel.bringToFront();
         android.view.View gameTopBar = findViewById(R.id.gameTopBar);
@@ -277,9 +279,23 @@ public class GameActivity extends AppCompatActivity {
         finish();
     }
 
+    @Override
+    protected void onPause() {
+        if (gameView != null) gameView.pauseRendering();
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (gameView != null) gameView.resumeRendering();
+    }
+
     @Override protected void onDestroy() {
         closeProgressBar();
         if (requestQueue != null) requestQueue.cancelAll(requestTag);
+        if (gameView != null) gameView.pauseRendering();
+        gameView = null;
         if (adsManager != null) { adsManager.destroy(); adsManager = null; }
         scoreTxt = null;
         moveTxt = null;
