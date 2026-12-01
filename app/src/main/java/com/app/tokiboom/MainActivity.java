@@ -138,9 +138,16 @@ public class MainActivity extends AppCompatActivity {
                     blockedAccountDialog();
                 }
             } catch (Exception exception) {
+                com.app.tokiboom.util.ErrorLogger.report("PROFILE_RESPONSE",
+                        "Could not parse profile API response", USER_PROFILE, 200, exception);
                 Toast.makeText(MainActivity.this, "Profile response could not be read.", Toast.LENGTH_LONG).show();
             }
         }, error -> {
+            int status = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
+            String detail = error.getClass().getSimpleName() + ": "
+                    + (error.getMessage() == null ? "Volley request failed" : error.getMessage());
+            com.app.tokiboom.util.ErrorLogger.report("PROFILE_NETWORK",
+                    detail, USER_PROFILE, status, error);
             if (error.networkResponse != null
                     && error.networkResponse.statusCode == 401) {
                 handleExpiredProfileSession();

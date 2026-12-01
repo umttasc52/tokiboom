@@ -97,7 +97,18 @@ public final class ApiRequestExecutor {
                 int status = connection.getResponseCode();
                 InputStream stream = status >= 200 && status < 400
                         ? connection.getInputStream() : connection.getErrorStream();
-                response = new Response(status, readBody(stream), false);
+                String responseBody = readBody(stream);
+                if (status >= 400) {
+                    String serverCode = "unknown";
+                    try {
+                        serverCode = new org.json.JSONObject(responseBody).optString("error", "unknown");
+                    } catch (Exception ignored) {
+                        serverCode = "non_json_error_response";
+                    }
+                    ErrorLogger.report("API_HTTP_ERROR", "HTTP " + status + "; server_error=" + serverCode,
+                            endpoint, status, null);
+                }
+                response = new Response(status, responseBody, false);
             } catch (Exception exception) {
                 ErrorLogger.report("API_TRANSPORT", "Request failed", endpoint, 0, exception);
                 response = new Response(0, "NETWORK_ERROR", true);

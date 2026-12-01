@@ -109,8 +109,9 @@ public class SplashActivity extends AppCompatActivity {
                 updateRequired = "success".equals(json.optString("status"))
                         && json.optBoolean("update_required", false);
                 minimumVersion = json.optString("minimum_version", "");
-            } catch (Exception ignored) {
-                // A malformed update response is non-blocking.
+            } catch (Exception exception) {
+                com.app.tokiboom.util.ErrorLogger.report("UPDATE_RESPONSE",
+                        "Could not parse app update response", APP_UPDATE, response.statusCode, exception);
             }
         }
         if (updateRequired) {
@@ -151,8 +152,9 @@ public class SplashActivity extends AppCompatActivity {
                 if (accessToken.matches("[a-fA-F0-9]{64}")) {
                     SecureUserStore.saveToken(this, storedCredentials.email, accessToken);
                 }
-            } catch (Exception ignored) {
-                // Legacy credentials remain encrypted; the API supports them during migration.
+            } catch (Exception exception) {
+                com.app.tokiboom.util.ErrorLogger.report("SESSION_UPGRADE_RESPONSE",
+                        "Could not parse session upgrade response", USER_LOGIN, response.statusCode, exception);
             }
         }
         // Retain legacy fallback if token exchange is temporarily unavailable.
