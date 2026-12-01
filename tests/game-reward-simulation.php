@@ -36,6 +36,19 @@ function game_reward_patterned_board(): array {
     }
     return $board;
 }
+if (($argv[1] ?? '') === '--shuffle-vector') {
+    $seed = 4242 ^ 25214903917;
+    $seed &= 281474976710655;
+    app_game_reward_initial_board($seed); // Match the constructor's Java Random consumption.
+    $board = game_reward_patterned_board();
+    game_reward_test_assert(
+        app_game_reward_shuffle_board($board, $seed),
+        'deterministic shuffle fixture becomes playable'
+    );
+    echo json_encode(['board' => $board], JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 $four = game_reward_patterned_board();
 for ($column = 0; $column < 4; $column++) $four[0][$column] = 1;
 game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($four)) === 1, 'four horizontal candies create a horizontal rocket');
