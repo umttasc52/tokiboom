@@ -410,7 +410,7 @@ public final class GameRules {
         int index = 0;
         for (int[] row : board) for (int tile : row) tiles[index++] = tile;
 
-        for (int attempt = 0; attempt < 100; attempt++) {
+        for (int attempt = 0; attempt < 500; attempt++) {
             int[] candidate = tiles.clone();
             for (int i = candidate.length - 1; i > 0; i--) {
                 int j = random.nextInt(i + 1);
