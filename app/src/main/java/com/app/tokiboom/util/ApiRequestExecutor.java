@@ -82,7 +82,9 @@ public final class ApiRequestExecutor {
                 connection.setRequestMethod("POST");
                 connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
                 connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty("User-Agent", "TokıBoom-Android");
+                // HTTP header values must remain ASCII. The Turkish dotless ı can be rejected
+                // by Android's HTTP stack before the request reaches the server.
+                connection.setRequestProperty("User-Agent", "Tokiboom-Android");
                 connection.setDoInput(true);
                 connection.setDoOutput(true);
 
