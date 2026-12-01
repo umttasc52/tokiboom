@@ -40,7 +40,7 @@ import java.util.Map;
 
 public class GameActivity extends AppCompatActivity {
     @SuppressLint("StaticFieldLeak")
-    public static TextView scoreTxt, moveTxt, levelTxt, gameLevelTxt, gameLevelRequireTxt, goalTxt;
+    public static TextView scoreTxt, moveTxt, levelTxt, gameLevelTxt, gameLevelRequireTxt, gameLevelMovesTxt, goalTxt;
     public static ProgressBar goalProgress;
     public static String attemptToken = "";
 
@@ -96,6 +96,7 @@ public class GameActivity extends AppCompatActivity {
         lp.width = WindowManager.LayoutParams.WRAP_CONTENT; lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
         gameLevelTxt = dialog.findViewById(R.id.gameLevelTxt);
         gameLevelRequireTxt = dialog.findViewById(R.id.gameLevelRequireTxt);
+        gameLevelMovesTxt = dialog.findViewById(R.id.gameLevelMovesTxt);
         ImageView levelGem = dialog.findViewById(R.id.levelGem);
         levelGem.setImageBitmap(FantasyGemRenderer.createGem(
                 Math.round(88f * getResources().getDisplayMetrics().density), 5));
@@ -268,6 +269,7 @@ public class GameActivity extends AppCompatActivity {
         levelTxt = null;
         gameLevelTxt = null;
         gameLevelRequireTxt = null;
+        gameLevelMovesTxt = null;
         goalTxt = null;
         goalProgress = null;
         super.onDestroy();

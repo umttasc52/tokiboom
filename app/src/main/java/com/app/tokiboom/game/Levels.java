@@ -169,18 +169,10 @@ public final class Levels {
         Requirements requirements = getRequirements(level);
         if (requirements == null) {
             if (GameActivity.gameLevelRequireTxt != null) {
-                GameActivity.gameLevelRequireTxt.setText("No Level Available :(");
-            }
-            return;
+            GameActivity.gameLevelRequireTxt.setText("⭐  " + requirements.targetScore);
         }
-
-        if (GameActivity.gameLevelRequireTxt != null) {
-            GameActivity.gameLevelRequireTxt.setText(
-                    context.getString(R.string.level_requires) + " "
-                            + requirements.targetScore
-                            + context.getString(R.string.moves) + " "
-                            + requirements.maxMoves
-            );
+        if (GameActivity.gameLevelMovesTxt != null) {
+            GameActivity.gameLevelMovesTxt.setText("↔  " + requirements.maxMoves);
         }
 
         GameActivity.levelScore = requirements.targetScore;

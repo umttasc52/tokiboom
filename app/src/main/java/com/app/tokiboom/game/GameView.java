@@ -202,17 +202,17 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         // A warm gold setting makes the board feel like a crystal game board.
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(new LinearGradient(boardLeft, boardTop, boardRight, boardBottom,
-                new int[]{0xFFFFE3A0, 0xFFB8792D, 0xFF6E4726},
+                new int[]{0xFFB8A5FF, 0xFF673DE0, 0xFF28146E},
                 null, Shader.TileMode.CLAMP));
         canvas.drawRoundRect(boardLeft - 3f, boardTop - 3f, boardRight + 3f, boardBottom + 3f,
                 cellWidth * 0.22f, cellWidth * 0.22f, paint);
         paint.setShader(null);
-        paint.setColor(0xE51B3F7D);
+        paint.setColor(0xF20A1642);
         canvas.drawRoundRect(boardLeft, boardTop, boardRight, boardBottom,
                 cellWidth * 0.19f, cellWidth * 0.19f, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(Math.max(1.5f, cellWidth * 0.025f));
-        paint.setColor(0x99FFE4A0);
+        paint.setColor(0xCCB9A5FF);
         canvas.drawRoundRect(boardLeft + 1f, boardTop + 1f, boardRight - 1f, boardBottom - 1f,
                 cellWidth * 0.18f, cellWidth * 0.18f, paint);
         paint.setStyle(Paint.Style.FILL);
@@ -225,14 +225,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 float top = drawY + row * cellWidth + cellInset;
                 float right = drawX + (column + 1) * cellWidth - cellInset;
                 float bottom = drawY + (row + 1) * cellWidth - cellInset;
-                paint.setColor(((row + column) & 1) == 0 ? 0xFF2A62A8 : 0xFF225394);
+                paint.setColor(((row + column) & 1) == 0 ? 0xFF142B62 : 0xFF0D214F);
                 canvas.drawRoundRect(left, top, right, bottom,
                         cellRadius, cellRadius, paint);
             }
         }
 
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(0xAA9DD9FF);
+        paint.setColor(0x887BA8FF);
         paint.setStrokeWidth(Math.max(1f, cellWidth * 0.018f));
         for (int row = 0; row <= GameRules.SIZE; row++) {
             float y = drawY + row * cellWidth;
