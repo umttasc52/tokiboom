@@ -1,19 +1,24 @@
 package com.app.tokiboom.game;
 
 import android.graphics.Canvas;
-import android.view.SurfaceHolder;
 import android.util.Log;
+import android.view.SurfaceHolder;
+
+import java.util.concurrent.locks.LockSupport;
 
 public class DrawThread extends Thread {
     private static final String TAG = "TokıBoomDrawThread";
     private static final int MAX_FPS = 60;
     private static final int MAX_UPS = 60;
+    private static final long MAX_ELAPSED_NANOS = 100_000_000L;
 
     public final GameView gameView;
     private volatile boolean running = false;
 
     public DrawThread(GameView gameView) {
         this.gameView = gameView;
+        setName("TokıBoomRender");
+        setPriority(Thread.NORM_PRIORITY);
     }
 
     public void setRunning(boolean run) {
@@ -23,32 +28,30 @@ public class DrawThread extends Thread {
 
     @Override
     public void run() {
-        final long frameInterval = 1000000000L / MAX_FPS;
-        final long updateInterval = 1000000000L / MAX_UPS;
-
+        final long frameInterval = 1_000_000_000L / MAX_FPS;
+        final long updateInterval = 1_000_000_000L / MAX_UPS;
         long updateAccumulator = 0L;
         long frameAccumulator = 0L;
         long previousFrameTime = System.nanoTime();
         SurfaceHolder holder = gameView.getHolder();
 
         while (running && !isInterrupted()) {
-            long currentFrameTime = System.nanoTime();
-            long elapsed = currentFrameTime - previousFrameTime;
-            previousFrameTime = currentFrameTime;
+            long now = System.nanoTime();
+            long elapsed = Math.min(now - previousFrameTime, MAX_ELAPSED_NANOS);
+            previousFrameTime = now;
             updateAccumulator += elapsed;
             frameAccumulator += elapsed;
 
             while (running && updateAccumulator >= updateInterval) {
                 try {
                     gameView.update();
-                } catch (RuntimeException e) {
-                    Log.e(TAG, "Game update failed; stopping draw thread", e);
+                } catch (RuntimeException exception) {
+                    Log.e(TAG, "Game update failed; stopping render thread", exception);
                     running = false;
                     break;
                 }
                 updateAccumulator -= updateInterval;
             }
-
             if (!running) break;
 
             if (frameAccumulator >= frameInterval) {
@@ -57,22 +60,18 @@ public class DrawThread extends Thread {
                     if (holder.getSurface() != null && holder.getSurface().isValid()) {
                         canvas = holder.lockCanvas();
                         if (canvas != null && running && holder.getSurface().isValid()) {
-                            synchronized (holder) {
-                                gameView.draw(canvas);
-                            }
+                            gameView.draw(canvas);
                         }
                     }
-                } catch (RuntimeException e) {
-                    // The Surface can be released between isValid() and lock/draw.
-                    Log.w(TAG, "Surface became unavailable during frame", e);
+                } catch (RuntimeException exception) {
+                    Log.w(TAG, "Surface became unavailable during frame", exception);
                     running = false;
                 } finally {
                     if (canvas != null) {
                         try {
                             holder.unlockCanvasAndPost(canvas);
-                        } catch (RuntimeException e) {
-                            // Always attempt to unlock, but never crash after Surface teardown.
-                            Log.w(TAG, "Could not post frame because Surface was released", e);
+                        } catch (RuntimeException exception) {
+                            Log.w(TAG, "Could not post frame because Surface was released", exception);
                             running = false;
                         }
                     }
@@ -80,14 +79,11 @@ public class DrawThread extends Thread {
                 frameAccumulator %= frameInterval;
             }
 
-            // Avoid a busy loop when no frame/update is due.
             if (running) {
-                try {
-                    Thread.sleep(1);
-                } catch (InterruptedException e) {
-                    interrupt();
-                    break;
-                }
+                long untilNextFrame = frameInterval - frameAccumulator;
+                long untilNextUpdate = updateInterval - updateAccumulator;
+                long waitNanos = Math.max(250_000L, Math.min(untilNextFrame, untilNextUpdate));
+                LockSupport.parkNanos(waitNanos);
             }
         }
     }
