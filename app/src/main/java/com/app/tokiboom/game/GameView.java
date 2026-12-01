@@ -8,9 +8,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Rect;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -19,6 +16,7 @@ import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
 import android.os.Bundle;
+import android.graphics.drawable.Drawable;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -49,7 +47,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private volatile boolean isAnimating;
     private volatile String pendingResultStatus;
     private volatile boolean surfaceAvailable;
-    private final Bitmap fantasyBackground;
+    private final Drawable fantasyBackground;
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -75,7 +73,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
-        fantasyBackground = BitmapFactory.decodeResource(context.getResources(), R.drawable.fantasy_valley);
+        fantasyBackground = context.getDrawable(R.drawable.tokiboom_background);
         rules = new GameRules(seed, targetScore, maxMoves);
         syncBoardFrame();
         spriteSheet = new SpriteSheet(context);
@@ -179,8 +177,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paint.setStyle(Paint.Style.FILL);
         paint.setAlpha(255);
         if (fantasyBackground != null) {
-            canvas.drawBitmap(fantasyBackground, null,
-                    new Rect(0, 0, getWidth(), getHeight()), backgroundPaint);
+            fantasyBackground.setBounds(0, 0, getWidth(), getHeight());
+            fantasyBackground.draw(canvas);
             paint.setColor(0x180E3C9B);
             canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
         } else {
