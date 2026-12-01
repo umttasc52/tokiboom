@@ -60,10 +60,12 @@ public class GameRulesTest {
 
         GameRules.Result invalid = rules.playMove(-1, 0, 0, 0);
         assertEquals(0, invalid.moves);
+        assertEquals(0, invalid.comboCount);
         assertArrayEquals(before, rules.getBoard());
 
         GameRules.Result nonAdjacent = rules.playMove(0, 0, 2, 0);
         assertEquals(0, nonAdjacent.moves);
+        assertEquals(0, nonAdjacent.comboCount);
         assertArrayEquals(before, rules.getBoard());
     }
 

@@ -49,6 +49,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private volatile boolean isAnimating;
     private volatile String pendingResultStatus;
     private volatile boolean surfaceAvailable;
+    private volatile int comboDisplayCount;
+    private long comboDisplayStartedAt;
     private final Bitmap fantasyBackground;
     private final Rect backgroundSourceRect = new Rect();
     private final Rect backgroundDestinationRect = new Rect();
@@ -262,6 +264,53 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         } else {
             drawBoardFrame(canvas, boardFrame, 255);
         }
+        drawComboOverlay(canvas);
+    }
+
+    private void drawComboOverlay(Canvas canvas) {
+        int combo = comboDisplayCount;
+        if (combo < 2) return;
+        float elapsed = (System.nanoTime() - comboDisplayStartedAt) / 1_000_000_000f;
+        if (elapsed >= 1.35f) {
+            comboDisplayCount = 0;
+            return;
+        }
+
+        float entrance = Math.min(1f, elapsed / 0.20f);
+        float pop = 1f + (float) Math.sin(entrance * Math.PI) * 0.22f;
+        float fade = elapsed <= 0.92f ? 1f : Math.max(0f, (1.35f - elapsed) / 0.43f);
+        float centerX = drawX + cellWidth * GameRules.SIZE / 2f;
+        float centerY = drawY + cellWidth * GameRules.SIZE / 2f;
+        Paint paint = effectPaint;
+        paint.setShader(null);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD));
+        paint.setTextSize(cellWidth * 0.78f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setShadowLayer(cellWidth * 0.16f, 0f, cellWidth * 0.035f, 0xFFFFA51F);
+        paint.setColor(0xFFFFF4C5);
+        paint.setAlpha(Math.round(255f * fade));
+
+        canvas.save();
+        canvas.scale(pop, pop, centerX, centerY);
+        String label = "COMBO x" + combo;
+        canvas.drawText(label, centerX, centerY, paint);
+        paint.clearShadowLayer();
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(Math.max(1.5f, cellWidth * 0.035f));
+        paint.setColor(0xFFFF9B25);
+        paint.setAlpha(Math.round(245f * fade));
+        canvas.drawText(label, centerX, centerY, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setTextSize(cellWidth * 0.20f);
+        paint.setColor(0xFFFFFFFF);
+        paint.setAlpha(Math.round(220f * fade));
+        paint.setShadowLayer(cellWidth * 0.08f, 0f, 0f, 0xFF65DFFF);
+        canvas.drawText("CHAIN REACTION!", centerX, centerY + cellWidth * 0.34f, paint);
+        paint.clearShadowLayer();
+        canvas.restore();
+        paint.setAlpha(255);
+        paint.setTextAlign(Paint.Align.LEFT);
     }
 
     private void drawAmbientAtmosphere(Canvas canvas) {
@@ -736,6 +785,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         moveHistory.put(move);
 
         GameRules.Result result = rules.playMove(row, column, nextRow, nextColumn);
+        comboDisplayCount = result.comboCount;
+        comboDisplayStartedAt = System.nanoTime();
         syncBoardFrame();
         animationFrames = result.animationFrames;
         animationFrameIndex = 0;

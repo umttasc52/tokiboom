@@ -20,13 +20,15 @@ public final class GameRules {
     public static final class Result {
         public final int score;
         public final int moves;
+        public final int comboCount;
         public final boolean won;
         public final boolean lost;
         public final int[][][] animationFrames;
 
-        private Result(int score, int moves, boolean won, boolean lost, int[][][] animationFrames) {
+        private Result(int score, int moves, int comboCount, boolean won, boolean lost, int[][][] animationFrames) {
             this.score = score;
             this.moves = moves;
+            this.comboCount = comboCount;
             this.won = won;
             this.lost = lost;
             this.animationFrames = animationFrames;
@@ -52,6 +54,7 @@ public final class GameRules {
     private final int[][] board = new int[SIZE][SIZE];
     private int score;
     private int moves;
+    private int resolvedMatchWaves;
     private boolean finished;
 
     public GameRules(long seed, int targetScore, int maxMoves) {
@@ -84,6 +87,7 @@ public final class GameRules {
             return result();
         }
 
+        resolvedMatchWaves = 0;
         List<int[][]> frames = new ArrayList<>();
         frames.add(getBoard());
         moves++;
@@ -115,11 +119,12 @@ public final class GameRules {
             shuffleBoard();
             frames.add(getBoard());
         }
-        return new Result(score, moves, won, lost, frames.toArray(new int[frames.size()][][]));
+        return new Result(score, moves, resolvedMatchWaves, won, lost, frames.toArray(new int[frames.size()][][]));
     }
 
     private void resolveMatches(MatchInfo matches, int preferredRow, int preferredColumn, List<int[][]> frames) {
         while (matches.count > 0) {
+            resolvedMatchWaves++;
             int specialType = chooseSpecialType(matches);
             int anchorRow = -1;
             int anchorColumn = -1;
@@ -175,6 +180,7 @@ public final class GameRules {
     }
 
     private void resolveSpecialSwap(int row, int column, int nextRow, int nextColumn, List<int[][]> frames) {
+        resolvedMatchWaves++;
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
         boolean[][] clear = new boolean[SIZE][SIZE];
@@ -463,6 +469,6 @@ public final class GameRules {
     public int getMoves() { return moves; }
 
     private Result result() {
-        return new Result(score, moves, false, finished, new int[][][]{getBoard()});
+        return new Result(score, moves, 0, false, finished, new int[][][]{getBoard()});
     }
 }
