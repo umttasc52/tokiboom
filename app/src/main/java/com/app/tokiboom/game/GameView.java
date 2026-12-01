@@ -464,41 +464,50 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
 
         // Adjacent swap (or swap-back when no match is made).
-        boolean[][] changed = new boolean[GameRules.SIZE][GameRules.SIZE];
+        int firstRow = -1, firstColumn = -1, secondRow = -1, secondColumn = -1;
+        int changedCount = 0;
         for (int row = 0; row < GameRules.SIZE; row++) {
             for (int column = 0; column < GameRules.SIZE; column++) {
-                changed[row][column] = from[row][column] != to[row][column];
-            }
-        }
-        boolean drewSwap = false;
-        for (int row = 0; row < GameRules.SIZE; row++) {
-            for (int column = 0; column < GameRules.SIZE; column++) {
-                if (!changed[row][column]) {
-                    drawCandy(canvas, from[row][column], (int) (drawX + column * cellWidth),
-                            (int) (drawY + row * cellWidth), 255);
-                    continue;
-                }
-                int destinationRow = -1;
-                int destinationColumn = -1;
-                for (int otherRow = 0; otherRow < GameRules.SIZE; otherRow++) {
-                    for (int otherColumn = 0; otherColumn < GameRules.SIZE; otherColumn++) {
-                        if ((otherRow != row || otherColumn != column)
-                                && changed[otherRow][otherColumn]
-                                && to[otherRow][otherColumn] == from[row][column]) {
-                            destinationRow = otherRow;
-                            destinationColumn = otherColumn;
-                        }
+                if (from[row][column] != to[row][column]) {
+                    changedCount++;
+                    if (changedCount == 1) {
+                        firstRow = row;
+                        firstColumn = column;
+                    } else if (changedCount == 2) {
+                        secondRow = row;
+                        secondColumn = column;
                     }
                 }
-                if (destinationRow >= 0) {
-                    float x = drawX + (column + (destinationColumn - column) * progress) * cellWidth;
-                    float y = drawY + (row + (destinationRow - row) * progress) * cellWidth;
-                    drawCandy(canvas, from[row][column], (int) x, (int) y, 255);
-                    drewSwap = true;
-                }
             }
         }
-        if (!drewSwap) drawBoardFrame(canvas, to, 255);
+
+        // A normal adjacent swap changes exactly two cells; avoid allocating and scanning
+        // an 9x9 boolean matrix for every animation frame.
+        if (changedCount == 2) {
+            for (int row = 0; row < GameRules.SIZE; row++) {
+                for (int column = 0; column < GameRules.SIZE; column++) {
+                    if ((row == firstRow && column == firstColumn)
+                            || (row == secondRow && column == secondColumn)) continue;
+                    drawCandy(canvas, from[row][column], (int) (drawX + column * cellWidth),
+                            (int) (drawY + row * cellWidth), 255);
+                }
+            }
+            float firstX = drawX + (firstColumn
+                    + (secondColumn - firstColumn) * progress) * cellWidth;
+            float firstY = drawY + (firstRow
+                    + (secondRow - firstRow) * progress) * cellWidth;
+            float secondX = drawX + (secondColumn
+                    + (firstColumn - secondColumn) * progress) * cellWidth;
+            float secondY = drawY + (secondRow
+                    + (firstRow - secondRow) * progress) * cellWidth;
+            drawCandy(canvas, from[firstRow][firstColumn], (int) firstX, (int) firstY, 255);
+            drawCandy(canvas, from[secondRow][secondColumn], (int) secondX, (int) secondY, 255);
+            return;
+        }
+
+        // A shuffle can change many cells; render that uncommon transition without
+        // constructing per-frame lookup matrices.
+        drawBoardFrame(canvas, to, 255);
     }
 
 
