@@ -54,6 +54,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Bitmap fantasyBackground;
     private final Rect backgroundSourceRect = new Rect();
     private final Rect backgroundDestinationRect = new Rect();
+    private final Rect candyDestinationRect = new Rect();
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -583,7 +584,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paint.setAlpha(alpha);
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
-        canvas.drawBitmap(bitmap, x, y, paint);
+        candyDestinationRect.set(x, y, x + Math.max(1, (int) cellWidth),
+                y + Math.max(1, (int) cellWidth));
+        canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
     }
 
     private void drawSpecialOverlay(Canvas canvas, int type, int x, int y, int alpha) {
