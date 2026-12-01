@@ -35,12 +35,14 @@ public class SpriteSheet {
             recycleIfReplaced(bottomSource, bottomBG);
 
             bg_middle = loadScaled(assets, "bg_middle.png", screenWidth, cellWidth * 9);
-            candy1 = loadScaled(assets, "candy1.png", cellWidth, cellWidth);
-            candy2 = loadScaled(assets, "candy2.png", cellWidth, cellWidth);
-            candy3 = loadScaled(assets, "candy3.png", cellWidth, cellWidth);
-            candy4 = loadScaled(assets, "candy4.png", cellWidth, cellWidth);
-            candy5 = loadScaled(assets, "candy5.png", cellWidth, cellWidth);
-            candy6 = loadScaled(assets, "candy6.png", cellWidth, cellWidth);
+            // Generate the board gems once at the current cell size.
+            // GameView reuses these bitmaps for every frame.
+            candy1 = FantasyGemRenderer.createGem(cellWidth, 1);
+            candy2 = FantasyGemRenderer.createGem(cellWidth, 2);
+            candy3 = FantasyGemRenderer.createGem(cellWidth, 3);
+            candy4 = FantasyGemRenderer.createGem(cellWidth, 4);
+            candy5 = FantasyGemRenderer.createGem(cellWidth, 5);
+            candy6 = FantasyGemRenderer.createGem(cellWidth, 6);
         } catch (IOException | RuntimeException exception) {
             Log.e(TAG, "Could not load game image assets", exception);
         }
