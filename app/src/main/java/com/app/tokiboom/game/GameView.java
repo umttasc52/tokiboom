@@ -38,6 +38,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     public static int userPoints;
 
     private final GameRules rules;
+    private final int maxMoves;
     private final int[][] boardFrame = new int[GameRules.SIZE][GameRules.SIZE];
     private final JSONArray moveHistory = new JSONArray();
     private volatile boolean resultScreenOpened;
@@ -90,6 +91,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 new int[]{0xFFB8A5FF, 0xFF673DE0, 0xFF28146E},
                 null, Shader.TileMode.CLAMP);
         fantasyBackground = loadBackground(context);
+        this.maxMoves = maxMoves;
         rules = new GameRules(seed, targetScore, maxMoves);
         syncBoardFrame();
         spriteSheet = new SpriteSheet(context);
@@ -721,7 +723,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             GameActivity.scoreTxt.setText(String.valueOf(result.score));
         }
         if (GameActivity.moveTxt != null) {
-            GameActivity.moveTxt.setText(String.valueOf(result.moves));
+            GameActivity.moveTxt.setText(String.valueOf(Math.max(0, maxMoves - result.moves)));
         }
         if (GameActivity.goalTxt != null) {
             GameActivity.goalTxt.setText(Math.min(result.score, GameActivity.levelScore) + " / " + GameActivity.levelScore);
