@@ -98,12 +98,7 @@ jobs:
                               "    private final Bitmap fantasyBackground;\n    private final Rect backgroundSourceRect = new Rect();\n    private final Rect backgroundDestinationRect = new Rect();\n")
           text = text.replace("        fantasyBackground = context.getDrawable(R.drawable.tokiboom_background);",
                               "        fantasyBackground = BitmapFactory.decodeResource(context.getResources(), R.drawable.tokiboom_world_background);")
-          old = """        if (fantasyBackground != null) {
-              fantasyBackground.setBounds(0, 0, getWidth(), getHeight());
-              fantasyBackground.draw(canvas);
-              paint.setColor(0x180E3C9B);
-              canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
-          } else {"""
+          pattern = r"        if \\(fantasyBackground != null\\) \\{\\n.*?        \\} else \\{"
           new = """        if (fantasyBackground != null && getWidth() > 0 && getHeight() > 0) {
               float scale = Math.max(getWidth() / (float) fantasyBackground.getWidth(),
                       getHeight() / (float) fantasyBackground.getHeight());
@@ -119,9 +114,9 @@ jobs:
               paint.setColor(0x080E3C9B);
               canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
           } else {"""
-          if old not in text:
-              raise SystemExit("GameView background drawing block did not match expected source")
-          text = text.replace(old, new, 1)
+          text, count = re.subn(pattern, lambda match: new, text, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit(f"GameView background block match count: {count}")
           game.write_text(text, encoding="utf-8")
 
           # Privacy WebView itself must allow the shared screen background to show through.
