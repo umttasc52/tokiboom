@@ -2,7 +2,7 @@ plugins { id 'com.android.application' }
 
 def configuredApiBaseUrl = providers.gradleProperty('tokiboomApiBaseUrl')
         .orElse(providers.environmentVariable('TOKIBOOM_API_BASE_URL'))
-        .getOrElse('https://sevapp.store')
+        .getOrElse('https://sevapp.store/tok%C4%B1boom')
         .trim()
         .replaceAll('/+$', '')
 
