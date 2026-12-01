@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-
     <item>
         <shape android:shape="rectangle">
-            <gradient android:startColor="#1C5587"
-                android:endColor="#3F52CC"
-                android:angle="-45"/>
+            <gradient
+                android:angle="45"
+                android:startColor="@color/crystal_navy"
+                android:centerColor="@color/crystal_deep"
+                android:endColor="@color/crystal_blue" />
         </shape>
     </item>
 </selector>

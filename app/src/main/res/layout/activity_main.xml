@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     tools:context=".MainActivity"
     android:fitsSystemWindows="true"
-    android:background="@drawable/background">
+    android:background="@drawable/color_bg">
 
     <TextView
         android:id="@+id/appNameTxt"
@@ -107,7 +107,7 @@
                         android:id="@+id/btn_play"
                         android:layout_width="140dp"
                         android:layout_height="60dp"
-                        android:background="@drawable/elements_bg"
+                        android:background="@drawable/crystal_button_primary"
                         android:text="@string/start_play"
                         android:textSize="20sp"
                         android:fontFamily="@font/font2"
@@ -117,7 +117,7 @@
                         android:id="@+id/withdrawal_btn"
                         android:layout_width="140dp"
                         android:layout_height="60dp"
-                        android:background="@drawable/elements_bg"
+                        android:background="@drawable/crystal_button_primary"
                         android:text="@string/withdrawal"
                         android:textSize="15sp"
                         android:fontFamily="@font/font2"
@@ -143,7 +143,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:contentDescription="@string/about_us"
-                    android:background="@drawable/elements_circle_bg"
+                    android:background="@drawable/crystal_circle_button"
                     android:drawableStart="@drawable/ic_info_24"
                     app:drawableTint="@color/white"
                     android:paddingStart="11dp"

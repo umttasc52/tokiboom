@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/blue_900"
+    android:background="@color/crystal_navy"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
@@ -68,9 +68,9 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/spacing_medium"
             android:hint="@string/email_address"
-            android:textColorHint="@color/green_100"
+            android:textColorHint="@color/crystal_muted"
             android:textAppearance="@style/TextAppearance.AppCompat.Body1"
-            android:textColor="@color/grey_40"
+            android:textColor="@color/crystal_ice"
             android:textSize="19sp"
             android:fontFamily="@font/font2"
             tools:ignore="Autofill,TextFields" />
@@ -89,7 +89,7 @@
         android:layout_margin="15dp"
         android:textColor="@color/white"
         android:textSize="17sp"
-        android:background="@color/colorAccent"
+        android:background="@drawable/crystal_button_primary"
         android:fontFamily="@font/font2"
         android:layout_marginTop="25dp"/>
 

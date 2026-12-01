@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#2196f3</color>
-    <color name="colorPrimaryDark">#2196f3</color>
-    <color name="colorAccent">#033387</color>
+    <color name="colorPrimary">#1558B8</color>
+    <color name="colorPrimaryDark">#081B4B</color>
+    <color name="colorAccent">#58CFFF</color>
 
     <color name="toolbar_text_color">#ffffff</color>
-    <color name="color_bg">#197ece</color>
+    <color name="color_bg">#155FC4</color>
     <color name="white">#ffffff</color>
     <color name="black">#000000</color>
     <color name="red">#FF1F1F</color>
     <color name="green">#29C800</color>
-    <color name="progress_bar_color">#ff00ddff</color>
-    <color name="color_comment">#123</color>
+    <color name="progress_bar_color">#FFFFD36A</color>
+    <color name="color_comment">#DCEEFF</color>
 
     <color name="overlay_dark_10">#1A000000</color>
     <color name="overlay_dark_20">#33000000</color>
@@ -321,5 +321,18 @@
     <color name="grey_800">#424242</color>
     <color name="grey_900">#212121</color>
     <color name="grey_1000">#1a1a1a</color>
+
+
+    <!-- Crystal fantasy interface palette -->
+    <color name="crystal_navy">#071A48</color>
+    <color name="crystal_deep">#0B2D70</color>
+    <color name="crystal_panel">#E612397D</color>
+    <color name="crystal_blue">#1558B8</color>
+    <color name="crystal_sky">#42A8FF</color>
+    <color name="crystal_ice">#E4F8FF</color>
+    <color name="crystal_muted">#B8D7F5</color>
+    <color name="crystal_border">#79D9FF</color>
+    <color name="crystal_gold">#FFD36A</color>
+    <color name="crystal_gold_dark">#A96719</color>
 
 </resources>

@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     tools:context=".activities.GameOverActivity"
     android:fitsSystemWindows="true"
-    android:background="@drawable/background">
+    android:background="@drawable/color_bg">
 
     <RelativeLayout
         android:id="@+id/rl_board"
@@ -65,7 +65,7 @@
                 android:layout_width="215dp"
                 android:layout_height="54dp"
                 android:layout_marginBottom="7dp"
-                android:background="@drawable/elements_bg"
+                android:background="@drawable/crystal_button_primary"
                 android:fontFamily="@font/font2"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
@@ -78,7 +78,7 @@
                 android:layout_width="215dp"
                 android:layout_height="54dp"
                 android:layout_marginBottom="7dp"
-                android:background="@drawable/elements_bg"
+                android:background="@drawable/crystal_button_primary"
                 android:fontFamily="@font/font2"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"
@@ -91,7 +91,7 @@
                 android:id="@+id/btn_main"
                 android:layout_width="215dp"
                 android:layout_height="54dp"
-                android:background="@drawable/elements_bg"
+                android:background="@drawable/crystal_button_primary"
                 android:fontFamily="@font/font2"
                 android:paddingStart="8dp"
                 android:paddingEnd="8dp"

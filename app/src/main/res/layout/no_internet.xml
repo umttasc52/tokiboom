@@ -28,7 +28,7 @@
                 android:layout_width="100dp"
                 android:layout_height="100dp"
                 app:srcCompat="@drawable/ic_signal_wifi_off"
-                app:tint="@color/grey_20" />
+                app:tint="@color/crystal_ice" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -36,7 +36,7 @@
                 android:layout_marginTop="@dimen/spacing_middle"
                 android:text="@string/splash_no_internet"
                 android:textAppearance="@style/Base.TextAppearance.AppCompat.Large"
-                android:textColor="@color/grey_90"
+                android:textColor="@color/white"
                 android:fontFamily="@font/font2"
                 android:textStyle="bold" />
 
