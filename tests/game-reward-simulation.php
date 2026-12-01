@@ -85,6 +85,10 @@ game_reward_test_assert(
     app_game_reward_find_matches($board)['count'] === 0,
     'initial board must not contain free matches'
 );
+game_reward_test_assert(
+    app_game_reward_has_legal_move($board),
+    'initial board must contain at least one legal move'
+);
 
 $validAttempt = app_game_reward_verify_moves(1, 0, [[0, 0, 0, 1]]);
 game_reward_test_assert(
