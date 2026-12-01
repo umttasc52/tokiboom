@@ -10,7 +10,6 @@ import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -34,8 +33,6 @@ public class MainActivity extends AppCompatActivity {
     private Button aboutBtn, playBtn, withdrawalBtn;
     private TextView currentLevelTxt, headerPointsTxt, levelProgressLabel;
     private ProgressBar levelProgress;
-    private ImageView menuGemLeft, menuGemCenter, menuGemRight;
-    private TextView appNameTxt;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     AdsManager adsManager;
@@ -51,8 +48,6 @@ public class MainActivity extends AppCompatActivity {
         applyImmersiveLayout();
 
         initViews();
-        renderMenuCrystals();
-        renderMenuBrand();
 
         // Ads
         adsManager = new AdsManager(this); // Initialize AdsManager
@@ -113,37 +108,6 @@ public class MainActivity extends AppCompatActivity {
         levelProgressLabel = findViewById(R.id.level_progress_label);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
-        menuGemLeft = findViewById(R.id.menuGemLeft);
-        menuGemCenter = findViewById(R.id.menuGemCenter);
-        menuGemRight = findViewById(R.id.menuGemRight);
-        appNameTxt = findViewById(R.id.appNameTxt);
-    }
-
-    private void renderMenuBrand() {
-        if (appNameTxt == null) return;
-        appNameTxt.setText("TokıBoom");
-        appNameTxt.post(() -> {
-            float textWidth = appNameTxt.getPaint().measureText(appNameTxt.getText().toString());
-            appNameTxt.getPaint().setShader(new android.graphics.LinearGradient(
-                    0f, 0f, textWidth, 0f,
-                    new int[]{0xFFFFB52B, 0xFFFFE96A, 0xFF31DFFF, 0xFF168BFF},
-                    null, android.graphics.Shader.TileMode.CLAMP));
-            appNameTxt.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
-            appNameTxt.setShadowLayer(14f, 0f, 5f, 0xFF3A087E);
-            appNameTxt.invalidate();
-        });
-    }
-
-    private void renderMenuCrystals() {
-        setMenuCrystal(menuGemLeft, 2, 66);
-        setMenuCrystal(menuGemCenter, 5, 92);
-        setMenuCrystal(menuGemRight, 3, 62);
-    }
-
-    private void setMenuCrystal(ImageView target, int colorIndex, int sizeDp) {
-        if (target == null) return;
-        int sizePixels = Math.round(sizeDp * getResources().getDisplayMetrics().density);
-        target.setImageBitmap(FantasyGemRenderer.createGem(sizePixels, colorIndex));
     }
 
     @Override
