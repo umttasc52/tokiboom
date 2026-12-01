@@ -48,9 +48,6 @@ public class SpriteSheet {
             return null;
         }
 
-        int targetSize = Math.max(1, cellWidth);
-        Bitmap scaled = Bitmap.createScaledBitmap(decoded, targetSize, targetSize, true);
-        if (scaled != decoded) decoded.recycle();
-        return scaled;
+        return decoded;
     }
 }
