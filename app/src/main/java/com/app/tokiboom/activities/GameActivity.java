@@ -92,6 +92,9 @@ public class GameActivity extends AppCompatActivity {
         lp.width = WindowManager.LayoutParams.WRAP_CONTENT; lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
         gameLevelTxt = dialog.findViewById(R.id.gameLevelTxt);
         gameLevelRequireTxt = dialog.findViewById(R.id.gameLevelRequireTxt);
+        ImageView levelGem = dialog.findViewById(R.id.levelGem);
+        levelGem.setImageBitmap(FantasyGemRenderer.createGem(
+                Math.round(88f * getResources().getDisplayMetrics().density), 5));
         gameLevelTxt.setText("Level: " + level);
         dialog.findViewById(R.id.bt_ok).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.bt_close).setOnClickListener(v -> { cancelRewardAttempt(); dialog.dismiss(); finish(); });
