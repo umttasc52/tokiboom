@@ -17,6 +17,8 @@ import android.graphics.Path;
 import android.graphics.LinearGradient;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -58,6 +60,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final PorterDuffColorFilter[] specialColorFilters = new PorterDuffColorFilter[]{
+            null,
+            new PorterDuffColorFilter(0xFFE94D68, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFF39A9F4, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFFFC34A, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFF43C98B, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFB477E8, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFFFA64D, PorterDuff.Mode.MULTIPLY)
+    };
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientGemPath = new Path();
     private final Shader boardFrameShader;
@@ -640,9 +651,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paint.setAlpha(alpha);
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
+        paint.setColorFilter(specialType == GameRules.SPECIAL_COLOR
+                ? null : (specialType > 0 && color >= 1 && color <= 6
+                ? specialColorFilters[color] : null));
         candyDestinationRect.set(x, y, x + Math.max(1, (int) cellWidth),
                 y + Math.max(1, (int) cellWidth));
         canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
+        paint.setColorFilter(null);
     }
 
     private android.graphics.Bitmap bitmapForSpecial(int type) {
