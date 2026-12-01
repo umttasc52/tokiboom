@@ -2,6 +2,16 @@ name: Android build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradle*'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - '.github/workflows/android-build.yml'
   pull_request:
     branches:
       - main
