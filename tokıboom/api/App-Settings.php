@@ -10,9 +10,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 try {
-    $query = $dbh->query('SELECT withName, pointsConv, withMethod, withNote FROM settings ORDER BY id LIMIT 1');
+    $query = $dbh->query('SELECT withName, pointsConv, withMethod, withNote, withMin FROM settings WHERE id=1 LIMIT 1');
     $result = $query->fetch(PDO::FETCH_OBJ);
     if (!$result) {
+        app_api_error('settings_unavailable', 503);
+        exit;
+    }
+    $minimumText = trim((string)$result->withMin);
+    if (!preg_match('/^\\d{1,15}$/', $minimumText) || (int)$minimumText < 1) {
         app_api_error('settings_unavailable', 503);
         exit;
     }
@@ -22,7 +27,8 @@ try {
             'withdrawal_name' => (string)$result->withName,
             'points_conversion' => (string)$result->pointsConv,
             'withdrawal_method' => (string)$result->withMethod,
-            'withdrawal_note' => (string)$result->withNote
+            'withdrawal_note' => (string)$result->withNote,
+            'minimum_withdrawal_points' => $minimumText
         ],
         'server_date' => gmdate('Y-m-d')
     ]);
