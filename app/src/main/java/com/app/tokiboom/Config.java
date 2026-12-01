@@ -1,7 +1,31 @@
 package com.app.tokiboom;
+
 public class Config {
-    // All Android API and website endpoints use the verified SevApp hosting path.
-    public static final String API_URL = BuildConfig.API_BASE_URL;
+    private static final String DEFAULT_API_BASE_URL = "https://sevapp.store/tok%C4%B1boom";
+    private static final String CONFIGURED_API_BASE_URL = BuildConfig.API_BASE_URL;
+
+    // A malformed Gradle property must never become a URL such as
+    // "providers.gradleProperty(...)/api/login.php" at runtime.
+    public static final boolean API_URL_FALLBACK_USED = !isValidApiBaseUrl(CONFIGURED_API_BASE_URL);
+    public static final String API_URL = normalizeApiBaseUrl(
+            API_URL_FALLBACK_USED ? DEFAULT_API_BASE_URL : CONFIGURED_API_BASE_URL);
+
+    private static boolean isValidApiBaseUrl(String value) {
+        if (value == null) return false;
+        String candidate = value.trim();
+        return candidate.startsWith("https://")
+                && !candidate.contains("providers.gradleProperty")
+                && !candidate.contains("$")
+                && !candidate.contains("\\")
+                && candidate.indexOf(' ') < 0;
+    }
+
+    private static String normalizeApiBaseUrl(String value) {
+        String result = value == null ? DEFAULT_API_BASE_URL : value.trim();
+        while (result.endsWith("/")) result = result.substring(0, result.length() - 1);
+        return result;
+    }
+
     public static final String EMAIL_ADDRESS = "umttasc@gmail.com";
     public static final String WEBSITE_HOME_URL = API_URL + "/";
     public static final String PRIVACY_POLICY_URL = API_URL + "/privacy_policy.php";
