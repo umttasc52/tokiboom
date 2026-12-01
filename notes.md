@@ -21,8 +21,8 @@
 - Android: `.github/workflows/android-build.yml`; PR'larda derleme ve JUnit testleri.
 - PHP: `.github/workflows/php-lint.yml`; PHP 7.4 sözdizimi, ödül simülasyonu, Java/PHP oyun paritesi ve rate-limit testleri.
 - Web dağıtımı: `.github/workflows/ftp-deploy.yml`; PHP, oyun paritesi ve rate-limit kontrollerinden sonra explicit FTPS (port 21, strict sertifika doğrulaması) kullanır.
-- Hosting FTPS desteklemeli ve geçerli TLS sertifikası sunmalı. Düz FTP'ye geri dönme.
-- FTP sırları yalnızca GitHub Actions secrets içinde tutulur: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+- FTPS sunucu adı, hosting sertifikasındaki geçerli adlardan biri olmalı: `cpanel01-web-host-cl.turkticaret.net` (CN; strict doğrulama açık kalır).
+- FTP kullanıcı adı ve parola yalnızca GitHub Actions secrets içinde tutulur: `FTP_USERNAME`, `FTP_PASSWORD`.
 - `includes/config.php`, loglar ve `logs/auth-rate-limit.json` dağıtıma dahil edilmez.
 
 ## Oyun / API sözleşmesi
@@ -41,13 +41,12 @@
 - Migration CI/FTP dağıtımı tarafından otomatik çalıştırılmaz.
 
 ## Bekleyen doğrulamalar
-1. **CI doğrulandı:** `aa29d0a9` commitinde Android debug build/JUnit ve PHP 7.4 lint, oyun simülasyonu, rate-limit, normal/karıştırılmış Java-PHP paritesi ve admin JS kontrolleri başarılı. Sonraki uygulama/kural kodu değişikliklerinde yeniden çalıştır.
+1. **FTPS hostname:** Son dağıtım sertifika adı uyuşmazlığı nedeniyle başarısız oldu. Workflow sertifikada yer alan ana sunucu adına geçirildi; PR birleştirildikten sonra strict FTPS dağıtımının başarılı olduğu doğrulanmalı.
 2. **Canlı şema:** Migration'daki tablolar mevcutsa tanım ve indeksleri karşılaştır; farklı şema varsa yedek sonrası ayrı bir uyumluluk migration'ı hazırla.
-3. **FTPS hosting:** Workflow explicit FTPS ve strict sertifika doğrulamasıyla hazırlandı; SevApp hosting'in bunu desteklediği henüz doğrulanmadı. PR merge edilmedi ve canlı deploy yapılmadı. Merge sonrasında deploy sonucunu ayrıca kontrol et.
-4. **Cihaz testi:** İngilizce arayüz; yeni/eski token oturumu, kayıt, giriş, hesap silme, cüzdan minimum tutarı, bakiye yenileme, tam hamle sınırı, kilitli tahtanın karıştırılması, normal ödül ve AdMob SSV bonusu kontrol edilmeli.
-5. **Ekran/erişilebilirlik:** Küçük ekran, tablet, farklı en-boy oranı, font ölçeği, TalkBack ve Android 37 edge-to-edge davranışı cihazda denenmeli.
-6. **Yayın:** Yeni Android sürümü `1.0.2` / `versionCode 3`. Yayın öncesi admin App Settings içindeki minimum sürümü `1.0.2` olarak ayarla; imzalama ve R8 release build ayrıca doğrulanmalı.
-7. **Paket boyutu:** `app/src/main/res/drawable/video_icon.png` yaklaşık 6.6 MB; görsel bütünlüğü doğrulanarak optimize edilebilir.
+3. **Cihaz testi:** İngilizce arayüz; yeni/eski token oturumu, kayıt, giriş, hesap silme, cüzdan minimum tutarı, bakiye yenileme, tam hamle sınırı, kilitli tahtanın karıştırılması, normal ödül ve AdMob SSV bonusu kontrol edilmeli.
+4. **Ekran/erişilebilirlik:** Küçük ekran, tablet, farklı en-boy oranı, font ölçeği, TalkBack ve Android 37 edge-to-edge davranışı cihazda denenmeli.
+5. **Yayın:** Yeni Android sürümü `1.0.2` / `versionCode 3`. Yayın öncesi admin App Settings içindeki minimum sürümü `1.0.2` olarak ayarla; imzalama ve R8 release build ayrıca doğrulanmalı.
+6. **Paket boyutu:** `app/src/main/res/drawable/video_icon.png` yaklaşık 6.6 MB; görsel bütünlüğü doğrulanarak optimize edilebilir.
 
 ## Değişiklik güvenliği
 - Kullanıcı açıkça istemedikçe APK yükleme/mağazaya yayınlama yapma.
