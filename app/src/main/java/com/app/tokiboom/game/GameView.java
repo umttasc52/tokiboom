@@ -10,6 +10,11 @@ import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.LinearGradient;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
+import android.graphics.SweepGradient;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -45,6 +50,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path specialPath = new Path();
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
@@ -273,7 +279,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private void drawMatchBurst(Canvas canvas, int tile, int row, int column, float progress) {
         float centerX = drawX + column * cellWidth + cellWidth / 2f;
         float centerY = drawY + row * cellWidth + cellWidth / 2f;
-        float baseRadius = cellWidth * 0.20f;
         int candyColor;
         switch (tile % 10) {
             case 1: candyColor = Color.rgb(235, 75, 85); break;
@@ -286,26 +291,48 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
 
         Paint effect = effectPaint;
+        effect.setShader(null);
+        effect.setStrokeCap(Paint.Cap.ROUND);
         effect.setStyle(Paint.Style.STROKE);
-        effect.setStrokeWidth(Math.max(2f, cellWidth * 0.045f));
-        effect.setColor(Color.WHITE);
-        effect.setAlpha(Math.round(190f * (1f - progress)));
-        canvas.drawCircle(centerX, centerY, baseRadius + cellWidth * 0.34f * progress, effect);
+        effect.setStrokeWidth(Math.max(1.8f, cellWidth * 0.045f));
 
+        // Two warm rings make a match feel like a crystal setting releasing energy.
+        effect.setColor(0xFFFFE6A0);
+        effect.setAlpha(Math.round(220f * (1f - progress)));
+        canvas.drawCircle(centerX, centerY,
+                cellWidth * (0.19f + 0.48f * progress), effect);
+        effect.setColor(Color.WHITE);
+        effect.setStrokeWidth(Math.max(1.2f, cellWidth * 0.025f));
+        effect.setAlpha(Math.round(180f * (1f - progress)));
+        canvas.drawCircle(centerX, centerY,
+                cellWidth * (0.12f + 0.32f * progress), effect);
+
+        // Small diamond shards travel outward instead of plain round particles.
         effect.setStyle(Paint.Style.FILL);
-        effect.setColor(candyColor);
-        for (int particle = 0; particle < 8; particle++) {
-            double angle = (Math.PI * 2d * particle / 8d) + ((row * 7 + column * 3) % 9) * 0.11d;
-            float distance = cellWidth * (0.12f + 0.48f * progress);
+        for (int particle = 0; particle < 12; particle++) {
+            double angle = (Math.PI * 2d * particle / 12d)
+                    + ((row * 7 + column * 3) % 9) * 0.11d;
+            float distance = cellWidth * (0.14f + 0.58f * progress);
             float px = centerX + (float) Math.cos(angle) * distance;
             float py = centerY + (float) Math.sin(angle) * distance;
-            float size = Math.max(1.5f, cellWidth * 0.055f * (1f - progress * 0.55f));
+            float shardSize = Math.max(1.4f, cellWidth * 0.075f * (1f - progress * 0.62f));
+            effect.setColor(particle % 3 == 0 ? 0xFFFFD66E
+                    : particle % 3 == 1 ? candyColor : Color.WHITE);
             effect.setAlpha(Math.round(255f * (1f - progress)));
-            canvas.drawCircle(px, py, size, effect);
+
+            canvas.save();
+            canvas.translate(px, py);
+            canvas.rotate(45f + particle * 17f);
+            canvas.drawRect(-shardSize * 0.55f, -shardSize * 0.9f,
+                    shardSize * 0.55f, shardSize * 0.9f, effect);
+            canvas.restore();
         }
+
+        // A final central glint fades with the matched crystal.
         effect.setColor(Color.WHITE);
-        effect.setAlpha(Math.round(220f * (1f - progress)));
-        canvas.drawCircle(centerX, centerY, Math.max(1f, cellWidth * 0.07f * (1f - progress)), effect);
+        effect.setAlpha(Math.round(235f * (1f - progress)));
+        float glintSize = Math.max(1f, cellWidth * 0.085f * (1f - progress));
+        canvas.drawCircle(centerX, centerY, glintSize, effect);
     }
 
     private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
@@ -331,63 +358,146 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private void drawSpecialOverlay(Canvas canvas, int type, int x, int y, int alpha) {
-        float centerX = x + cellWidth / 2f;
-        float centerY = y + cellWidth / 2f;
-        float radius = cellWidth * 0.29f;
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.scale(cellWidth / 128f, cellWidth / 128f);
+
         Paint marker = markerPaint;
         marker.setAlpha(alpha);
-        marker.setStyle(Paint.Style.FILL);
-        marker.setTextAlign(Paint.Align.LEFT);
-        marker.setTextSize(12f);
-        marker.setFakeBoldText(false);
-        marker.setStrokeWidth(1f);
-
-        marker.setColor(Color.WHITE);
-        marker.setStyle(Paint.Style.FILL);
-        canvas.drawCircle(centerX, centerY, radius, marker);
-        marker.setStyle(Paint.Style.STROKE);
-        marker.setStrokeWidth(Math.max(2f, cellWidth * 0.055f));
+        marker.setAntiAlias(true);
+        marker.setStrokeCap(Paint.Cap.ROUND);
+        marker.setStrokeJoin(Paint.Join.ROUND);
+        marker.setShader(null);
 
         if (type == GameRules.SPECIAL_ROCKET_H || type == GameRules.SPECIAL_ROCKET_V) {
-            marker.setColor(type == GameRules.SPECIAL_ROCKET_H ? Color.rgb(235, 65, 65) : Color.rgb(40, 125, 235));
-            canvas.drawLine(
-                    type == GameRules.SPECIAL_ROCKET_H ? centerX - radius * 0.65f : centerX,
-                    type == GameRules.SPECIAL_ROCKET_H ? centerY : centerY - radius * 0.65f,
-                    type == GameRules.SPECIAL_ROCKET_H ? centerX + radius * 0.65f : centerX,
-                    type == GameRules.SPECIAL_ROCKET_H ? centerY : centerY + radius * 0.65f,
-                    marker);
-            marker.setStyle(Paint.Style.FILL);
-            float arrow = radius * 0.32f;
+            // A double-ended gold arrow clearly communicates the rocket direction.
+            specialPath.reset();
             if (type == GameRules.SPECIAL_ROCKET_H) {
-                canvas.drawCircle(centerX - arrow, centerY, arrow * 0.45f, marker);
-                canvas.drawCircle(centerX + arrow, centerY, arrow * 0.45f, marker);
+                specialPath.moveTo(18, 64);
+                specialPath.lineTo(39, 47);
+                specialPath.lineTo(39, 57);
+                specialPath.lineTo(89, 57);
+                specialPath.lineTo(89, 47);
+                specialPath.lineTo(110, 64);
+                specialPath.lineTo(89, 81);
+                specialPath.lineTo(89, 71);
+                specialPath.lineTo(39, 71);
+                specialPath.lineTo(39, 81);
             } else {
-                canvas.drawCircle(centerX, centerY - arrow, arrow * 0.45f, marker);
-                canvas.drawCircle(centerX, centerY + arrow, arrow * 0.45f, marker);
+                specialPath.moveTo(64, 18);
+                specialPath.lineTo(81, 39);
+                specialPath.lineTo(71, 39);
+                specialPath.lineTo(71, 89);
+                specialPath.lineTo(81, 89);
+                specialPath.lineTo(64, 110);
+                specialPath.lineTo(47, 89);
+                specialPath.lineTo(57, 89);
+                specialPath.lineTo(57, 39);
+                specialPath.lineTo(47, 39);
             }
+            specialPath.close();
+
+            marker.setStyle(Paint.Style.STROKE);
+            marker.setStrokeWidth(10f);
+            marker.setColor(0xCC54250A);
+            canvas.drawPath(specialPath, marker);
+            marker.setStyle(Paint.Style.FILL);
+            marker.setShader(new LinearGradient(22, 18, 106, 110,
+                    new int[]{0xFFFFF6C9, 0xFFFFD05A, 0xFFB86A12},
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawPath(specialPath, marker);
+            marker.setShader(null);
+
+            // Small sapphire core ties the power-up back to the board's crystal style.
+            specialPath.reset();
+            specialPath.moveTo(64, 48);
+            specialPath.lineTo(78, 64);
+            specialPath.lineTo(64, 80);
+            specialPath.lineTo(50, 64);
+            specialPath.close();
+            marker.setShader(new RadialGradient(58, 55, 25,
+                    new int[]{0xFFFFFFFF, 0xFF66DFFF, 0xFF0755A8},
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawPath(specialPath, marker);
+            marker.setShader(null);
+            marker.setStyle(Paint.Style.STROKE);
+            marker.setStrokeWidth(2.2f);
+            marker.setColor(0xFFFFE8A0);
+            canvas.drawPath(specialPath, marker);
         } else if (type == GameRules.SPECIAL_BOMB) {
-            marker.setStyle(Paint.Style.FILL);
-            marker.setColor(Color.rgb(245, 135, 25));
-            canvas.drawCircle(centerX, centerY, radius * 0.68f, marker);
-            marker.setColor(Color.WHITE);
-            marker.setTextAlign(Paint.Align.CENTER);
-            marker.setTextSize(radius * 0.82f);
-            marker.setFakeBoldText(true);
-            canvas.drawText("T", centerX, centerY + radius * 0.29f, marker);
-        } else if (type == GameRules.SPECIAL_COLOR) {
-            int[] colors = {Color.RED, Color.rgb(255, 145, 0), Color.YELLOW,
-                    Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA};
-            marker.setStyle(Paint.Style.FILL);
-            float dotRadius = radius * 0.22f;
-            for (int i = 0; i < colors.length; i++) {
-                double angle = (Math.PI * 2d * i / colors.length) - Math.PI / 2d;
-                marker.setColor(colors[i]);
-                canvas.drawCircle(centerX + (float) Math.cos(angle) * radius * 0.56f,
-                        centerY + (float) Math.sin(angle) * radius * 0.56f, dotRadius, marker);
+            // Wrapped bomb: a faceted sunburst with a bright golden rim.
+            specialPath.reset();
+            for (int point = 0; point < 16; point++) {
+                double angle = -Math.PI / 2d + Math.PI * point / 8d;
+                float radius = point % 2 == 0 ? 37f : 25f;
+                float px = 64f + (float) Math.cos(angle) * radius;
+                float py = 64f + (float) Math.sin(angle) * radius;
+                if (point == 0) specialPath.moveTo(px, py);
+                else specialPath.lineTo(px, py);
             }
+            specialPath.close();
+
+            marker.setStyle(Paint.Style.FILL);
+            marker.setShader(new RadialGradient(49, 43, 58,
+                    new int[]{0xFFFFF4B6, 0xFFFFB52E, 0xFFDF4D16},
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawPath(specialPath, marker);
+            marker.setShader(null);
+            marker.setStyle(Paint.Style.STROKE);
+            marker.setStrokeWidth(4f);
+            marker.setColor(0xFFFFE7A0);
+            canvas.drawPath(specialPath, marker);
+
+            specialPath.reset();
+            specialPath.moveTo(64, 45);
+            specialPath.lineTo(70, 59);
+            specialPath.lineTo(84, 64);
+            specialPath.lineTo(70, 69);
+            specialPath.lineTo(64, 83);
+            specialPath.lineTo(58, 69);
+            specialPath.lineTo(44, 64);
+            specialPath.lineTo(58, 59);
+            specialPath.close();
+            marker.setStyle(Paint.Style.FILL);
             marker.setColor(Color.WHITE);
-            canvas.drawCircle(centerX, centerY, dotRadius * 0.85f, marker);
+            canvas.drawPath(specialPath, marker);
+            canvas.drawCircle(64, 25, 4, marker);
+        } else if (type == GameRules.SPECIAL_COLOR) {
+            // Color bomb: a bright rainbow ring with a faceted white center.
+            marker.setStyle(Paint.Style.STROKE);
+            marker.setStrokeWidth(13f);
+            marker.setColor(0xCC4D1D70);
+            canvas.drawCircle(64, 64, 34, marker);
+            marker.setStrokeWidth(9f);
+            marker.setShader(new SweepGradient(64, 64,
+                    new int[]{Color.RED, 0xFFFFB52E, Color.YELLOW, Color.GREEN,
+                            Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED},
+                    null));
+            canvas.drawCircle(64, 64, 34, marker);
+            marker.setShader(null);
+
+            specialPath.reset();
+            specialPath.moveTo(64, 43);
+            specialPath.lineTo(83, 64);
+            specialPath.lineTo(64, 85);
+            specialPath.lineTo(45, 64);
+            specialPath.close();
+            marker.setStyle(Paint.Style.FILL);
+            marker.setShader(new RadialGradient(57, 54, 35,
+                    new int[]{Color.WHITE, 0xFFFFF1B9, 0xFFFFB62C},
+                    null, Shader.TileMode.CLAMP));
+            canvas.drawPath(specialPath, marker);
+            marker.setShader(null);
+            marker.setStyle(Paint.Style.STROKE);
+            marker.setStrokeWidth(2f);
+            marker.setColor(0xFFFFE9A8);
+            canvas.drawPath(specialPath, marker);
         }
+
+        marker.setShader(null);
+        marker.setAlpha(255);
+        marker.setStyle(Paint.Style.FILL);
+        canvas.restore();
     }
 
     private android.graphics.Bitmap bitmapForColor(int color) {
