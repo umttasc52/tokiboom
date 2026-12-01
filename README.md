@@ -13,13 +13,17 @@ Open/clone this repository root directly in CodeAssist IDE. The Android project 
 
 ## Build
 
-The Android app uses the default HTTPS API base URL configured in `app/build.gradle`. Override it with `-PtokiboomApiBaseUrl=https://your-domain/path` or `TOKIBOOM_API_BASE_URL`; non-HTTPS values are rejected.
+The Android app is version 1.0.2 (versionCode 3) and uses the default HTTPS API base URL configured in `app/build.gradle`. Override it with `-PtokiboomApiBaseUrl=https://your-domain/path` or `TOKIBOOM_API_BASE_URL`; non-HTTPS values are rejected.
 
 ```bash
 ./gradlew assembleDebug
 ```
 
 Include the hosting subdirectory when required; trailing slashes are removed automatically.
+
+## Database migration
+
+Review and apply SQL migrations manually after taking a database backup. See `database/migrations/README.md`. The migrations are not executed by CI or FTP deployment.
 
 ## FTPS deployment
 
