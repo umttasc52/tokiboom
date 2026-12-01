@@ -90,7 +90,6 @@ public final class GameRules {
         resolvedMatchWaves = 0;
         List<int[][]> frames = new ArrayList<>();
         frames.add(getBoard());
-        moves++;
         swap(row, column, nextRow, nextColumn);
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
@@ -104,6 +103,7 @@ public final class GameRules {
             swap(row, column, nextRow, nextColumn);
             frames.add(getBoard());
         } else {
+            moves++;
             frames.add(getBoard());
             resolveMatches(matches, nextRow, nextColumn, frames);
         }
