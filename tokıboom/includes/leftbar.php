@@ -32,6 +32,11 @@ $adminInitial = strtoupper(substr($adminLoginName, 0, 1));
                     </a>
                 </li>
                 <li class="admin-nav-item">
+                    <a class="admin-nav-link <?php echo $currentAdminPage === 'app-error-logs.php' ? 'active' : ''; ?>" href="app-error-logs.php">
+                        <span class="admin-icon admin-nav-icon" aria-hidden="true">⚠</span><span>Android errors</span>
+                    </a>
+                </li>
+                <li class="admin-nav-item">
                     <a class="admin-nav-link <?php echo $currentAdminPage === 'notifications.php' ? 'active' : ''; ?>" href="notifications.php">
                         <span class="admin-icon admin-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span>Notifications</span>
                     </a>
