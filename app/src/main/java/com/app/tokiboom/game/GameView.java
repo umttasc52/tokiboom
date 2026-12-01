@@ -429,24 +429,26 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 for (int column = 0; column < GameRules.SIZE; column++) {
                     int color = from[row][column];
                     if (color == 0) continue;
+                    int left = (int) (drawX + column * cellWidth);
+                    int top = (int) (drawY + row * cellWidth);
+                    if (to[row][column] != 0) {
+                        // Unchanged candies need no matrix stack or transform operations.
+                        drawCandy(canvas, color, left, top, 255);
+                        continue;
+                    }
+
                     float centerX = drawX + column * cellWidth + cellWidth / 2f;
                     float centerY = drawY + row * cellWidth + cellWidth / 2f;
                     float eased = progress * progress * (3f - 2f * progress);
-                    float scale = to[row][column] == 0
-                            ? Math.max(0f, 1f - eased + (float) Math.sin(progress * Math.PI) * 0.10f)
-                            : 1f;
-                    int alpha = to[row][column] == 0 ? Math.round(255f * (1f - eased)) : 255;
+                    float scale = Math.max(0f,
+                            1f - eased + (float) Math.sin(progress * Math.PI) * 0.10f);
+                    int alpha = Math.round(255f * (1f - eased));
                     canvas.save();
-                    if (to[row][column] == 0) {
-                        canvas.rotate(progress * 32f, centerX, centerY);
-                    }
+                    canvas.rotate(progress * 32f, centerX, centerY);
                     canvas.scale(scale, scale, centerX, centerY);
-                    drawCandy(canvas, color, (int) (drawX + column * cellWidth),
-                            (int) (drawY + row * cellWidth), alpha);
+                    drawCandy(canvas, color, left, top, alpha);
                     canvas.restore();
-                    if (to[row][column] == 0) {
-                        drawMatchBurst(canvas, color, row, column, progress);
-                    }
+                    drawMatchBurst(canvas, color, row, column, progress);
                 }
             }
             return;
@@ -561,8 +563,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
         // Eight radiant spokes make the first instant of a match feel explosive.
         effect.setStrokeWidth(Math.max(1f, cellWidth * 0.022f));
-        for (int ray = 0; ray < 8; ray++) {
-            double angle = Math.PI * 2d * ray / 8d + progress * 0.22d;
+        for (int ray = 0; ray < 6; ray++) {
+            double angle = Math.PI * 2d * ray / 6d + progress * 0.22d;
             float inner = cellWidth * (0.20f + 0.12f * eased);
             float outer = cellWidth * (0.34f + 0.52f * eased);
             effect.setColor(ray % 2 == 0 ? 0xFFFFF4C7 : 0xFFFFB7F2);
@@ -575,8 +577,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
         // Sixteen faceted splinters spiral outward in the matched gem's own color.
         effect.setStyle(Paint.Style.FILL);
-        for (int particle = 0; particle < 16; particle++) {
-            double angle = Math.PI * 2d * particle / 16d
+        for (int particle = 0; particle < 8; particle++) {
+            double angle = Math.PI * 2d * particle / 8d
                     + ((row * 7 + column * 3) % 9) * 0.11d
                     + progress * (particle % 2 == 0 ? 0.75d : -0.55d);
             float travel = cellWidth * (0.16f + 0.70f * eased);
