@@ -13,6 +13,7 @@ import android.app.ProgressDialog;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -59,9 +60,11 @@ public class GameActivity extends AppCompatActivity {
         DisplayMetrics dm = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
         screenWidth = dm.widthPixels;
         cellWidth = screenWidth / 9; drawX = (float)(screenWidth - cellWidth * 9) / 2; drawY = cellWidth * 6.6f;
         setContentView(R.layout.activity_game);
+        applyImmersiveLayout();
         requestQueue = Volley.newRequestQueue(getApplicationContext());
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
         goalTxt = findViewById(R.id.goalTxt); goalProgress = findViewById(R.id.goalProgress);
@@ -82,6 +85,20 @@ public class GameActivity extends AppCompatActivity {
         adsManager = new AdsManager(this);
         adsManager.showBannerAdmobAds();
         attemptToken = ""; openProgressBar(); getGameLevel();
+    }
+
+    private void applyImmersiveLayout() {
+        View decorView = getWindow().getDecorView();
+        decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersiveLayout();
     }
 
     @SuppressLint("SetTextI18n")
