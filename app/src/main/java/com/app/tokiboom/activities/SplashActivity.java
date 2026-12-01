@@ -58,6 +58,10 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
         com.app.tokiboom.util.ErrorLogger.install(this);
+        if (com.app.tokiboom.Config.API_URL_FALLBACK_USED) {
+            com.app.tokiboom.util.ErrorLogger.log(this, "CONFIG",
+                    "Invalid BuildConfig API base URL; using the verified default API host.");
+        }
 
         View decorView = getWindow().getDecorView();
         decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
