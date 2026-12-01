@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#1558B8</color>
-    <color name="colorPrimaryDark">#081B4B</color>
-    <color name="colorAccent">#58CFFF</color>
+    <color name="colorPrimary">#7563F5</color>
+    <color name="colorPrimaryDark">#10131D</color>
+    <color name="colorAccent">#45D6C2</color>
 
     <color name="toolbar_text_color">#ffffff</color>
-    <color name="color_bg">#155FC4</color>
+    <color name="color_bg">#111520</color>
     <color name="white">#ffffff</color>
     <color name="black">#000000</color>
     <color name="red">#FF1F1F</color>
     <color name="green">#29C800</color>
-    <color name="progress_bar_color">#FFFFD36A</color>
-    <color name="color_comment">#DCEEFF</color>
+    <color name="progress_bar_color">#FF45D6C2</color>
+    <color name="color_comment">#A5ADBF</color>
 
     <color name="overlay_dark_10">#1A000000</color>
     <color name="overlay_dark_20">#33000000</color>
@@ -324,15 +324,15 @@
 
 
     <!-- Crystal fantasy interface palette -->
-    <color name="crystal_navy">#071A48</color>
-    <color name="crystal_deep">#0B2D70</color>
-    <color name="crystal_panel">#E612397D</color>
-    <color name="crystal_blue">#1558B8</color>
-    <color name="crystal_sky">#42A8FF</color>
-    <color name="crystal_ice">#E4F8FF</color>
-    <color name="crystal_muted">#B8D7F5</color>
-    <color name="crystal_border">#79D9FF</color>
-    <color name="crystal_gold">#FFD36A</color>
-    <color name="crystal_gold_dark">#A96719</color>
+    <color name="crystal_navy">#10131D</color>
+    <color name="crystal_deep">#1B2030</color>
+    <color name="crystal_panel">#F01B2030</color>
+    <color name="crystal_blue">#7563F5</color>
+    <color name="crystal_sky">#9B8BFF</color>
+    <color name="crystal_ice">#F5F6FC</color>
+    <color name="crystal_muted">#A5ADBF</color>
+    <color name="crystal_border">#343B4D</color>
+    <color name="crystal_gold">#45D6C2</color>
+    <color name="crystal_gold_dark">#1E9A8D</color>
 
 </resources>
