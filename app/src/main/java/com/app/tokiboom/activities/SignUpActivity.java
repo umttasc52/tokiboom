@@ -81,8 +81,8 @@ public class SignUpActivity extends AppCompatActivity {
             emailTxt.setError("Invalid email address");
             return;
         }
-        if (password.length() < 6) {
-            passwordTxt.setError("Password must be at least 6 characters");
+        if (password.length() < 10) {
+            passwordTxt.setError("Password must be at least 10 characters");
             return;
         }
         if (requestHandle != null) return;
@@ -146,7 +146,8 @@ public class SignUpActivity extends AppCompatActivity {
         String message;
         if (result.networkError) message = "Bağlantı kurulamadı. İnternet bağlantını kontrol et.";
         else if ("email_already_used".equals(errorCode)) message = "Bu e-posta adresi zaten kullanılıyor.";
-        else if ("invalid_registration_details".equals(errorCode)) message = "Kayıt bilgilerini kontrol et.";
+        else if ("invalid_registration_details".equals(errorCode)) message = "Check your registration details.";
+        else if ("registration_rate_limited".equals(errorCode)) message = "Too many registration attempts. Please try again later.";
         else message = "Kayıt tamamlanamadı. (" + errorCode + ")";
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
