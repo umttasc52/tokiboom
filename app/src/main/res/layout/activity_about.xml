@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     tools:context=".activities.AboutActivity"
     android:fitsSystemWindows="true"
-    android:background="@drawable/background">
+    android:background="@drawable/color_bg">
 
     <include layout="@layout/action_bar" />
 
