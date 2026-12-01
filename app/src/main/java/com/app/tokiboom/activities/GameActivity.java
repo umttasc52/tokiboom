@@ -71,7 +71,7 @@ public class GameActivity extends AppCompatActivity {
         goalTxt = findViewById(R.id.goalTxt); goalProgress = findViewById(R.id.goalProgress);
         goalPanel = findViewById(R.id.goalPanel);
         findViewById(R.id.btnGameBack).setOnClickListener(v -> onBackPressed());
-        findViewById(R.id.btnGameSettings).setOnClickListener(v -> showGameGuide());
+        findViewById(R.id.btnGameSettings).setVisibility(View.GONE);
         ImageView goalGem = findViewById(R.id.goalGem);
         goalGem.setImageBitmap(FantasyGemRenderer.createGem(Math.round(44f * getResources().getDisplayMetrics().density), 3));
         rootLayout = findViewById(R.id.root_layout);
@@ -263,14 +263,6 @@ public class GameActivity extends AppCompatActivity {
         req.setShouldCache(false);
         // Keep this best-effort cancellation request alive when the Activity finishes.
         requestQueue.add(req);
-    }
-
-    private void showGameGuide() {
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("NASIL OYNANIR?")
-                .setMessage("Yan yana iki kristalin yerini değiştir. Aynı renkten en az üç kristali eşleştirerek puan kazan. Hedef puana ulaşmak için hamlelerini dikkatli kullan; art arda eşleşmeler daha büyük kombolar oluşturur.")
-                .setPositiveButton("ANLADIM", (dialog, which) -> dialog.dismiss())
-                .show();
     }
 
     @Override public void onBackPressed() {
