@@ -22,21 +22,21 @@ try {
         $submittedPolicy = is_string($submittedPolicy) ? trim($submittedPolicy) : '';
 
         if ($submittedPolicy === '' || strlen($submittedPolicy) > 200000) {
-            $error = 'Metin boş olamaz ve 200 KB sınırını aşamaz.';
+            $error = 'Content cannot be empty and must not exceed 200 KB.';
             $policy = $submittedPolicy;
         } else {
             privacy_policy_save($dbh, $submittedPolicy);
             $policy = $submittedPolicy;
-            $message = 'Gizlilik politikası kaydedildi.';
+            $message = 'Privacy policy saved.';
         }
     }
 } catch (Throwable $exception) {
     error_log('Privacy policy admin error: ' . $exception->getMessage());
-    $error = 'Gizlilik politikası yüklenirken veya kaydedilirken hata oluştu. Veritabanı yetkilerini kontrol edin.';
+    $error = 'The privacy policy could not be loaded or saved. Check database permissions.';
 }
 ?>
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

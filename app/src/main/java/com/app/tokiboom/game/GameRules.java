@@ -74,6 +74,7 @@ public final class GameRules {
                 board[row][column] = color;
             }
         }
+        if (!hasLegalMove()) shuffleBoard();
     }
 
     public Result playMove(int row, int column, int nextRow, int nextColumn) {
@@ -108,8 +109,12 @@ public final class GameRules {
         }
 
         boolean won = score >= targetScore;
-        boolean lost = !won && moves > maxMoves;
+        boolean lost = !won && moves >= maxMoves;
         finished = won || lost;
+        if (!finished && !hasLegalMove()) {
+            shuffleBoard();
+            frames.add(getBoard());
+        }
         return new Result(score, moves, won, lost, frames.toArray(new int[frames.size()][][]));
     }
 
@@ -377,6 +382,67 @@ public final class GameRules {
             }
             while (write >= 0) board[write--][column] = random.nextInt(6) + 1;
         }
+    }
+
+    /** A board is playable when at least one adjacent swap can make a match. */
+    private boolean hasLegalMove() {
+        for (int row = 0; row < SIZE; row++) {
+            for (int column = 0; column < SIZE; column++) {
+                if (column + 1 < SIZE && isLegalSwap(row, column, row, column + 1)) return true;
+                if (row + 1 < SIZE && isLegalSwap(row, column, row + 1, column)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isLegalSwap(int row, int column, int nextRow, int nextColumn) {
+        swap(row, column, nextRow, nextColumn);
+        int first = board[row][column];
+        int second = board[nextRow][nextColumn];
+        boolean legal = (isSpecial(first) && isSpecial(second)) || findMatches().count > 0;
+        swap(row, column, nextRow, nextColumn);
+        return legal;
+    }
+
+    /** Shuffle the existing tiles, preserving special candies and the shared RNG stream. */
+    private void shuffleBoard() {
+        int[] tiles = new int[SIZE * SIZE];
+        int index = 0;
+        for (int[] row : board) for (int tile : row) tiles[index++] = tile;
+
+        for (int attempt = 0; attempt < 500; attempt++) {
+            int[] candidate = tiles.clone();
+            for (int i = candidate.length - 1; i > 0; i--) {
+                int j = random.nextInt(i + 1);
+                int value = candidate[i];
+                candidate[i] = candidate[j];
+                candidate[j] = value;
+            }
+            index = 0;
+            for (int row = 0; row < SIZE; row++) {
+                for (int column = 0; column < SIZE; column++) board[row][column] = candidate[index++];
+            }
+            if (findMatches().count == 0 && hasLegalMove()) return;
+        }
+
+        // Do not destroy the existing board if a rare shuffle cannot find a valid layout.
+        index = 0;
+        for (int row = 0; row < SIZE; row++) {
+            for (int column = 0; column < SIZE; column++) board[row][column] = tiles[index++];
+        }
+    }
+
+    static boolean hasLegalMoveForTest(int[][] input) {
+        GameRules probe = new GameRules(0L, Integer.MAX_VALUE, 400);
+        for (int row = 0; row < SIZE; row++) System.arraycopy(input[row], 0, probe.board[row], 0, SIZE);
+        return probe.hasLegalMove();
+    }
+
+    static int[][] shuffleBoardForTest(int[][] input, long seed) {
+        GameRules probe = new GameRules(seed, Integer.MAX_VALUE, 400);
+        for (int row = 0; row < SIZE; row++) System.arraycopy(input[row], 0, probe.board[row], 0, SIZE);
+        probe.shuffleBoard();
+        return probe.getBoard();
     }
 
     static int detectSpecialTypeForTest(int[][] testBoard) {

@@ -117,7 +117,7 @@ public class LoginActivity extends AppCompatActivity {
                 && "password_fallback".equals(sessionMode)
                 && SecureUserStore.save(this, email, password)) {
             Toast.makeText(this,
-                    "Güvenli token oturumu kullanılamıyor; parola cihazda şifreli saklandı.",
+                    "Secure token sessions are unavailable; your password was stored encrypted on this device.",
                     Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, MainActivity.class));
             finish();
@@ -128,12 +128,14 @@ public class LoginActivity extends AppCompatActivity {
         loginButton.setEnabled(true);
         String message;
         if (result.networkError) {
-            message = "Bağlantı kurulamadı. İnternet bağlantınızı kontrol edin.";
+            message = "Could not connect to the server. Check your internet connection.";
         } else if ("authentication_failed".equals(errorCode)
                 || "invalid_credentials".equals(errorCode)) {
-            message = "E-posta veya şifre hatalı.";
+            message = "The email address or password is incorrect.";
+        } else if ("too_many_attempts".equals(errorCode)) {
+            message = getString(R.string.too_many_login_attempts);
         } else {
-            message = "Giriş başarısız oldu. (" + errorCode + ")";
+            message = "Sign-in failed. (" + errorCode + ")";
         }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }

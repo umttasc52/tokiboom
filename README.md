@@ -13,14 +13,18 @@ Open/clone this repository root directly in CodeAssist IDE. The Android project 
 
 ## Build
 
-The Android app has a default HTTPS API base URL configured in `app/build.gradle`:
+The Android app is version 1.0.2 (versionCode 3) and uses the default HTTPS API base URL configured in `app/build.gradle`. Override it with `-PtokiboomApiBaseUrl=https://your-domain/path` or `TOKIBOOM_API_BASE_URL`; non-HTTPS values are rejected.
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-To override it, pass `-PtokiboomApiBaseUrl=https://your-domain/path` or set `TOKIBOOM_API_BASE_URL` in the build environment. Include the hosting subdirectory if required, without a trailing slash. Non-HTTPS values are rejected by the build.
+Include the hosting subdirectory when required; trailing slashes are removed automatically.
 
-## FTP deployment
+## Database migration
 
-GitHub Actions deploys the PHP site from `tokıboom/` along with the other tracked website files, while Android Gradle sources and build files are excluded from FTP deployment.
+Review and apply SQL migrations manually after taking a database backup. See `database/migrations/README.md`. The migrations are not executed by CI or FTP deployment.
+
+## FTPS deployment
+
+GitHub Actions deploys the PHP site from `tokıboom/` over explicit FTPS (port 21), while Android Gradle sources and build files are excluded from the transfer. The hosting account must support FTPS with a valid TLS certificate; plaintext FTP is intentionally not used.

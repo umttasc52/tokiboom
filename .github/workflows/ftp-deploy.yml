@@ -1,4 +1,4 @@
-name: Deploy TokıBoom Website via FTP
+name: Deploy TokıBoom Website via FTPS
 
 concurrency:
   group: tokiboom-ftp-deploy
@@ -14,11 +14,11 @@ on:
 
 jobs:
   deploy:
-    name: FTP deploy
+    name: FTPS deploy
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up PHP for syntax validation
         uses: shivammathur/setup-php@v2
@@ -29,26 +29,45 @@ jobs:
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
 
+      - name: Test deterministic game reward verification
+        run: php tests/game-reward-simulation.php
+
+      - name: Test authentication rate limiter
+        run: php tests/rate-limiter.php
+
+      - name: Compare Java and PHP game simulation
+        run: |
+          mkdir -p /tmp/game-rules-test
+          javac -d /tmp/game-rules-test app/src/main/java/com/app/tokiboom/game/GameRules.java tests/java/com/app/tokiboom/game/GameRulesParityTest.java
+          java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest > /tmp/java-game-vector.json
+          php tests/game-reward-simulation.php --vector > /tmp/php-game-vector.json
+          diff -u /tmp/java-game-vector.json /tmp/php-game-vector.json
+          java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest --shuffle-vector > /tmp/java-shuffle-vector.json
+          php tests/game-reward-simulation.php --shuffle-vector > /tmp/php-shuffle-vector.json
+          diff -u /tmp/java-shuffle-vector.json /tmp/php-shuffle-vector.json
+
       - name: Check admin JavaScript syntax
         run: |
           node --check tokıboom/admin/assets/js/theme.js
           node --check tokıboom/admin/assets/js/charts.js
 
       - name: Deploy files to hosting
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /
-          protocol: ftp
+          protocol: ftps
           port: 21
+          security: strict
           local-dir: ./tokıboom/
           state-name: .ftp-deploy-sync-state-root-v3.json
           log-level: standard
           exclude: |
             **/includes/config.php
             **/logs/*.log
+            **/logs/auth-rate-limit.json
             **/.git*
             **/.gitignore
             **/.git*/**

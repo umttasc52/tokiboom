@@ -47,6 +47,7 @@ public class GameRulesTest {
         assertEquals(GameRules.SIZE, board.length);
         for (int[] row : board) assertEquals(GameRules.SIZE, row.length);
         assertFalse(hasImmediateMatch(board));
+        assertTrue(GameRules.hasLegalMoveForTest(board));
         for (int[] row : board) {
             for (int tile : row) assertTrue(tile >= 1 && tile <= 6);
         }
@@ -108,6 +109,26 @@ public class GameRulesTest {
         for (int column = 2; column <= 4; column++) lShape[4][column] = 3;
         assertEquals(GameRules.SPECIAL_BOMB,
                 GameRules.detectSpecialTypeForTest(lShape));
+    }
+
+    @Test
+    public void deadBoardIsShuffledIntoPlayableMatchFreeBoard() {
+        int[][] dead = patternedBoard();
+        assertFalse(GameRules.hasLegalMoveForTest(dead));
+        int[][] shuffled = GameRules.shuffleBoardForTest(dead, 4242L);
+        assertFalse(hasImmediateMatch(shuffled));
+        assertTrue(GameRules.hasLegalMoveForTest(shuffled));
+    }
+
+    @Test
+    public void finalAllowedMoveEndsTheGameWithoutAnExtraMove() {
+        GameRules rules = new GameRules(77L, Integer.MAX_VALUE, 1);
+        GameRules.Result result = rules.playMove(0, 0, 0, 1);
+        assertEquals(1, result.moves);
+        assertTrue(result.lost);
+        GameRules.Result extra = rules.playMove(0, 1, 0, 2);
+        assertEquals(1, extra.moves);
+        assertTrue(extra.lost);
     }
 
     @Test

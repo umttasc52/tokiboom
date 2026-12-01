@@ -1,17 +1,28 @@
 plugins { id 'com.android.application' }
 
+def configuredApiBaseUrl = providers.gradleProperty('tokiboomApiBaseUrl')
+        .orElse(providers.environmentVariable('TOKIBOOM_API_BASE_URL'))
+        .getOrElse('https://sevapp.store/tok%C4%B1boom')
+        .trim()
+        .replaceAll('/+$', '')
+
+if (!configuredApiBaseUrl.startsWith('https://')
+        || configuredApiBaseUrl.contains('"')
+        || configuredApiBaseUrl.any { Character.isWhitespace(it.charAt(0)) }) {
+    throw new GradleException('TokıBoom API base URL must be an HTTPS URL without quotes or whitespace.')
+}
 
 android {
     namespace "com.app.tokiboom"
     compileSdk 37
     buildFeatures { buildConfig true }
     defaultConfig {
-        buildConfigField "String", "API_BASE_URL", "\"https://sevapp.store/tok%C4%B1boom\""
+        buildConfigField "String", "API_BASE_URL", "\"${configuredApiBaseUrl}\""
         applicationId "com.app.tokiboom"
         minSdk 24
         targetSdk 37
-        versionCode 2
-        versionName "1.0.1"
+        versionCode 3
+        versionName "1.0.2"
         multiDexEnabled true
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

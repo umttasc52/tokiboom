@@ -1,12 +1,10 @@
 package com.app.tokiboom.util;
 
 import static android.content.Context.MODE_PRIVATE;
-import static com.app.tokiboom.Config.DELETE_ACCOUNT_URL;
 import static com.app.tokiboom.Config.EMAIL_ADDRESS;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
@@ -28,16 +26,8 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.R;
-import com.app.tokiboom.activities.WelcomeActivity;
 
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
 public class Tools {
@@ -161,84 +151,6 @@ public class Tools {
 
         dialog.show();
         dialog.getWindow().setAttributes(lp);
-    }
-
-    /**
-     * Delete User Account
-     */
-    public static void deleteUserAccount(Context context)
-    {
-        SecureUserStore.Credentials credentials = SecureUserStore.read(context);
-        String email = credentials.email;
-        String password = credentials.password;
-        if (!credentials.isValid()) {
-            Toast.makeText(context, context.getString(R.string.session_expired), Toast.LENGTH_LONG).show();
-            return;
-        }
-
-        RequestQueue MyRequestQueue = Volley.newRequestQueue(context);
-        @SuppressLint("SetTextI18n")
-        StringRequest MyStringRequest = new StringRequest(Request.Method.POST, DELETE_ACCOUNT_URL, response ->
-        {
-
-            if (response.contains("Successfully"))
-            {
-                // Clear all SharedPreferences data
-                clearAllSharedPreferences(context);
-
-                // Start WelcomeActivity
-                Tools.goToActivity(context, WelcomeActivity.class);
-
-                // Finish the activity
-                ((Activity) context).finish();
-            }
-            else {
-                showAccountDeletionError(context, response, 0);
-            }
-
-        }, error -> {
-            String responseBody = "";
-            int statusCode = 0;
-            if (error.networkResponse != null) {
-                statusCode = error.networkResponse.statusCode;
-                if (error.networkResponse.data != null) {
-                    responseBody = new String(error.networkResponse.data, StandardCharsets.UTF_8);
-                }
-            }
-            showAccountDeletionError(context, responseBody, statusCode);
-        })
-        {
-            protected Map<String, String> getParams() {
-                Map<String, String> MyData = new HashMap<>();
-                MyData.put("email", email);
-                MyData.put("password", password);
-                return MyData;
-            }
-        };
-        MyRequestQueue.add(MyStringRequest);
-    }
-
-    private static void showAccountDeletionError(Context context, String responseBody, int statusCode) {
-        String message = responseBody == null ? "" : responseBody.trim();
-        if (message.isEmpty()) {
-            if (statusCode == 409) {
-                message = "Hesabınızı silmeden önce bekleyen para çekme işlemini sonuçlandırmalısınız.";
-            } else if (statusCode > 0) {
-                message = "Hesap silinemedi (HTTP " + statusCode + "). Lütfen tekrar deneyin.";
-            } else {
-                message = "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.";
-            }
-        }
-
-        if (context instanceof Activity && !((Activity) context).isFinishing()) {
-            new AlertDialog.Builder(context)
-                    .setTitle("Hesap silinemedi")
-                    .setMessage(message)
-                    .setPositiveButton("Tamam", null)
-                    .show();
-        } else {
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show();
-        }
     }
 
     /**

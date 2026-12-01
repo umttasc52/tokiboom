@@ -81,6 +81,9 @@ function app_game_reward_initial_board(int &$seed): array {
             $board[$row][$column] = $color;
         }
     }
+    if (!app_game_reward_has_legal_move($board)) {
+        app_game_reward_shuffle_board($board, $seed);
+    }
     return $board;
 }
 
@@ -252,6 +255,55 @@ function app_game_reward_gravity(array &$board, int &$seed): void {
     }
 }
 
+/** Return true when at least one adjacent swap can create a match or special combo. */
+function app_game_reward_has_legal_move(array $board): bool {
+    for ($row = 0; $row < 9; $row++) {
+        for ($column = 0; $column < 9; $column++) {
+            foreach ([[0, 1], [1, 0]] as [$dr, $dc]) {
+                $nextRow = $row + $dr;
+                $nextColumn = $column + $dc;
+                if ($nextRow >= 9 || $nextColumn >= 9) continue;
+                $first = $board[$row][$column];
+                $second = $board[$nextRow][$nextColumn];
+                $board[$row][$column] = $second;
+                $board[$nextRow][$nextColumn] = $first;
+                $legal = (app_game_reward_is_special($second) && app_game_reward_is_special($first))
+                    || app_game_reward_find_matches($board)['count'] > 0;
+                $board[$row][$column] = $first;
+                $board[$nextRow][$nextColumn] = $second;
+                if ($legal) return true;
+            }
+        }
+    }
+    return false;
+}
+
+/** Shuffle existing tiles with the same Java Random stream used by Android. */
+function app_game_reward_shuffle_board(array &$board, int &$seed): bool {
+    $tiles = [];
+    for ($row = 0; $row < 9; $row++) {
+        for ($column = 0; $column < 9; $column++) $tiles[] = $board[$row][$column];
+    }
+    for ($attempt = 0; $attempt < 500; $attempt++) {
+        $candidate = $tiles;
+        for ($i = count($candidate) - 1; $i > 0; $i--) {
+            $j = app_game_reward_random_int($seed, $i + 1);
+            [$candidate[$i], $candidate[$j]] = [$candidate[$j], $candidate[$i]];
+        }
+        $index = 0;
+        for ($row = 0; $row < 9; $row++) {
+            for ($column = 0; $column < 9; $column++) $board[$row][$column] = $candidate[$index++];
+        }
+        if (app_game_reward_find_matches($board)['count'] === 0
+            && app_game_reward_has_legal_move($board)) return true;
+    }
+    $index = 0;
+    for ($row = 0; $row < 9; $row++) {
+        for ($column = 0; $column < 9; $column++) $board[$row][$column] = $tiles[$index++];
+    }
+    return false;
+}
+
 function app_game_reward_resolve_matches(array &$board, int &$seed, int &$score, array $matches, int $preferredRow, int $preferredColumn): void {
     while ($matches['count'] > 0) {
         $specialType = app_game_reward_choose_special_type($matches);
@@ -348,7 +400,7 @@ function app_game_reward_resolve_special_swap(array &$board, int &$seed, int &$s
 /** Replay every swipe with the same special-tile rules and Java Random stream. */
 function app_game_reward_verify_moves(int $level, int $seed, array $moves): array {
     $rules = app_game_reward_level_rules($level);
-    if (count($moves) < 1 || count($moves) > $rules['moves'] + 1) {
+    if (count($moves) < 1 || count($moves) > $rules['moves']) {
         return ['won' => false, 'error' => 'Invalid move history'];
     }
     $seed = ($seed ^ 25214903917) & 281474976710655;
@@ -391,7 +443,10 @@ function app_game_reward_verify_moves(int $level, int $seed, array $moves): arra
         }
 
         $won = $score >= $rules['score'];
-        $lost = !$won && $moveCount > $rules['moves'];
+        $lost = !$won && $moveCount >= $rules['moves'];
+        if (!$won && !$lost && !app_game_reward_has_legal_move($board)) {
+            app_game_reward_shuffle_board($board, $seed);
+        }
     }
 
     return ['won' => $won, 'lost' => $lost, 'score' => $score, 'moves' => $moveCount, 'board' => $board];

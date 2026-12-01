@@ -1,77 +1,55 @@
 # TokıBoom - Proje Notları
 
 ## Proje yapısı
-- Repo: `umttasc52/tokiboom`, dal: `main`.
-- Android: `app/` (Java/XML); CodeAssist/cihaz testlerini kullanıcı yapar.
-- Web, API ve admin paneli: `tokıboom/` (noktasız Türkçe `ı` karakterini koru).
-- Hosting: SevApp FTP.
+- Repo: `umttasc52/tokiboom`.
+- Android: `app/` (Java/XML), görünen uygulama dili İngilizce.
+- Web, API ve admin paneli: `tokıboom/` (Türkçe noktasız `ı` karakterini koru).
+- Hosting: SevApp.
 
-## Çalışma şekli ve kurallar
-- Her işe başlamadan ilgili dosyanın `main` dalındaki güncel hâlini ve SHA değerini kontrol et.
-- Küçük, kontrollü değişiklikler yap; güncel SHA ile kaydet.
-- Kısa ve net iletişim kur. Gereksiz uzun açıklama, tekrar ve ayrıntılardan kaçın; yapılan işi ve önemli sonucu belirt.
-- Android kaynaklarını düzenle. Açıkça istenmedikçe APK üretme veya Android build çalıştırma.
-- Android değişiklikleri FTP deploy gerektirmez.
-- `tokıboom/**` içindeki PHP değişiklikleri `main` dalına gönderilince FTP deploy başlar. Başarılı olduğunu söylemeden önce GitHub Actions sonucunu kontrol et.
-- Kullanıcı açıkça doğrudan `main` dalına alma/deploy etme talimatı verdiğinde, ayrıca onay istemeden bu talimatı uygula; eski istemciler veya canlı sistem açısından önemli uyumluluk etkilerini önceden açıkça bildir.
-- Canlı veritabanı, admin, kullanıcı ve ödeme kayıtlarına dokunma. Yıkıcı DB işlemleri için inceleme, yedek ve açık onay gerekir.
+## Çalışma kuralları
+- İşe başlamadan hedef dalın güncel dosyasını ve SHA değerini kontrol et.
+- Küçük, kontrollü değişiklikler yap; aynı dosyaya paralel yazma yapma.
 - `tokıboom/includes/config.php` dosyasını değiştirme veya üzerine yazma.
-- FTP sırları yalnızca GitHub Actions secrets içinde tutulur: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
-- Eski veya giderilmiş sorunları güncel kanıt olmadan yeniden açma.
-- **Sorun takibi kuralı:** Bir sorun kodda düzeltilip kontrol edildiğinde sorun maddesini doğrudan bu dosyadan sil. Tamamlananlar listesi tutma; yalnızca açık sorunlar ve bekleyen kullanıcı testleri kalsın.
+- Canlı veritabanı, kullanıcı, bakiye ve ödeme verilerine dokunma. Migration'ları otomatik çalıştırma.
+- Android build/APK üretimini kullanıcı açıkça istemedikçe yapma; PR CI build/test sonuçları otomatik doğrulama için kullanılabilir.
+- PHP değişikliklerini `main` dalına almadan önce PHP CI, oyun simülasyonu ve Java/PHP parite kontrollerini doğrula.
+- Başarılı FTP dağıtımı demeden önce GitHub Actions sonucunu kontrol et.
+- Kullanıcı açıkça `main`/deploy isterse ayrıca onay isteme; uyumluluk ve canlı sistem etkilerini önceden belirt.
+- Bir sorun düzeltilip test edildiğinde yalnızca açık sorunları tutmak için ilgili maddeyi bu dosyadan kaldır.
 
 ## CI/CD
-### Web/PHP deploy
-- Workflow: `.github/workflows/ftp-deploy.yml`.
-- `main` dalındaki `tokıboom/**` değişikliklerinde veya manuel tetiklemeyle çalışır.
-- PHP 7.4 ve admin JavaScript kontrollerinden sonra `tokıboom/` içeriğini FTP ile sunucuya aktarır.
-- `includes/config.php`, loglar ve Android/Gradle dosyaları aktarılmaz.
+- Android: `.github/workflows/android-build.yml`; PR'larda derleme ve JUnit testleri.
+- PHP: `.github/workflows/php-lint.yml`; PHP 7.4 sözdizimi, ödül simülasyonu, Java/PHP oyun paritesi ve rate-limit testleri.
+- Web dağıtımı: `.github/workflows/ftp-deploy.yml`; PHP, oyun paritesi ve rate-limit kontrollerinden sonra explicit FTPS (port 21, strict sertifika doğrulaması) kullanır.
+- Hosting FTPS desteklemeli ve geçerli TLS sertifikası sunmalı. Düz FTP'ye geri dönme.
+- FTP sırları yalnızca GitHub Actions secrets içinde tutulur: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`.
+- `includes/config.php`, loglar ve `logs/auth-rate-limit.json` dağıtıma dahil edilmez.
 
-### PHP lint ve oyun doğrulaması
-- Workflow: `.github/workflows/php-lint.yml`.
-- Main dışındaki push ve PR'larda PHP 7.4 lint, deterministik oyun ödülü simülasyonu, Java/PHP oyun simülasyonu eşitliği ve admin JavaScript kontrollerini çalıştırır; deploy etmez.
-
-### Android build
-- Workflow: `.github/workflows/android-build.yml`.
-- Manuel çalışır. Kullanıcı açıkça istemedikçe tetikleme veya APK üretme.
-
-## Oyun özellikleri ve doğrulama durumu
+## Oyun / API sözleşmesi
+- 9x9 tahta ve 1–70 seviye kuralları Android ve PHP tarafında aynı kalmalı.
 - 4'lü yatay/dikey eşleşme roket, 5+ düz eşleşme renk bombası, T/L kesişimi alan bombası oluşturur.
-- Özel taş kodlaması Android ve PHP'de aynıdır: normal taşlar 1–6, özel taşlar tür*10+renk.
-- Tek özel taş + normal taş takası, yalnızca geçerli 3+ eşleşme oluşturursa tetiklenir; eşleşme yoksa hamle geri alınır. Özel taş + özel taş kombinasyonları doğrudan çalışır.
-- Roket-roket çapraz çizgileri, bomba-bomba 5x5 alanı ve renk bombası kombinasyonları desteklenir; zincirlemeler sunucu simülasyonunda da doğrulanır.
-- GameView; takas, eşleşen taşların kaybolması, düşme, yeni taşların girişi ve özel taş patlama görsellerini oynatır.
-- Özel taşlar PR #6 ile `main` dalına alındı ve FTP deploy edildi. Tekli özel taş tetikleme kuralı PR #8 ile Android ve PHP tarafında eşitlendi.
-- İlk sürüm kapsamı dışında bırakılan sonraki geliştirmeler: seviye bazlı güç yükseltme, engeller, özel güç barı ve bölüm hedefleri.
+- Özel taş değerleri: normal 1–6, özel taş türü*10+renk.
+- Sunucu ödül talebini `moves_json` ile yeniden oynatır; istemci puanı tek başına ödül vermez.
+- Reklam bonusu yalnızca imzalı AdMob SSV callback'i doğrulandıktan sonra hesaba yazılır.
+- Oyun ve çekim bakiyeleri için işlem kayıtları `account_ledger` üzerinden izlenir.
 
-## Açık doğrulamalar
-- **CodeAssist/cihaz testi bekliyor:** Güncel Android kaynaklarıyla kayıt, süresi dolmuş oturumdan girişe dönüş, hesap silme hata mesajı, hata kaydı ve oyun akışı cihazda kontrol edilmeli. Tam Android build veya cihaz testi bu çalışma sırasında yapılmayacak.
-- **Oyun ödülü uyumluluğu:** Sunucu ödül talebinde `moves_json` ile hamle tekrar oynatımı bekler. Eski APK sürümleri normal oyun ödülü alamayabilir; oyun ödülü testinden önce güncel Android kaynaklarıyla yeni APK hazırlanmalı.
+## Veritabanı
+- Ek uygulama tabloları için `database/migrations/001_create_additive_application_tables.sql` eklendi.
+- Migration yalnızca `CREATE TABLE IF NOT EXISTS` kullanır; kullanıcı, ödeme, çekim, ayar veya bakiye kayıtlarını değiştirmez.
+- Uygulamadan önce veritabanı yedeği al, mevcut tablo tanımlarını karşılaştır ve migration'ı yetkili ortamda elle uygula.
+- `IF NOT EXISTS` mevcut tablo varsa kolon/index farklarını onarmaz; canlı şema ayrıca kontrol edilmelidir.
+- Migration CI/FTP dağıtımı tarafından otomatik çalıştırılmaz.
 
-## Doğrulanan eşleşmeler
-- Giriş, kayıt, profil, cüzdan ayarları, para çekme ve yeni oyun ödül isteklerinin temel alanları/yanıt biçimleri genel olarak eşleşiyor.
-- Android'deki 1–70 seviye ödülleri PHP'deki `level + 9` hesabıyla birebir aynı.
-- Rewarded reklam kimliği Android ayarındaki AdMob birimiyle SSV kontrolünde eşleşiyor; SSV ödül akışı değiştirilmedi.
-- Oyun ödülü doğrulamasında PHP simülasyonu ve Java/PHP birebir simülasyon CI kontrolleri mevcut.
-- Kod incelemeleri statik yapılır; canlı DB, kullanıcı, ödeme verileri üzerinde test veya değişiklik yapılmaz.
+## Bekleyen doğrulamalar
+1. **CI doğrulandı:** `aa29d0a9` commitinde Android debug build/JUnit ve PHP 7.4 lint, oyun simülasyonu, rate-limit, normal/karıştırılmış Java-PHP paritesi ve admin JS kontrolleri başarılı. Sonraki uygulama/kural kodu değişikliklerinde yeniden çalıştır.
+2. **Canlı şema:** Migration'daki tablolar mevcutsa tanım ve indeksleri karşılaştır; farklı şema varsa yedek sonrası ayrı bir uyumluluk migration'ı hazırla.
+3. **FTPS hosting:** Workflow explicit FTPS ve strict sertifika doğrulamasıyla hazırlandı; SevApp hosting'in bunu desteklediği henüz doğrulanmadı. PR merge edilmedi ve canlı deploy yapılmadı. Merge sonrasında deploy sonucunu ayrıca kontrol et.
+4. **Cihaz testi:** İngilizce arayüz; yeni/eski token oturumu, kayıt, giriş, hesap silme, cüzdan minimum tutarı, bakiye yenileme, tam hamle sınırı, kilitli tahtanın karıştırılması, normal ödül ve AdMob SSV bonusu kontrol edilmeli.
+5. **Ekran/erişilebilirlik:** Küçük ekran, tablet, farklı en-boy oranı, font ölçeği, TalkBack ve Android 37 edge-to-edge davranışı cihazda denenmeli.
+6. **Yayın:** Yeni Android sürümü `1.0.2` / `versionCode 3`. Yayın öncesi admin App Settings içindeki minimum sürümü `1.0.2` olarak ayarla; imzalama ve R8 release build ayrıca doğrulanmalı.
+7. **Paket boyutu:** `app/src/main/res/drawable/video_icon.png` yaklaşık 6.6 MB; görsel bütünlüğü doğrulanarak optimize edilebilir.
 
-
-## Android uygulama kodu denetimi — 2026-12-01
-
-### Açık teknik borçlar ve testler
-1. **Yüksek — Entegrasyon testi:** Token oturumu oluşturma/doğrulama/sona erme/iptal, hatalı token, parola değişince geçersizleşme, kayıt-giriş-profil-cüzdan-oyun ödülü ve 401 yönlendirmesi için otomatik PHP/Android entegrasyon testleri eklenmeli. Şu an oyun motoru için temel JUnit testleri eklendi; bu tam uçtan uca kapsam değildir.
-2. **Yüksek — Canlı API/DB doğrulaması:** İlk yeni girişte app_sessions tablosu CREATE TABLE IF NOT EXISTS ile otomatik hazırlanır. SevApp veritabanı kullanıcısının CREATE yetkisi ve tablo oluşturma işlemi doğrulanmalı. Yetki yoksa token üretimi 503 döndürür. Mevcut kullanıcı, bakiye, ödeme ve ledger kayıtlarına dönük migration/silme yapılmadı.
-3. **Yüksek — Android çalışma zamanı testi:** Yeni token oturumu, eski şifreli oturumdan otomatik token'a geçiş, kayıt, giriş, çıkış/oturum süresi, hesap silme, oyun hamleleri, normal ödül ve AdMob SSV bonus akışı CodeAssist/cihaz üzerinde test edilmeli. Sadece kaynak ve CI kontrolü cihaz davranışını kanıtlamaz.
-4. **Orta — Oyun motoru test kapsamı:** app/src/test içine temel deterministik tahta, geçersiz hamle, roket/bomba oluşumu ve tahta kopyası testleri eklendi. Özel taş kombinasyonları, zincirleme patlamalar, hamle sınırı, kazanma/kaybetme ve animasyon/surface yaşam döngüsü için ek testler gerekli.
-5. **Orta — Yerelleştirme ve erişilebilirlik:** Türkçe values-tr/strings.xml eklendi ve ana ekran ikonlarına TalkBack açıklamaları/dokunma alanları eklendi. Java içinde kalan sabit metinler, diğer ikonlu kontroller, font ölçeklendirme ve TalkBack akışı taranmalı.
-6. **Orta — Ekran ölçüleri ve modern Android:** Bazı Activity'ler ekran boyutlarını global static alanlarda tutuyor; düzenlerde sabit dp ölçüleri bulunuyor. Küçük ekran, tablet, farklı en-boy oranı, yatay ekran, pencere inset/edge-to-edge ve hedef SDK 37 davranışları fiziksel cihazlarda test edilmeli.
-7. **Düşük — Paket boyutu:** app/src/main/res/drawable/video_icon.png yaklaşık 6.9 MB. Kullanım yeri ve görsel kalite doğrulandıktan sonra WebP/uygun çözünürlükle optimize edilmeli.
-8. **Düşük — Release kontrolü:** Android sürümü versionCode=2, versionName=1.0.1 yapıldı. Release imzalama, R8/minify doğrulaması, imzalı APK üretimi ve geri dönüş planı ayrıca doğrulanmalı.
-
-### API geçiş notları
-- Login/register artık 30 günlük, 256-bit rastgele bearer token üretir; DB'de yalnızca SHA-256 özeti saklanır. Parola hash snapshot'ı değişirse token kullanılamaz. Eski şifreli Android oturumu açılışta login endpoint'i üzerinden token'a yükseltilmeye çalışılır; geçici ağ hatasında eski parola tabanlı doğrulama geriye dönük çalışır.
-- Profil, cüzdan ayarları, para çekme, hesap silme ve uygulama sürüm kontrolü sürümlü JSON yanıtlarına geçirildi. Oyun ödülü uçları da token kabul eder; normal ödülün sunucu hamle tekrarı ve AdMob SSV bonus onayı değiştirilmedi.
-- Yeni JSON API nedeniyle eski APK sürümleri login/profile/wallet yanıtlarını doğru okuyamaz. Test için yeni 1.0.1 kaynaklarından APK oluşturulmalı.
-- app_sessions yalnızca ek bir oturum tablosudur. Kullanıcı, bakiye, ödeme, para çekme geçmişi, admin veya ledger kayıtlarını silen/değiştiren bir şema migration'ı yoktur.
-- PHP değişiklikleri main dalına alındığında FTP deploy tetiklenir; deploy başarısı Actions sonucu görülmeden doğrulanmış sayılmaz.
-- Android build ve cihaz testi henüz doğrulanmadı; PR CI build/test sonucu bekliyor.
+## Değişiklik güvenliği
+- Kullanıcı açıkça istemedikçe APK yükleme/mağazaya yayınlama yapma.
+- Migration'ı canlı veritabanında kendiliğinden çalıştırma.
+- Eski APK sürümleri yeni JSON API sözleşmesini tam desteklemeyebilir; yayın öncesi güncel APK ile uçtan uca test yap.

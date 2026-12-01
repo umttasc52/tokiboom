@@ -102,7 +102,6 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-        setVolley();
     }
 
     private void initViews()
@@ -113,6 +112,16 @@ public class MainActivity extends AppCompatActivity {
         pointsTxt = findViewById(R.id.points_txt);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (requestQueue != null && authCredentials != null && authCredentials.isValid()
+                && pointsTxt != null && !isFinishing() && !isDestroyed()) {
+            requestQueue.cancelAll(requestTag);
+            setVolley();
+        }
     }
 
     // Volley
@@ -129,7 +138,7 @@ public class MainActivity extends AppCompatActivity {
                     blockedAccountDialog();
                 }
             } catch (Exception exception) {
-                Toast.makeText(MainActivity.this, "Profil yanıtı okunamadı.", Toast.LENGTH_LONG).show();
+                Toast.makeText(MainActivity.this, "Profile response could not be read.", Toast.LENGTH_LONG).show();
             }
         }, error -> {
             if (error.networkResponse != null
@@ -144,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
             }
             if (!isFinishing() && !isDestroyed()) {
                 Toast.makeText(MainActivity.this,
-                        "Profil bilgileri alınamadı. İnternet bağlantınızı kontrol edin.",
+                        "Could not load profile information. Check your internet connection.",
                         Toast.LENGTH_LONG).show();
             }
         }) {

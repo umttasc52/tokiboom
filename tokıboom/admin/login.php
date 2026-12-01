@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/admin-security.php';
 require_once __DIR__ . '/../includes/config.php';
+require_once __DIR__ . '/../includes/rate-limiter.php';
 
 $error = '';
 
@@ -8,8 +9,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_verify_csrf();
     $username = trim((string) ($_POST['username'] ?? ''));
     $password = (string) ($_POST['password'] ?? '');
+    $ipIdentity = app_rate_limit_identity();
+    $accountIdentity = hash('sha256', strtolower($username));
+    $ipRateLimit = app_rate_limit_check('admin-login-ip', $ipIdentity, 30, 900);
+    $accountRateLimit = app_rate_limit_check('admin-login-account', $accountIdentity, 8, 900);
 
-    if ($username === '' || $password === '') {
+    if (!$ipRateLimit['allowed'] || !$accountRateLimit['allowed']) {
+        $retryAfter = max($ipRateLimit['retry_after'], $accountRateLimit['retry_after']);
+        $minutes = max(1, (int) ceil($retryAfter / 60));
+        $error = 'Too many sign-in attempts. Try again in ' . $minutes . ' minute(s).';
+    } elseif ($username === '' || $password === '') {
         $error = 'Invalid username or password.';
     } else {
         $query = $dbh->prepare('SELECT id, username, password FROM admin WHERE username = :username LIMIT 1');
@@ -34,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
 
+                app_rate_limit_clear('admin-login-account', $accountIdentity);
                 session_regenerate_id(true);
                 $_SESSION['alogin'] = $admin->username;
                 $_SESSION['admin_csrf'] = bin2hex(random_bytes(32));

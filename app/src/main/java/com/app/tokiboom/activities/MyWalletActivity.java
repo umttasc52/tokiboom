@@ -36,7 +36,9 @@ public class MyWalletActivity extends AppCompatActivity {
     private TextView withNameTxt;
     private TextView withConvertTxt;
     private TextView withdrawalMethodTxt;
+    private TextView minimumWithdrawalTxt;
     private TextView withNote;
+    private long minimumWithdrawalPoints;
     private Button requestBtn;
     private AdsManager adsManager;
     private ApiRequestExecutor.RequestHandle settingsRequest;
@@ -81,6 +83,7 @@ public class MyWalletActivity extends AppCompatActivity {
         withNameTxt = findViewById(R.id.withNameTxt);
         withConvertTxt = findViewById(R.id.withConvertTxt);
         withdrawalMethodTxt = findViewById(R.id.withdrawalMethodTxt);
+        minimumWithdrawalTxt = findViewById(R.id.minimumWithdrawalTxt);
         withNote = findViewById(R.id.withNote);
     }
 
@@ -93,8 +96,7 @@ public class MyWalletActivity extends AppCompatActivity {
         if (isFinishing() || isDestroyed()) return;
         if (!response.isSuccessful()) {
             setSettingsLoadError();
-            Toast.makeText(this, "Wallet bilgileri yüklenemedi. İnternet bağlantını kontrol et.",
-                    Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.wallet_settings_load_error), Toast.LENGTH_LONG).show();
             return;
         }
 
@@ -107,13 +109,18 @@ public class MyWalletActivity extends AppCompatActivity {
             withNameTxt.setText(settings.optString("withdrawal_name", ""));
             withConvertTxt.setText(settings.optString("points_conversion", ""));
             withdrawalMethodTxt.setText(settings.optString("withdrawal_method", ""));
+            minimumWithdrawalPoints = settings.optLong("minimum_withdrawal_points", 0L);
+            if (minimumWithdrawalPoints < 1L) {
+                throw new IllegalStateException("Invalid minimum withdrawal setting");
+            }
+            minimumWithdrawalTxt.setText(getString(R.string.wallet_minimum_withdrawal,
+                    Long.toString(minimumWithdrawalPoints)));
             withNote.setText(settings.optString("withdrawal_note", ""));
             settingsLoaded = !withdrawalMethodTxt.getText().toString().trim().isEmpty();
             requestBtn.setEnabled(settingsLoaded);
         } catch (Exception exception) {
             setSettingsLoadError();
-            Toast.makeText(this, "Wallet ayarları okunamadı. Daha sonra tekrar dene.",
-                    Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.wallet_settings_load_error), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -123,7 +130,9 @@ public class MyWalletActivity extends AppCompatActivity {
         withNameTxt.setText("Unavailable");
         withConvertTxt.setText("Unavailable");
         withdrawalMethodTxt.setText("Unavailable");
-        withNote.setText("Wallet settings could not be loaded. Please try again later.");
+        minimumWithdrawalPoints = 0L;
+        minimumWithdrawalTxt.setText(R.string.wallet_minimum_withdrawal_unavailable);
+        withNote.setText(R.string.wallet_settings_unavailable);
     }
 
     private void showWithdrawalDialog() {
@@ -192,21 +201,28 @@ public class MyWalletActivity extends AppCompatActivity {
         String message;
         switch (errorCode) {
             case "insufficient_points":
-                message = getString(R.string.no_minimum_withdrawal);
+                long required = json == null ? minimumWithdrawalPoints
+                        : json.optLong("required_points", minimumWithdrawalPoints);
+                if (required > 0L) {
+                    minimumWithdrawalPoints = required;
+                    minimumWithdrawalTxt.setText(getString(R.string.wallet_minimum_withdrawal,
+                            Long.toString(required)));
+                }
+                message = getString(R.string.no_minimum_withdrawal, Long.toString(required));
                 break;
             case "withdrawal_pending":
-                message = "Zaten bekleyen bir para çekme talebin var.";
+                message = getString(R.string.withdrawal_pending_message);
                 break;
             case "withdrawal_settings_unavailable":
-                message = "Para çekme ayarları şu anda kullanılamıyor.";
+                message = getString(R.string.withdrawal_settings_unavailable);
                 break;
             case "invalid_withdrawal_request":
-                message = "Para çekme bilgilerini kontrol et.";
+                message = getString(R.string.invalid_withdrawal_request);
                 break;
             default:
                 message = response.networkError
-                        ? "Bağlantı kurulamadı. İnternet bağlantını kontrol et."
-                        : "Para çekme talebi gönderilemedi. (" + errorCode + ")";
+                        ? getString(R.string.network_connection_error)
+                        : getString(R.string.withdrawal_failed, errorCode);
                 break;
         }
         requestBtn.setEnabled(settingsLoaded);

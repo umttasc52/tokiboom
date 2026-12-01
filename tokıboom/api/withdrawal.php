@@ -36,7 +36,7 @@ try {
         exit;
     }
     $balance = (int)$balanceText;
-    $settings = $dbh->query('SELECT withMin FROM settings ORDER BY id LIMIT 1')->fetch(PDO::FETCH_OBJ);
+    $settings = $dbh->query('SELECT withMin FROM settings WHERE id=1 LIMIT 1')->fetch(PDO::FETCH_OBJ);
     $minText = trim((string)($settings->withMin ?? ''));
     if (!preg_match('/^\d{1,18}$/', $minText) || (int)$minText < 1) {
         $dbh->rollBack();

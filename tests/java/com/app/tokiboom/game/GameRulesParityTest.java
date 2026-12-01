@@ -31,7 +31,28 @@ public final class GameRulesParityTest {
         return board;
     }
 
+    private static void printBoardVector(int[][] board) {
+        StringBuilder json = new StringBuilder();
+        json.append("{\"board\":[");
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            if (row > 0) json.append(',');
+            json.append('[');
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                if (column > 0) json.append(',');
+                json.append(board[row][column]);
+            }
+            json.append(']');
+        }
+        json.append("]}");
+        System.out.print(json);
+    }
+
     public static void main(String[] args) {
+        if (args.length > 0 && "--shuffle-vector".equals(args[0])) {
+            printBoardVector(GameRules.shuffleBoardForTest(patternedBoard(), 4242L));
+            return;
+        }
+
         assertSpecialPattern(4, GameRules.SPECIAL_ROCKET_H);
         assertSpecialPattern(5, GameRules.SPECIAL_COLOR);
         assertSpecialPattern(6, GameRules.SPECIAL_COLOR);

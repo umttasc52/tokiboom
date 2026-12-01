@@ -24,13 +24,13 @@ function privacy_h($value): string
 }
 ?>
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b1020">
-    <meta name="description" content="MOBİLPROF gizlilik politikası">
-    <title>Gizlilik Politikası | MOBİLPROF</title>
+    <meta name="description" content="TokıBoom privacy policy">
+    <title>Privacy Policy | MOBİLPROF</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -83,9 +83,9 @@ function privacy_h($value): string
 </head>
 <body>
 <main>
-    <h1>Gizlilik Politikası<span>MOBİLPROF</span></h1>
+    <h1>Privacy Policy<span>MOBİLPROF</span></h1>
     <?php if ($updatedAt !== ''): ?>
-        <div class="updated">Son güncelleme: <?php echo privacy_h($updatedAt); ?></div>
+        <div class="updated">Last updated: <?php echo privacy_h($updatedAt); ?></div>
     <?php endif; ?>
     <section class="policy-content"><?php echo privacy_h($content); ?></section>
 </main>

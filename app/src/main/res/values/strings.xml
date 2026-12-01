@@ -21,7 +21,18 @@
     <string name="withdrawal">My Wallet</string>
     <string name="your_points">Your Points:</string>
     <string name="press_back_exit">Please click BACK again to exit</string>
-    <string name="no_minimum_withdrawal">You do not have a minimum withdrawal amount!</string>
+    <string name="no_minimum_withdrawal">You need at least %1$s points to request a withdrawal.</string>
+    <string name="wallet_minimum_withdrawal">Minimum withdrawal: %1$s points</string>
+    <string name="wallet_minimum_withdrawal_loading">Minimum withdrawal: Loading…</string>
+    <string name="wallet_minimum_withdrawal_unavailable">Minimum withdrawal: Unavailable</string>
+    <string name="wallet_settings_load_error">Wallet settings could not be loaded. Check your connection and try again.</string>
+    <string name="wallet_settings_unavailable">Wallet settings are currently unavailable. Please try again later.</string>
+    <string name="withdrawal_pending_message">You already have a pending withdrawal request.</string>
+    <string name="withdrawal_settings_unavailable">Withdrawal settings are currently unavailable.</string>
+    <string name="invalid_withdrawal_request">Check your withdrawal details and try again.</string>
+    <string name="network_connection_error">Could not connect to the server. Check your internet connection.</string>
+    <string name="withdrawal_failed">Withdrawal request failed. (%1$s)</string>
+    <string name="too_many_login_attempts">Too many sign-in attempts. Please wait and try again.</string>
     <string name="withdrawal_request_sent">Withdrawal request has been sent successfully</string>
 
     <!-- Welcome/Login/SignUp Activity -->
@@ -40,7 +51,7 @@
     <!-- My Wallet Activity -->
     <string name="wallet_alert">Loading..</string>
     <string name="wallet_mas">Please enter the email address that you would like to use:</string>
-    <string name="wallet_req">You need to have at least 10000 points to cash out.</string>
+    <string name="wallet_req">The minimum withdrawal amount is shown above.</string>
     <string name="wallet_request">Request</string>
     <string name="wallet_convert">Loading..</string>
     <string name="wallet_send">Send Request</string>
@@ -70,24 +81,24 @@
 
     <!-- Game Strings -->
     <string name="game_over">Game Over</string>
-    <string name="game_complete_title">LEVEL TAMAMLANDI!</string>
-    <string name="game_over_title">OYUN BİTTİ</string>
-    <string name="game_next_level_button">SONRAKİ LEVEL</string>
-    <string name="game_double_points_button">2X PUANI AL — REKLAM İZLE</string>
-    <string name="game_menu_button">MENÜ</string>
-    <string name="game_retry_button">TEKRAR DENE</string>
-    <string name="game_claiming_reward">ÖDÜL KAYDEDİLİYOR...</string>
-    <string name="game_retry_reward">ÖDÜLÜ TEKRAR DENE</string>
-    <string name="game_restart_level">SEVİYEYİ YENİDEN BAŞLAT</string>
-    <string name="game_login_button">GİRİŞ YAP</string>
-    <string name="game_rewarded_pending">BONUS DOĞRULANIYOR...</string>
-    <string name="game_bonus_check">BONUSU KONTROL ET</string>
-    <string name="game_bonus_received">2X PUAN ALINDI</string>
-    <string name="game_reward_ad_retry">REKLAMI TEKRAR DENE</string>
-    <string name="game_reward_prompt">Normal ödül hesabına eklendi. İstersen reklamı tamamlayarak aynı miktarda bonus puan kazan.</string>
-    <string name="game_reward_ad_pending">Reklam tamamlandı. Bonus puanın sunucuda doğrulanıyor; normal level ilerlemen hazır.</string>
-    <string name="game_reward_ad_unavailable">Reklam şu anda hazır değil veya tamamlanmadı. Normal ödülün ve level ilerlemen etkilenmedi. Tekrar deneyebilirsin.</string>
-    <string name="game_bonus_waiting">Bonus henüz sunucudan doğrulanmadı. Biraz sonra kontrol edebilirsin.</string>
+    <string name="game_complete_title">LEVEL COMPLETED!</string>
+    <string name="game_over_title">GAME OVER</string>
+    <string name="game_next_level_button">NEXT LEVEL</string>
+    <string name="game_double_points_button">EARN 2X POINTS — WATCH AD</string>
+    <string name="game_menu_button">MENU</string>
+    <string name="game_retry_button">TRY AGAIN</string>
+    <string name="game_claiming_reward">SAVING REWARD...</string>
+    <string name="game_retry_reward">RETRY REWARD</string>
+    <string name="game_restart_level">RESTART LEVEL</string>
+    <string name="game_login_button">SIGN IN</string>
+    <string name="game_rewarded_pending">VERIFYING BONUS...</string>
+    <string name="game_bonus_check">CHECK BONUS</string>
+    <string name="game_bonus_received">2X REWARD RECEIVED</string>
+    <string name="game_reward_ad_retry">TRY REWARDED AD AGAIN</string>
+    <string name="game_reward_prompt">Your base reward has been added to your account. Watch an ad to earn the same amount as a bonus.</string>
+    <string name="game_reward_ad_pending">The ad is complete. Your bonus is being verified by the server; your level progress is saved.</string>
+    <string name="game_reward_ad_unavailable">The ad is unavailable or was not completed. Your base reward and level progress are unaffected. You can try again.</string>
+    <string name="game_bonus_waiting">The bonus has not yet been verified by the server. Please check again shortly.</string>
     <string name="best_score">Best Score</string>
     <string name="touch">Touch To Start</string>
 
@@ -146,8 +157,8 @@
     <string name="delete_your_account">Are you sure you want to delete your account?</string>
 
 
-    <string name="secure_storage_error">Güvenli oturum bilgileri kaydedilemedi. Lütfen tekrar giriş yap.</string>
-    <string name="session_expired">Oturum bilgileri bulunamadı. Lütfen yeniden giriş yap.</string>
+    <string name="secure_storage_error">Could not save your secure session. Please sign in again.</string>
+    <string name="session_expired">Your session is missing or expired. Please sign in again.</string>
 
     <!-- Strings of Admob Ads -->
     <string name="admob_app_id">ca-app-pub-2680848791349501~6193862544</string>

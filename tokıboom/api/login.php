@@ -4,6 +4,7 @@ header('Cache-Control: no-store');
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/user-auth.php';
+require_once __DIR__ . '/../includes/rate-limiter.php';
 require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -16,8 +17,17 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
-    http_response_code(400);
     app_api_error('invalid_credentials', 400);
+    exit;
+}
+
+$ipIdentity = app_rate_limit_identity();
+$accountIdentity = hash('sha256', $email);
+$ipRateLimit = app_rate_limit_check('user-login-ip', $ipIdentity, 60, 900);
+$accountRateLimit = app_rate_limit_check('user-login-account', $accountIdentity, 10, 900);
+if (!$ipRateLimit['allowed'] || !$accountRateLimit['allowed']) {
+    $retryAfter = max($ipRateLimit['retry_after'], $accountRateLimit['retry_after']);
+    app_api_error('too_many_attempts', 429, ['retry_after' => $retryAfter]);
     exit;
 }
 
@@ -28,6 +38,8 @@ try {
         app_api_error('authentication_failed', 401);
         exit;
     }
+
+    app_rate_limit_clear('user-login-account', $accountIdentity);
 
     try {
         $accessToken = app_issue_session($dbh, $user);

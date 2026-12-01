@@ -172,14 +172,14 @@ public class GameOverActivity extends AppCompatActivity {
         }
 
         if (!token.matches("[a-fA-F0-9]{64}")) {
-            txtGameResult.setText("Oyun denemesi anahtarı geçersiz. Bonus alınamadı.");
+            txtGameResult.setText("The game attempt token is invalid. The bonus cannot be claimed.");
             return;
         }
 
         rewardedInProgress = true;
         btnDoublePoints.setEnabled(false);
-        btnDoublePoints.setText("REKLAM YÜKLENİYOR...");
-        txtGameResult.setText("Ödüllü reklam aranıyor. Lütfen bekle.");
+        btnDoublePoints.setText("LOADING AD...");
+        txtGameResult.setText("Looking for a rewarded ad. Please wait.");
         adsManager.showRewardsAs(
                 token,
                 () -> {
@@ -197,7 +197,7 @@ public class GameOverActivity extends AppCompatActivity {
                     rewardedInProgress = false;
                     btnDoublePoints.setEnabled(true);
                     btnDoublePoints.setText(R.string.game_reward_ad_retry);
-                    txtGameResult.setText("Reklam şu anda yüklenemedi. Tekrar dene; düğme yeniden reklam yükleyip açmayı deneyecek.");
+                    txtGameResult.setText("The ad could not be loaded. Try again to reload and open the ad.");
                 }
         );
     }
@@ -227,7 +227,7 @@ public class GameOverActivity extends AppCompatActivity {
 
         if (!token.matches("[a-fA-F0-9]{64}")) {
             expired = true;
-            txtGameResult.setText("Oyun denemesi anahtarı bulunamadı. Aynı seviyeyi yeniden başlat.");
+            txtGameResult.setText("The game attempt token is missing. Restart this level.");
             btnNextLevel.setText(R.string.game_restart_level);
             btnNextLevel.setEnabled(true);
             btnDoublePoints.setEnabled(false);
@@ -263,9 +263,9 @@ public class GameOverActivity extends AppCompatActivity {
                         long balance = json.optLong("balance", 0L);
 
                         txtGameResult.setText(
-                                "LEVEL " + completedLevel + " TAMAMLANDI\n"
-                                        + "Normal ödül: " + basePoints + " puan\n"
-                                        + "İstersen reklamla aynı miktarda bonus al."
+                                "LEVEL " + completedLevel + " COMPLETED\n"
+                                        + "Base reward: " + basePoints + " points\n"
+                                        + "Watch an ad to earn the same amount as a bonus."
                         );
                         btnNextLevel.setText(R.string.game_next_level_button);
                         btnNextLevel.setEnabled(true);
@@ -273,7 +273,7 @@ public class GameOverActivity extends AppCompatActivity {
                         btnDoublePoints.setEnabled(true);
                         btnMenuMain.setEnabled(true);
                     } catch (Exception exception) {
-                        showClaimRetry("Ödül yanıtı okunamadı. Aynı istek güvenle tekrar denenebilir.");
+                        showClaimRetry("The reward response could not be read. You can safely retry the request.");
                     }
                 },
                 error -> {
@@ -305,19 +305,19 @@ public class GameOverActivity extends AppCompatActivity {
 
         if (code == 410) {
             expired = true;
-            txtGameResult.setText("Deneme süresi doldu. Aynı seviyeyi yeniden başlatabilirsin.");
+            txtGameResult.setText("The game attempt expired. You can restart this level.");
             btnNextLevel.setText(R.string.game_restart_level);
             btnNextLevel.setEnabled(true);
         } else if (code == 409 && normalized.contains("duration too short")) {
-            txtGameResult.setText("Ödül isteği için en az 60 saniye geçmeli. Biraz bekleyip tekrar dene.");
+            txtGameResult.setText("At least 60 seconds must pass before claiming this reward. Wait a moment and try again.");
             btnNextLevel.setText(R.string.game_retry_reward);
             btnNextLevel.setEnabled(true);
         } else if (code == 401) {
             com.app.tokiboom.util.SessionManager.expire(this);
         } else if (code == 503) {
-            showClaimRetry("Ödül servisi şu anda kullanılamıyor. Normal ödül için tekrar deneyebilirsin.");
+            showClaimRetry("The reward service is unavailable. You can retry the normal reward claim.");
         } else {
-            showClaimRetry("Ödül doğrulanamadı: " + message);
+            showClaimRetry("The reward could not be verified: " + message);
         }
 
         btnMenuMain.setEnabled(true);
@@ -358,9 +358,9 @@ public class GameOverActivity extends AppCompatActivity {
                             btnDoublePoints.setText(R.string.game_bonus_received);
                             btnDoublePoints.setEnabled(false);
                             txtGameResult.setText(
-                                    "Normal ödül: " + basePoints + " + bonus: " + bonusPoints
-                                            + " = " + (basePoints + bonusPoints) + " puan\n"
-                                            + "Toplam bakiye: " + balance
+                                    "Base reward: " + basePoints + " + bonus: " + bonusPoints
+                                            + " = " + (basePoints + bonusPoints) + " points\n"
+                                            + "Total balance: " + balance
                             );
                             return;
                         }
@@ -461,7 +461,7 @@ public class GameOverActivity extends AppCompatActivity {
                         }
                         btnNextLevel.setEnabled(true);
                         txtGameResult.setText(
-                                "Deneme kapatılamadı. Yeniden deneyebilirsin; sonraki başlatmada kayıt güvenli şekilde yenilenir."
+                                "The game attempt could not be cancelled. You can retry; the next start will safely refresh the attempt."
                         );
                     }
                 }
@@ -476,7 +476,7 @@ public class GameOverActivity extends AppCompatActivity {
         };
 
         request.setShouldCache(false);
-        request.setTag(requestTag);
+        // Cancellation must survive onDestroy queue cleanup.
         requestQueue.add(request);
     }
 
@@ -496,7 +496,7 @@ public class GameOverActivity extends AppCompatActivity {
                 return body;
             }
         }
-        return error.getMessage() == null ? "Bağlantı hatası" : error.getMessage();
+        return error.getMessage() == null ? "Connection error" : error.getMessage();
     }
 
     @Override
