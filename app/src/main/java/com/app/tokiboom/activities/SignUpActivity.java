@@ -133,7 +133,7 @@ public class SignUpActivity extends AppCompatActivity {
                 && "password_fallback".equals(sessionMode)
                 && SecureUserStore.save(this, email, password)) {
             Toast.makeText(this,
-                    "Güvenli token oturumu kullanılamıyor; parola cihazda şifreli saklandı.",
+                    "Secure token sessions are unavailable; your password was stored encrypted on this device.",
                     Toast.LENGTH_LONG).show();
             startActivity(new Intent(this, MainActivity.class));
             finish();
@@ -144,11 +144,11 @@ public class SignUpActivity extends AppCompatActivity {
                 + result.statusCode + ", code=" + errorCode);
         signUpButton.setEnabled(true);
         String message;
-        if (result.networkError) message = "Bağlantı kurulamadı. İnternet bağlantını kontrol et.";
-        else if ("email_already_used".equals(errorCode)) message = "Bu e-posta adresi zaten kullanılıyor.";
+        if (result.networkError) message = "Could not connect to the server. Check your internet connection.";
+        else if ("email_already_used".equals(errorCode)) message = "This email address is already in use.";
         else if ("invalid_registration_details".equals(errorCode)) message = "Check your registration details.";
         else if ("registration_rate_limited".equals(errorCode)) message = "Too many registration attempts. Please try again later.";
-        else message = "Kayıt tamamlanamadı. (" + errorCode + ")";
+        else message = "Registration failed. (" + errorCode + ")";
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
