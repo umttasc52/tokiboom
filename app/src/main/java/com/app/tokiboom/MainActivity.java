@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -19,6 +20,7 @@ import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
 import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.MyWalletActivity;
+import com.app.tokiboom.game.FantasyGemRenderer;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
 
@@ -29,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
 
     private Button aboutBtn, playBtn, withdrawalBtn;
     private TextView pointsTxt;
+    private ImageView menuGemLeft, menuGemCenter, menuGemRight;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     AdsManager adsManager;
@@ -42,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         initViews();
+        renderMenuCrystals();
 
         // Ads
         adsManager = new AdsManager(this); // Initialize AdsManager
@@ -85,6 +89,21 @@ public class MainActivity extends AppCompatActivity {
         pointsTxt = findViewById(R.id.points_txt);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
+        menuGemLeft = findViewById(R.id.menuGemLeft);
+        menuGemCenter = findViewById(R.id.menuGemCenter);
+        menuGemRight = findViewById(R.id.menuGemRight);
+    }
+
+    private void renderMenuCrystals() {
+        setMenuCrystal(menuGemLeft, 2, 66);
+        setMenuCrystal(menuGemCenter, 5, 92);
+        setMenuCrystal(menuGemRight, 3, 62);
+    }
+
+    private void setMenuCrystal(ImageView target, int colorIndex, int sizeDp) {
+        if (target == null) return;
+        int sizePixels = Math.round(sizeDp * getResources().getDisplayMetrics().density);
+        target.setImageBitmap(FantasyGemRenderer.createGem(sizePixels, colorIndex));
     }
 
     @Override
