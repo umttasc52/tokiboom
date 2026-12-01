@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button shareBtn, rateBtn, aboutBtn, playBtn, withdrawalBtn;
+    private Button aboutBtn, playBtn, withdrawalBtn;
     private TextView pointsTxt;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
@@ -72,8 +72,6 @@ public class MainActivity extends AppCompatActivity {
 
         // Start Button Animation
         Tools.setAnimationBtn(this, playBtn, 1);
-        Tools.setAnimationBtn(this,rateBtn, 2);
-        Tools.setAnimationBtn(this,shareBtn, 2);
         Tools.setAnimationBtn(this,aboutBtn, 2);
 
         playBtn.setOnClickListener(v->
@@ -91,23 +89,10 @@ public class MainActivity extends AppCompatActivity {
             Tools.goToActivity(this, AboutActivity.class);
         });
 
-        rateBtn.setOnClickListener(v->
-        {
-            Tools.rateAction(this);
-        });
-
-        shareBtn.setOnClickListener(v->
-        {
-            Tools.shareAction(this);
-        });
-
-
     }
 
     private void initViews()
     {
-        shareBtn = findViewById(R.id.share_btn);
-        rateBtn = findViewById(R.id.rate_btn);
         aboutBtn = findViewById(R.id.about_btn);
         pointsTxt = findViewById(R.id.points_txt);
         playBtn = findViewById(R.id.btn_play);
