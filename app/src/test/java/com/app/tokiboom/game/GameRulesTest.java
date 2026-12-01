@@ -111,6 +111,31 @@ public class GameRulesTest {
     }
 
     @Test
+    public void deadBoardIsShuffledIntoPlayableMatchFreeBoard() {
+        int[][] dead = new int[GameRules.SIZE][GameRules.SIZE];
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                dead[row][column] = (column % 2) + 1;
+            }
+        }
+        assertFalse(GameRules.hasLegalMoveForTest(dead));
+        int[][] shuffled = GameRules.shuffleBoardForTest(dead, 4242L);
+        assertFalse(hasImmediateMatch(shuffled));
+        assertTrue(GameRules.hasLegalMoveForTest(shuffled));
+    }
+
+    @Test
+    public void finalAllowedMoveEndsTheGameWithoutAnExtraMove() {
+        GameRules rules = new GameRules(77L, Integer.MAX_VALUE, 1);
+        GameRules.Result result = rules.playMove(0, 0, 0, 1);
+        assertEquals(1, result.moves);
+        assertTrue(result.lost);
+        GameRules.Result extra = rules.playMove(0, 1, 0, 2);
+        assertEquals(1, extra.moves);
+        assertTrue(extra.lost);
+    }
+
+    @Test
     public void boardGetterReturnsIndependentCopy() {
         GameRules rules = new GameRules(19L, 500, 30);
         int[][] first = rules.getBoard();
