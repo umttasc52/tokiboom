@@ -17,7 +17,6 @@ public class SpriteSheet {
     public Bitmap topBG;
     public Bitmap bottomBG;
     public Bitmap bg_middle;
-    public Bitmap candiesBMP;
     public Bitmap candy1;
     public Bitmap candy2;
     public Bitmap candy3;
