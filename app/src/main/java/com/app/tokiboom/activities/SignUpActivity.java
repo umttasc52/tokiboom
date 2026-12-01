@@ -123,7 +123,7 @@ public class SignUpActivity extends AppCompatActivity {
                 Toast.makeText(this, getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show();
                 return;
             }
-            Toast.makeText(this, "Kayıt başarılı.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Registration completed successfully.", Toast.LENGTH_SHORT).show();
             startActivity(new Intent(this, MainActivity.class));
             finish();
             return;
