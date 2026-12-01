@@ -36,20 +36,11 @@ public class SpriteSheet {
     }
 
     private Bitmap load(android.content.Context context, String fileName) {
-        Bitmap decoded = null;
-        try (InputStream stream = context.getAssets().open("images/" + fileName)) {
-            BitmapFactory.Options bounds = new BitmapFactory.Options();
-            bounds.inJustDecodeBounds = true;
-            // Decode once more below; asset streams cannot be rewound.
-        } catch (IOException exception) {
-            Log.e(TAG, "Could not open game image: " + fileName, exception);
-            return null;
-        }
-
+        Bitmap decoded;
         try (InputStream stream = context.getAssets().open("images/" + fileName)) {
             decoded = BitmapFactory.decodeStream(stream);
         } catch (IOException exception) {
-            Log.e(TAG, "Could not decode game image: " + fileName, exception);
+            Log.e(TAG, "Could not load game image: " + fileName, exception);
             return null;
         }
         if (decoded == null) {
