@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/background"
+    android:background="@drawable/color_bg"
     android:fitsSystemWindows="true"
     tools:context=".activities.MyWalletActivity">
 
@@ -18,7 +18,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="0px"
-            android:background="@color/grey_20" />
+            android:background="@color/crystal_border" />
 
         <androidx.cardview.widget.CardView
             android:id="@+id/card"
@@ -29,7 +29,7 @@
             android:layout_marginRight="@dimen/spacing_mlarge"
             android:layout_marginTop="@dimen/spacing_middle"
             android:visibility="visible"
-            app:cardBackgroundColor="@color/colorAccent"
+            app:cardBackgroundColor="@color/crystal_deep"
             app:cardCornerRadius="6dp"
             app:cardElevation="3dp">
 
@@ -153,7 +153,7 @@
                 android:textColor="@color/white"
                 android:textSize="17sp"
                 app:backgroundTint="@null"
-                android:background="@color/blue_800"
+                android:background="@drawable/crystal_button_primary"
                 android:fontFamily="@font/font2"
                 android:layout_marginTop="25dp"/>
 
