@@ -32,7 +32,7 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private Button aboutBtn, playBtn, withdrawalBtn;
-    private TextView pointsTxt, currentLevelTxt, headerPointsTxt, levelProgressLabel;
+    private TextView currentLevelTxt, headerPointsTxt, levelProgressLabel;
     private ProgressBar levelProgress;
     private ImageView menuGemLeft, menuGemCenter, menuGemRight;
 
@@ -105,7 +105,6 @@ public class MainActivity extends AppCompatActivity {
     private void initViews()
     {
         aboutBtn = findViewById(R.id.about_btn);
-        pointsTxt = findViewById(R.id.points_txt);
         currentLevelTxt = findViewById(R.id.current_level_txt);
         headerPointsTxt = findViewById(R.id.header_points_txt);
         levelProgress = findViewById(R.id.level_progress);
@@ -133,7 +132,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (requestQueue != null && authCredentials != null && authCredentials.isValid()
-                && pointsTxt != null && !isFinishing() && !isDestroyed()) {
+                && !isFinishing() && !isDestroyed()) {
             requestQueue.cancelAll(requestTag);
             setVolley();
         }
@@ -150,7 +149,6 @@ public class MainActivity extends AppCompatActivity {
                     org.json.JSONObject user = json.getJSONObject("user");
                     String points = user.optString("points", "0");
                     int level = Math.max(1, Math.min(70, user.optInt("level", 1)));
-                    pointsTxt.setText(points);
                     headerPointsTxt.setText(points);
                     currentLevelTxt.setText("Seviye " + level);
                     levelProgress.setMax(70);
