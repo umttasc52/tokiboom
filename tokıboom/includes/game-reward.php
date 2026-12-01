@@ -284,7 +284,7 @@ function app_game_reward_shuffle_board(array &$board, int &$seed): bool {
     for ($row = 0; $row < 9; $row++) {
         for ($column = 0; $column < 9; $column++) $tiles[] = $board[$row][$column];
     }
-    for ($attempt = 0; $attempt < 100; $attempt++) {
+    for ($attempt = 0; $attempt < 500; $attempt++) {
         $candidate = $tiles;
         for ($i = count($candidate) - 1; $i > 0; $i--) {
             $j = app_game_reward_random_int($seed, $i + 1);
