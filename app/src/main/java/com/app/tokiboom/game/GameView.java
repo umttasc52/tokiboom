@@ -341,11 +341,17 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 for (int column = 0; column < GameRules.SIZE; column++) {
                     int color = from[row][column];
                     if (color == 0) continue;
-                    float scale = to[row][column] == 0 ? 1f - progress : 1f;
-                    int alpha = to[row][column] == 0 ? Math.round(255f * (1f - progress)) : 255;
                     float centerX = drawX + column * cellWidth + cellWidth / 2f;
                     float centerY = drawY + row * cellWidth + cellWidth / 2f;
+                    float eased = progress * progress * (3f - 2f * progress);
+                    float scale = to[row][column] == 0
+                            ? Math.max(0f, 1f - eased + (float) Math.sin(progress * Math.PI) * 0.10f)
+                            : 1f;
+                    int alpha = to[row][column] == 0 ? Math.round(255f * (1f - eased)) : 255;
                     canvas.save();
+                    if (to[row][column] == 0) {
+                        canvas.rotate(progress * 32f, centerX, centerY);
+                    }
                     canvas.scale(scale, scale, centerX, centerY);
                     drawCandy(canvas, color, (int) (drawX + column * cellWidth),
                             (int) (drawY + row * cellWidth), alpha);
@@ -426,58 +432,86 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         float centerY = drawY + row * cellWidth + cellWidth / 2f;
         int candyColor;
         switch (tile % 10) {
-            case 1: candyColor = Color.rgb(235, 75, 85); break;
-            case 2: candyColor = Color.rgb(65, 145, 245); break;
-            case 3: candyColor = Color.rgb(245, 190, 45); break;
-            case 4: candyColor = Color.rgb(65, 190, 105); break;
-            case 5: candyColor = Color.rgb(175, 90, 220); break;
-            case 6: candyColor = Color.rgb(245, 125, 45); break;
+            case 1: candyColor = Color.rgb(235, 55, 75); break;
+            case 2: candyColor = Color.rgb(45, 155, 255); break;
+            case 3: candyColor = Color.rgb(255, 195, 35); break;
+            case 4: candyColor = Color.rgb(45, 220, 105); break;
+            case 5: candyColor = Color.rgb(190, 75, 255); break;
+            case 6: candyColor = Color.rgb(255, 125, 35); break;
             default: candyColor = Color.WHITE;
         }
 
+        // Premium crystal release: a bright flash, layered shock rings and flying shards.
+        float eased = progress * progress * (3f - 2f * progress);
+        float fade = 1f - eased;
         Paint effect = effectPaint;
         effect.setShader(null);
         effect.setStrokeCap(Paint.Cap.ROUND);
+        effect.setStrokeJoin(Paint.Join.ROUND);
+
         effect.setStyle(Paint.Style.STROKE);
-        effect.setStrokeWidth(Math.max(1.8f, cellWidth * 0.045f));
-
-        // Two warm rings make a match feel like a crystal setting releasing energy.
-        effect.setColor(0xFFFFE6A0);
-        effect.setAlpha(Math.round(220f * (1f - progress)));
+        effect.setStrokeWidth(Math.max(2f, cellWidth * 0.065f));
+        effect.setColor(0xFFFFD66E);
+        effect.setAlpha(Math.round(230f * fade));
         canvas.drawCircle(centerX, centerY,
-                cellWidth * (0.19f + 0.48f * progress), effect);
-        effect.setColor(Color.WHITE);
+                cellWidth * (0.16f + 0.62f * eased), effect);
+
         effect.setStrokeWidth(Math.max(1.2f, cellWidth * 0.025f));
-        effect.setAlpha(Math.round(180f * (1f - progress)));
+        effect.setColor(Color.WHITE);
+        effect.setAlpha(Math.round(210f * fade));
         canvas.drawCircle(centerX, centerY,
-                cellWidth * (0.12f + 0.32f * progress), effect);
+                cellWidth * (0.10f + 0.42f * eased), effect);
 
-        // Small diamond shards travel outward instead of plain round particles.
+        // Eight radiant spokes make the first instant of a match feel explosive.
+        effect.setStrokeWidth(Math.max(1f, cellWidth * 0.022f));
+        for (int ray = 0; ray < 8; ray++) {
+            double angle = Math.PI * 2d * ray / 8d + progress * 0.22d;
+            float inner = cellWidth * (0.20f + 0.12f * eased);
+            float outer = cellWidth * (0.34f + 0.52f * eased);
+            effect.setColor(ray % 2 == 0 ? 0xFFFFF4C7 : 0xFFFFB7F2);
+            effect.setAlpha(Math.round(210f * fade));
+            canvas.drawLine(centerX + (float) Math.cos(angle) * inner,
+                    centerY + (float) Math.sin(angle) * inner,
+                    centerX + (float) Math.cos(angle) * outer,
+                    centerY + (float) Math.sin(angle) * outer, effect);
+        }
+
+        // Sixteen faceted splinters spiral outward in the matched gem's own color.
         effect.setStyle(Paint.Style.FILL);
-        for (int particle = 0; particle < 12; particle++) {
-            double angle = (Math.PI * 2d * particle / 12d)
-                    + ((row * 7 + column * 3) % 9) * 0.11d;
-            float distance = cellWidth * (0.14f + 0.58f * progress);
-            float px = centerX + (float) Math.cos(angle) * distance;
-            float py = centerY + (float) Math.sin(angle) * distance;
-            float shardSize = Math.max(1.4f, cellWidth * 0.075f * (1f - progress * 0.62f));
-            effect.setColor(particle % 3 == 0 ? 0xFFFFD66E
-                    : particle % 3 == 1 ? candyColor : Color.WHITE);
-            effect.setAlpha(Math.round(255f * (1f - progress)));
+        for (int particle = 0; particle < 16; particle++) {
+            double angle = Math.PI * 2d * particle / 16d
+                    + ((row * 7 + column * 3) % 9) * 0.11d
+                    + progress * (particle % 2 == 0 ? 0.75d : -0.55d);
+            float travel = cellWidth * (0.16f + 0.70f * eased);
+            float px = centerX + (float) Math.cos(angle) * travel;
+            float py = centerY + (float) Math.sin(angle) * travel;
+            float shardSize = Math.max(1.2f,
+                    cellWidth * 0.085f * (1f - progress * 0.72f));
+            effect.setColor(particle % 4 == 0 ? 0xFFFFE9A8
+                    : particle % 4 == 1 ? Color.WHITE
+                    : particle % 4 == 2 ? candyColor : 0xFFFF9FE8);
+            effect.setAlpha(Math.round(255f * fade));
 
             canvas.save();
             canvas.translate(px, py);
-            canvas.rotate(45f + particle * 17f);
-            canvas.drawRect(-shardSize * 0.55f, -shardSize * 0.9f,
-                    shardSize * 0.55f, shardSize * 0.9f, effect);
+            canvas.rotate(35f + particle * 23f + progress * 150f);
+            canvas.drawRoundRect(-shardSize * 0.48f, -shardSize,
+                    shardSize * 0.48f, shardSize, shardSize * 0.22f,
+                    shardSize * 0.22f, effect);
             canvas.restore();
         }
 
-        // A final central glint fades with the matched crystal.
+        // A four-point star flare collapses into the center as the crystal disappears.
         effect.setColor(Color.WHITE);
-        effect.setAlpha(Math.round(235f * (1f - progress)));
-        float glintSize = Math.max(1f, cellWidth * 0.085f * (1f - progress));
-        canvas.drawCircle(centerX, centerY, glintSize, effect);
+        effect.setAlpha(Math.round(245f * fade));
+        float flare = Math.max(1f, cellWidth * (0.12f + 0.20f * (1f - progress)));
+        effect.setStyle(Paint.Style.STROKE);
+        effect.setStrokeWidth(Math.max(1.3f, cellWidth * 0.03f));
+        canvas.drawLine(centerX - flare, centerY, centerX + flare, centerY, effect);
+        canvas.drawLine(centerX, centerY - flare, centerX, centerY + flare, effect);
+        effect.setStyle(Paint.Style.FILL);
+        canvas.drawCircle(centerX, centerY, Math.max(1f, cellWidth * 0.045f * fade), effect);
+        effect.setAlpha(255);
     }
 
     private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
