@@ -399,9 +399,9 @@ public final class GameRules {
 
     private boolean isLegalSwap(int row, int column, int nextRow, int nextColumn) {
         swap(row, column, nextRow, nextColumn);
-        int first = board[row][column];
-        int second = board[nextRow][nextColumn];
-        boolean legal = (isSpecial(first) && isSpecial(second)) || findMatches().count > 0;
+        MatchInfo matches = findMatches();
+        boolean legal = matches.count > 0
+                && (matches.cells[row][column] || matches.cells[nextRow][nextColumn]);
         swap(row, column, nextRow, nextColumn);
         return legal;
     }
