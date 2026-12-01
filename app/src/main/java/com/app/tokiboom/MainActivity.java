@@ -4,13 +4,9 @@ import static com.app.tokiboom.Config.USER_PROFILE;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.AlertDialog;
-import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.DisplayMetrics;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
@@ -24,13 +20,10 @@ import com.app.tokiboom.activities.AboutActivity;
 import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.MyWalletActivity;
 import com.app.tokiboom.util.AdsManager;
-import com.app.tokiboom.util.Constants;
 import com.app.tokiboom.util.Tools;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -38,7 +31,6 @@ public class MainActivity extends AppCompatActivity {
     private TextView pointsTxt;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
-    SharedPreferences prefs;
     AdsManager adsManager;
     private RequestQueue requestQueue;
     private final Object requestTag = new Object();
@@ -47,10 +39,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        DisplayMetrics dm = new DisplayMetrics();
-        this.getWindowManager().getDefaultDisplay().getMetrics(dm);
-        Constants.SCREEN_WIDTH = dm.widthPixels;
-        Constants.SCREEN_HEIGHT = dm.heightPixels;
         setContentView(R.layout.activity_main);
 
         initViews();
