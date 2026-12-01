@@ -23,6 +23,9 @@ jobs:
       - name: Test deterministic game reward verification
         run: php tests/game-reward-simulation.php
 
+      - name: Test authentication rate limiter
+        run: php tests/rate-limiter.php
+
       - name: Compare Java and PHP game simulation
         run: |
           mkdir -p /tmp/game-rules-test
