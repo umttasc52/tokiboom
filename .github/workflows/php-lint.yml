@@ -33,6 +33,9 @@ jobs:
           java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest > /tmp/java-game-vector.json
           php tests/game-reward-simulation.php --vector > /tmp/php-game-vector.json
           diff -u /tmp/java-game-vector.json /tmp/php-game-vector.json
+          java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest --shuffle-vector > /tmp/java-shuffle-vector.json
+          php tests/game-reward-simulation.php --shuffle-vector > /tmp/php-shuffle-vector.json
+          diff -u /tmp/java-shuffle-vector.json /tmp/php-shuffle-vector.json
 
       - name: Check admin JavaScript syntax
         run: |
