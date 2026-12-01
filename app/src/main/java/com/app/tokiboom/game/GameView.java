@@ -73,7 +73,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
-        fantasyBackground = context.getDrawable(R.drawable.tokiboom_fantasy_background);
+        fantasyBackground = context.getDrawable(R.drawable.tokiboom_background);
         rules = new GameRules(seed, targetScore, maxMoves);
         syncBoardFrame();
         spriteSheet = new SpriteSheet(context);
