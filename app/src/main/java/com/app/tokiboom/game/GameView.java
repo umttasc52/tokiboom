@@ -168,16 +168,42 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     @Override
     public void draw(Canvas canvas) {
         super.draw(canvas);
-        canvas.drawColor(Color.WHITE);
-        canvas.drawBitmap(spriteSheet.topBG, 0, -cellWidth * 2, null);
-        canvas.drawBitmap(spriteSheet.bottomBG, 0, drawY + cellWidth * 9, null);
-        canvas.drawBitmap(spriteSheet.bg_middle, 0, drawY, null);
 
         Paint paint = linePaint;
-        paint.setColor(Color.BLACK);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(1f);
+        paint.setStyle(Paint.Style.FILL);
         paint.setAlpha(255);
+        paint.setShader(new LinearGradient(0f, 0f, 0f, getHeight(),
+                new int[]{0xFF10131D, 0xFF151B29, 0xFF111722},
+                null, Shader.TileMode.CLAMP));
+        canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
+        paint.setShader(null);
+
+        float boardPadding = Math.max(5f, cellWidth * 0.13f);
+        float boardLeft = drawX - boardPadding;
+        float boardTop = drawY - boardPadding;
+        float boardRight = drawX + cellWidth * GameRules.SIZE + boardPadding;
+        float boardBottom = drawY + cellWidth * GameRules.SIZE + boardPadding;
+        paint.setColor(0xFF171E2B);
+        canvas.drawRoundRect(boardLeft, boardTop, boardRight, boardBottom,
+                cellWidth * 0.20f, cellWidth * 0.20f, paint);
+
+        float cellInset = Math.max(1.5f, cellWidth * 0.035f);
+        float cellRadius = cellWidth * 0.075f;
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                float left = drawX + column * cellWidth + cellInset;
+                float top = drawY + row * cellWidth + cellInset;
+                float right = drawX + (column + 1) * cellWidth - cellInset;
+                float bottom = drawY + (row + 1) * cellWidth - cellInset;
+                paint.setColor(((row + column) & 1) == 0 ? 0xFF20293A : 0xFF1D2535);
+                canvas.drawRoundRect(left, top, right, bottom,
+                        cellRadius, cellRadius, paint);
+            }
+        }
+
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setColor(0xFF343E52);
+        paint.setStrokeWidth(Math.max(1f, cellWidth * 0.018f));
         for (int row = 0; row <= GameRules.SIZE; row++) {
             float y = drawY + row * cellWidth;
             canvas.drawLine(drawX, y, drawX + cellWidth * GameRules.SIZE, y, paint);
@@ -186,6 +212,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             float x = drawX + column * cellWidth;
             canvas.drawLine(x, drawY, x, drawY + cellWidth * GameRules.SIZE, paint);
         }
+        paint.setShader(null);
         if (isAnimating && animationFrames != null && animationFrameIndex + 1 < animationFrames.length) {
             float progress = Math.min(1f, (System.nanoTime() - animationFrameStartedAt)
                     / (float) currentAnimationDurationNanos());
