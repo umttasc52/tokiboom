@@ -220,7 +220,7 @@ public class GameActivity extends AppCompatActivity {
             }
         };
         req.setShouldCache(false);
-        req.setTag(requestTag);
+        // Keep this best-effort cancellation request alive when the Activity finishes.
         requestQueue.add(req);
     }
 
