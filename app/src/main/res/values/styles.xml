@@ -5,8 +5,8 @@
         <item name="colorAccent">@color/colorAccent</item>
         <item name="colorControlNormal">@color/crystal_muted</item>
         <item name="colorControlActivated">@color/colorAccent</item>
-        <item name="android:statusBarColor">#254B9A</item>
-        <item name="android:navigationBarColor">#254B9A</item>
+        <item name="android:statusBarColor">#1748A0</item>
+        <item name="android:navigationBarColor">#1748A0</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>

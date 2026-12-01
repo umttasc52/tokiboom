@@ -30,13 +30,13 @@ import com.app.tokiboom.R;
 import com.app.tokiboom.util.ApiRequestExecutor;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
-import com.mikhaellopez.circularimageview.CircularImageView;
+import android.widget.ImageView;
 
 import java.util.Collections;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
-    private CircularImageView logo;
+    private ImageView logo;
     private ProgressBar progressBar;
     private LinearLayout noConnectionLayout;
     private View noInternetOverlay;
