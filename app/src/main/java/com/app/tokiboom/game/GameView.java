@@ -81,12 +81,29 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
-        fantasyBackground = BitmapFactory.decodeResource(context.getResources(), R.drawable.tokiboom_world_background);
+        fantasyBackground = loadBackground(context);
         rules = new GameRules(seed, targetScore, maxMoves);
         syncBoardFrame();
         spriteSheet = new SpriteSheet(context);
         getHolder().addCallback(this);
         thread = new DrawThread(this);
+    }
+
+    private Bitmap loadBackground(Context context) {
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeResource(context.getResources(), R.drawable.tokiboom_world_background, bounds);
+        int targetWidth = Math.max(1, context.getResources().getDisplayMetrics().widthPixels);
+        int targetHeight = Math.max(1, context.getResources().getDisplayMetrics().heightPixels);
+        BitmapFactory.Options options = new BitmapFactory.Options();
+        options.inSampleSize = 1;
+        while (bounds.outWidth / (options.inSampleSize * 2) >= targetWidth
+                && bounds.outHeight / (options.inSampleSize * 2) >= targetHeight) {
+            options.inSampleSize *= 2;
+        }
+        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        return BitmapFactory.decodeResource(context.getResources(),
+                R.drawable.tokiboom_world_background, options);
     }
 
     private void syncBoardFrame() {
