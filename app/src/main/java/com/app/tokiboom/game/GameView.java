@@ -576,13 +576,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (tile <= 0 || alpha <= 0) return;
         int color = tile % 10;
         int specialType = tile / 10;
-        android.graphics.Bitmap bitmap = bitmapForColor(color);
+        android.graphics.Bitmap bitmap = specialType == 0
+                ? bitmapForColor(color) : bitmapForSpecial(specialType);
         if (bitmap == null) return;
         Paint paint = candyPaint;
         paint.setAlpha(alpha);
         paint.setStyle(Paint.Style.FILL);
+        paint.setShader(null);
         canvas.drawBitmap(bitmap, x, y, paint);
-        if (specialType > 0) drawSpecialOverlay(canvas, specialType, x, y, alpha);
     }
 
     private void drawSpecialOverlay(Canvas canvas, int type, int x, int y, int alpha) {
@@ -715,6 +716,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         marker.setAlpha(255);
         marker.setStyle(Paint.Style.FILL);
         canvas.restore();
+    }
+
+    private android.graphics.Bitmap bitmapForSpecial(int type) {
+        switch (type) {
+            case GameRules.SPECIAL_ROCKET_H: return spriteSheet.rocketHorizontal;
+            case GameRules.SPECIAL_ROCKET_V: return spriteSheet.rocketVertical;
+            case GameRules.SPECIAL_BOMB: return spriteSheet.bomb;
+            case GameRules.SPECIAL_COLOR: return spriteSheet.colorBomb;
+            default: return null;
+        }
     }
 
     private android.graphics.Bitmap bitmapForColor(int color) {
