@@ -8,7 +8,6 @@ import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -18,7 +17,6 @@ import android.widget.Toast;
 import com.app.tokiboom.MainActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.ApiRequestExecutor;
-import com.app.tokiboom.util.Constants;
 import com.app.tokiboom.util.ErrorLogger;
 import com.app.tokiboom.util.SecureUserStore;
 
@@ -44,10 +42,6 @@ public class SignUpActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        DisplayMetrics metrics = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(metrics);
-        Constants.SCREEN_WIDTH = metrics.widthPixels;
-        Constants.SCREEN_HEIGHT = metrics.heightPixels;
         setContentView(R.layout.activity_sign_up);
 
         nameTxt = findViewById(R.id.name_edittext);
