@@ -3,46 +3,45 @@ declare(strict_types=1);
 
 /**
  * Shared privacy-policy storage and fallback content.
- * The database table is created lazily so existing installations need no
- * manual migration. The public page and admin editor use the same source.
+ * The public page and admin editor use the same source.
  */
 function privacy_policy_default_content(): string
 {
     return <<<'POLICY'
-MOBİLPROF / TokıBoom Gizlilik Politikası
+TokıBoom Privacy Policy
 
-Bu metin TokıBoom mobil uygulaması ve ilgili web hizmetlerinde kişisel verilerin nasıl işlenebileceğini açıklar.
+This policy explains how personal data may be processed when you use the TokıBoom mobile application and related web services.
 
-1. İşlenen bilgiler
-Hesap bilgileri: kayıt sırasında ad, e-posta adresi ve parola. Parolalar sunucuda güvenli parola özeti olarak saklanır.
-Cihaz bilgisi: kayıt isteğiyle gönderilen cihaz üreticisi ve model bilgisi.
-Oyun ve hesap hareketleri: seviye, puan bakiyesi, ödül denemeleri ve işlem kayıtları.
-Ödeme/çekim talepleri: talep edilen yöntem, hesap bilgisi, puan tutarı ve talep durumu. Hassas bilgileri bu alanlara yazmamanızı öneririz.
-Reklam ve teknik veriler: Google Mobile Ads (AdMob) reklam sunumu, ölçüm, dolandırıcılığın önlenmesi ve ilgili hizmetler için cihaz/reklam tanımlayıcıları veya teknik/kullanım verileri işleyebilir.
+1. Information we process
+Account information: your name, email address, and password when you register. Passwords are stored on the server as secure password hashes.
+Device information: the device manufacturer and model sent with the registration request.
+Game and account activity: your level, points balance, reward attempts, and transaction records.
+Withdrawal requests: the selected payout method, details you submit, points amount, and request status. Do not enter passwords or other highly sensitive information in payout fields.
+Advertising and technical data: Google Mobile Ads (AdMob) may process device or advertising identifiers and technical or usage data to deliver, measure, and protect advertising services.
 
-2. Kullanım amaçları
-Hesap oluşturmak, oturum açmayı ve hesap güvenliğini sağlamak; oyun ilerlemesini, puanları ve ödül işlemlerini yürütmek; çekim taleplerini değerlendirmek ve kötüye kullanımı önlemek; destek taleplerini yanıtlamak; reklamları göstermek ve ölçmek; yasal yükümlülükleri yerine getirmek.
+2. Why we use this information
+We use information to create accounts, authenticate users and protect accounts, maintain game progress and points balances, process rewards and withdrawal requests, prevent abuse, respond to support requests, display and measure ads, and meet legal obligations.
 
-3. Verilerin paylaşılması
-Hesap ve oyun verileri hizmetin barındırıldığı sunucu ve veritabanında işlenir. Reklam hizmetleri için Google, AdMob SDK'sı aracılığıyla veri işleyebilir. Teknik altyapı veya yasal zorunluluklar nedeniyle yetkili hizmet sağlayıcılarla veya yetkili kamu kurumlarıyla gerekli ölçüde paylaşım yapılabilir. Kişisel verileri satmayı amaçlamıyoruz.
+3. Sharing
+Account and game data are processed on the server and database hosting the service. Google may process data through the AdMob SDK for advertising services. We may share the minimum necessary information with infrastructure providers, service providers, or public authorities when legally required. We do not intend to sell personal data.
 
-4. Saklama ve güvenlik
-Veriler, hizmeti sunmak için gerekli olduğu süre boyunca ve ilgili yasal yükümlülükler kapsamında tutulur. Parolalar sunucuda güvenli parola hash mekanizmasıyla saklanır. HTTPS kullanılması hedeflenir. Hiçbir elektronik aktarım veya saklama yöntemi mutlak güvenlik garantisi vermez.
+4. Retention and security
+We retain data for as long as needed to provide the service and meet applicable legal obligations. Passwords are stored using secure password-hashing mechanisms. HTTPS is used for data transmission where supported. No electronic transmission or storage method can guarantee absolute security.
 
-5. Hesap silme ve haklar
-Uygulamadaki Hakkında → Hesabı Sil bölümünü kullanarak hesabınızın silinmesini isteyebilirsiniz. Ayrıca erişim, düzeltme veya silme talepleri için umttasc@gmail.com adresine yazabilirsiniz. Yasal olarak saklanması gereken veriler silme talebinden etkilenmeyebilir.
+5. Account deletion and your rights
+You can request account deletion from About → Delete Account in the application. You can also contact umttasc@gmail.com to request access to, correction of, or deletion of your information. Data that must be retained by law may not be deleted immediately.
 
-6. Çocukların gizliliği
-Uygulama özellikle çocuklara yönelik tasarlanmamıştır. Ebeveyn veya yasal temsilci, çocuğuna ait bilgilerin izinsiz işlendiğini düşünüyorsa iletişime geçebilir.
+6. Children's privacy
+The application is not specifically designed for children. A parent or legal representative who believes a child's information has been processed without authorization may contact us.
 
-7. Üçüncü taraf bağlantıları ve reklam sağlayıcıları
-Reklam ve üçüncü taraf hizmet sağlayıcılarının veri işleme uygulamaları kendi politikalarına tabidir. Google için https://policies.google.com/privacy adresini inceleyebilirsiniz.
+7. Third-party services and advertising
+The data practices of advertising providers and other third-party services are governed by their own policies. For Google's privacy practices, visit https://policies.google.com/privacy.
 
-8. Politika değişiklikleri
-Uygulama, hizmetler veya yasal gereklilikler değiştiğinde bu politika güncellenebilir. Güncel metin bu sayfada yayımlanır.
+8. Changes to this policy
+We may update this policy when the application, services, or legal requirements change. The latest version will be published on this page.
 
-9. İletişim
-Gizlilik ve kişisel verilerle ilgili sorular: umttasc@gmail.com
+9. Contact
+For privacy and personal-data questions, contact umttasc@gmail.com.
 POLICY;
 }
 
