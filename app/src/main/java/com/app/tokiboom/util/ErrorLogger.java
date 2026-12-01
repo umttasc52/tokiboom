@@ -40,6 +40,7 @@ public final class ErrorLogger {
         final Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
             log(appContext, "CRASH", "Uncaught exception on thread " + thread.getName(), throwable);
+            report("CRASH", "Uncaught exception on thread " + thread.getName(), "", 0, throwable);
             if (previous != null) previous.uncaughtException(thread, throwable);
         });
     }
