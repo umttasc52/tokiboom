@@ -1,16 +1,19 @@
 package com.app.tokiboom.game;
 
-import static com.app.tokiboom.game.Constants.*;
+import static com.app.tokiboom.game.Constants.cellWidth;
+import static com.app.tokiboom.game.Constants.screenWidth;
 
-import android.content.Context;
 import android.content.res.AssetManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
 
+import java.io.IOException;
 import java.io.InputStream;
 
 public class SpriteSheet {
+    private static final String TAG = "TokıBoomSpriteSheet";
+
     public Bitmap topBG;
     public Bitmap bottomBG;
     public Bitmap bg_middle;
@@ -22,72 +25,45 @@ public class SpriteSheet {
     public Bitmap candy5;
     public Bitmap candy6;
 
-
-    public SpriteSheet(Context context)
-    {
-        AssetManager assetManager = context.getAssets();
-
+    public SpriteSheet(android.content.Context context) {
+        AssetManager assets = context.getAssets();
         try {
-            // Game Top Image
+            topBG = loadScaled(assets, "playbg_top.png", screenWidth, cellWidth * 5);
 
-            InputStream inputStream = assetManager.open("playbg_top.png");
-            topBG = BitmapFactory.decodeStream(inputStream);
-            topBG = Bitmap.createBitmap(topBG, 0 , 0, topBG.getWidth(), topBG.getHeight());
-            topBG = Bitmap.createScaledBitmap(topBG, screenWidth, cellWidth * 5, false);
+            Bitmap bottomSource = loadBitmap(assets, "playbg_bottom.png");
+            bottomBG = Bitmap.createScaledBitmap(
+                    bottomSource, screenWidth, bottomSource.getHeight(), false);
+            recycleIfReplaced(bottomSource, bottomBG);
 
-            // Game Bottom Image
-            inputStream = assetManager.open("playbg_bottom.png");
-            bottomBG = BitmapFactory.decodeStream(inputStream);
-            bottomBG = Bitmap.createBitmap(bottomBG, 0 , 0, bottomBG.getWidth(), bottomBG.getHeight());
-            bottomBG = Bitmap.createScaledBitmap(bottomBG, screenWidth, bottomBG.getHeight(), false);
-
-            // Game Middle Image
-            inputStream = assetManager.open("bg_middle.png");
-            bg_middle = BitmapFactory.decodeStream(inputStream);
-            bg_middle = Bitmap.createBitmap(bg_middle, 0, 0, bg_middle.getWidth(), bg_middle.getHeight());
-            bg_middle = Bitmap.createScaledBitmap(bg_middle, screenWidth, cellWidth * 9, false);
-
-            // Game Candies Images
-            inputStream = assetManager.open("candy1.png");
-            candiesBMP = BitmapFactory.decodeStream(inputStream);
-            candy1 = Bitmap.createBitmap(candiesBMP, 0, 0, candiesBMP.getWidth(), candiesBMP.getHeight());
-            candy1 = Bitmap.createScaledBitmap(candy1, cellWidth, cellWidth, false);
-
-            // Game Candies Images
-            inputStream = assetManager.open("candy2.png");
-            candiesBMP = BitmapFactory.decodeStream(inputStream);
-            candy2 = Bitmap.createBitmap(candiesBMP, 0, 0, candiesBMP.getWidth(), candiesBMP.getHeight());
-            candy2 = Bitmap.createScaledBitmap(candy2, cellWidth, cellWidth, false);
-
-            // Game Candies Images
-            inputStream = assetManager.open("candy3.png");
-            candiesBMP = BitmapFactory.decodeStream(inputStream);
-            candy3 = Bitmap.createBitmap(candiesBMP, 0, 0, candiesBMP.getWidth(), candiesBMP.getHeight());
-            candy3 = Bitmap.createScaledBitmap(candy3, cellWidth, cellWidth, false);
-
-            // Game Candies Images
-            inputStream = assetManager.open("candy4.png");
-            candiesBMP = BitmapFactory.decodeStream(inputStream);
-            candy4 = Bitmap.createBitmap(candiesBMP, 0, 0, candiesBMP.getWidth(), candiesBMP.getHeight());
-            candy4 = Bitmap.createScaledBitmap(candy4, cellWidth, cellWidth, false);
-
-            // Game Candies Images
-            inputStream = assetManager.open("candy5.png");
-            candiesBMP = BitmapFactory.decodeStream(inputStream);
-            candy5 = Bitmap.createBitmap(candiesBMP, 0, 0, candiesBMP.getWidth(), candiesBMP.getHeight());
-            candy5 = Bitmap.createScaledBitmap(candy5, cellWidth, cellWidth, false);
-
-            // Game Candies Images
-            inputStream = assetManager.open("candy6.png");
-            candiesBMP = BitmapFactory.decodeStream(inputStream);
-            candy6 = Bitmap.createBitmap(candiesBMP, 0, 0, candiesBMP.getWidth(), candiesBMP.getHeight());
-            candy6 = Bitmap.createScaledBitmap(candy6, cellWidth, cellWidth, false);
-
-
-        }catch (Exception e)
-        {
-            Log.e("spriteSheet", e.getMessage());
+            bg_middle = loadScaled(assets, "bg_middle.png", screenWidth, cellWidth * 9);
+            candy1 = loadScaled(assets, "candy1.png", cellWidth, cellWidth);
+            candy2 = loadScaled(assets, "candy2.png", cellWidth, cellWidth);
+            candy3 = loadScaled(assets, "candy3.png", cellWidth, cellWidth);
+            candy4 = loadScaled(assets, "candy4.png", cellWidth, cellWidth);
+            candy5 = loadScaled(assets, "candy5.png", cellWidth, cellWidth);
+            candy6 = loadScaled(assets, "candy6.png", cellWidth, cellWidth);
+        } catch (IOException | RuntimeException exception) {
+            Log.e(TAG, "Could not load game image assets", exception);
         }
+    }
 
+    private static Bitmap loadBitmap(AssetManager assets, String name) throws IOException {
+        try (InputStream input = assets.open(name)) {
+            Bitmap bitmap = BitmapFactory.decodeStream(input);
+            if (bitmap == null) throw new IOException("Invalid bitmap asset: " + name);
+            return bitmap;
+        }
+    }
+
+    private static Bitmap loadScaled(AssetManager assets, String name,
+                                     int width, int height) throws IOException {
+        Bitmap source = loadBitmap(assets, name);
+        Bitmap scaled = Bitmap.createScaledBitmap(source, width, height, false);
+        recycleIfReplaced(source, scaled);
+        return scaled;
+    }
+
+    private static void recycleIfReplaced(Bitmap source, Bitmap result) {
+        if (source != null && source != result && !source.isRecycled()) source.recycle();
     }
 }
