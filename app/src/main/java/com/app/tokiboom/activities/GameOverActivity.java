@@ -476,7 +476,7 @@ public class GameOverActivity extends AppCompatActivity {
         };
 
         request.setShouldCache(false);
-        request.setTag(requestTag);
+        // Cancellation must survive onDestroy queue cleanup.
         requestQueue.add(request);
     }
 
