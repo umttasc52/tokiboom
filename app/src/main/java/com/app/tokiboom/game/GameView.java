@@ -161,11 +161,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             drawAnimationTransition(canvas, animationFrames[animationFrameIndex],
                     animationFrames[animationFrameIndex + 1], progress);
         } else {
-            for (Candies[] candyRow : board) {
-                for (Candies candy : candyRow) {
-                    drawCandy(canvas, candy.color, candy.poseX, candy.poseY, 255);
-                }
-            }
+            drawBoardFrame(canvas, rules.getBoard(), 255);
         }
     }
 
