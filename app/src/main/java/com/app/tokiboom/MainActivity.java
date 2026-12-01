@@ -32,7 +32,7 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private Button aboutBtn, playBtn, withdrawalBtn;
-    private TextView pointsTxt, currentLevelTxt, headerPointsTxt, levelProgressLabel, menuCurrentLevelTxt;
+    private TextView pointsTxt, currentLevelTxt, headerPointsTxt, levelProgressLabel;
     private ProgressBar levelProgress;
     private ImageView menuGemLeft, menuGemCenter, menuGemRight;
 
@@ -110,7 +110,6 @@ public class MainActivity extends AppCompatActivity {
         headerPointsTxt = findViewById(R.id.header_points_txt);
         levelProgress = findViewById(R.id.level_progress);
         levelProgressLabel = findViewById(R.id.level_progress_label);
-        menuCurrentLevelTxt = findViewById(R.id.menuCurrentLevelTxt);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
         menuGemLeft = findViewById(R.id.menuGemLeft);
@@ -154,7 +153,6 @@ public class MainActivity extends AppCompatActivity {
                     pointsTxt.setText(points);
                     headerPointsTxt.setText(points);
                     currentLevelTxt.setText("Seviye " + level);
-                    if (menuCurrentLevelTxt != null) menuCurrentLevelTxt.setText("⭐  " + level);
                     levelProgress.setMax(70);
                     levelProgress.setProgress(level);
                     levelProgressLabel.setText(level + " / 70");
