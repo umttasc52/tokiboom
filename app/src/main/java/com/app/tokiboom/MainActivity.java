@@ -21,7 +21,6 @@ import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
 import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.MyWalletActivity;
-import com.app.tokiboom.game.FantasyGemRenderer;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
 
@@ -50,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
         initViews();
 
         // Ads
-        adsManager = new AdsManager(this); // Initialize AdsManager
+        adsManager = new AdsManager(this);
         adsManager.showBannerAdmobAds();
 
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
@@ -64,25 +63,13 @@ public class MainActivity extends AppCompatActivity {
 
         requestQueue = Volley.newRequestQueue(getApplicationContext());
 
-        // Start Button Animation
-        Tools.setAnimationBtn(this, playBtn, 1);
-        Tools.setAnimationBtn(this,aboutBtn, 2);
+        playBtn.setOnClickListener(v -> Tools.goToActivity(this, GameActivity.class));
 
-        playBtn.setOnClickListener(v->
-        {
-            Tools.goToActivity(this, GameActivity.class);
-        });
+        withdrawalBtn.setOnClickListener(v ->
+                Tools.goToActivity(this, MyWalletActivity.class));
 
-        withdrawalBtn.setOnClickListener(v->
-        {
-            Tools.goToActivity(this, MyWalletActivity.class);
-        });
-
-        aboutBtn.setOnClickListener(v->
-        {
-            Tools.goToActivity(this, AboutActivity.class);
-        });
-
+        aboutBtn.setOnClickListener(v ->
+                Tools.goToActivity(this, AboutActivity.class));
     }
 
     private void applyImmersiveLayout() {
@@ -120,7 +107,6 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Volley
     public void setVolley()
     {
         StringRequest MyStringRequest = new StringRequest(Request.Method.POST, USER_PROFILE, response -> {
@@ -213,7 +199,6 @@ public class MainActivity extends AppCompatActivity {
         new Handler(Looper.getMainLooper()).postDelayed(() -> doubleBackToExitPressedOnce = false, 2000);
     }
 
-
     @Override
     protected void onDestroy() {
         if (requestQueue != null) requestQueue.cancelAll(requestTag);
@@ -223,5 +208,4 @@ public class MainActivity extends AppCompatActivity {
         }
         super.onDestroy();
     }
-
 }
