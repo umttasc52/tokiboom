@@ -56,7 +56,7 @@ jobs:
         with:
           # Use the hostname covered by the hosting provider's FTPS certificate.
           # Keep strict certificate validation enabled; do not disable TLS verification.
-          server: cpanel01-web-host-cl.turkticaret.net
+          server: cpanel02-web-host-cl.turkticaret.net
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /
