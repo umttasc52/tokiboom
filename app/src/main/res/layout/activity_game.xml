@@ -217,24 +217,6 @@
             android:progressDrawable="@drawable/crystal_progress" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/gameHint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true"
-        android:layout_centerHorizontal="true"
-        android:layout_marginBottom="58dp"
-        android:background="@drawable/menu_pill_bg"
-        android:fontFamily="sans-serif-bold"
-        android:letterSpacing="0.08"
-        android:paddingStart="13dp"
-        android:paddingTop="7dp"
-        android:paddingEnd="13dp"
-        android:paddingBottom="7dp"
-        android:text="3 AYNI KRİSTALİ EŞLEŞTİR  •  KOMBOLARI YAKALA"
-        android:textColor="@color/white"
-        android:textSize="8sp" />
-
     <com.google.android.gms.ads.AdView
         android:id="@+id/adView"
         android:layout_width="wrap_content"
