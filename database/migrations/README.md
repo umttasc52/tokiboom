@@ -1,15 +1,17 @@
 # Database migrations
 
-Run the SQL files in numeric order after taking a database backup.
+## Import
 
-The current migration is additive and uses `CREATE TABLE IF NOT EXISTS`. It creates the session, reward-attempt, reward-ledger, account-ledger, admin-audit, and privacy-policy tables required by the current application. It does not update or delete existing users, payments, settings, balances, or audit records.
+1. Export a full database backup first.
+2. Import `001_create_additive_application_tables.sql` from phpMyAdmin or the MySQL client.
+3. The file is designed for MariaDB 10.11+ and can be imported again safely.
 
-Before applying it to an existing installation, compare the current definitions of any tables that already exist. `CREATE TABLE IF NOT EXISTS` will leave an existing table unchanged; it does not reconcile columns, indexes, or data types.
+The migration creates the six application tables only when they are missing. For existing tables, it leaves their columns, indexes, and rows intact, except for one deliberate compatibility adjustment: `admin_audit_log.details` is widened from `VARCHAR(500)` to `TEXT` so longer admin audit descriptions are stored without truncation. Existing audit data is preserved.
 
-Example:
+It does not update or delete users, payments, settings, balances, reward history, or existing ledger/audit records. It does not reset AUTO_INCREMENT values or run automatically during FTP deployment.
 
-```bash
-mysql --host=HOST --user=USER --password DATABASE < database/migrations/001_create_additive_application_tables.sql
-```
+## Important
 
-Do not commit database credentials. Do not run migrations automatically during FTP deployment.
+`CREATE TABLE IF NOT EXISTS` does not reconcile arbitrary schema differences. This migration intentionally keeps the column types and indexes compatible with the supplied production database dump rather than forcing unrelated type changes on live data.
+
+Do not commit database credentials.
