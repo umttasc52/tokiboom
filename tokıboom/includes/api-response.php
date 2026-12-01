@@ -8,6 +8,7 @@ function app_api_json(array $payload, ?int $status = null): void {
     header('Cache-Control: no-store, private');
     header('Pragma: no-cache');
     header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
     if (!isset($payload['api_version'])) $payload['api_version'] = 1;
     echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 }
