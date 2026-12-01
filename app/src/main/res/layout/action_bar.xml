@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:elevation="4dp"
     app:contentInsetStartWithNavigation="0dp"
-    android:background="@color/transparent"
+    android:background="@android:color/transparent"
     app:layout_scrollFlags="scroll|enterAlways">
 
     <TextView
