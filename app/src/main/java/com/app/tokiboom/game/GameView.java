@@ -51,6 +51,22 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path specialPath = new Path();
+    private final Shader specialGoldShader = new LinearGradient(22, 18, 106, 110,
+            new int[]{0xFFFFF6C9, 0xFFFFD05A, 0xFFB86A12},
+            null, Shader.TileMode.CLAMP);
+    private final Shader specialSapphireShader = new RadialGradient(58, 55, 25,
+            new int[]{0xFFFFFFFF, 0xFF66DFFF, 0xFF0755A8},
+            null, Shader.TileMode.CLAMP);
+    private final Shader specialBombShader = new RadialGradient(49, 43, 58,
+            new int[]{0xFFFFF4B6, 0xFFFFB52E, 0xFFDF4D16},
+            null, Shader.TileMode.CLAMP);
+    private final Shader specialRainbowShader = new SweepGradient(64, 64,
+            new int[]{Color.RED, 0xFFFFB52E, Color.YELLOW, Color.GREEN,
+                    Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED},
+            null);
+    private final Shader specialColorCoreShader = new RadialGradient(57, 54, 35,
+            new int[]{Color.WHITE, 0xFFFFF1B9, 0xFFFFB62C},
+            null, Shader.TileMode.CLAMP);
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
@@ -402,9 +418,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             marker.setColor(0xCC54250A);
             canvas.drawPath(specialPath, marker);
             marker.setStyle(Paint.Style.FILL);
-            marker.setShader(new LinearGradient(22, 18, 106, 110,
-                    new int[]{0xFFFFF6C9, 0xFFFFD05A, 0xFFB86A12},
-                    null, Shader.TileMode.CLAMP));
+            marker.setShader(specialGoldShader);
             canvas.drawPath(specialPath, marker);
             marker.setShader(null);
 
@@ -415,9 +429,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             specialPath.lineTo(64, 80);
             specialPath.lineTo(50, 64);
             specialPath.close();
-            marker.setShader(new RadialGradient(58, 55, 25,
-                    new int[]{0xFFFFFFFF, 0xFF66DFFF, 0xFF0755A8},
-                    null, Shader.TileMode.CLAMP));
+            marker.setShader(specialSapphireShader);
             canvas.drawPath(specialPath, marker);
             marker.setShader(null);
             marker.setStyle(Paint.Style.STROKE);
@@ -438,9 +450,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             specialPath.close();
 
             marker.setStyle(Paint.Style.FILL);
-            marker.setShader(new RadialGradient(49, 43, 58,
-                    new int[]{0xFFFFF4B6, 0xFFFFB52E, 0xFFDF4D16},
-                    null, Shader.TileMode.CLAMP));
+            marker.setShader(specialBombShader);
             canvas.drawPath(specialPath, marker);
             marker.setShader(null);
             marker.setStyle(Paint.Style.STROKE);
@@ -469,10 +479,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             marker.setColor(0xCC4D1D70);
             canvas.drawCircle(64, 64, 34, marker);
             marker.setStrokeWidth(9f);
-            marker.setShader(new SweepGradient(64, 64,
-                    new int[]{Color.RED, 0xFFFFB52E, Color.YELLOW, Color.GREEN,
-                            Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED},
-                    null));
+            marker.setShader(specialRainbowShader);
             canvas.drawCircle(64, 64, 34, marker);
             marker.setShader(null);
 
@@ -483,9 +490,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             specialPath.lineTo(45, 64);
             specialPath.close();
             marker.setStyle(Paint.Style.FILL);
-            marker.setShader(new RadialGradient(57, 54, 35,
-                    new int[]{Color.WHITE, 0xFFFFF1B9, 0xFFFFB62C},
-                    null, Shader.TileMode.CLAMP));
+            marker.setShader(specialColorCoreShader);
             canvas.drawPath(specialPath, marker);
             marker.setShader(null);
             marker.setStyle(Paint.Style.STROKE);
