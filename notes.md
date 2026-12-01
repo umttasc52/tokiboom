@@ -40,6 +40,9 @@
 - `IF NOT EXISTS` mevcut tablo varsa kolon/index farklarını onarmaz; canlı şema ayrıca kontrol edilmelidir.
 - Migration CI/FTP dağıtımı tarafından otomatik çalıştırılmaz.
 
+## Dağıtım durumu
+- 1 Aralık 2026: FTPS sertifikasıyla eşleşen `cpanel02-web-host-cl.turkticaret.net` kullanıldı; strict TLS doğrulaması açıkken deploy başarılı oldu. PHP kontrolleri ve oyun/Java-PHP parite testleri geçti; 14 dosya senkronize edildi, uzaktaki hiçbir dosya silinmedi.
+
 ## Bekleyen doğrulamalar
 1. **FTPS hostname:** Son dağıtım sertifika adı uyuşmazlığı nedeniyle başarısız oldu. İlk sertifika adı düzeltmesinden sonra TLS doğrulaması geçti ancak FTP `530 Login authentication failed` döndürdü. İkinci sertifika SAN adı deneniyor; sonuç başarısızsa GitHub Actions FTP kullanıcı adı/parolası SevApp cPanel'den yenilenmeli.
 2. **Canlı şema:** Migration'daki tablolar mevcutsa tanım ve indeksleri karşılaştır; farklı şema varsa yedek sonrası ayrı bir uyumluluk migration'ı hazırla.
