@@ -47,6 +47,7 @@ public class GameRulesTest {
         assertEquals(GameRules.SIZE, board.length);
         for (int[] row : board) assertEquals(GameRules.SIZE, row.length);
         assertFalse(hasImmediateMatch(board));
+        assertTrue(GameRules.hasLegalMoveForTest(board));
         for (int[] row : board) {
             for (int tile : row) assertTrue(tile >= 1 && tile <= 6);
         }
