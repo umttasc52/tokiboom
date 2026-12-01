@@ -51,7 +51,7 @@
     <!-- My Wallet Activity -->
     <string name="wallet_alert">Loading..</string>
     <string name="wallet_mas">Please enter the email address that you would like to use:</string>
-    <string name="wallet_req">You need to have at least 10000 points to cash out.</string>
+    <string name="wallet_req">The minimum withdrawal amount is shown above.</string>
     <string name="wallet_request">Request</string>
     <string name="wallet_convert">Loading..</string>
     <string name="wallet_send">Send Request</string>
