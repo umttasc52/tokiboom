@@ -86,6 +86,25 @@ game_reward_test_assert(
     'out-of-board swipes must be rejected'
 );
 
+// A fully alternating board has no possible 3+ match until it is shuffled.
+$lockedBoard = [];
+for ($row = 0; $row < 9; $row++) {
+    $lockedBoard[$row] = [];
+    for ($column = 0; $column < 9; $column++) {
+        $lockedBoard[$row][$column] = ($column % 2) + 1;
+    }
+}
+game_reward_test_assert(!app_game_reward_has_legal_move($lockedBoard), 'dead board is detected');
+$shuffleSeed = 4242 ^ 25214903917;
+$shuffleSeed &= 281474976710655;
+game_reward_test_assert(app_game_reward_shuffle_board($lockedBoard, $shuffleSeed), 'dead board can be shuffled into a playable board');
+game_reward_test_assert(app_game_reward_find_matches($lockedBoard)['count'] === 0, 'shuffled board has no free matches');
+game_reward_test_assert(app_game_reward_has_legal_move($lockedBoard), 'shuffled board has at least one legal move');
+
+$tooManyMoves = array_fill(0, 31, [0, 0, 0, 1]);
+$tooManyResult = app_game_reward_verify_moves(1, 0, $tooManyMoves);
+game_reward_test_assert(isset($tooManyResult['error']), 'server rejects histories beyond the exact level move cap');
+
 $rules = app_game_reward_level_rules(70);
 game_reward_test_assert($rules['score'] === 755 && $rules['moves'] === 400, 'level 70 rules must match Android');
 game_reward_test_assert(app_game_reward_points(70) === 79, 'level 70 reward must remain unchanged');
