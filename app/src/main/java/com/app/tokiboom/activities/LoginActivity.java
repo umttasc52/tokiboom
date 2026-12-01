@@ -124,7 +124,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        ErrorLogger.log(this, "LOGIN", "Login failed; HTTP " + result.statusCode + ", code=" + errorCode);
+        ErrorLogger.report("LOGIN", "Login failed; code=" + errorCode, USER_LOGIN, result.statusCode, null);
         loginButton.setEnabled(true);
         String message;
         if (result.networkError) {
