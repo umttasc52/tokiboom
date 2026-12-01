@@ -28,6 +28,9 @@ jobs:
           root = Path(".")
           source = root / "back.png"
           target = root / "app/src/main/res/drawable-nodpi/tokiboom_world_background.webp"
+          if target.exists():
+              print("Background and app updates are already applied; running verification only.")
+              raise SystemExit(0)
           if not source.is_file():
               raise SystemExit("back.png was not found in the repository root")
 
