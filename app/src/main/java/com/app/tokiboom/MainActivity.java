@@ -29,7 +29,7 @@ import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button aboutBtn, playBtn, withdrawalBtn;
+    private View aboutBtn, playBtn, withdrawalBtn;
     private TextView currentLevelTxt, headerPointsTxt, levelProgressLabel;
     private ProgressBar levelProgress;
 
