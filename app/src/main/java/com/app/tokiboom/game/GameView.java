@@ -704,7 +704,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paint.setColorFilter(null);
 
         // Keep the original sprite proportions instead of stretching horizontal rockets.
-        float maxSide = Math.max(1f, cellWidth);
+        float maxSide = Math.max(1f, cellWidth * 0.97f);
         float scale = maxSide / Math.max(sprite.width, sprite.height);
         int width = Math.max(1, Math.round(sprite.width * scale));
         int height = Math.max(1, Math.round(sprite.height * scale));
