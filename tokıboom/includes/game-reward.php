@@ -318,24 +318,50 @@ function app_game_reward_resolve_matches(array &$board, int &$seed, int &$score,
         $anchorRow = -1;
         $anchorColumn = -1;
         if ($specialType !== 0) {
-            if ($matches['matrix'][$preferredRow][$preferredColumn]
-                && !app_game_reward_is_special($board[$preferredRow][$preferredColumn])) {
+            $preferredIsNormal = $matches['matrix'][$preferredRow][$preferredColumn]
+                && !app_game_reward_is_special($board[$preferredRow][$preferredColumn]);
+            $preferredColor = $preferredIsNormal
+                ? app_game_reward_base_color($board[$preferredRow][$preferredColumn]) : 0;
+            $targetRow = -1;
+            $targetColumn = -1;
+            if ($specialType === 3 && $matches['intersection_row'] >= 0) {
+                $targetRow = $matches['intersection_row'];
+                $targetColumn = $matches['intersection_column'];
+            } elseif ($specialType === 1) {
+                $targetRow = $matches['horizontal_anchor_row'];
+                $targetColumn = $matches['horizontal_anchor_column'];
+            } elseif ($specialType === 2) {
+                $targetRow = $matches['vertical_anchor_row'];
+                $targetColumn = $matches['vertical_anchor_column'];
+            } elseif ($specialType === 4) {
+                if ($matches['horizontal_max'] >= 5) {
+                    $targetRow = $matches['horizontal_anchor_row'];
+                    $targetColumn = $matches['horizontal_anchor_column'];
+                }
+                if ($matches['vertical_max'] >= 5 && ($targetRow < 0
+                    || $matches['vertical_max'] > $matches['horizontal_max'])) {
+                    $targetRow = $matches['vertical_anchor_row'];
+                    $targetColumn = $matches['vertical_anchor_column'];
+                }
+            }
+            $targetColor = $targetRow >= 0
+                ? app_game_reward_base_color($board[$targetRow][$targetColumn]) : 0;
+            $preferredMatchesTarget = $preferredColor > 0 && (
+                $preferredColor === $targetColor
+                || ($specialType === 4 && (
+                    ($matches['horizontal_max'] >= 5
+                        && $preferredColor === app_game_reward_base_color($board[$matches['horizontal_anchor_row']][$matches['horizontal_anchor_column']]))
+                    || ($matches['vertical_max'] >= 5
+                        && $preferredColor === app_game_reward_base_color($board[$matches['vertical_anchor_row']][$matches['vertical_anchor_column']]))
+                ))
+            );
+            if ($preferredMatchesTarget) {
                 $anchorRow = $preferredRow;
                 $anchorColumn = $preferredColumn;
-            } elseif ($specialType === 3 && $matches['intersection_row'] >= 0
-                && !app_game_reward_is_special($board[$matches['intersection_row']][$matches['intersection_column']])) {
-                $anchorRow = $matches['intersection_row'];
-                $anchorColumn = $matches['intersection_column'];
-            } elseif ($specialType === 1
-                && $matches['horizontal_anchor_row'] >= 0
-                && !app_game_reward_is_special($board[$matches['horizontal_anchor_row']][$matches['horizontal_anchor_column']])) {
-                $anchorRow = $matches['horizontal_anchor_row'];
-                $anchorColumn = $matches['horizontal_anchor_column'];
-            } elseif ($specialType === 2
-                && $matches['vertical_anchor_row'] >= 0
-                && !app_game_reward_is_special($board[$matches['vertical_anchor_row']][$matches['vertical_anchor_column']])) {
-                $anchorRow = $matches['vertical_anchor_row'];
-                $anchorColumn = $matches['vertical_anchor_column'];
+            } elseif ($targetRow >= 0 && $matches['matrix'][$targetRow][$targetColumn]
+                && !app_game_reward_is_special($board[$targetRow][$targetColumn])) {
+                $anchorRow = $targetRow;
+                $anchorColumn = $targetColumn;
             } else {
                 for ($r = 0; $r < 9 && $anchorRow < 0; $r++) {
                     for ($c = 0; $c < 9; $c++) {
