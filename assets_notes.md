@@ -265,3 +265,12 @@ Her grup ayrı ayrı eklenmeli; her entegrasyondan sonra Android derlemesi ve il
 - Sonuç ekranında kazanma/kaybetme ve ödül alanlarını görsel olarak ayırmak.
 
 **Not:** Bu doküman görsel planıdır. Yeni asset üretimi, kod entegrasyonu ve GitHub Actions derlemesi ayrı işlerdir.
+
+
+## Server-side original PNG workflow
+
+- Original PNG files are stored in `tokıboom/assets/orijinal/` and deployed to the hosting server at `assets/orijinal/`.
+- Direct HTTP access to `assets/orijinal/` is denied by its `.htaccess`.
+- After FTPS deployment, GitHub Actions calls the protected `api/convert-assets.php` endpoint. The endpoint scans PNG files and creates WebP files in `assets/images/` with PHP GD, preserving dimensions and transparency.
+- Existing WebP files are not overwritten unless their matching PNG source is newer. New or updated PNG files in `assets/orijinal/` trigger deployment and conversion.
+- Android contains no source PNG artwork. It downloads only allow-listed WebP files from `api/assets.php` and verifies size and SHA-256 before caching them privately.

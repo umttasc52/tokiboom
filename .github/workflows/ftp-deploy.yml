@@ -1,43 +1,34 @@
 name: Deploy TokıBoom Website via FTPS
-
 concurrency:
   group: tokiboom-ftp-deploy
   cancel-in-progress: false
-
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'tokıboom/**'
       - '.github/workflows/ftp-deploy.yml'
   workflow_dispatch:
-
 jobs:
   deploy:
-    name: Validate and deploy
+    name: Validate, deploy and convert assets
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
-      - name: Set up PHP
+      - name: Set up PHP with GD
         uses: shivammathur/setup-php@v2
         with:
           php-version: '7.4'
-
+          extensions: gd
       - name: Lint tracked PHP files
-        run: |
-          find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
-
+        run: find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
       - name: Test deterministic game reward verification
         run: php tests/game-reward-simulation.php
-
       - name: Test authentication rate limiter
         run: php tests/rate-limiter.php
-
       - name: Compare Java and PHP game simulation
         run: |
           mkdir -p /tmp/game-rules-test
@@ -48,38 +39,29 @@ jobs:
           java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest --shuffle-vector > /tmp/java-shuffle-vector.json
           php tests/game-reward-simulation.php --shuffle-vector > /tmp/php-shuffle-vector.json
           diff -u /tmp/java-shuffle-vector.json /tmp/php-shuffle-vector.json
-
       - name: Check admin JavaScript syntax
         run: |
           node --check tokıboom/admin/assets/js/theme.js
           node --check tokıboom/admin/assets/js/charts.js
-
-      - name: Convert missing UI assets to lossless WebP
+      - name: Prepare one-time server conversion key
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes webp
-          mkdir -p /tmp/tokiboom-webp
-          for name in health_bar_frame heart_empty heart_full shop; do
-            source="app/src/main/assets/images/$name.png"
-            test -s "$source"
-            cwebp -quiet -lossless -exact -z 9 "$source" -o "/tmp/tokiboom-webp/$name.webp"
-            file "/tmp/tokiboom-webp/$name.webp" | grep -q 'RIFF.*Web/P'
-          done
-          test "$(find /tmp/tokiboom-webp -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 4
-
-      - name: Deploy PHP website via strict FTPS
+          token="$(openssl rand -hex 32)"
+          token_hash="$(printf '%s' "$token" | sha256sum | awk '{print $1}')"
+          printf "<?php\nreturn '%s';\n" "$token_hash" > /tmp/asset-convert-key.php
+          echo "::add-mask::$token"
+          printf 'ASSET_CONVERT_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
+      - name: Deploy PHP site and original PNGs via strict FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          # Keep strict certificate validation enabled.
           server: cpanel02-web-host-cl.turkticaret.net
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          username: \${{ secrets.FTP_USERNAME }}
+          password: \${{ secrets.FTP_PASSWORD }}
           server-dir: /
           protocol: ftps
           port: 21
           security: strict
           local-dir: ./tokıboom/
-          state-name: .ftp-deploy-sync-state-root-v3.json
+          state-name: .ftp-deploy-sync-state-root-v4.json
           log-level: standard
           exclude: |
             **/includes/config.php
@@ -106,23 +88,34 @@ jobs:
             **/gradle.properties
             **/local.properties
             **/assets/images/**
-
-      - name: Upload only the 4 missing WebP assets via explicit FTPS
+      - name: Upload one-time key and convert server originals
         env:
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_USERNAME: \${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: \${{ secrets.FTP_PASSWORD }}
         run: |
           set -euo pipefail
-          for file in /tmp/tokiboom-webp/*.webp; do
-            name="$(basename "$file")"
-            curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \\
-              --ftp-pasv --ssl-reqd --ftp-create-dirs \\
-              --user "$FTP_USERNAME:$FTP_PASSWORD" \\
-              --upload-file "$file" \\
-              "ftp://cpanel02-web-host-cl.turkticaret.net/assets/images/$name"
-            echo "Uploaded $name"
-          done
-
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
+            --ftp-pasv --ssl-reqd --ftp-create-dirs \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --upload-file /tmp/asset-convert-key.php \
+            "ftp://cpanel02-web-host-cl.turkticaret.net/includes/asset-convert-key.php"
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
+            --request POST --header "X-Asset-Migration-Key: $ASSET_CONVERT_TOKEN" \
+            "https://sevapp.store/tok%C4%B1boom/api/convert-assets.php" \
+            --output /tmp/tokiboom-conversion-result.json
+          cat /tmp/tokiboom-conversion-result.json
+          php -r '$r=json_decode(file_get_contents("/tmp/tokiboom-conversion-result.json"), true); if (!is_array($r) || ($r["status"] ?? "") !== "success" || ($r["method"] ?? "") !== "php-gd-imagewebp") { fwrite(STDERR, "Server-side PNG to WebP conversion failed.\n"); exit(1); }'
+      - name: Remove temporary conversion key from server
+        if: always()
+        env:
+          FTP_USERNAME: \${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: \${{ secrets.FTP_PASSWORD }}
+        run: |
+          curl --silent --show-error --ftp-pasv --ssl-reqd \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --quote 'DELE /includes/asset-convert-key.php' \
+            "ftp://cpanel02-web-host-cl.turkticaret.net/" || true
+          rm -f /tmp/asset-convert-key.php
       - name: Verify live WebP manifest, signatures, sizes and SHA-256
         run: |
           python3 - <<'PY'
@@ -130,15 +123,12 @@ jobs:
           import json
           import urllib.request
           from urllib.parse import quote
-
           base = "https://sevapp.store/tok%C4%B1boom"
           with urllib.request.urlopen(base + "/api/assets.php", timeout=30) as response:
               manifest = json.loads(response.read().decode("utf-8"))
-
           assets = manifest.get("assets", [])
           if manifest.get("status") != "success" or len(assets) != 35:
-              raise SystemExit("Live asset manifest did not contain exactly 31 assets.")
-
+              raise SystemExit("Live asset manifest did not contain exactly 35 assets.")
           seen = set()
           total_bytes = 0
           for asset in assets:
@@ -146,19 +136,14 @@ jobs:
               if not name.endswith(".webp") or name in seen:
                   raise SystemExit(f"Unexpected or duplicate asset name: {name}")
               seen.add(name)
-
-              url = base + "/assets/images/" + quote(name)
-              with urllib.request.urlopen(url, timeout=30) as response:
+              with urllib.request.urlopen(base + "/assets/images/" + quote(name), timeout=30) as response:
                   data = response.read()
-
               if len(data) != asset["size"]:
                   raise SystemExit(f"Size mismatch: {name}")
               if hashlib.sha256(data).hexdigest() != asset["sha256"]:
                   raise SystemExit(f"SHA-256 mismatch: {name}")
               if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
                   raise SystemExit(f"Not a valid WebP file: {name}")
-
               total_bytes += len(data)
-
           print(f"PASS: {len(assets)} live WebP files verified; total {total_bytes:,} bytes.")
           PY
