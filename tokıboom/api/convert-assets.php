@@ -72,7 +72,7 @@ $assetNames = [
     'star_silver.webp'
 ];
 
-$sourceDirectory = __DIR__ . '/../includes/asset-conversion-source/images';
+$sourceDirectory = __DIR__ . '/../assets/images';
 $assetDirectory = __DIR__ . '/../assets/images';
 $workDirectory = __DIR__ . '/../includes/asset-convert-work-' . bin2hex(random_bytes(12));
 $newDirectory = $workDirectory . '/new';
@@ -83,7 +83,7 @@ $verifiedAssets = [];
 
 try {
     if (!is_dir($sourceDirectory) || !is_dir($assetDirectory)) {
-        throw new RuntimeException('Required conversion directories are missing.');
+        throw new RuntimeException('Required asset directories are missing.');
     }
 
     if (!mkdir($newDirectory, 0700, true) || !mkdir($backupDirectory, 0700, true)) {
