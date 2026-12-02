@@ -59,6 +59,10 @@ try {
 
     foreach ($pngSources as $sourcePath) {
         $sourceName = basename($sourcePath);
+        if ($sourceName === 'ic_launcher-playstore.png') {
+            $skipped[] = $sourceName;
+            continue;
+        }
         if (!preg_match('/^[a-z0-9_-]+\.png$/', $sourceName) || !is_file($sourcePath)) {
             $failed[] = $sourceName;
             continue;

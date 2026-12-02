@@ -89,25 +89,20 @@ jobs:
             **/gradle.properties
             **/local.properties
             **/assets/images/**
-      - name: Upload Play Store listing icon to server-only storage
-        if: hashFiles('store-assets/ic_launcher-playstore.png') != ''
+      - name: Remove previous standalone Play Store icon folder
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/store-assets-check
-          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
-            --ftp-pasv --ssl-reqd --ftp-create-dirs \
+          curl --silent --show-error --ftp-pasv --ssl-reqd \
             --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --upload-file store-assets/ic_launcher-playstore.png \
-            "ftp://cpanel02-web-host-cl.turkticaret.net/store-assets/ic_launcher-playstore.png"
-          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
-            --ftp-pasv --ssl-reqd --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --output /tmp/store-assets-check/ic_launcher-playstore.png \
-            "ftp://cpanel02-web-host-cl.turkticaret.net/store-assets/ic_launcher-playstore.png"
-          cmp store-assets/ic_launcher-playstore.png /tmp/store-assets-check/ic_launcher-playstore.png
-          echo "PASS: Play Store listing icon uploaded and verified on the server."
+            --quote 'DELE /store-assets/ic_launcher-playstore.png' \
+            "ftp://cpanel02-web-host-cl.turkticaret.net/" || true
+          curl --silent --show-error --ftp-pasv --ssl-reqd \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --quote 'RMD /store-assets' \
+            "ftp://cpanel02-web-host-cl.turkticaret.net/" || true
       - name: Upload one-time key and convert server originals
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
