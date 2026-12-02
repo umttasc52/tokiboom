@@ -44,7 +44,9 @@ $assetNames = [
     'health_bar_frame.webp',
     'heart_empty.webp',
     'heart_full.webp',
-    'shop.webp'
+    'shop.webp',
+    'tokiboom_logo.webp',
+    'tokiboom_world_background.webp'
 ];
 
 $assetDirectory = __DIR__ . '/../assets/images';

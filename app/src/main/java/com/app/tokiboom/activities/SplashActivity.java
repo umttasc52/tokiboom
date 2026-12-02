@@ -31,6 +31,7 @@ import com.app.tokiboom.util.ApiRequestExecutor;
 import com.app.tokiboom.util.AssetCache;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
+import com.app.tokiboom.util.UiAssetLoader;
 import android.widget.ImageView;
 
 import java.util.Collections;
@@ -138,6 +139,11 @@ public class SplashActivity extends AppCompatActivity {
             if (isFinishing() || isDestroyed()) return;
             progressBar.setVisibility(View.GONE);
             if (success) {
+                UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
+                UiAssetLoader.setLogo(this, logo);
+                logo.setVisibility(View.VISIBLE);
+                TextView appTitle = findViewById(R.id.textApp);
+                if (appTitle != null) appTitle.setVisibility(View.GONE);
                 getTheData();
             } else {
                 com.app.tokiboom.util.ErrorLogger.report("ASSET_DOWNLOAD",

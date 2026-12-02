@@ -18,6 +18,7 @@ import com.app.tokiboom.R;
 import com.app.tokiboom.util.ApiRequestExecutor;
 import com.app.tokiboom.util.ErrorLogger;
 import com.app.tokiboom.util.SecureUserStore;
+import com.app.tokiboom.util.UiAssetLoader;
 
 import org.json.JSONObject;
 
@@ -40,6 +41,7 @@ public class LoginActivity extends AppCompatActivity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_login);
+        UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
 
         emailEdtTxt = findViewById(R.id.name_edittext);
         passwordEdtTxt = findViewById(R.id.password_edittext);

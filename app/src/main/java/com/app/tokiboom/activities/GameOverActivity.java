@@ -81,6 +81,7 @@ public class GameOverActivity extends AppCompatActivity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN
         );
         setContentView(R.layout.activity_game_over);
+        UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
         requestQueue = Volley.newRequestQueue(getApplicationContext());
 
         txtGameResult = findViewById(R.id.txt_game_result);

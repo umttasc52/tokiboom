@@ -8,10 +8,10 @@
     tools:context=".activities.SignUpActivity">
 
     <ImageView
+        android:id="@+id/world_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/tokiboom_world_background"
         android:contentDescription="@null" />
 
     <View

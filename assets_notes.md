@@ -267,10 +267,10 @@ Her grup ayrı ayrı eklenmeli; her entegrasyondan sonra Android derlemesi ve il
 **Not:** Bu doküman görsel planıdır. Yeni asset üretimi, kod entegrasyonu ve GitHub Actions derlemesi ayrı işlerdir.
 
 
-## Server-side original PNG workflow
+## Server-side original artwork workflow
 
-- Original PNG files are stored in `tokıboom/assets/orijinal/` and deployed to the hosting server at `assets/orijinal/`.
-- Direct HTTP access to `assets/orijinal/` is denied by its `.htaccess`.
-- After FTPS deployment, GitHub Actions calls the protected `api/convert-assets.php` endpoint. The endpoint scans PNG files and creates WebP files in `assets/images/` with PHP GD, preserving dimensions and transparency.
-- Existing WebP files are not overwritten unless their matching PNG source is newer. New or updated PNG files in `assets/orijinal/` trigger deployment and conversion.
-- Android contains no source PNG artwork. It downloads only allow-listed WebP files from `api/assets.php` and verifies size and SHA-256 before caching them privately.
+- Original image sources belong in `tokıboom/assets/orijinal/`; this folder may contain PNG source artwork and already-WebP images.
+- The server deploys these files to `assets/orijinal/`, where direct HTTP access is denied by `.htaccess`.
+- The protected conversion endpoint converts PNG sources to WebP with PHP GD and validates/copies already-WebP sources into `assets/images/` using temporary files and atomic replacement.
+- The Android app downloads allow-listed WebP files from `api/assets.php`, verifies each file's size and SHA-256, and stores them in app-private cache.
+- Only the Android launcher artwork remains bundled locally; tiny form and delete icons are Android vector drawables. Large background and logo artwork is loaded from the verified remote cache.

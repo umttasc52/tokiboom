@@ -8,10 +8,10 @@
     tools:context=".MainActivity">
 
     <ImageView
+        android:id="@+id/world_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/tokiboom_world_background"
         android:contentDescription="@null" />
 
     <View
@@ -136,14 +136,14 @@
                         android:foregroundGravity="center">
 
                         <ImageView
+                            android:id="@+id/main_logo"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:adjustViewBounds="true"
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
                             android:scaleType="fitCenter"
-                            android:src="@drawable/tokiboom_logo"
-                            android:contentDescription="@string/app_name" />
+                                            android:contentDescription="@string/app_name" />
                     </FrameLayout>
 
                     <ImageView

@@ -8,10 +8,10 @@
     tools:context=".activities.WelcomeActivity">
 
     <ImageView
+        android:id="@+id/world_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/tokiboom_world_background"
         android:contentDescription="@null" />
 
     <View
@@ -53,7 +53,7 @@
                 android:id="@+id/app_logo"
                 android:layout_width="132dp"
                 android:layout_height="132dp"
-                android:src="@drawable/tokiboom_logo" />
+ />
 
             <TextView
                 android:id="@+id/textView"

@@ -24,7 +24,9 @@ import android.view.SurfaceView;
 
 import androidx.annotation.NonNull;
 
-import com.app.tokiboom.R;
+import com.app.tokiboom.util.AssetCache;
+
+import java.io.File;
 import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.GameOverActivity;
 
@@ -89,9 +91,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private Bitmap loadBackground(Context context) {
+        File cachedFile = AssetCache.getCachedFile(context, "tokiboom_world_background.webp");
+        if (cachedFile == null) return null;
+
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
-        BitmapFactory.decodeResource(context.getResources(), R.drawable.tokiboom_world_background, bounds);
+        BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
+
         int targetWidth = Math.max(1, context.getResources().getDisplayMetrics().widthPixels);
         int targetHeight = Math.max(1, context.getResources().getDisplayMetrics().heightPixels);
         BitmapFactory.Options options = new BitmapFactory.Options();
@@ -101,8 +108,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             options.inSampleSize *= 2;
         }
         options.inPreferredConfig = Bitmap.Config.RGB_565;
-        return BitmapFactory.decodeResource(context.getResources(),
-                R.drawable.tokiboom_world_background, options);
+        return BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), options);
     }
 
     private void syncBoardFrame() {

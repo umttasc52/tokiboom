@@ -97,6 +97,8 @@ public class MainActivity extends AppCompatActivity {
         levelProgressLabel = findViewById(R.id.level_progress_label);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
+        UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
+        UiAssetLoader.setLogo(this, findViewById(R.id.main_logo));
         UiAssetLoader.setImage(this, (ImageView) playBtn, "play_button.png", 340, 112);
         UiAssetLoader.setImage(this, (ImageView) aboutBtn, "settings.png", 48, 48);
     }

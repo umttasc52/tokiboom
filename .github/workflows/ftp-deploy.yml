@@ -50,7 +50,7 @@ jobs:
           printf "<?php\nreturn '%s';\n" "$token_hash" > /tmp/asset-convert-key.php
           echo "::add-mask::$token"
           printf 'ASSET_CONVERT_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
-      - name: Deploy PHP site and original PNGs via strict FTPS
+      - name: Deploy PHP site and original artwork via strict FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: cpanel02-web-host-cl.turkticaret.net
@@ -104,7 +104,7 @@ jobs:
             "https://sevapp.store/tok%C4%B1boom/api/convert-assets.php" \
             --output /tmp/tokiboom-conversion-result.json
           cat /tmp/tokiboom-conversion-result.json
-          php -r '$r=json_decode(file_get_contents("/tmp/tokiboom-conversion-result.json"), true); if (!is_array($r) || ($r["status"] ?? "") !== "success" || ($r["method"] ?? "") !== "php-gd-imagewebp") { fwrite(STDERR, "Server-side PNG to WebP conversion failed.\n"); exit(1); }'
+          php -r '$r=json_decode(file_get_contents("/tmp/tokiboom-conversion-result.json"), true); if (!is_array($r) || ($r["status"] ?? "") !== "success" || ($r["method"] ?? "") !== "php-gd-imagewebp-webp-copy") { fwrite(STDERR, "Server-side PNG to WebP conversion failed.\n"); exit(1); }'
       - name: Remove temporary conversion key from server
         if: always()
         env:
@@ -127,8 +127,8 @@ jobs:
           with urllib.request.urlopen(base + "/api/assets.php", timeout=30) as response:
               manifest = json.loads(response.read().decode("utf-8"))
           assets = manifest.get("assets", [])
-          if manifest.get("status") != "success" or len(assets) != 35:
-              raise SystemExit("Live asset manifest did not contain exactly 35 assets.")
+          if manifest.get("status") != "success" or len(assets) != 37:
+              raise SystemExit("Live asset manifest did not contain exactly 37 assets.")
           seen = set()
           total_bytes = 0
           for asset in assets:

@@ -16,6 +16,7 @@ import android.webkit.WebResourceRequest;
 import android.widget.TextView;
 
 import com.app.tokiboom.R;
+import com.app.tokiboom.util.UiAssetLoader;
 
 public class PrivacyActivity extends AppCompatActivity {
 
@@ -24,6 +25,7 @@ public class PrivacyActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_privacy);
+        UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
 
         setToolbar();
 

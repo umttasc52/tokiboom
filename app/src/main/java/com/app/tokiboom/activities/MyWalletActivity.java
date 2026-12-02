@@ -22,6 +22,7 @@ import com.app.tokiboom.R;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.ApiRequestExecutor;
 import com.app.tokiboom.util.SecureUserStore;
+import com.app.tokiboom.util.UiAssetLoader;
 
 import org.json.JSONObject;
 
@@ -52,6 +53,7 @@ public class MyWalletActivity extends AppCompatActivity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_my_wallet);
+        UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
 
         setToolbar();
         initViews();

@@ -14,6 +14,7 @@ import android.app.ProgressDialog;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -24,6 +25,7 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.Map;
 import com.app.tokiboom.util.Tools;
+import com.app.tokiboom.util.UiAssetLoader;
 
 public class AboutActivity extends AppCompatActivity {
 
@@ -39,6 +41,8 @@ public class AboutActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_about);
+        UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
+        UiAssetLoader.setLogo(this, (ImageView) findViewById(R.id.image));
 
         setToolbar();
         initViews();
