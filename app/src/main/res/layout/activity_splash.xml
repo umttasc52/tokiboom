@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/color_bg"
     tools:context=".activities.SplashActivity">
 
     <ImageView
@@ -11,12 +10,13 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
+        android:src="@drawable/splash_world_background"
         android:contentDescription="@null" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#280B1B55" />
+        android:background="#100B1B35" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,53 +27,23 @@
 
         <ImageView
             android:id="@+id/app_logo"
-            android:visibility="invisible"
             android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:adjustViewBounds="true"
-            android:scaleType="fitCenter"
+            android:layout_height="245dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/tokiboom_launcher_foreground"
             android:elevation="12dp"
             android:contentDescription="@string/app_name" />
-
-        <TextView
-            android:id="@+id/textApp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:visibility="visible"
-            android:fontFamily="sans-serif-black"
-            android:shadowColor="#D9001B80"
-            android:shadowDx="0"
-            android:shadowDy="4"
-            android:shadowRadius="15"
-            android:text="@string/app_name"
-            android:textColor="@color/white"
-            android:textSize="36sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
-            android:background="@drawable/menu_pill_bg"
-            android:fontFamily="sans-serif-bold"
-            android:letterSpacing="0.16"
-            android:paddingStart="16dp"
-            android:paddingTop="7dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="7dp"
-            android:text="✦  CRYSTAL MATCH  ✦"
-            android:textColor="#A7FFF0"
-            android:textSize="10sp" />
 
         <ProgressBar
             android:id="@+id/progress_bar"
             style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="170dp"
-            android:layout_height="6dp"
-            android:layout_marginTop="34dp"
+            android:layout_width="116dp"
+            android:layout_height="5dp"
+            android:layout_marginTop="20dp"
             android:indeterminate="true"
+            android:indeterminateTint="#A7FFF0"
             android:progressTint="#4FFFA8"
-            android:visibility="gone" />
+            android:visibility="visible" />
     </LinearLayout>
 
     <include

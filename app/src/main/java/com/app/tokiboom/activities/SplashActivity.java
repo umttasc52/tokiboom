@@ -31,7 +31,6 @@ import com.app.tokiboom.util.ApiRequestExecutor;
 import com.app.tokiboom.util.AssetCache;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
-import com.app.tokiboom.util.UiAssetLoader;
 import android.widget.ImageView;
 
 import java.util.Collections;
@@ -76,20 +75,18 @@ public class SplashActivity extends AppCompatActivity {
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
 
         logo = findViewById(R.id.app_logo);
-        TextView appTitle = findViewById(R.id.textApp);
         progressBar = findViewById(R.id.progress_bar);
         noConnectionLayout = findViewById(R.id.lyt_no_connection);
         noInternetOverlay = findViewById(R.id.noInternetOverlay);
-        progressBar.setVisibility(View.GONE);
+        progressBar.setVisibility(View.VISIBLE);
         noConnectionLayout.setVisibility(View.GONE);
 
         Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
         logo.startAnimation(fadeIn);
-        appTitle.startAnimation(fadeIn);
         storedCredentials = SecureUserStore.read(this);
         hasSession = storedCredentials.isValid();
 
-        mainHandler.postDelayed(startupCheck, 2500L);
+        mainHandler.postDelayed(startupCheck, 450L);
         noConnectionLayout.setOnClickListener(view -> {
             if (updateRequest != null) return;
             progressBar.setVisibility(View.VISIBLE);
@@ -139,11 +136,6 @@ public class SplashActivity extends AppCompatActivity {
             if (isFinishing() || isDestroyed()) return;
             progressBar.setVisibility(View.GONE);
             if (success) {
-                UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
-                UiAssetLoader.setLogo(this, logo);
-                logo.setVisibility(View.VISIBLE);
-                TextView appTitle = findViewById(R.id.textApp);
-                if (appTitle != null) appTitle.setVisibility(View.GONE);
                 getTheData();
             } else {
                 com.app.tokiboom.util.ErrorLogger.report("ASSET_DOWNLOAD",
@@ -204,9 +196,6 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void showNoInternet() {
-        if (logo != null) logo.setVisibility(View.GONE);
-        View appTitle = findViewById(R.id.textApp);
-        if (appTitle != null) appTitle.setVisibility(View.GONE);
         progressBar.setVisibility(View.GONE);
         noInternetOverlay.setVisibility(View.VISIBLE);
         noConnectionLayout.setVisibility(View.VISIBLE);

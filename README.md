@@ -21,7 +21,7 @@ The app uses the HTTPS API base URL configured in `app/build.gradle`. Override i
 
 ## Image asset pipeline
 
-The Android application keeps only the local launcher artwork required by Android. Game and large UI artwork are downloaded as WebP files from `/api/assets.php`, validated by size and SHA-256 hash, and stored in app-private cache. Small form icons are vector drawables.
+The Android application bundles its launcher artwork and vertical splash background locally so the first frame matches the final splash screen without waiting for a network download. The splash logo reuses the launcher foreground artwork. Game and large UI artwork are downloaded as WebP files from `/api/assets.php`, validated by size and SHA-256 hash, and stored in app-private cache. Small form icons are vector drawables.
 
 Original PNGs and source WebP images belong in `tokıboom/assets/orijinal/`. FTPS deployment places them on the hosting server under `assets/orijinal/`; direct HTTP access to that directory is denied. After deployment, a one-time protected endpoint uses PHP GD to convert PNGs into WebP and copies already-WebP images into `assets/images/`, validating image type, dimensions, file size and hash before atomic replacement. Existing WebP files are not overwritten unless their source is newer.
 
