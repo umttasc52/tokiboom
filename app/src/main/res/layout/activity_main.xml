@@ -106,6 +106,16 @@
                         android:textColor="@color/white"
                         android:textSize="13sp" />
                 </LinearLayout>
+                <ImageView
+                    android:id="@+id/about_btn"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="6dp"
+                    android:padding="1dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/about_us"
+                    android:clickable="true"
+                    android:focusable="true" />
             </LinearLayout>
 
             <FrameLayout
@@ -136,67 +146,42 @@
                             android:contentDescription="@string/app_name" />
                     </FrameLayout>
 
-                    <LinearLayout
+                    <ImageView
                         android:id="@+id/btn_play"
                         android:layout_width="match_parent"
-                        android:layout_height="70dp"
-                        android:layout_marginStart="28dp"
-                        android:layout_marginEnd="28dp"
-                        android:layout_marginTop="14dp"
-                        android:background="@drawable/crystal_button_primary"
+                        android:layout_height="104dp"
+                        android:layout_marginStart="22dp"
+                        android:layout_marginEnd="22dp"
+                        android:layout_marginTop="12dp"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="@string/start_play"
                         android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:elevation="10dp">
-
-                        <ImageView
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:layout_marginEnd="12dp"
-                            android:src="@drawable/ic_play_triangle"
-                            android:contentDescription="@null" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-black"
-                            android:letterSpacing="0.02"
-                            android:text="OYNA"
-                            android:textColor="@color/white"
-                            android:textSize="30sp"
-                            android:includeFontPadding="false" />
-                    </LinearLayout>
+                        android:focusable="true" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:layout_marginStart="0dp"
-                        android:layout_marginEnd="0dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="28dp"
+                        android:layout_marginEnd="28dp"
                         android:layout_marginTop="10dp"
+                        android:gravity="center"
                         android:orientation="horizontal">
-
                         <LinearLayout
                             android:id="@+id/withdrawal_btn"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="5dp"
-                            android:layout_weight="1"
                             android:background="@drawable/crystal_button_secondary"
                             android:clickable="true"
                             android:focusable="true"
                             android:elevation="8dp"
                             android:gravity="center"
                             android:orientation="horizontal">
-
                             <ImageView
                                 android:layout_width="27dp"
                                 android:layout_height="27dp"
-                                android:layout_marginEnd="6dp"
+                                android:layout_marginEnd="7dp"
                                 android:src="@drawable/ic_wallet_bag"
                                 android:contentDescription="@null" />
-
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -205,39 +190,6 @@
                                 android:textColor="@color/white"
                                 android:textSize="15sp"
                                 android:includeFontPadding="false" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/about_btn"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="5dp"
-                            android:layout_marginEnd="4dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/crystal_button_secondary"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:elevation="8dp"
-                            android:gravity="center"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:layout_marginEnd="5dp"
-                                android:src="@drawable/ic_info_circle"
-                                android:contentDescription="@null" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-bold"
-                                android:text="Uygulama Hakkında"
-                                android:textColor="@color/white"
-                                android:textSize="13sp"
-                                android:includeFontPadding="false"
-                                android:singleLine="true"
-                                android:ellipsize="end" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>

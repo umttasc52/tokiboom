@@ -35,6 +35,7 @@ import com.app.tokiboom.game.FantasyGemRenderer;
 import com.app.tokiboom.game.Levels;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
+import com.app.tokiboom.util.UiAssetLoader;
 import org.json.JSONObject;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -71,7 +72,9 @@ public class GameActivity extends AppCompatActivity {
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
         goalTxt = findViewById(R.id.goalTxt); goalProgress = findViewById(R.id.goalProgress);
         goalPanel = findViewById(R.id.goalPanel);
-        findViewById(R.id.btnGameBack).setOnClickListener(v -> onBackPressed());
+        ImageView backButton = findViewById(R.id.btnGameBack);
+        UiAssetLoader.setImage(this, backButton, "back_button.png", 48, 48);
+        backButton.setOnClickListener(v -> onBackPressed());
         findViewById(R.id.btnGameSettings).setVisibility(View.GONE);
         ImageView goalGem = findViewById(R.id.goalGem);
         goalGem.setImageBitmap(FantasyGemRenderer.createGem(Math.round(44f * getResources().getDisplayMetrics().density), 3));
@@ -117,6 +120,8 @@ public class GameActivity extends AppCompatActivity {
         gameLevelRequireTxt = dialog.findViewById(R.id.gameLevelRequireTxt);
         gameLevelMovesTxt = dialog.findViewById(R.id.gameLevelMovesTxt);
         ImageView levelGem = dialog.findViewById(R.id.levelGem);
+        ImageView levelStarsFrame = dialog.findViewById(R.id.levelStarsFrame);
+        UiAssetLoader.setImage(this, levelStarsFrame, "level_stars_frame.png", 276, 82);
         levelGem.setImageBitmap(FantasyGemRenderer.createGem(
                 Math.round(88f * getResources().getDisplayMetrics().density), 5));
         gameLevelTxt.setText("SEVİYE " + level);

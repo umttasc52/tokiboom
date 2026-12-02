@@ -843,6 +843,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         bundle.putString("gamePoints", String.valueOf(userPoints));
         bundle.putString("attemptToken", GameActivity.attemptToken);
         bundle.putString("movesJson", moveHistory.toString());
+        int finalScore = 0;
+        if (GameActivity.scoreTxt != null) {
+            try {
+                finalScore = Integer.parseInt(GameActivity.scoreTxt.getText().toString());
+            } catch (NumberFormatException ignored) {
+                finalScore = 0;
+            }
+        }
+        bundle.putInt("gameScore", finalScore);
+        bundle.putInt("targetScore", GameActivity.levelScore);
         Intent intent = new Intent(activity, GameOverActivity.class);
         intent.putExtras(bundle);
         activity.startActivity(intent);

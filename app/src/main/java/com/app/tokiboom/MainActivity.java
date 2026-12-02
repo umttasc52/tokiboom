@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -23,6 +24,7 @@ import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.MyWalletActivity;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
+import com.app.tokiboom.util.UiAssetLoader;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -95,6 +97,8 @@ public class MainActivity extends AppCompatActivity {
         levelProgressLabel = findViewById(R.id.level_progress_label);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
+        UiAssetLoader.setImage(this, (ImageView) playBtn, "play_button.png", 340, 112);
+        UiAssetLoader.setImage(this, (ImageView) aboutBtn, "settings.png", 48, 48);
     }
 
     @Override

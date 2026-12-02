@@ -28,6 +28,7 @@ import com.app.tokiboom.game.FantasyGemRenderer;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
+import com.app.tokiboom.util.UiAssetLoader;
 
 import org.json.JSONObject;
 
@@ -90,6 +91,14 @@ public class GameOverActivity extends AppCompatActivity {
 
         Bundle extras = getIntent().getExtras();
         status = extras == null ? "lose" : extras.getString("gameStatus", "lose");
+        int gameScore = extras == null ? 0 : extras.getInt("gameScore", 0);
+        int targetScore = extras == null ? 0 : extras.getInt("targetScore", 0);
+        int earnedStars = "won".equals(status) ? calculateEarnedStars(gameScore, targetScore) : 0;
+        ImageView starsFrame = findViewById(R.id.resultStarsBackground);
+        UiAssetLoader.setImage(this, starsFrame, "level_stars_frame.png", 276, 82);
+        bindResultStar(R.id.resultStar1, earnedStars >= 1);
+        bindResultStar(R.id.resultStar2, earnedStars >= 2);
+        bindResultStar(R.id.resultStar3, earnedStars >= 3);
         ImageView resultGem = findViewById(R.id.resultGem);
         if (resultGem != null) {
             int crystalColor = "won".equals(status) ? 3 : 1;
@@ -135,6 +144,19 @@ public class GameOverActivity extends AppCompatActivity {
             btnNextLevel.setEnabled(false);
             cancelAttempt();
         }
+    }
+
+    private int calculateEarnedStars(int score, int target) {
+        if (score <= 0 || target <= 0) return 0;
+        double ratio = score / (double) target;
+        if (ratio >= 1.50d) return 3;
+        if (ratio >= 1.25d) return 2;
+        return 1;
+    }
+
+    private void bindResultStar(int viewId, boolean earned) {
+        ImageView star = findViewById(viewId);
+        UiAssetLoader.setImage(this, star, earned ? "star_gold.png" : "star_silver.png", 48, 48);
     }
 
     private void showLoginRequired() {
