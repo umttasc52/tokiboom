@@ -32,7 +32,7 @@ import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
-    private View aboutBtn, playBtn, withdrawalBtn;
+    private View aboutBtn, playBtn, walletCoinButton;
     private LinearLayout coinDigitsContainer;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
@@ -67,7 +67,7 @@ public class MainActivity extends AppCompatActivity {
 
         playBtn.setOnClickListener(v -> Tools.goToActivity(this, GameActivity.class));
 
-        withdrawalBtn.setOnClickListener(v ->
+        walletCoinButton.setOnClickListener(v ->
                 Tools.goToActivity(this, MyWalletActivity.class));
 
         aboutBtn.setOnClickListener(v ->
@@ -92,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
         aboutBtn = findViewById(R.id.about_btn);
         coinDigitsContainer = findViewById(R.id.wallet_coin_digits);
         playBtn = findViewById(R.id.btn_play);
-        withdrawalBtn = findViewById(R.id.withdrawal_btn);
+        walletCoinButton = findViewById(R.id.wallet_coin_button);
         UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
         UiAssetLoader.setLogo(this, findViewById(R.id.main_logo));
         UiAssetLoader.setImage(this, (ImageView) playBtn, "play_button.png", 340, 112);
