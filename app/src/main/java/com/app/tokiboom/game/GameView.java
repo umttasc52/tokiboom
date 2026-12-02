@@ -293,28 +293,29 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         int combo = comboDisplayCount;
         if (combo < 2) return;
         float elapsed = (System.nanoTime() - comboDisplayStartedAt) / 1_000_000_000f;
-        if (elapsed >= 1.12f) {
+        if (elapsed >= 2.15f) {
             comboDisplayCount = 0;
             return;
         }
 
-        float entrance = Math.min(1f, elapsed / 0.18f);
-        float pop = 1f + (float) Math.sin(entrance * Math.PI) * 0.045f;
-        float fade = elapsed <= 0.72f ? 1f : Math.max(0f, (1.12f - elapsed) / 0.40f);
+        float entrance = Math.min(1f, elapsed / 0.34f);
+        float rise = Math.min(1f, elapsed / 1.8f);
+        float fade = elapsed <= 1.55f ? 1f : Math.max(0f, (2.15f - elapsed) / 0.60f);
         float centerX = drawX + cellWidth * GameRules.SIZE / 2f;
-        float centerY = drawY + cellWidth * GameRules.SIZE / 2f;
+        float centerY = drawY + cellWidth * GameRules.SIZE / 2f - rise * cellWidth * 0.30f;
         Paint paint = effectPaint;
         paint.setShader(null);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
-        paint.setTextSize(cellWidth * 0.48f);
+        paint.setTextSize(cellWidth * 0.46f);
         paint.setStyle(Paint.Style.FILL);
-        paint.setShadowLayer(cellWidth * 0.045f, 0f, cellWidth * 0.018f, 0x990B1748);
-        paint.setColor(0xFFF5F2FF);
-        paint.setAlpha(Math.round(225f * fade));
+        paint.setShadowLayer(cellWidth * 0.055f, 0f, cellWidth * 0.025f, 0xAA17265C);
+        paint.setColor(0xFFF8F5FF);
+        paint.setAlpha(Math.round(238f * fade));
 
         canvas.save();
-        canvas.scale(pop, pop, centerX, centerY);
+        float scale = 0.96f + 0.04f * entrance;
+        canvas.scale(scale, scale, centerX, centerY);
         String label = "KOMBO  ×" + combo;
         canvas.drawText(label, centerX, centerY, paint);
         paint.clearShadowLayer();
@@ -403,6 +404,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
 
         if (hasEmptyTarget) {
+            // A color bomb sends lightweight lightning arcs to each tile it removes.
+            drawColorBombLightning(canvas, from, to, progress);
             // Matched candies shrink and fade before the refill begins.
             for (int row = 0; row < GameRules.SIZE; row++) {
                 for (int column = 0; column < GameRules.SIZE; column++) {
@@ -504,6 +507,75 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         drawBoardFrame(canvas, to, 255);
     }
 
+
+    private void drawColorBombLightning(Canvas canvas, int[][] from, int[][] to, float progress) {
+        int sourceRow = -1;
+        int sourceColumn = -1;
+        for (int row = 0; row < GameRules.SIZE && sourceRow < 0; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                int tile = from[row][column];
+                if (tile >= GameRules.SPECIAL_COLOR * 10
+                        && tile < (GameRules.SPECIAL_COLOR + 1) * 10) {
+                    sourceRow = row;
+                    sourceColumn = column;
+                    break;
+                }
+            }
+        }
+        if (sourceRow < 0) return;
+
+        float startX = drawX + sourceColumn * cellWidth + cellWidth * 0.5f;
+        float startY = drawY + sourceRow * cellWidth + cellWidth * 0.5f;
+        float travel = Math.min(1f, progress * 1.18f);
+        Paint paint = effectPaint;
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(Math.max(1.4f, cellWidth * 0.035f));
+        paint.setColor(0xFF69E9FF);
+        paint.setAlpha(Math.round(225f * (1f - progress * 0.35f)));
+
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                if ((row == sourceRow && column == sourceColumn)
+                        || from[row][column] == 0 || to[row][column] != 0) continue;
+                float endX = drawX + column * cellWidth + cellWidth * 0.5f;
+                float endY = drawY + row * cellWidth + cellWidth * 0.5f;
+                float dx = endX - startX;
+                float dy = endY - startY;
+                float bend = (((row * 7 + column * 11) & 1) == 0 ? 1f : -1f)
+                        * cellWidth * 0.10f;
+                float midX = startX + dx * 0.52f - dy * 0.12f + bend;
+                float midY = startY + dy * 0.52f + dx * 0.12f - bend;
+                float tipX = startX + dx * travel;
+                float tipY = startY + dy * travel;
+                float split = Math.min(1f, travel * 1.9f);
+                float firstX = startX + (midX - startX) * split;
+                float firstY = startY + (midY - startY) * split;
+                float secondX = midX + (endX - midX) * Math.max(0f, (travel - 0.48f) / 0.52f);
+                float secondY = midY + (endY - midY) * Math.max(0f, (travel - 0.48f) / 0.52f);
+                canvas.drawLine(startX, startY, firstX, firstY, paint);
+                if (travel > 0.48f) canvas.drawLine(midX, midY, secondX, secondY, paint);
+            }
+        }
+        paint.setStrokeWidth(Math.max(0.8f, cellWidth * 0.012f));
+        paint.setColor(0xFFE8FCFF);
+        paint.setAlpha(Math.round(205f * (1f - progress * 0.45f)));
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                if ((row == sourceRow && column == sourceColumn)
+                        || from[row][column] == 0 || to[row][column] != 0) continue;
+                float endX = drawX + column * cellWidth + cellWidth * 0.5f;
+                float endY = drawY + row * cellWidth + cellWidth * 0.5f;
+                canvas.drawLine(startX, startY,
+                        startX + (endX - startX) * travel,
+                        startY + (endY - startY) * travel, paint);
+            }
+        }
+        paint.setStyle(Paint.Style.FILL);
+        paint.setStrokeCap(Paint.Cap.BUTT);
+        paint.setAlpha(255);
+    }
 
     private void drawMatchBurst(Canvas canvas, int tile, int row, int column, float progress) {
         float centerX = drawX + column * cellWidth + cellWidth / 2f;
