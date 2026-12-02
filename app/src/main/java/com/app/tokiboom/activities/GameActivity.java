@@ -120,7 +120,11 @@ public class GameActivity extends AppCompatActivity {
                 Math.round(88f * getResources().getDisplayMetrics().density), 5));
         gameLevelTxt.setText("SEVİYE " + level);
         dialog.findViewById(R.id.bt_ok).setOnClickListener(v -> dialog.dismiss());
-        dialog.findViewById(R.id.bt_close).setOnClickListener(v -> { cancelRewardAttempt(); dialog.dismiss(); finish(); });
+        dialog.findViewById(R.id.bt_close).setOnClickListener(v -> {
+            cancelRewardAttempt();
+            dialog.dismiss();
+            returnToMainMenu();
+        });
         dialog.show(); dialog.getWindow().setAttributes(lp);
     }
 
@@ -263,10 +267,16 @@ public class GameActivity extends AppCompatActivity {
         requestQueue.add(req);
     }
 
+    private void returnToMainMenu() {
+        Intent menuIntent = new Intent(this, MainActivity.class);
+        menuIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(menuIntent);
+        finish();
+    }
+
     @Override public void onBackPressed() {
         cancelRewardAttempt();
-        Tools.goToActivity(this, MainActivity.class);
-        finish();
+        returnToMainMenu();
     }
 
     @Override
