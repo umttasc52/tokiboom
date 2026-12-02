@@ -168,7 +168,7 @@ public class AboutActivity extends AppCompatActivity {
             }
 
             int topInset = Math.round(height * 0.068f);
-            int bottomInset = Math.round(height * 0.09f);
+            int bottomInset = Math.round(height * 0.07f);
             rows.setPadding(rows.getPaddingLeft(), topInset,
                     rows.getPaddingRight(), bottomInset);
         });
