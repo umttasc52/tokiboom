@@ -63,7 +63,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientGemPath = new Path();
-    private final Shader boardFrameShader;
     private Shader fallbackBackgroundShader;
     private int fallbackBackgroundHeight = -1;
     private Shader ambientLeftShader;
@@ -73,14 +72,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     public GameView(Context context, long seed, int targetScore, int maxMoves) {
         super(context);
-        float boardPadding = Math.max(5f, cellWidth * 0.13f);
-        float boardLeft = drawX - boardPadding;
-        float boardTop = drawY - boardPadding;
-        float boardRight = drawX + cellWidth * GameRules.SIZE + boardPadding;
-        float boardBottom = drawY + cellWidth * GameRules.SIZE + boardPadding;
-        boardFrameShader = new LinearGradient(boardLeft, boardTop, boardRight, boardBottom,
-                new int[]{0xFFB8A5FF, 0xFF673DE0, 0xFF28146E},
-                null, Shader.TileMode.CLAMP);
         fantasyBackground = loadBackground(context);
         this.maxMoves = maxMoves;
         rules = new GameRules(seed, targetScore, maxMoves);
@@ -253,15 +244,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         float boardRight = drawX + cellWidth * GameRules.SIZE + boardPadding;
         float boardBottom = drawY + cellWidth * GameRules.SIZE + boardPadding;
 
-        // A warm gold setting makes the board feel like a crystal game board.
-        paint.setStyle(Paint.Style.FILL);
-        paint.setShader(boardFrameShader);
-        canvas.drawRoundRect(boardLeft - 3f, boardTop - 3f, boardRight + 3f, boardBottom + 3f,
-                cellWidth * 0.22f, cellWidth * 0.22f, paint);
+        // Keep only a subtle outline; the board interior stays fully transparent.
         paint.setShader(null);
-        paint.setColor(0x55101638);
-        canvas.drawRoundRect(boardLeft, boardTop, boardRight, boardBottom,
-                cellWidth * 0.19f, cellWidth * 0.19f, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(Math.max(1.5f, cellWidth * 0.025f));
         paint.setColor(0xCCB9A5FF);
