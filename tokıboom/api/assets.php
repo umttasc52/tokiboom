@@ -40,7 +40,11 @@ $assetNames = [
     'rocket_v_yellow.webp',
     'settings.webp',
     'star_gold.webp',
-    'star_silver.webp'
+    'star_silver.webp',
+    'health_bar_frame.webp',
+    'heart_empty.webp',
+    'heart_full.webp',
+    'shop.webp'
 ];
 
 $assetDirectory = __DIR__ . '/../assets/images';

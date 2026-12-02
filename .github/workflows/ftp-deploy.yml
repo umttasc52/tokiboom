@@ -54,6 +54,19 @@ jobs:
           node --check tokıboom/admin/assets/js/theme.js
           node --check tokıboom/admin/assets/js/charts.js
 
+      - name: Convert missing UI assets to lossless WebP
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes webp
+          mkdir -p /tmp/tokiboom-webp
+          for name in health_bar_frame heart_empty heart_full shop; do
+            source="app/src/main/assets/images/$name.png"
+            test -s "$source"
+            cwebp -quiet -lossless -exact -z 9 "$source" -o "/tmp/tokiboom-webp/$name.webp"
+            file "/tmp/tokiboom-webp/$name.webp" | grep -q 'RIFF.*Web/P'
+          done
+          test "$(find /tmp/tokiboom-webp -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 4
+
       - name: Deploy PHP website via strict FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -94,6 +107,22 @@ jobs:
             **/local.properties
             **/assets/images/**
 
+      - name: Upload only the 4 missing WebP assets via explicit FTPS
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for file in /tmp/tokiboom-webp/*.webp; do
+            name="$(basename "$file")"
+            curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \\
+              --ftp-pasv --ssl-reqd --ftp-create-dirs \\
+              --user "$FTP_USERNAME:$FTP_PASSWORD" \\
+              --upload-file "$file" \\
+              "ftp://cpanel02-web-host-cl.turkticaret.net/assets/images/$name"
+            echo "Uploaded $name"
+          done
+
       - name: Verify live WebP manifest, signatures, sizes and SHA-256
         run: |
           python3 - <<'PY'
@@ -107,7 +136,7 @@ jobs:
               manifest = json.loads(response.read().decode("utf-8"))
 
           assets = manifest.get("assets", [])
-          if manifest.get("status") != "success" or len(assets) != 31:
+          if manifest.get("status") != "success" or len(assets) != 35:
               raise SystemExit("Live asset manifest did not contain exactly 31 assets.")
 
           seen = set()
