@@ -64,6 +64,7 @@ public final class AssetCache {
             "rocket_v_yellow.webp",
             "settings.webp",
             "settings_header.webp",
+            "settings_menu_icons_transparent.webp",
             "star_gold.webp",
             "star_silver.webp",
             "tokiboom_logo.webp",
