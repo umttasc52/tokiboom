@@ -139,7 +139,7 @@ public class SplashActivity extends AppCompatActivity {
                 getTheData();
             } else {
                 com.app.tokiboom.util.ErrorLogger.report("ASSET_DOWNLOAD",
-                        message, com.app.tokiboom.Config.ASSET_MANIFEST_URL, 0,
+                        message, "bundled://game-assets", 0,
                         new IllegalStateException(message));
                 showNoInternet();
                 Toast.makeText(this,

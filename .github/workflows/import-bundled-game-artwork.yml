@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - '.github/workflows/import-bundled-game-artwork.yml'
+      - 'app/src/main/java/com/app/tokiboom/activities/SplashActivity.java'
 
 permissions:
   contents: write
