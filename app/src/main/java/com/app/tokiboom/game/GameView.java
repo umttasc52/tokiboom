@@ -63,12 +63,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final PorterDuffColorFilter[] specialColorFilters = new PorterDuffColorFilter[]{
             null,
-            new PorterDuffColorFilter(0xFFE94D68, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFF39A9F4, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFFFFC34A, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFF43C98B, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFFB477E8, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFFFFA64D, PorterDuff.Mode.MULTIPLY)
+            new PorterDuffColorFilter(0xFFE83E5B, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFF279FEF, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFFFBF24, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFF26C77A, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFA85BEA, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFFF8B1F, PorterDuff.Mode.MULTIPLY)
     };
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientGemPath = new Path();
@@ -145,15 +145,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
     private long currentAnimationDurationNanos() {
         if (animationFrames == null || animationFrameIndex + 1 >= animationFrames.length) {
-            return 120_000_000L;
+            return 180_000_000L;
         }
         int[][] next = animationFrames[animationFrameIndex + 1];
         for (int[] row : next) {
             for (int color : row) {
-                if (color == 0) return 240_000_000L;
+                if (color == 0) return 360_000_000L;
             }
         }
-        return 190_000_000L;
+        return 300_000_000L;
     }
 
     @Override
