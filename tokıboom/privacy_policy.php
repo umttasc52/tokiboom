@@ -30,7 +30,7 @@ function privacy_h($value): string
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b1020">
     <meta name="description" content="TokıBoom privacy policy">
-    <title>Privacy Policy | MOBİLPROF</title>
+    <title>Privacy Policy | TokıBoom</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -83,7 +83,7 @@ function privacy_h($value): string
 </head>
 <body>
 <main>
-    <h1>Privacy Policy<span>MOBİLPROF</span></h1>
+    <h1>Privacy Policy<span>TokıBoom</span></h1>
     <?php if ($updatedAt !== ''): ?>
         <div class="updated">Last updated: <?php echo privacy_h($updatedAt); ?></div>
     <?php endif; ?>

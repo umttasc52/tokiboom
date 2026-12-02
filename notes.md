@@ -40,7 +40,4 @@
 - APK'yı kullanıcı CodeAssist üzerinden alır; kullanıcı istemedikçe APK artifact'i üretme veya teslim etmeye çalışma.
 
 ## KOD SORUNLARI
-1. `tokıboom/index.php` still displays the unrelated `MOBİLPROF` placeholder title instead of the TokıBoom brand.
-2.
-3.
-4.
+1. The repository does not contain the current canonical SQL schema under `database/`, so database changes cannot be safely prepared or verified against the project schema.

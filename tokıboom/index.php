@@ -6,7 +6,7 @@ declare(strict_types=1);
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080b16">
-  <title>MOBİLPROF</title>
+  <title>TokıBoom</title>
   <style>
     *{box-sizing:border-box}
     html,body{margin:0;min-height:100%;min-height:100dvh}
@@ -15,8 +15,8 @@ declare(strict_types=1);
   </style>
 </head>
 <body>
-  <main aria-label="MOBİLPROF">
-    <h1>MOBİLPROF</h1>
+  <main aria-label="TokıBoom">
+    <h1>TokıBoom</h1>
   </main>
 </body>
 </html>
