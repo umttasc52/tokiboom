@@ -94,7 +94,9 @@ public final class GameRules {
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
 
-        if (isSpecial(first) && isSpecial(second)) {
+        boolean colorBombSwap = specialType(first) == SPECIAL_COLOR
+                || specialType(second) == SPECIAL_COLOR;
+        if ((isSpecial(first) && isSpecial(second)) || colorBombSwap) {
             moves++;
             frames.add(getBoard());
             resolveSpecialSwap(row, column, nextRow, nextColumn, frames);
@@ -423,8 +425,10 @@ public final class GameRules {
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
         boolean bothSpecial = isSpecial(first) && isSpecial(second);
-        MatchInfo matches = bothSpecial ? null : findMatches();
-        boolean legal = bothSpecial || (matches.count > 0
+        boolean colorBombSwap = specialType(first) == SPECIAL_COLOR
+                || specialType(second) == SPECIAL_COLOR;
+        MatchInfo matches = (bothSpecial || colorBombSwap) ? null : findMatches();
+        boolean legal = bothSpecial || colorBombSwap || (matches.count > 0
                 && (matches.cells[row][column] || matches.cells[nextRow][nextColumn]));
         swap(row, column, nextRow, nextColumn);
         return legal;
