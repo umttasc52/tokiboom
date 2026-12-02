@@ -44,6 +44,29 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginBottom="8dp">
+
+                <ImageView
+                    android:id="@+id/wallet_header_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/toolbar_myWallet" />
+
+                <LinearLayout
+                    android:id="@+id/wallet_balance_digits"
+                    android:layout_width="wrap_content"
+                    android:layout_height="42dp"
+                    android:layout_gravity="center"
+                    android:translationX="58dp"
+                    android:translationY="38dp"
+                    android:gravity="center"
+                    android:orientation="horizontal" />
+            </FrameLayout>
+
             <LinearLayout
                 android:id="@+id/card"
                 android:layout_width="match_parent"
