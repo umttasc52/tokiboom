@@ -8,10 +8,7 @@ import com.app.tokiboom.util.AssetCache;
 
 import java.io.File;
 
-import java.io.IOException;
-import java.io.InputStream;
-
-/** Loads cached, color-specific special sprites and the six normal gems. */
+/** Loads game sprites from the verified remote asset cache. */
 public class SpriteSheet {
     private static final String TAG = "TokıBoomSpriteSheet";
     private static final int MAX_SPRITE_SIZE = 160;
@@ -25,38 +22,34 @@ public class SpriteSheet {
     public SpriteSheet(android.content.Context context) {
         int targetSize = Math.max(64, Math.min(MAX_SPRITE_SIZE,
                 Math.round(Constants.cellWidth * 2f)));
-        candy1 = load(context, "gem_amethyst.png", targetSize);
-        candy2 = load(context, "gem_citrine.png", targetSize);
-        candy3 = load(context, "gem_emerald.png", targetSize);
-        candy4 = load(context, "gem_ruby.png", targetSize);
-        candy5 = load(context, "gem_sapphire.png", targetSize);
-        candy6 = load(context, "gem_topaz.png", targetSize);
+        candy1 = load(context, "gem_amethyst.webp", targetSize);
+        candy2 = load(context, "gem_citrine.webp", targetSize);
+        candy3 = load(context, "gem_emerald.webp", targetSize);
+        candy4 = load(context, "gem_ruby.webp", targetSize);
+        candy5 = load(context, "gem_sapphire.webp", targetSize);
+        candy6 = load(context, "gem_topaz.webp", targetSize);
 
         // GameRules color IDs: 1 purple, 2 yellow, 3 green, 4 red, 5 blue, 6 orange.
         String[] colors = {"", "purple", "yellow", "green", "red", "blue", "orange"};
         for (int color = 1; color <= 6; color++) {
             String suffix = colors[color];
-            rocketHorizontal[color] = load(context, "rocket_h_" + suffix + ".png", targetSize);
-            rocketVertical[color] = load(context, "rocket_v_" + suffix + ".png", targetSize);
-            bomb[color] = load(context, "bomb_" + suffix + ".png", targetSize);
+            rocketHorizontal[color] = load(context, "rocket_h_" + suffix + ".webp", targetSize);
+            rocketVertical[color] = load(context, "rocket_v_" + suffix + ".webp", targetSize);
+            bomb[color] = load(context, "bomb_" + suffix + ".webp", targetSize);
         }
-        colorBomb = load(context, "color_bomb.png", targetSize);
+        colorBomb = load(context, "color_bomb.webp", targetSize);
     }
 
     private Bitmap load(android.content.Context context, String fileName, int targetSize) {
-        File cachedFile = AssetCache.getCachedFile(context, fileName.replace(".png", ".webp"));
+        File cachedFile = AssetCache.getCachedFile(context, fileName);
+        if (cachedFile == null) {
+            Log.e(TAG, "Remote game image is missing from cache: " + fileName);
+            return null;
+        }
+
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
-        if (cachedFile != null) {
-            BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), bounds);
-        } else {
-            try (InputStream stream = context.getAssets().open("images/" + fileName)) {
-                BitmapFactory.decodeStream(stream, null, bounds);
-            } catch (IOException exception) {
-                Log.e(TAG, "Could not inspect game image: " + fileName, exception);
-                return null;
-            }
-        }
+        BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), bounds);
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             Log.e(TAG, "Invalid game image dimensions: " + fileName);
             return null;
@@ -71,28 +64,17 @@ public class SpriteSheet {
         options.inPreferredConfig = Bitmap.Config.ARGB_8888;
         options.inScaled = false;
 
-        try {
-            Bitmap decoded;
-            if (cachedFile != null) {
-                decoded = BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), options);
-            } else {
-                try (InputStream stream = context.getAssets().open("images/" + fileName)) {
-                    decoded = BitmapFactory.decodeStream(stream, null, options);
-                }
-            }
-            if (decoded == null) {
-                Log.e(TAG, "Unsupported game image: " + fileName);
-                return null;
-            }
-            float scale = targetSize / (float) Math.max(decoded.getWidth(), decoded.getHeight());
-            int width = Math.max(1, Math.round(decoded.getWidth() * scale));
-            int height = Math.max(1, Math.round(decoded.getHeight() * scale));
-            Bitmap scaled = Bitmap.createScaledBitmap(decoded, width, height, true);
-            if (scaled != decoded) decoded.recycle();
-            return scaled;
-        } catch (IOException exception) {
-            Log.e(TAG, "Could not load game image: " + fileName, exception);
+        Bitmap decoded = BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), options);
+        if (decoded == null) {
+            Log.e(TAG, "Unsupported game image: " + fileName);
             return null;
         }
+
+        float scale = targetSize / (float) Math.max(decoded.getWidth(), decoded.getHeight());
+        int width = Math.max(1, Math.round(decoded.getWidth() * scale));
+        int height = Math.max(1, Math.round(decoded.getHeight() * scale));
+        Bitmap scaled = Bitmap.createScaledBitmap(decoded, width, height, true);
+        if (scaled != decoded) decoded.recycle();
+        return scaled;
     }
 }
