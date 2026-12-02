@@ -862,5 +862,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         Intent intent = new Intent(activity, GameOverActivity.class);
         intent.putExtras(bundle);
         activity.startActivity(intent);
+        // The result screen owns the next step; do not leave the finished game
+        // Activity underneath it and create stacked GameActivity instances.
+        activity.finish();
     }
 }

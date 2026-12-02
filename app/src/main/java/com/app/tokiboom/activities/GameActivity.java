@@ -274,9 +274,8 @@ public class GameActivity extends AppCompatActivity {
     }
 
     private void returnToMainMenu() {
-        Intent menuIntent = new Intent(this, MainActivity.class);
-        menuIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(menuIntent);
+        // MainActivity is already underneath this screen in the task stack.
+        // Finishing reveals it without creating a duplicate menu Activity.
         finish();
     }
 

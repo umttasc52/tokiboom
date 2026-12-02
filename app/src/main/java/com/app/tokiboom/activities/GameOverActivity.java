@@ -456,9 +456,7 @@ public class GameOverActivity extends AppCompatActivity {
         if ("lose".equals(status) && !cancelDone && !cancelBusy) {
             cancelAttempt();
         }
-        Intent menuIntent = new Intent(this, MainActivity.class);
-        menuIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-        startActivity(menuIntent);
+        // MainActivity remains below GameOverActivity after GameActivity finishes.
         finish();
     }
 
