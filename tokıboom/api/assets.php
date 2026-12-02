@@ -41,10 +41,6 @@ $assetNames = [
     'settings.webp',
     'star_gold.webp',
     'star_silver.webp',
-    'health_bar_frame.webp',
-    'heart_empty.webp',
-    'heart_full.webp',
-    'shop.webp',
     'tokiboom_logo.webp',
     'tokiboom_world_background.webp'
 ];

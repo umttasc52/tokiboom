@@ -127,8 +127,8 @@ jobs:
           with urllib.request.urlopen(base + "/api/assets.php", timeout=30) as response:
               manifest = json.loads(response.read().decode("utf-8"))
           assets = manifest.get("assets", [])
-          if manifest.get("status") != "success" or len(assets) != 37:
-              raise SystemExit("Live asset manifest did not contain exactly 37 assets.")
+          if manifest.get("status") != "success" or len(assets) != 33:
+              raise SystemExit("Live asset manifest did not contain exactly 33 assets.")
           seen = set()
           total_bytes = 0
           for asset in assets:

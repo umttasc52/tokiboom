@@ -222,13 +222,14 @@ Arayüzde bağlanmış olan görseller:
 
 Bunlar yeniden üretilmemeli; mevcut tasarımlar korunarak kullanılmalı.
 
-### Kullanımı ayrıca doğrulanması gereken dosyalar
+### Kaldırılan kullanılmayan görseller
 
-Önceki asset envanterinde `health_bar_frame.webp`, `heart_empty.webp`, `heart_full.webp`, `shop.webp` ve `back.webp` adları da görülmüştü. Bunların bu incelemede aktif oyun akışına bağlı oldukları doğrulanmadı.
+Android Java kaynakları, oyun ekranları ve mevcut arayüzlerde bu dosyalara referans bulunmadı. Oyun akışı hamle sayısını kullanıyor ve ayrı bir can/mağaza ekranı içermiyor. Bu nedenle gereksiz indirme ve depolama yükünü önlemek için aşağıdaki kaynaklar ve WebP manifest girişleri kaldırıldı:
 
-- Kalp görselleri: Mevcut oyun akışı hamle sayısı kullanıyor; can sistemi eklenmeden kalp göstergesi eklenmemeli.
-- Mağaza görseli: Şu anda ayrı bir mağaza ekranı doğrulanmadı.
-- `back.webp`: Hangi ekranda kullanılacağı netleştirilmeden yeni bağlantı yapılmamalı.
+- `health_bar_frame.png`: Kullanılan bir can/sağlık çubuğu bulunmuyor.
+- `heart_empty.png` ve `heart_full.png`: Mevcut oyunda can sistemi bulunmuyor.
+- `shop.png`: Mevcut uygulamada mağaza ekranı bulunmuyor.
+- `back.webp`: Aktif manifestte bulunmuyor; yeni bir bağlantı yapılmadan eklenmemeli.
 
 ## 10. Önerilen üretim ve entegrasyon sırası
 

@@ -40,6 +40,7 @@ $converted = [];
 $copied = [];
 $skipped = [];
 $failed = [];
+$removed = [];
 $maxBytes = 20 * 1024 * 1024;
 
 try {
@@ -189,6 +190,18 @@ try {
         ];
     }
 
+    // Remove only the four retired files that were explicitly removed from the manifest.
+    foreach (['health_bar_frame.webp', 'heart_empty.webp', 'heart_full.webp', 'shop.webp'] as $retiredName) {
+        $retiredPath = $assetDirectory . DIRECTORY_SEPARATOR . $retiredName;
+        if ((is_file($retiredPath) || is_link($retiredPath)) && !@unlink($retiredPath)) {
+            $failed[] = $retiredName . ' (retired asset cleanup)';
+            continue;
+        }
+        if (!is_file($retiredPath) && !is_link($retiredPath)) {
+            $removed[] = $retiredName;
+        }
+    }
+
     if ($failed) {
         throw new RuntimeException('Asset processing failed: ' . implode(', ', $failed));
     }
@@ -200,6 +213,7 @@ try {
         'converted' => count($converted),
         'copied' => count($copied),
         'skipped' => count($skipped),
+        'removed' => $removed,
         'assets' => array_merge($converted, $copied)
     ]);
 } catch (Throwable $exception) {
