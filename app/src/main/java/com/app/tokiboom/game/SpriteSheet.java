@@ -26,11 +26,14 @@ public class SpriteSheet {
     public SpriteSheet(android.content.Context context) {
         int targetSize = Math.max(64, Math.min(MAX_SPRITE_SIZE,
                 Math.round(Constants.cellWidth * 2f)));
-        candy1 = load(context, "gem_ruby.png", targetSize);
-        candy2 = load(context, "gem_sapphire.png", targetSize);
-        candy3 = load(context, "gem_citrine.png", targetSize);
-        candy4 = load(context, "gem_emerald.png", targetSize);
-        candy5 = load(context, "gem_amethyst.png", targetSize);
+        // Keep the numeric color IDs aligned with the canonical gem palette:
+        // 1 amethyst (purple), 2 citrine (yellow), 3 emerald (green),
+        // 4 ruby (red), 5 sapphire (blue), 6 topaz (orange).
+        candy1 = load(context, "gem_amethyst.png", targetSize);
+        candy2 = load(context, "gem_citrine.png", targetSize);
+        candy3 = load(context, "gem_emerald.png", targetSize);
+        candy4 = load(context, "gem_ruby.png", targetSize);
+        candy5 = load(context, "gem_sapphire.png", targetSize);
         candy6 = load(context, "gem_topaz.png", targetSize);
         rocketHorizontal = load(context, "special_rocket_horizontal.png", targetSize);
         rocketVertical = load(context, "special_rocket_vertical.png", targetSize);
