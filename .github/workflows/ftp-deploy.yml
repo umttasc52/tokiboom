@@ -10,6 +10,8 @@ on:
       - main
     paths:
       - 'tokıboom/**'
+      - 'asset-source/images/**'
+      - 'asset-source/.server-webp-migration'
   workflow_dispatch:
 
 jobs:
@@ -19,28 +21,35 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
-      - name: Set up PHP for syntax validation
+      - name: Set up PHP for validation and GD smoke test
         uses: shivammathur/setup-php@v2
         with:
           php-version: '7.4'
+          extensions: gd
 
-      - name: Generate optimized remote WebP assets
+      - name: Detect source image changes
+        id: asset_changes
+        env:
+          EVENT_BEFORE: ${{ github.event.before }}
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes webp
-          mkdir -p tokıboom/assets/images
-          for source in asset-source/images/*.png; do
-            name="$(basename "$source" .png)"
-            case "$name" in
-              back|health_bar_frame|heart_empty|heart_full|logo|shop) continue ;;
-            esac
-            cwebp -quiet -q 92 -m 6 -alpha_q 100 "$source" -o "tokıboom/assets/images/$name.webp"
-          done
-          test "$(find tokıboom/assets/images -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 31
-          php -r '$_SERVER["REQUEST_METHOD"] = "GET"; require "tokıboom/api/assets.php";' > /tmp/tokiboom-assets-manifest.json
-          php -r '$m = json_decode(file_get_contents("/tmp/tokiboom-assets-manifest.json"), true); if (!is_array($m) || ($m["status"] ?? "") !== "success" || count($m["assets"] ?? []) !== 31) { fwrite(STDERR, "Invalid asset manifest\n"); exit(1); } foreach ($m["assets"] as $a) { $p = "tokıboom/assets/images/" . $a["file"]; if (!is_file($p) || filesize($p) !== $a["size"] || hash_file("sha256", $p) !== $a["sha256"]) { fwrite(STDERR, "Asset integrity check failed: " . $a["file"] . "\n"); exit(1); } }'
-          du -sh tokıboom/assets/images
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif [[ -z "$EVENT_BEFORE" || "$EVENT_BEFORE" =~ ^0+$ ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            changed_files="$(git diff --name-only "$EVENT_BEFORE" "$GITHUB_SHA" -- asset-source/)"
+            if printf '%s\n' "$changed_files" | grep -Eq '^asset-source/(images/[^/]+\.png|\.server-webp-migration)$'; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+      - name: Test PHP GD PNG to WebP conversion
+        run: php tests/webp-gd-conversion.php
 
       - name: Lint tracked PHP files
         run: |
@@ -67,6 +76,25 @@ jobs:
         run: |
           node --check tokıboom/admin/assets/js/theme.js
           node --check tokıboom/admin/assets/js/charts.js
+
+      - name: Prepare protected PNG sources and one-run conversion key
+        if: steps.asset_changes.outputs.changed == 'true'
+        run: |
+          stage="tokıboom/includes/asset-conversion-source/images"
+          mkdir -p "$stage"
+          for source in asset-source/images/*.png; do
+            name="$(basename "$source" .png)"
+            case "$name" in
+              back|health_bar_frame|heart_empty|heart_full|logo|shop) continue ;;
+            esac
+            cp "$source" "$stage/$name.png"
+          done
+          test "$(find "$stage" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 31
+          token="$(openssl rand -hex 32)"
+          token_hash="$(printf '%s' "$token" | sha256sum | awk '{print $1}')"
+          printf "<?php\nreturn '%s';\n" "$token_hash" > tokıboom/includes/asset-convert-key.php
+          echo "::add-mask::$token"
+          printf 'ASSET_CONVERT_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
 
       - name: Deploy files to hosting
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
@@ -107,3 +135,99 @@ jobs:
             **/settings.gradle
             **/gradle.properties
             **/local.properties
+            **/assets/images/*.webp
+
+      - name: Convert PNG sources with hosting GD and verify output
+        if: steps.asset_changes.outputs.changed == 'true'
+        env:
+          ASSET_CONVERT_TOKEN: ${{ env.ASSET_CONVERT_TOKEN }}
+        run: |
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
+            --request POST \
+            --header "X-Asset-Migration-Key: $ASSET_CONVERT_TOKEN" \
+            "https://sevapp.store/tok%C4%B1boom/api/convert-assets.php" \
+            --output /tmp/tokiboom-conversion-result.json
+          cat /tmp/tokiboom-conversion-result.json
+          php -r '$r=json_decode(file_get_contents("/tmp/tokiboom-conversion-result.json"), true); if (!is_array($r) || ($r["status"] ?? "") !== "success" || ($r["method"] ?? "") !== "php-gd-imagewebp" || ($r["converted"] ?? 0) !== 31 || ($r["verified"] ?? 0) !== 31) { fwrite(STDERR, "Server-side WebP conversion did not verify all 31 assets.\n"); exit(1); }'
+
+      - name: Verify live WebP manifest, signatures, sizes and SHA-256
+        if: steps.asset_changes.outputs.changed == 'true'
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import urllib.request
+          from urllib.parse import quote
+
+          base = "https://sevapp.store/tok%C4%B1boom"
+          with urllib.request.urlopen(base + "/api/assets.php", timeout=30) as response:
+              manifest = json.loads(response.read().decode("utf-8"))
+
+          assets = manifest.get("assets", [])
+          if manifest.get("status") != "success" or len(assets) != 31:
+              raise SystemExit("Live asset manifest did not contain exactly 31 assets.")
+
+          total_bytes = 0
+          for asset in assets:
+              name = asset["file"]
+              url = base + "/assets/images/" + quote(name)
+              with urllib.request.urlopen(url, timeout=30) as response:
+                  data = response.read()
+
+              if len(data) != asset["size"]:
+                  raise SystemExit(f"Size mismatch: {name}")
+              if hashlib.sha256(data).hexdigest() != asset["sha256"]:
+                  raise SystemExit(f"SHA-256 mismatch: {name}")
+              if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+                  raise SystemExit(f"Not a valid WebP file: {name}")
+
+              total_bytes += len(data)
+
+          print(f"PASS: {len(assets)} live WebP files verified; total {total_bytes:,} bytes.")
+          PY
+
+      - name: Remove temporary source PNGs and conversion key
+        if: always() && steps.asset_changes.outputs.changed == 'true'
+        run: |
+          rm -rf tokıboom/includes/asset-conversion-source
+          rm -f tokıboom/includes/asset-convert-key.php
+
+      - name: Remove temporary migration files from hosting
+        if: always() && steps.asset_changes.outputs.changed == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: cpanel02-web-host-cl.turkticaret.net
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /
+          protocol: ftps
+          port: 21
+          security: strict
+          local-dir: ./tokıboom/
+          state-name: .ftp-deploy-sync-state-root-v3.json
+          log-level: standard
+          exclude: |
+            **/includes/config.php
+            **/logs/*.log
+            **/logs/auth-rate-limit.json
+            **/.git*
+            **/.gitignore
+            **/.git*/**
+            **/.github/**
+            **/.deploy-trigger
+            **/README*
+            **/notes.md
+            **/app.md
+            **/tests.php
+            **/app/**
+            **/gradle/**
+            **/.gradle/**
+            **/.idea/**
+            **/build/**
+            **/*.iml
+            **/gradlew*
+            **/build.gradle
+            **/settings.gradle
+            **/gradle.properties
+            **/local.properties
+            **/assets/images/*.webp
