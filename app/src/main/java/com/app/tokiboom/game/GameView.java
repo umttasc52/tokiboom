@@ -293,42 +293,30 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         int combo = comboDisplayCount;
         if (combo < 2) return;
         float elapsed = (System.nanoTime() - comboDisplayStartedAt) / 1_000_000_000f;
-        if (elapsed >= 1.35f) {
+        if (elapsed >= 1.12f) {
             comboDisplayCount = 0;
             return;
         }
 
-        float entrance = Math.min(1f, elapsed / 0.20f);
-        float pop = 1f + (float) Math.sin(entrance * Math.PI) * 0.22f;
-        float fade = elapsed <= 0.92f ? 1f : Math.max(0f, (1.35f - elapsed) / 0.43f);
+        float entrance = Math.min(1f, elapsed / 0.18f);
+        float pop = 1f + (float) Math.sin(entrance * Math.PI) * 0.045f;
+        float fade = elapsed <= 0.72f ? 1f : Math.max(0f, (1.12f - elapsed) / 0.40f);
         float centerX = drawX + cellWidth * GameRules.SIZE / 2f;
         float centerY = drawY + cellWidth * GameRules.SIZE / 2f;
         Paint paint = effectPaint;
         paint.setShader(null);
         paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTypeface(android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD));
-        paint.setTextSize(cellWidth * 0.78f);
+        paint.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        paint.setTextSize(cellWidth * 0.48f);
         paint.setStyle(Paint.Style.FILL);
-        paint.setShadowLayer(cellWidth * 0.16f, 0f, cellWidth * 0.035f, 0xFFFFA51F);
-        paint.setColor(0xFFFFF4C5);
-        paint.setAlpha(Math.round(255f * fade));
+        paint.setShadowLayer(cellWidth * 0.045f, 0f, cellWidth * 0.018f, 0x990B1748);
+        paint.setColor(0xFFF5F2FF);
+        paint.setAlpha(Math.round(225f * fade));
 
         canvas.save();
         canvas.scale(pop, pop, centerX, centerY);
-        String label = "COMBO x" + combo;
+        String label = "KOMBO  ×" + combo;
         canvas.drawText(label, centerX, centerY, paint);
-        paint.clearShadowLayer();
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(Math.max(1.5f, cellWidth * 0.035f));
-        paint.setColor(0xFFFF9B25);
-        paint.setAlpha(Math.round(245f * fade));
-        canvas.drawText(label, centerX, centerY, paint);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setTextSize(cellWidth * 0.20f);
-        paint.setColor(0xFFFFFFFF);
-        paint.setAlpha(Math.round(220f * fade));
-        paint.setShadowLayer(cellWidth * 0.08f, 0f, 0f, 0xFF65DFFF);
-        canvas.drawText("CHAIN REACTION!", centerX, centerY + cellWidth * 0.34f, paint);
         paint.clearShadowLayer();
         canvas.restore();
         paint.setAlpha(255);
