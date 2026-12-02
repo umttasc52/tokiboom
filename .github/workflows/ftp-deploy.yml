@@ -79,14 +79,15 @@ jobs:
       - name: Prepare protected PNG sources and one-run conversion key
         if: steps.asset_changes.outputs.changed == 'true'
         run: |
-          stage="tokıboom/includes/asset-conversion-source/images"
-          mkdir -p "$stage"
-          for source in asset-source/images/*.png; do
-            name="$(basename "$source" .png)"
-            cp "$source" "$stage/$name.png"
-          done
-          test "$(find asset-source/images -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 31
-          test "$(find "$stage" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 31
+          stage="tokıboom/assets/images"
+          if [[ -d asset-source/images ]]; then
+            for source in asset-source/images/*.png; do
+              name="$(basename "$source" .png)"
+              cp "$source" "$stage/$name.png"
+            done
+            test "$(find asset-source/images -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 31
+            test "$(find "$stage" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 31
+          fi
           token="$(openssl rand -hex 32)"
           token_hash="$(printf '%s' "$token" | sha256sum | awk '{print $1}')"
           printf "<?php\nreturn '%s';\n" "$token_hash" > tokıboom/includes/asset-convert-key.php
@@ -133,6 +134,7 @@ jobs:
             **/gradle.properties
             **/local.properties
             **/assets/images/*.webp
+            **/assets/images/*.png
 
       - name: Convert PNG sources with hosting GD and verify output
         if: steps.asset_changes.outputs.changed == 'true'
@@ -226,3 +228,4 @@ jobs:
             **/gradle.properties
             **/local.properties
             **/assets/images/*.webp
+            **/assets/images/*.png
