@@ -192,6 +192,9 @@ public class MyWalletActivity extends AppCompatActivity {
         view.setSingleLine(view == withNameTxt || view == withConvertTxt
                 || view == withdrawalMethodTxt || view == minimumWithdrawalTxt);
         view.setTextSize(size);
+        view.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        view.setTextColor(android.graphics.Color.rgb(255, 215, 92));
+        view.setShadowLayer(2.2f, 0f, 1.2f, android.graphics.Color.rgb(92, 35, 0));
         view.setIncludeFontPadding(false);
     }
 
