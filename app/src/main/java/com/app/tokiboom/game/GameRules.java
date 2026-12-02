@@ -434,6 +434,20 @@ public final class GameRules {
         }
     }
 
+    static Result resolveMatchesForTest(int[][] input, long seed) {
+        GameRules probe = new GameRules(seed, Integer.MAX_VALUE, 400);
+        for (int row = 0; row < SIZE; row++) {
+            System.arraycopy(input[row], 0, probe.board[row], 0, SIZE);
+        }
+        List<int[][]> frames = new ArrayList<>();
+        frames.add(probe.getBoard());
+        probe.resolvedMatchWaves = 0;
+        MatchInfo matches = probe.findMatches();
+        probe.resolveMatches(matches, -1, -1, frames);
+        return new Result(probe.score, probe.moves, probe.resolvedMatchWaves,
+                false, false, frames.toArray(new int[frames.size()][][]));
+    }
+
     static boolean hasLegalMoveForTest(int[][] input) {
         GameRules probe = new GameRules(0L, Integer.MAX_VALUE, 400);
         for (int row = 0; row < SIZE; row++) System.arraycopy(input[row], 0, probe.board[row], 0, SIZE);
