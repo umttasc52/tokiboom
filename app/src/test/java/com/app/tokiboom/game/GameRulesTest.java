@@ -150,6 +150,67 @@ public class GameRulesTest {
     }
 
     @Test
+    public void adjacentBombsCanBeSwappedAndCombined() {
+        int[][] board = patternedBoard();
+        board[4][4] = 32;
+        board[4][5] = 42;
+
+        GameRules.Result result = GameRules.playSpecialSwapForTest(board, 4, 4, 4, 5, 21L);
+
+        assertEquals(1, result.moves);
+        assertTrue("Two bombs should clear both blast areas", result.score >= 20);
+    }
+
+    @Test
+    public void rocketAndBombCanBeSwappedAndCombined() {
+        int[][] board = patternedBoard();
+        board[4][4] = 12;
+        board[4][5] = 32;
+
+        GameRules.Result result = GameRules.playSpecialSwapForTest(board, 4, 4, 4, 5, 22L);
+
+        assertEquals(1, result.moves);
+        assertTrue("Rocket and bomb effects should both resolve", result.score >= 15);
+    }
+
+    @Test
+    public void colorBombAndRocketCanBeSwappedAndCombined() {
+        int[][] board = patternedBoard();
+        board[4][4] = 42;
+        board[4][5] = 12;
+
+        GameRules.Result result = GameRules.playSpecialSwapForTest(board, 4, 4, 4, 5, 23L);
+
+        assertEquals(1, result.moves);
+        assertTrue("Color bomb should clear the rocket color and activate its effect",
+                result.score >= 9);
+    }
+
+    @Test
+    public void colorBombAndWrappedBombCanBeSwappedAndCombined() {
+        int[][] board = patternedBoard();
+        board[4][4] = 42;
+        board[4][5] = 32;
+
+        GameRules.Result result = GameRules.playSpecialSwapForTest(board, 4, 4, 4, 5, 24L);
+
+        assertEquals(1, result.moves);
+        assertTrue("Color bomb and wrapped bomb should trigger together", result.score >= 9);
+    }
+
+    @Test
+    public void twoColorBombsCanBeSwappedAndClearTheBoard() {
+        int[][] board = patternedBoard();
+        board[4][4] = 42;
+        board[4][5] = 41;
+
+        GameRules.Result result = GameRules.playSpecialSwapForTest(board, 4, 4, 4, 5, 25L);
+
+        assertEquals(1, result.moves);
+        assertTrue("Two color bombs should clear the full board", result.score >= 81);
+    }
+
+    @Test
     public void deadBoardIsShuffledIntoPlayableMatchFreeBoard() {
         int[][] dead = patternedBoard();
         assertFalse(GameRules.hasLegalMoveForTest(dead));
