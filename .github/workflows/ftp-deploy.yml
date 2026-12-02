@@ -139,8 +139,6 @@ jobs:
 
       - name: Convert PNG sources with hosting GD and verify output
         if: steps.asset_changes.outputs.changed == 'true'
-        env:
-          ASSET_CONVERT_TOKEN: ${{ env.ASSET_CONVERT_TOKEN }}
         run: |
           curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
             --request POST \
