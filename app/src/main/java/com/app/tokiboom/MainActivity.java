@@ -33,9 +33,7 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private View aboutBtn, playBtn, withdrawalBtn;
-    private TextView currentLevelTxt, levelProgressLabel;
     private LinearLayout coinDigitsContainer;
-    private ProgressBar levelProgress;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
     AdsManager adsManager;
@@ -92,10 +90,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void initViews() {
         aboutBtn = findViewById(R.id.about_btn);
-        currentLevelTxt = findViewById(R.id.current_level_txt);
         coinDigitsContainer = findViewById(R.id.wallet_coin_digits);
-        levelProgress = findViewById(R.id.level_progress);
-        levelProgressLabel = findViewById(R.id.level_progress_label);
         playBtn = findViewById(R.id.btn_play);
         withdrawalBtn = findViewById(R.id.withdrawal_btn);
         UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
@@ -155,12 +150,7 @@ public class MainActivity extends AppCompatActivity {
                 if ("success".equals(json.optString("status"))) {
                     org.json.JSONObject user = json.getJSONObject("user");
                     String points = user.optString("points", "0");
-                    int level = Math.max(1, Math.min(70, user.optInt("level", 1)));
                     setCoinDigits(points);
-                    currentLevelTxt.setText("Seviye " + level);
-                    levelProgress.setMax(70);
-                    levelProgress.setProgress(level);
-                    levelProgressLabel.setText(level + " / 70");
                 } else if ("account_blocked".equals(json.optString("error"))) {
                     blockedAccountDialog();
                 }
