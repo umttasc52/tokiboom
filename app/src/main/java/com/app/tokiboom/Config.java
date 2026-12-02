@@ -26,8 +26,6 @@ public class Config {
         return result;
     }
 
-    public static final String ASSET_MANIFEST_URL = API_URL + "/api/assets.php";
-    public static final String ASSET_IMAGES_URL = API_URL + "/assets/images/";
 
     public static final String EMAIL_ADDRESS = "umttasc@gmail.com";
     public static final String WEBSITE_HOME_URL = API_URL + "/";

@@ -9,7 +9,7 @@ import android.widget.ImageView;
 
 import java.io.File;
 
-/** Loads UI artwork from the verified remote WebP asset cache. */
+/** Loads UI artwork from the bundled offline WebP asset cache. */
 public final class UiAssetLoader {
     private static final String TAG = "UiAssetLoader";
 

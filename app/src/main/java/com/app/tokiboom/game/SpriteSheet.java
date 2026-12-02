@@ -8,7 +8,7 @@ import com.app.tokiboom.util.AssetCache;
 
 import java.io.File;
 
-/** Loads game sprites from the verified remote asset cache. */
+/** Loads game sprites from the bundled offline WebP asset cache. */
 public class SpriteSheet {
     private static final String TAG = "TokıBoomSpriteSheet";
     private static final int MAX_SPRITE_SIZE = 160;

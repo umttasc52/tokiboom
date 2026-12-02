@@ -4,36 +4,61 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
-import com.app.tokiboom.Config;
+import com.app.tokiboom.R;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Downloads verified remote game artwork into app-private storage. */
+/** Prepares the bundled, offline-ready WebP game artwork in app-private storage. */
 public final class AssetCache {
     public interface Callback {
         void onComplete(boolean success, String message);
     }
 
-    private static final int CONNECT_TIMEOUT_MS = 15000;
-    private static final int READ_TIMEOUT_MS = 30000;
-    private static final int MAX_MANIFEST_BYTES = 1024 * 1024;
     private static final long MAX_ASSET_BYTES = 10L * 1024L * 1024L;
+    private static final String[] BUNDLED_ASSETS = {
+            "back_button.webp",
+            "bomb_blue.webp",
+            "bomb_green.webp",
+            "bomb_orange.webp",
+            "bomb_purple.webp",
+            "bomb_red.webp",
+            "bomb_yellow.webp",
+            "color_bomb.webp",
+            "gem_amethyst.webp",
+            "gem_citrine.webp",
+            "gem_emerald.webp",
+            "gem_ruby.webp",
+            "gem_sapphire.webp",
+            "gem_topaz.webp",
+            "level_stars_frame.webp",
+            "play_button.webp",
+            "rocket_h_blue.webp",
+            "rocket_h_green.webp",
+            "rocket_h_orange.webp",
+            "rocket_h_purple.webp",
+            "rocket_h_red.webp",
+            "rocket_h_yellow.webp",
+            "rocket_v_blue.webp",
+            "rocket_v_green.webp",
+            "rocket_v_orange.webp",
+            "rocket_v_purple.webp",
+            "rocket_v_red.webp",
+            "rocket_v_yellow.webp",
+            "settings.webp",
+            "star_gold.webp",
+            "star_silver.webp",
+            "tokiboom_logo.webp",
+            "tokiboom_world_background.webp"
+    };
+
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
 
     private AssetCache() { }
@@ -42,14 +67,14 @@ public final class AssetCache {
         final Context appContext = context.getApplicationContext();
         EXECUTOR.execute(() -> {
             boolean success = false;
-            String message = "Game resources could not be prepared.";
+            String message = "Bundled game resources could not be prepared.";
             try {
                 prepareInternal(appContext);
                 success = true;
-                message = "Game resources are ready.";
+                message = "Bundled game resources are ready.";
             } catch (Exception exception) {
                 message = exception.getMessage() == null
-                        ? "Game resource download failed." : exception.getMessage();
+                        ? "Bundled game resource preparation failed." : exception.getMessage();
             }
 
             final boolean result = success;
@@ -60,176 +85,95 @@ public final class AssetCache {
         });
     }
 
-    private static void prepareInternal(Context context) throws Exception {
-        JSONObject manifest = new JSONObject(readText(Config.ASSET_MANIFEST_URL));
-        if (!"success".equals(manifest.optString("status"))) {
-            throw new IOException("The game resource manifest is unavailable.");
-        }
-
-        JSONArray assets = manifest.optJSONArray("assets");
-        if (assets == null || assets.length() == 0 || assets.length() > 100) {
-            throw new IOException("The game resource manifest is invalid.");
-        }
-
+    private static void prepareInternal(Context context) throws IOException {
         File directory = new File(context.getFilesDir(), "remote_assets");
         if (!directory.isDirectory() && !directory.mkdirs()) {
-            throw new IOException("Could not create the game resource cache.");
+            throw new IOException("Could not create the local game resource directory.");
         }
 
         Set<String> retainedFiles = new HashSet<>();
-        for (int index = 0; index < assets.length(); index++) {
-            JSONObject item = assets.optJSONObject(index);
-            if (item == null) throw new IOException("The game resource manifest contains an invalid entry.");
-
-            String fileName = item.optString("file", "");
-            String expectedHash = item.optString("sha256", "").toLowerCase(java.util.Locale.ROOT);
-            long expectedSize = item.optLong("size", -1L);
-
-            if (!fileName.matches("[a-z0-9_-]+\\.webp")
-                    || !expectedHash.matches("[a-f0-9]{64}")
-                    || expectedSize < 12L || expectedSize > MAX_ASSET_BYTES
-                    || !retainedFiles.add(fileName)) {
-                throw new IOException("The game resource manifest contains unsafe or invalid metadata.");
+        for (String fileName : BUNDLED_ASSETS) {
+            if (!retainedFiles.add(fileName)) {
+                throw new IOException("Duplicate bundled game resource: " + fileName);
             }
 
             File destination = new File(directory, fileName);
-            if (!isMatchingFile(destination, expectedSize, expectedHash)) {
-                downloadAsset(directory, destination, fileName, expectedSize, expectedHash);
+            if (isValidWebp(destination)) continue;
+
+            File temporary = new File(directory, fileName + ".download");
+            if (temporary.exists() && !temporary.delete()) {
+                throw new IOException("Could not clear temporary game resource: " + fileName);
             }
+
+            try (InputStream input = openBundledAsset(context, fileName);
+                 FileOutputStream output = new FileOutputStream(temporary)) {
+                byte[] buffer = new byte[16384];
+                long total = 0L;
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    total += count;
+                    if (total > MAX_ASSET_BYTES) {
+                        throw new IOException("Bundled game resource is unexpectedly large: " + fileName);
+                    }
+                    output.write(buffer, 0, count);
+                }
+                output.flush();
+                output.getFD().sync();
+            } catch (IOException exception) {
+                if (temporary.exists()) temporary.delete();
+                throw exception;
+            }
+
+            if (!isValidWebp(temporary)) {
+                temporary.delete();
+                throw new IOException("Bundled game resource is not a valid WebP file: " + fileName);
+            }
+
+            File backup = new File(directory, fileName + ".backup");
+            if (backup.exists()) backup.delete();
+            boolean hadPrevious = destination.isFile();
+            if (hadPrevious && !destination.renameTo(backup)) {
+                temporary.delete();
+                throw new IOException("Could not safely replace local game resource: " + fileName);
+            }
+            if (!temporary.renameTo(destination)) {
+                if (hadPrevious) backup.renameTo(destination);
+                temporary.delete();
+                throw new IOException("Could not install local game resource: " + fileName);
+            }
+            if (backup.exists()) backup.delete();
         }
 
         File[] cachedFiles = directory.listFiles();
         if (cachedFiles != null) {
             for (File cachedFile : cachedFiles) {
                 String name = cachedFile.getName();
-                if (name.endsWith(".webp") && !retainedFiles.contains(name)) {
-                    cachedFile.delete();
-                } else if (name.endsWith(".download") || name.endsWith(".backup")) {
+                if ((name.endsWith(".webp") && !retainedFiles.contains(name))
+                        || name.endsWith(".download") || name.endsWith(".backup")) {
                     cachedFile.delete();
                 }
             }
         }
     }
 
-    private static String readText(String address) throws Exception {
-        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
-        connection.setRequestMethod("GET");
-        connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
-        connection.setReadTimeout(READ_TIMEOUT_MS);
-        connection.setUseCaches(false);
-        connection.setInstanceFollowRedirects(false);
-        connection.setRequestProperty("Accept", "application/json");
-
-        try {
-            int status = connection.getResponseCode();
-            if (status != HttpURLConnection.HTTP_OK) {
-                throw new IOException("The game resource manifest returned HTTP " + status + ".");
-            }
-            return new String(readBounded(connection.getInputStream(), MAX_MANIFEST_BYTES),
-                    StandardCharsets.UTF_8);
-        } finally {
-            connection.disconnect();
+    private static InputStream openBundledAsset(Context context, String fileName) throws IOException {
+        if ("tokiboom_world_background.webp".equals(fileName)) {
+            return context.getResources().openRawResource(R.drawable.tokiboom_world_background);
         }
+        return context.getAssets().open("game/" + fileName);
     }
 
-    private static void downloadAsset(File directory, File destination, String fileName,
-                                      long expectedSize, String expectedHash) throws Exception {
-        String address = Config.ASSET_IMAGES_URL + fileName + "?v=" + expectedHash;
-        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
-        connection.setRequestMethod("GET");
-        connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
-        connection.setReadTimeout(READ_TIMEOUT_MS);
-        connection.setUseCaches(false);
-        connection.setInstanceFollowRedirects(false);
-        connection.setRequestProperty("Accept", "image/webp");
-
-        File temporary = new File(directory, fileName + ".download");
-        File backup = new File(directory, fileName + ".backup");
-        if (temporary.exists()) temporary.delete();
-        if (backup.exists()) backup.delete();
-
-        try {
-            int status = connection.getResponseCode();
-            if (status != HttpURLConnection.HTTP_OK) {
-                throw new IOException("Could not download " + fileName + " (HTTP " + status + ").");
-            }
-
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            long total = 0L;
-            byte[] buffer = new byte[16384];
-            try (InputStream input = connection.getInputStream();
-                 FileOutputStream fileOutput = new FileOutputStream(temporary)) {
-                int count;
-                while ((count = input.read(buffer)) != -1) {
-                    total += count;
-                    if (total > expectedSize || total > MAX_ASSET_BYTES) {
-                        throw new IOException("Downloaded game resource has an unexpected size: " + fileName);
-                    }
-                    digest.update(buffer, 0, count);
-                    fileOutput.write(buffer, 0, count);
-                }
-                fileOutput.flush();
-                fileOutput.getFD().sync();
-            }
-
-            if (total != expectedSize || !toHex(digest.digest()).equals(expectedHash)) {
-                throw new IOException("Downloaded game resource failed integrity verification: " + fileName);
-            }
-
-            boolean hadPreviousFile = destination.isFile();
-            if (hadPreviousFile && !destination.renameTo(backup)) {
-                throw new IOException("Could not safely replace cached game resource: " + fileName);
-            }
-            if (!temporary.renameTo(destination)) {
-                if (hadPreviousFile) backup.renameTo(destination);
-                throw new IOException("Could not save downloaded game resource: " + fileName);
-            }
-            if (backup.exists()) backup.delete();
-        } finally {
-            connection.disconnect();
-            if (temporary.exists()) temporary.delete();
-        }
-    }
-
-    private static byte[] readBounded(InputStream input, int maximumBytes) throws IOException {
-        try (InputStream source = input; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int total = 0;
-            int count;
-            while ((count = source.read(buffer)) != -1) {
-                total += count;
-                if (total > maximumBytes) throw new IOException("Game resource response is too large.");
-                output.write(buffer, 0, count);
-            }
-            return output.toByteArray();
-        }
-    }
-
-    private static boolean isMatchingFile(File file, long expectedSize, String expectedHash) {
-        if (!file.isFile() || file.length() != expectedSize) return false;
-        try {
-            return expectedHash.equals(sha256(file));
-        } catch (Exception ignored) {
+    private static boolean isValidWebp(File file) {
+        if (!file.isFile() || file.length() < 12L || file.length() > MAX_ASSET_BYTES) return false;
+        byte[] header = new byte[12];
+        try (FileInputStream input = new FileInputStream(file)) {
+            if (input.read(header) != header.length) return false;
+            return header[0] == 'R' && header[1] == 'I' && header[2] == 'F' && header[3] == 'F'
+                    && header[8] == 'W' && header[9] == 'E'
+                    && header[10] == 'B' && header[11] == 'P';
+        } catch (IOException ignored) {
             return false;
         }
-    }
-
-    private static String sha256(File file) throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        try (InputStream input = new FileInputStream(file)) {
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
-        }
-        return toHex(digest.digest());
-    }
-
-    private static String toHex(byte[] bytes) {
-        StringBuilder result = new StringBuilder(bytes.length * 2);
-        for (byte value : bytes) {
-            result.append(String.format(java.util.Locale.ROOT, "%02x", value & 0xff));
-        }
-        return result.toString();
     }
 
     public static File getCachedFile(Context context, String fileName) {
@@ -238,6 +182,6 @@ public final class AssetCache {
         }
         File file = new File(new File(context.getApplicationContext().getFilesDir(), "remote_assets"),
                 fileName);
-        return file.isFile() && file.length() > 0L ? file : null;
+        return isValidWebp(file) ? file : null;
     }
 }
