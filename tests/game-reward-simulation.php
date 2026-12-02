@@ -65,6 +65,30 @@ $tShape = game_reward_patterned_board();
 for ($column = 3; $column <= 5; $column++) $tShape[4][$column] = 1;
 for ($row = 3; $row <= 5; $row++) $tShape[$row][4] = 1;
 game_reward_test_assert(app_game_reward_choose_special_type(app_game_reward_find_matches($tShape)) === 3, 'T/L intersection creates a wrapped bomb');
+ 
+// Special-special and color-bomb swaps are legal without a normal 3-match.
+$specialSwap = game_reward_patterned_board();
+$specialSwap[4][4] = 12; // green horizontal rocket
+$specialSwap[4][5] = 22; // blue vertical rocket
+game_reward_test_assert(app_game_reward_has_legal_move($specialSwap), 'adjacent special tiles count as a legal move');
+
+$rocketComboScore = 0;
+$comboSeed = 12345 ^ 25214903917;
+$comboSeed &= 281474976710655;
+app_game_reward_resolve_special_swap($specialSwap, $comboSeed, $rocketComboScore, 4, 4, 4, 5);
+game_reward_test_assert($rocketComboScore >= 25, 'rocket-to-rocket swap resolves both row and column blasts');
+
+$colorSwap = game_reward_patterned_board();
+$colorSwap[4][4] = 42; // color bomb
+$colorSwap[4][5] = 6;  // orange normal tile
+game_reward_test_assert(app_game_reward_has_legal_move($colorSwap), 'color bomb can swap with a normal tile without a 3-match');
+
+$colorComboScore = 0;
+$colorSeed = 54321 ^ 25214903917;
+$colorSeed &= 281474976710655;
+app_game_reward_resolve_special_swap($colorSwap, $colorSeed, $colorComboScore, 4, 4, 4, 5);
+game_reward_test_assert($colorComboScore >= 9, 'color bomb plus normal color clears matching color candies');
+
 
 // java.util.Random(0).nextInt(6) reference vector.
 $javaSeed = 25214903917;
