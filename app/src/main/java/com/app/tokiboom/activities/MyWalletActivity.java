@@ -181,7 +181,7 @@ public class MyWalletActivity extends AppCompatActivity {
         fitText(withConvertTxt, 10f, 7f, 14);
         fitText(withdrawalMethodTxt, 11f, 8f, 11);
         fitText(minimumWithdrawalTxt, 12f, 9f, 16);
-        fitText(withNote, 11f, 9f, 90);
+        fitText(withNote, 11f, 8f, 105);
     }
 
     private void fitText(TextView view, float normalSize, float minSize, int comfortableChars) {
