@@ -17,9 +17,9 @@
     <string name="your_points">Your Points:</string>
     <string name="press_back_exit">Please click BACK again to exit</string>
     <string name="no_minimum_withdrawal">You need at least %1$s points to request a withdrawal.</string>
-    <string name="wallet_minimum_withdrawal">Minimum withdrawal: %1$s points</string>
-    <string name="wallet_minimum_withdrawal_loading">Minimum withdrawal: Loading…</string>
-    <string name="wallet_minimum_withdrawal_unavailable">Minimum withdrawal: Unavailable</string>
+    <string name="wallet_minimum_withdrawal">%1$s points</string>
+    <string name="wallet_minimum_withdrawal_loading">Loading…</string>
+    <string name="wallet_minimum_withdrawal_unavailable">Unavailable</string>
     <string name="wallet_settings_load_error">Wallet settings could not be loaded. Check your connection and try again.</string>
     <string name="wallet_settings_unavailable">Wallet settings are currently unavailable. Please try again later.</string>
     <string name="withdrawal_pending_message">You already have a pending withdrawal request.</string>
