@@ -229,10 +229,8 @@ public class GameActivity extends AppCompatActivity {
         if (goalPanel != null) goalPanel.bringToFront();
         android.view.View gameTopBar = findViewById(R.id.gameTopBar);
         android.view.View gameHud = findViewById(R.id.gameHud);
-        android.view.View gameHint = findViewById(R.id.gameHint);
         if (gameTopBar != null) gameTopBar.bringToFront();
         if (gameHud != null) gameHud.bringToFront();
-        if (gameHint != null) gameHint.bringToFront();
         gameCreated = true;
     }
 
