@@ -63,12 +63,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final PorterDuffColorFilter[] specialColorFilters = new PorterDuffColorFilter[]{
             null,
-            new PorterDuffColorFilter(0xFFE94D68, PorterDuff.Mode.SRC_ATOP),
-            new PorterDuffColorFilter(0xFF39A9F4, PorterDuff.Mode.SRC_ATOP),
-            new PorterDuffColorFilter(0xFFFFC34A, PorterDuff.Mode.SRC_ATOP),
-            new PorterDuffColorFilter(0xFF43C98B, PorterDuff.Mode.SRC_ATOP),
-            new PorterDuffColorFilter(0xFFB477E8, PorterDuff.Mode.SRC_ATOP),
-            new PorterDuffColorFilter(0xFFFFA64D, PorterDuff.Mode.SRC_ATOP)
+            new PorterDuffColorFilter(0xFFE94D68, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFF39A9F4, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFFFC34A, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFF43C98B, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFB477E8, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFFFA64D, PorterDuff.Mode.MULTIPLY)
     };
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientGemPath = new Path();
