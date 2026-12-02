@@ -125,22 +125,32 @@ public final class GameRules {
             int anchorRow = -1;
             int anchorColumn = -1;
             if (specialType != 0) {
-                if (matches.cells[preferredRow][preferredColumn]) {
+                // Never overwrite an already-existing special tile with a newly
+                // generated one. Existing specials in the match must be queued
+                // below so their effects are activated.
+                if (isMatchedNormal(matches, preferredRow, preferredColumn)) {
                     anchorRow = preferredRow;
                     anchorColumn = preferredColumn;
-                } else if (specialType == SPECIAL_BOMB && matches.intersectionRow >= 0) {
+                } else if (specialType == SPECIAL_BOMB
+                        && isMatchedNormal(matches, matches.intersectionRow, matches.intersectionColumn)) {
                     anchorRow = matches.intersectionRow;
                     anchorColumn = matches.intersectionColumn;
-                } else if (specialType == SPECIAL_ROCKET_H) {
+                } else if (specialType == SPECIAL_ROCKET_H
+                        && isMatchedNormal(matches, matches.horizontalAnchorRow, matches.horizontalAnchorColumn)) {
                     anchorRow = matches.horizontalAnchorRow;
                     anchorColumn = matches.horizontalAnchorColumn;
-                } else if (specialType == SPECIAL_ROCKET_V) {
+                } else if (specialType == SPECIAL_ROCKET_V
+                        && isMatchedNormal(matches, matches.verticalAnchorRow, matches.verticalAnchorColumn)) {
                     anchorRow = matches.verticalAnchorRow;
                     anchorColumn = matches.verticalAnchorColumn;
                 } else {
                     outer: for (int r = 0; r < SIZE; r++) {
                         for (int c = 0; c < SIZE; c++) {
-                            if (matches.cells[r][c]) { anchorRow = r; anchorColumn = c; break outer; }
+                            if (isMatchedNormal(matches, r, c)) {
+                                anchorRow = r;
+                                anchorColumn = c;
+                                break outer;
+                            }
                         }
                     }
                 }
@@ -165,6 +175,11 @@ public final class GameRules {
             frames.add(getBoard());
             matches = findMatches();
         }
+    }
+
+    private boolean isMatchedNormal(MatchInfo matches, int row, int column) {
+        return row >= 0 && row < SIZE && column >= 0 && column < SIZE
+                && matches.cells[row][column] && !isSpecial(board[row][column]);
     }
 
     private int chooseSpecialType(MatchInfo matches) {
@@ -434,6 +449,19 @@ public final class GameRules {
         }
     }
 
+    static Result playFirstLegalMoveForTest(long seed, int targetScore, int maxMoves) {
+        GameRules probe = new GameRules(seed, targetScore, maxMoves);
+        for (int row = 0; row < SIZE; row++) {
+            for (int column = 0; column < SIZE; column++) {
+                if (column + 1 < SIZE && probe.isLegalSwap(row, column, row, column + 1))
+                    return probe.playMove(row, column, row, column + 1);
+                if (row + 1 < SIZE && probe.isLegalSwap(row, column, row + 1, column))
+                    return probe.playMove(row, column, row + 1, column);
+            }
+        }
+        return probe.result();
+    }
+
     static Result resolveMatchesForTest(int[][] input, long seed) {
         GameRules probe = new GameRules(seed, Integer.MAX_VALUE, 400);
         for (int row = 0; row < SIZE; row++) {
@@ -443,7 +471,7 @@ public final class GameRules {
         frames.add(probe.getBoard());
         probe.resolvedMatchWaves = 0;
         MatchInfo matches = probe.findMatches();
-        probe.resolveMatches(matches, -1, -1, frames);
+        probe.resolveMatches(matches, 0, 0, frames);
         return new Result(probe.score, probe.moves, probe.resolvedMatchWaves,
                 false, false, frames.toArray(new int[frames.size()][][]));
     }
