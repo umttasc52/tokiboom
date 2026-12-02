@@ -58,7 +58,7 @@
                     android:layout_width="60dp"
                     android:layout_height="60dp"
                     android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="28dp"
+                    android:layout_marginStart="30dp"
                     android:translationY="22dp"
                     app:civ_border="true"
                     app:civ_border_color="@color/colorAccent"
@@ -70,7 +70,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical|start"
-                    android:layout_marginStart="112dp"
+                    android:layout_marginStart="114dp"
                     android:translationY="22dp"
                     android:orientation="vertical">
 
