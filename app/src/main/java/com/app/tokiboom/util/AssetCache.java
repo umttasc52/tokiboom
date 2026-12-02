@@ -68,6 +68,7 @@ public final class AssetCache {
             "tokiboom_logo.webp",
             "wallet_coin_frame.webp",
             "wallet_header.webp",
+            "wallet_payout_info.webp",
             "tokiboom_world_background.webp"
     };
 
