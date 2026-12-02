@@ -1,5 +1,6 @@
 <?php
 // This manifest is generated from WebP files produced by the hosting server's GD converter.
+// Asset changes are validated against this endpoint after each server-side conversion.
 require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
