@@ -11,7 +11,6 @@ on:
     paths:
       - 'tokıboom/**'
       - 'asset-source/images/**'
-      - 'asset-source/.server-webp-migration'
   workflow_dispatch:
 
 jobs:
@@ -41,7 +40,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             changed_files="$(git diff --name-only "$EVENT_BEFORE" "$GITHUB_SHA" -- asset-source/)"
-            if printf '%s\n' "$changed_files" | grep -Eq '^asset-source/(images/[^/]+\.png|\.server-webp-migration)$'; then
+            if printf '%s\n' "$changed_files" | grep -Eq '^asset-source/images/[^/]+\.png$'; then
               echo "changed=true" >> "$GITHUB_OUTPUT"
             else
               echo "changed=false" >> "$GITHUB_OUTPUT"
