@@ -11,3 +11,6 @@
 /.idea/
 *.iml
 .DS_Store
+
+# Runtime artwork is managed directly on the hosting server as WebP.
+/asset-source/

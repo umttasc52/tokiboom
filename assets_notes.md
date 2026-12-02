@@ -16,7 +16,7 @@ Görsel geliştirmede öncelik, oyuncunun sık gördüğü ekranlar olmalı:
 4. Cüzdanım ve çekim talebi ekranı
 5. Giriş, kayıt ve açılış ekranları
 
-Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka planları ve büyük paneller içinse hedef ekran oranı ve ölçekleri ayrıca belirlenmeli.
+Yeni görseller mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka planları ve büyük paneller içinse hedef ekran oranı ve ölçekleri ayrıca belirlenmeli.
 
 ## 2. Ana menü
 
@@ -26,8 +26,8 @@ Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka
 
 **Mevcut durum**
 - Dünya arka planı ve oyun logosu kullanılıyor.
-- Oyna butonu `play_button.png` ile yükleniyor.
-- Sağ üstteki ayar görseli `settings.png` ile yükleniyor.
+- Oyna butonu `play_button.webp` ile yükleniyor.
+- Sağ üstteki ayar görseli `settings.webp` ile yükleniyor.
 - Coin/puan sayacı XML üzerinde metin olarak gösteriliyor.
 - Cüzdanım butonu ayrı bir tıklama alanı olarak `MyWalletActivity` ekranını açıyor.
 
@@ -35,15 +35,15 @@ Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka
 
 | Dosya adı | Kullanım | Not |
 |---|---|---|
-| `wallet_icon.png` | Cüzdanım butonundaki ikon | Mevcut çanta ikonunun yerine düşünülebilir. |
-| `wallet_coin_frame.png` | Sağ üst coin/puan sayacı çerçevesi | Rakam PNG olmamalı; miktar dinamik metin olarak kalmalı. |
-| `player_level_badge.png` | Oyuncu seviyesi rozeti | Seviye numarası koddan yazdırılmalı. |
-| `level_progress_frame.png` | Seviye ilerleme alanı | Doluluk oranı dinamik kalmalı. |
-| `menu_crystal_decor.png` | Menüde küçük dekoratif kristaller | Metin ve butonların okunurluğunu kapatmamalı. |
+| `wallet_icon.webp` | Cüzdanım butonundaki ikon | Mevcut çanta ikonunun yerine düşünülebilir. |
+| `wallet_coin_frame.webp` | Sağ üst coin/puan sayacı çerçevesi | Rakam görselin içine gömülmemeli; miktar dinamik metin olarak kalmalı. |
+| `player_level_badge.webp` | Oyuncu seviyesi rozeti | Seviye numarası koddan yazdırılmalı. |
+| `level_progress_frame.webp` | Seviye ilerleme alanı | Doluluk oranı dinamik kalmalı. |
+| `menu_crystal_decor.webp` | Menüde küçük dekoratif kristaller | Metin ve butonların okunurluğunu kapatmamalı. |
 
-**Uygulama notu:** Coin miktarı ve seviye bilgisi dinamik veridir. Bu nedenle her sayı için ayrı PNG hazırlamak yerine tek bir çerçeve/rozet görseli kullanıp sayıyı Android TextView ile üzerine yazdırmak gerekir.
+**Uygulama notu:** Coin miktarı ve seviye bilgisi dinamik veridir. Bu nedenle her sayı için ayrı görsel hazırlamak yerine tek bir çerçeve/rozet görseli kullanıp sayıyı Android TextView ile üzerine yazdırmak gerekir.
 
-**Kod/ürün notu:** `settings.png` şu anda `AboutActivity` ekranını açan tıklama alanında kullanılıyor. Görsel ayar simgesi olarak kalacaksa ileride gerçek ayarlar ekranı eklenmeli; aksi durumda ikonun anlamı Hakkında ekranına uygun hale getirilmeli.
+**Kod/ürün notu:** `settings.webp` şu anda `AboutActivity` ekranını açan tıklama alanında kullanılıyor. Görsel ayar simgesi olarak kalacaksa ileride gerçek ayarlar ekranı eklenmeli; aksi durumda ikonun anlamı Hakkında ekranına uygun hale getirilmeli.
 
 ## 3. Cüzdanım ve ödeme talebi
 
@@ -58,12 +58,12 @@ Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka
 
 | Dosya adı | Kullanım |
 |---|---|
-| `wallet_overview_banner.png` | Ödeme özeti kartının üst alanı veya dekoru |
-| `wallet_conversion_icon.png` | Puan dönüşüm bilgisi |
-| `wallet_method_icon.png` | Ödeme yöntemi satırı |
-| `wallet_minimum_icon.png` | Minimum çekim puanı |
-| `wallet_info_icon.png` | Bilgilendirme notu |
-| `wallet_dialog_frame.png` | Çekim talebi penceresi dekoru |
+| `wallet_overview_banner.webp` | Ödeme özeti kartının üst alanı veya dekoru |
+| `wallet_conversion_icon.webp` | Puan dönüşüm bilgisi |
+| `wallet_method_icon.webp` | Ödeme yöntemi satırı |
+| `wallet_minimum_icon.webp` | Minimum çekim puanı |
+| `wallet_info_icon.webp` | Bilgilendirme notu |
+| `wallet_dialog_frame.webp` | Çekim talebi penceresi dekoru |
 
 **Uygulama notu:** `crystal_panel_bg` ve `crystal_button_primary` gibi mevcut paneller korunabilir. Yeni ikonlar bilgi satırlarına eklenerek ekranın görsel kalitesi artırılabilir. Ödeme yöntemi ve tutarlar sunucudan geldiği için bunlar görselin içine gömülmemelidir.
 
@@ -86,17 +86,17 @@ Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka
 
 | Dosya adı | Kullanım |
 |---|---|
-| `hud_score_icon.png` | Skor göstergesi |
-| `hud_level_icon.png` | Seviye göstergesi |
-| `hud_moves_icon.png` | Kalan hamle göstergesi |
-| `goal_target_icon.png` | Hedef puan/kristal alanı |
-| `combo_badge.png` | Kombo metninin arka plakası veya rozeti |
+| `hud_score_icon.webp` | Skor göstergesi |
+| `hud_level_icon.webp` | Seviye göstergesi |
+| `hud_moves_icon.webp` | Kalan hamle göstergesi |
+| `goal_target_icon.webp` | Hedef puan/kristal alanı |
+| `combo_badge.webp` | Kombo metninin arka plakası veya rozeti |
 
 **Oyun tahtası için**
 
 | Dosya adı | Kullanım | Not |
 |---|---|---|
-| `game_board_frame.png` | 9x9 oyun alanının dış çerçevesi | Ortası şeffaf olmalı; taşların ve animasyonların üzerini kapatmamalı. |
+| `game_board_frame.webp` | 9x9 oyun alanının dış çerçevesi | Ortası şeffaf olmalı; taşların ve animasyonların üzerini kapatmamalı. |
 
 **Uygulama notu:** Mevcut oyun tahtasında her hücre için ayrı arka plan plakası çizilmiyor; sade ve açık bir taş alanı tercih edilmiş. Bu nedenle ilk aşamada 81 hücre görseli üretmek yerine tek bir dış çerçeve kullanmak daha doğru. Çerçeve, taşların çizim koordinatlarıyla uyumlu olmalı ve Canvas çizim sırasına dikkat edilerek eklenmeli.
 
@@ -110,7 +110,7 @@ Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka
 
 **Mevcut durum**
 - Seviye kristali `FantasyGemRenderer` ile kod üzerinden üretiliyor.
-- `level_stars_frame.png` yıldız çerçevesi olarak bağlanmış.
+- `level_stars_frame.webp` yıldız çerçevesi olarak bağlanmış.
 - Başlık şeridi ve istatistik alanları drawable XML panelleriyle hazırlanmış.
 - Hedef puan ve hamle hakkı metin olarak gösteriliyor.
 
@@ -118,8 +118,8 @@ Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka
 
 | Dosya adı | Kullanım |
 |---|---|
-| `target_score_icon.png` | Hedef puan satırı |
-| `moves_allowance_icon.png` | Hamle hakkı satırı |
+| `target_score_icon.webp` | Hedef puan satırı |
+| `moves_allowance_icon.webp` | Hamle hakkı satırı |
 
 Bu pencere zaten görsel olarak yapılandırılmış. Baştan tasarlamak yerine küçük ikonlarla iyileştirmek yeterli.
 
@@ -141,11 +141,11 @@ Bu pencere zaten görsel olarak yapılandırılmış. Baştan tasarlamak yerine 
 
 | Dosya adı | Kullanım |
 |---|---|
-| `result_win_banner.png` | Kazanma başlığı/dekoru |
-| `result_lose_banner.png` | Kaybetme başlığı/dekoru |
-| `reward_coin_icon.png` | Kazanılan puan/ödül simgesi |
-| `double_reward_icon.png` | Ödülü ikiye katlama butonu |
-| `result_decoration.png` | Sonuç panelinde küçük dekor |
+| `result_win_banner.webp` | Kazanma başlığı/dekoru |
+| `result_lose_banner.webp` | Kaybetme başlığı/dekoru |
+| `reward_coin_icon.webp` | Kazanılan puan/ödül simgesi |
+| `double_reward_icon.webp` | Ödülü ikiye katlama butonu |
+| `result_decoration.webp` | Sonuç panelinde küçük dekor |
 
 **Uygulama notu:** Kazanılan puan ve ödül miktarı dinamik veri olarak kalmalı. Görsel yalnızca simge veya çerçeve sağlamalı; sayılar kodla yazdırılmalı.
 
@@ -169,9 +169,9 @@ Bu pencere zaten görsel olarak yapılandırılmış. Baştan tasarlamak yerine 
 
 | Dosya adı | Kullanım |
 |---|---|
-| `welcome_hero.png` | Hoş geldin ekranında ana dekor/karakter |
-| `login_crystal_decor.png` | Giriş ekranında kenar dekoru |
-| `signup_crystal_decor.png` | Kayıt ekranında kenar dekoru |
+| `welcome_hero.webp` | Hoş geldin ekranında ana dekor/karakter |
+| `login_crystal_decor.webp` | Giriş ekranında kenar dekoru |
+| `signup_crystal_decor.webp` | Kayıt ekranında kenar dekoru |
 
 Mevcut form ikonlarını yeniden üretmeye gerek yok. Yeni dekorlar metin alanlarını ve giriş kutularını kapatmamalı.
 
@@ -190,9 +190,9 @@ Mevcut form ikonlarını yeniden üretmeye gerek yok. Yeni dekorlar metin alanla
 
 | Dosya adı | Kullanım |
 |---|---|
-| `loading_crystal.png` | İleride animasyonlu yükleme göstergesi |
-| `offline_illustration.png` | İnternet bağlantısı yok ekranı |
-| `retry_button.png` | Tekrar deneme butonu için görsel |
+| `loading_crystal.webp` | İleride animasyonlu yükleme göstergesi |
+| `offline_illustration.webp` | İnternet bağlantısı yok ekranı |
+| `retry_button.webp` | Tekrar deneme butonu için görsel |
 
 Yükleme görseli animasyonlu yapılacaksa küçük boyutlu ve düşük bellek tüketimli olmalı.
 
@@ -200,41 +200,41 @@ Yükleme görseli animasyonlu yapılacaksa küçük boyutlu ve düşük bellek t
 
 Aşağıdaki dosyalar oyun taşları ve özel taşlar için mevcut sistemde kullanılıyor:
 
-- `gem_amethyst.png`
-- `gem_citrine.png`
-- `gem_emerald.png`
-- `gem_ruby.png`
-- `gem_sapphire.png`
-- `gem_topaz.png`
-- `rocket_h_*.png`
-- `rocket_v_*.png`
-- `bomb_*.png`
-- `color_bomb.png`
+- `gem_amethyst.webp`
+- `gem_citrine.webp`
+- `gem_emerald.webp`
+- `gem_ruby.webp`
+- `gem_sapphire.webp`
+- `gem_topaz.webp`
+- `rocket_h_*.webp`
+- `rocket_v_*.webp`
+- `bomb_*.webp`
+- `color_bomb.webp`
 
 Arayüzde bağlanmış olan görseller:
 
-- `play_button.png`
-- `settings.png`
-- `back_button.png`
-- `level_stars_frame.png`
-- `star_gold.png`
-- `star_silver.png`
+- `play_button.webp`
+- `settings.webp`
+- `back_button.webp`
+- `level_stars_frame.webp`
+- `star_gold.webp`
+- `star_silver.webp`
 
 Bunlar yeniden üretilmemeli; mevcut tasarımlar korunarak kullanılmalı.
 
 ### Kullanımı ayrıca doğrulanması gereken dosyalar
 
-Önceki asset envanterinde `health_bar_frame.png`, `heart_empty.png`, `heart_full.png`, `shop.png` ve `back.png` adları da görülmüştü. Bunların bu incelemede aktif oyun akışına bağlı oldukları doğrulanmadı.
+Önceki asset envanterinde `health_bar_frame.webp`, `heart_empty.webp`, `heart_full.webp`, `shop.webp` ve `back.webp` adları da görülmüştü. Bunların bu incelemede aktif oyun akışına bağlı oldukları doğrulanmadı.
 
 - Kalp görselleri: Mevcut oyun akışı hamle sayısı kullanıyor; can sistemi eklenmeden kalp göstergesi eklenmemeli.
 - Mağaza görseli: Şu anda ayrı bir mağaza ekranı doğrulanmadı.
-- `back.png`: Hangi ekranda kullanılacağı netleştirilmeden yeni bağlantı yapılmamalı.
+- `back.webp`: Hangi ekranda kullanılacağı netleştirilmeden yeni bağlantı yapılmamalı.
 
 ## 10. Önerilen üretim ve entegrasyon sırası
 
-1. **Cüzdan ve coin göstergesi:** `wallet_icon.png`, `wallet_coin_frame.png`
+1. **Cüzdan ve coin göstergesi:** `wallet_icon.webp`, `wallet_coin_frame.webp`
 2. **Oyun HUD ikonları:** skor, seviye, hamle ve hedef ikonları
-3. **Oyun tahtası dış çerçevesi:** `game_board_frame.png`
+3. **Oyun tahtası dış çerçevesi:** `game_board_frame.webp`
 4. **Oyun sonucu/ödül görselleri:** kazanma, kaybetme ve ödül ikonları
 5. **Cüzdanım ekranı:** ödeme bilgisi ve çekim penceresi ikonları
 6. **Giriş ve açılış ekranları:** dekoratif kristaller ve çevrimdışı illüstrasyonu
@@ -243,12 +243,12 @@ Her grup ayrı ayrı eklenmeli; her entegrasyondan sonra Android derlemesi ve il
 
 ## 11. Asset hazırlama standartları
 
-- Şeffaf arka plan gereken ikon ve dekorlarda PNG-32 kullanılmalı.
+- Şeffaf arka plan gereken ikon ve dekorlarda alfa kanallı, tercihen kayıpsız WebP kullanılmalı.
 - Ekran arka planları ve büyük panellerin boyutu hedef ekran oranına göre hazırlanmalı.
 - Coin, skor, seviye, hedef ve ödül gibi değişken sayılar görsele yazılmamalı; uygulama metni olarak kalmalı.
 - Buton görsellerinde yazı kullanmak yerine mümkünse yazıyı Android tarafında tutmak, farklı dil ve erişilebilirlik açısından daha esnek olur.
 - Dosya adları küçük harf ve snake_case biçiminde olmalı.
-- Uzak asset olarak indirilecek oyun/UI görsellerinin orijinal PNG kaynakları sunucudaki `tokıboom/assets/images/` klasöründe tutulmalı; aynı klasörde sunucu tarafında üretilen WebP sürümleri manifest üzerinden yayımlanmalı. Bu kaynak PNG'ler GitHub reposuna eklenmemeli. Yerel Android ikonları ve layout görselleri `app/src/main/res/` altında, Android resource adlandırma kurallarına uygun tutulmalı. Uzak asset'ler APK içindeki `app/src/main/assets/images/` klasörüne kopyalanmamalı.
+- Uzak asset olarak indirilecek oyun/UI görselleri sunucudaki `tokıboom/assets/images/` klasöründe yalnızca WebP biçiminde tutulmalı ve manifest üzerinden yayımlanmalı. PNG kaynak dosyası veya sunucu tarafında dönüştürme adımı kullanılmamalı. Yeni bir görsel ekleneceğinde optimize edilmiş WebP doğrudan bu klasöre yüklenmeli ve dosya adı `tokıboom/api/assets.php` içindeki `assetNames` listesine eklenmeli. Yerel Android ikonları ve layout görselleri `app/src/main/res/` altında, Android resource adlandırma kurallarına uygun tutulmalı. Uzak asset'ler APK içindeki `app/src/main/assets/images/` klasörüne kopyalanmamalı.
 - Oyun döngüsünde kullanılan bitmap'ler önceden yüklenmeli ve önbelleğe alınmalı.
 - Mevcut kristal setiyle aynı ışık yönü, malzeme hissi, kenar parlaklığı ve mor/altın renk dili korunmalı.
 

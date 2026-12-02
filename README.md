@@ -23,10 +23,14 @@ Include the hosting subdirectory when required; trailing slashes are removed aut
 
 ## Runtime image assets
 
-The Android app downloads game and UI artwork as WebP files from the PHP asset manifest and verifies each file before caching it privately. The 31 original PNG sources are stored on the hosting server in `tokıboom/assets/images/` alongside their optimized WebP versions; they are not packaged into the APK or kept in this repository. The Android app downloads the WebP versions through the manifest and caches them privately. Original PNGs remain on the server for future edits and can be converted again through the protected deployment workflow.
+The Android app downloads the 31 game and UI images as WebP files from the PHP asset manifest. Each downloaded file is checked against its declared size and SHA-256 hash, then cached privately on the device.
+
+The only server-side copies of these runtime assets are the optimized WebP files in `tokıboom/assets/images/`. No PNG source set is stored in this repository, uploaded to the hosting account, or converted during deployment. To add or replace an asset, upload the prepared WebP file directly to the server's `assets/images/` directory and update the allow-listed `assetNames` array in `tokıboom/api/assets.php` when adding a new filename.
 
 Native Android resources such as launcher graphics, layouts, and icons remain in `app/src/main/res/`.
 
 ## FTPS deployment
 
-GitHub Actions deploys the PHP site from `tokıboom/` over explicit FTPS (port 21), while Android Gradle sources and build files are excluded from the transfer. WebP generation runs on the hosting server from the original PNGs already stored in `assets/images/`. Both original PNGs and generated WebP files are excluded from ordinary deployment synchronization so they are not deleted or overwritten. The hosting account must support FTPS with a valid TLS certificate; plaintext FTP is intentionally not used.
+GitHub Actions deploys the PHP site from `tokıboom/` over explicit FTPS (port 21), while Android Gradle sources and build files are excluded from the transfer. The entire server-owned `assets/images/` directory is excluded from deployment synchronization, so existing WebP files and its server-side configuration are never overwritten or deleted by a website deployment. After deployment, the workflow verifies the live 31-file WebP manifest, file signatures, sizes, and SHA-256 hashes.
+
+The hosting account must support FTPS with a valid TLS certificate; plaintext FTP is intentionally not used.

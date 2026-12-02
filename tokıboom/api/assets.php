@@ -1,6 +1,6 @@
 <?php
-// This manifest is generated from WebP files produced by the hosting server's GD converter.
-// Asset changes are validated against this endpoint after each server-side conversion.
+// This manifest publishes the WebP files managed directly in the hosting server's assets directory.
+// File size and SHA-256 values are calculated at request time for client-side verification.
 require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
