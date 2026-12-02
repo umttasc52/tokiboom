@@ -162,7 +162,7 @@ public class MyWalletActivity extends AppCompatActivity {
                 throw new IllegalStateException("Invalid minimum withdrawal setting");
             }
             minimumWithdrawalTxt.setText(getString(R.string.wallet_minimum_withdrawal,
-                    Long.toString(minimumWithdrawalPoints)));
+                    String.format(java.util.Locale.US, "%,d", minimumWithdrawalPoints)));
             withNote.setText(settings.optString("withdrawal_note", ""));
             settingsLoaded = !withdrawalMethodTxt.getText().toString().trim().isEmpty();
             requestBtn.setEnabled(settingsLoaded);
@@ -254,7 +254,7 @@ public class MyWalletActivity extends AppCompatActivity {
                 if (required > 0L) {
                     minimumWithdrawalPoints = required;
                     minimumWithdrawalTxt.setText(getString(R.string.wallet_minimum_withdrawal,
-                            Long.toString(required)));
+                            String.format(java.util.Locale.US, "%,d", required)));
                 }
                 message = getString(R.string.no_minimum_withdrawal, Long.toString(required));
                 break;
