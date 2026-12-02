@@ -94,18 +94,24 @@ public final class GameRules {
         int first = board[row][column];
         int second = board[nextRow][nextColumn];
 
-        MatchInfo matches = findMatches();
-        boolean swappedTileMatched = matches.cells[row][column] || matches.cells[nextRow][nextColumn];
-        if (matches.count == 0 || !swappedTileMatched) {
+        if (isSpecial(first) && isSpecial(second)) {
+            moves++;
+            frames.add(getBoard());
+            resolveSpecialSwap(row, column, nextRow, nextColumn, frames);
+        } else {
+            MatchInfo matches = findMatches();
+            boolean swappedTileMatched = matches.cells[row][column] || matches.cells[nextRow][nextColumn];
+            if (matches.count == 0 || !swappedTileMatched) {
             // Special tiles obey the same match-3 rule as every other tile.
             // A swap alone never activates a special; it must be part of a real match.
             frames.add(getBoard());
             swap(row, column, nextRow, nextColumn);
             frames.add(getBoard());
-        } else {
-            moves++;
-            frames.add(getBoard());
-            resolveMatches(matches, nextRow, nextColumn, frames);
+            } else {
+                moves++;
+                frames.add(getBoard());
+                resolveMatches(matches, nextRow, nextColumn, frames);
+            }
         }
 
         boolean won = score >= targetScore;
@@ -414,9 +420,12 @@ public final class GameRules {
 
     private boolean isLegalSwap(int row, int column, int nextRow, int nextColumn) {
         swap(row, column, nextRow, nextColumn);
-        MatchInfo matches = findMatches();
-        boolean legal = matches.count > 0
-                && (matches.cells[row][column] || matches.cells[nextRow][nextColumn]);
+        int first = board[row][column];
+        int second = board[nextRow][nextColumn];
+        boolean bothSpecial = isSpecial(first) && isSpecial(second);
+        MatchInfo matches = bothSpecial ? null : findMatches();
+        boolean legal = bothSpecial || (matches.count > 0
+                && (matches.cells[row][column] || matches.cells[nextRow][nextColumn]));
         swap(row, column, nextRow, nextColumn);
         return legal;
     }
@@ -447,6 +456,15 @@ public final class GameRules {
         for (int row = 0; row < SIZE; row++) {
             for (int column = 0; column < SIZE; column++) board[row][column] = tiles[index++];
         }
+    }
+
+    static Result playSpecialSwapForTest(int[][] input, int row, int column,
+                                           int nextRow, int nextColumn, long seed) {
+        GameRules probe = new GameRules(seed, Integer.MAX_VALUE, 400);
+        for (int r = 0; r < SIZE; r++) {
+            System.arraycopy(input[r], 0, probe.board[r], 0, SIZE);
+        }
+        return probe.playMove(row, column, nextRow, nextColumn);
     }
 
     static Result playFirstLegalMoveForTest(long seed, int targetScore, int maxMoves) {
