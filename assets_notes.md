@@ -79,7 +79,7 @@ Yeni görseller mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran a
 - Oyun tahtası `GameView` içinde Canvas ile çiziliyor.
 - Skor, seviye, hamle sayısı ve hedef puan ekranın HUD alanlarında gösteriliyor.
 - Hedef kristali şu anda `FantasyGemRenderer` ile kod üzerinden oluşturuluyor.
-- Normal taşlar ve özel taşlar `SpriteSheet.java` tarafından uzak asset manifestinden WebP olarak indirilip `AssetCache` içinde önbelleğe alınıyor. Bu görseller APK içindeki `assets/images` klasöründen yüklenmiyor.
+- Normal taşlar ve özel taşlar `SpriteSheet.java` tarafından APK içindeki `app/src/main/assets/game/` klasöründen yükleniyor; uygulama ilk açılışta bunları uygulama özelindeki önbelleğe kopyalıyor.
 - Taş eşleştirme, düşme, roket, bomba ve renk bombası efektlerinin çizimi `GameView.java` içinde yapılıyor.
 
 **Önerilen HUD asset'leri**
@@ -249,7 +249,7 @@ Her grup ayrı ayrı eklenmeli; her entegrasyondan sonra Android derlemesi ve il
 - Coin, skor, seviye, hedef ve ödül gibi değişken sayılar görsele yazılmamalı; uygulama metni olarak kalmalı.
 - Buton görsellerinde yazı kullanmak yerine mümkünse yazıyı Android tarafında tutmak, farklı dil ve erişilebilirlik açısından daha esnek olur.
 - Dosya adları küçük harf ve snake_case biçiminde olmalı.
-- Uzak asset olarak indirilecek oyun/UI görselleri sunucudaki `tokıboom/assets/images/` klasöründe yalnızca WebP biçiminde tutulmalı ve manifest üzerinden yayımlanmalı. PNG kaynak dosyası veya sunucu tarafında dönüştürme adımı kullanılmamalı. Yeni bir görsel ekleneceğinde optimize edilmiş WebP doğrudan bu klasöre yüklenmeli ve dosya adı `tokıboom/api/assets.php` içindeki `assetNames` listesine eklenmeli. Yerel Android ikonları ve layout görselleri `app/src/main/res/` altında, Android resource adlandırma kurallarına uygun tutulmalı. Uzak asset'ler APK içindeki `app/src/main/assets/images/` klasörüne kopyalanmamalı.
+- Oyun ve büyük arayüz görselleri APK içine gömülüdür: 32 WebP dosyası `app/src/main/assets/game/`, dünya/açılış arka planı `app/src/main/res/drawable-nodpi/` altında tutulur. Sunucu tarafında görsel manifesti, WebP dizini veya dönüştürme endpoint'i kullanılmaz. Yeni oyun görselleri Android kaynaklarına eklenmeli ve `AssetCache` dosya listesiyle birlikte güncellenmelidir.
 - Oyun döngüsünde kullanılan bitmap'ler önceden yüklenmeli ve önbelleğe alınmalı.
 - Mevcut kristal setiyle aynı ışık yönü, malzeme hissi, kenar parlaklığı ve mor/altın renk dili korunmalı.
 
@@ -268,10 +268,9 @@ Her grup ayrı ayrı eklenmeli; her entegrasyondan sonra Android derlemesi ve il
 **Not:** Bu doküman görsel planıdır. Yeni asset üretimi, kod entegrasyonu ve GitHub Actions derlemesi ayrı işlerdir.
 
 
-## Server-side original artwork workflow
+## Server-side image pipeline retired
 
-- Original image sources belong in `tokıboom/assets/orijinal/`; this folder may contain PNG source artwork and already-WebP images.
-- The server deploys these files to `assets/orijinal/`, where direct HTTP access is denied by `.htaccess`.
-- The protected conversion endpoint converts PNG sources to WebP with PHP GD and validates/copies already-WebP sources into `assets/images/` using temporary files and atomic replacement.
-- The Android app downloads allow-listed WebP files from `api/assets.php`, verifies each file's size and SHA-256, and stores them in app-private cache.
-- Only the Android launcher artwork remains bundled locally; tiny form and delete icons are Android vector drawables. Large background and logo artwork is loaded from the verified remote cache.
+- The Android app now bundles all game and large UI WebP artwork in its own source tree.
+- The server-side `assets/images/` directory, `api/assets.php` manifest, and `api/convert-assets.php` conversion endpoint are retired.
+- Original PNG/WebP artwork and the Play Store icon remain in `tokıboom/assets/orijinal/` as repository-only source material; FTPS deployment excludes this folder.
+- The website's separate `admin/assets/` images remain active and are not part of this cleanup.

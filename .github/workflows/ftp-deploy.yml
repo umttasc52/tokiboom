@@ -7,19 +7,18 @@ on:
     branches: [main]
     paths:
       - 'tokıboom/**'
-      - 'store-assets/**'
       - '.github/workflows/ftp-deploy.yml'
   workflow_dispatch:
 jobs:
   deploy:
-    name: Validate, deploy and convert assets
+    name: Validate, deploy and clean retired server artwork
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Set up PHP with GD
+      - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '7.4'
@@ -44,14 +43,7 @@ jobs:
         run: |
           node --check tokıboom/admin/assets/js/theme.js
           node --check tokıboom/admin/assets/js/charts.js
-      - name: Prepare one-time server conversion key
-        run: |
-          token="$(openssl rand -hex 32)"
-          token_hash="$(printf '%s' "$token" | sha256sum | awk '{print $1}')"
-          printf "<?php\nreturn '%s';\n" "$token_hash" > /tmp/asset-convert-key.php
-          echo "::add-mask::$token"
-          printf 'ASSET_CONVERT_TOKEN=%s\n' "$token" >> "$GITHUB_ENV"
-      - name: Deploy PHP site and original artwork via strict FTPS
+      - name: Deploy PHP site via strict FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: cpanel02-web-host-cl.turkticaret.net
@@ -89,76 +81,76 @@ jobs:
             **/gradle.properties
             **/local.properties
             **/assets/images/**
-      - name: Remove previous standalone Play Store icon folder
+            **/assets/orijinal/**
+      - name: Remove retired server game artwork and conversion endpoints
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           set -euo pipefail
-          curl --silent --show-error --ftp-pasv --ssl-reqd \
-            --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --quote 'DELE /store-assets/ic_launcher-playstore.png' \
-            "ftp://cpanel02-web-host-cl.turkticaret.net/" || true
-          curl --silent --show-error --ftp-pasv --ssl-reqd \
-            --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --quote 'RMD /store-assets' \
-            "ftp://cpanel02-web-host-cl.turkticaret.net/" || true
-      - name: Upload one-time key and convert server originals
-        env:
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
-            --ftp-pasv --ssl-reqd --ftp-create-dirs \
-            --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --upload-file /tmp/asset-convert-key.php \
-            "ftp://cpanel02-web-host-cl.turkticaret.net/includes/asset-convert-key.php"
-          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
-            --request POST --header "X-Asset-Migration-Key: $ASSET_CONVERT_TOKEN" \
-            "https://sevapp.store/tok%C4%B1boom/api/convert-assets.php" \
-            --output /tmp/tokiboom-conversion-result.json
-          cat /tmp/tokiboom-conversion-result.json
-          php -r '$r=json_decode(file_get_contents("/tmp/tokiboom-conversion-result.json"), true); if (!is_array($r) || ($r["status"] ?? "") !== "success" || ($r["method"] ?? "") !== "php-gd-imagewebp-webp-copy") { fwrite(STDERR, "Server-side PNG to WebP conversion failed.\n"); exit(1); }'
-      - name: Remove temporary conversion key from server
-        if: always()
-        env:
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        run: |
-          curl --silent --show-error --ftp-pasv --ssl-reqd \
-            --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --quote 'DELE /includes/asset-convert-key.php' \
-            "ftp://cpanel02-web-host-cl.turkticaret.net/" || true
-          rm -f /tmp/asset-convert-key.php
-      - name: Verify live WebP manifest, signatures, sizes and SHA-256
+          host="ftp://cpanel02-web-host-cl.turkticaret.net/"
+          ftp_delete() {
+            curl --silent --show-error --ftp-pasv --ssl-reqd \
+              --user "$FTP_USERNAME:$FTP_PASSWORD" \
+              --quote "DELE $1" "$host" || true
+          }
+          ftp_remove_dir() {
+            curl --silent --show-error --ftp-pasv --ssl-reqd \
+              --user "$FTP_USERNAME:$FTP_PASSWORD" \
+              --quote "RMD $1" "$host" || true
+          }
+
+          for name in \
+            back_button.webp bomb_blue.webp bomb_green.webp bomb_orange.webp \
+            bomb_purple.webp bomb_red.webp bomb_yellow.webp color_bomb.webp \
+            gem_amethyst.webp gem_citrine.webp gem_emerald.webp gem_ruby.webp \
+            gem_sapphire.webp gem_topaz.webp level_stars_frame.webp play_button.webp \
+            rocket_h_blue.webp rocket_h_green.webp rocket_h_orange.webp rocket_h_purple.webp \
+            rocket_h_red.webp rocket_h_yellow.webp rocket_v_blue.webp rocket_v_green.webp \
+            rocket_v_orange.webp rocket_v_purple.webp rocket_v_red.webp rocket_v_yellow.webp \
+            settings.webp star_gold.webp star_silver.webp tokiboom_logo.webp \
+            tokiboom_world_background.webp
+          do
+            ftp_delete "/assets/images/$name"
+          done
+
+          for name in \
+            back_button.png ic_launcher-playstore.png level_stars_frame.png \
+            play_button.png settings.png star_gold.png star_silver.png \
+            tokiboom_logo.png tokiboom_world_background.webp .htaccess
+          do
+            ftp_delete "/assets/orijinal/$name"
+          done
+
+          ftp_delete "/assets/images/.htaccess"
+          ftp_delete "/api/assets.php"
+          ftp_delete "/api/convert-assets.php"
+          ftp_delete "/includes/asset-convert-key.php"
+          ftp_delete "/store-assets/ic_launcher-playstore.png"
+          ftp_remove_dir "/assets/images"
+          ftp_remove_dir "/assets/orijinal"
+          ftp_remove_dir "/assets"
+          ftp_remove_dir "/store-assets"
+      - name: Verify retired asset endpoints are gone
         run: |
           python3 - <<'PY'
-          import hashlib
-          import json
+          import urllib.error
           import urllib.request
-          from urllib.parse import quote
+
           base = "https://sevapp.store/tok%C4%B1boom"
-          with urllib.request.urlopen(base + "/api/assets.php", timeout=30) as response:
-              manifest = json.loads(response.read().decode("utf-8"))
-          assets = manifest.get("assets", [])
-          if manifest.get("status") != "success" or len(assets) != 33:
-              raise SystemExit("Live asset manifest did not contain exactly 33 assets.")
-          seen = set()
-          total_bytes = 0
-          for asset in assets:
-              name = asset["file"]
-              if not name.endswith(".webp") or name in seen:
-                  raise SystemExit(f"Unexpected or duplicate asset name: {name}")
-              seen.add(name)
-              with urllib.request.urlopen(base + "/assets/images/" + quote(name), timeout=30) as response:
-                  data = response.read()
-              if len(data) != asset["size"]:
-                  raise SystemExit(f"Size mismatch: {name}")
-              if hashlib.sha256(data).hexdigest() != asset["sha256"]:
-                  raise SystemExit(f"SHA-256 mismatch: {name}")
-              if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
-                  raise SystemExit(f"Not a valid WebP file: {name}")
-              total_bytes += len(data)
-          print(f"PASS: {len(assets)} live WebP files verified; total {total_bytes:,} bytes.")
+          retired = [
+              base + "/api/assets.php",
+              base + "/api/convert-assets.php",
+              base + "/assets/images/back_button.webp",
+              base + "/assets/orijinal/ic_launcher-playstore.png",
+          ]
+          for url in retired:
+              try:
+                  with urllib.request.urlopen(url, timeout=20) as response:
+                      status = response.status
+              except urllib.error.HTTPError as error:
+                  status = error.code
+              if status not in (403, 404, 410):
+                  raise SystemExit(f"Retired server resource still responds with HTTP {status}: {url}")
+              print(f"PASS HTTP {status}: {url}")
           PY

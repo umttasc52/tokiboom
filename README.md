@@ -6,10 +6,11 @@ This repository contains the TokıBoom Android application and its PHP website/b
 
 - `app/` — Android application module
 - `gradle/`, `gradlew`, `build.gradle`, `settings.gradle`, `gradle.properties` — Android Gradle project
-- `tokıboom/` — PHP website, API, admin panel, includes, logs, and server-managed assets
-- `tokıboom/assets/orijinal/` — original artwork (PNG sources and already-WebP images), deployed to the server and not publicly accessible
-- `tokıboom/assets/images/` — server-generated WebP artwork delivered to the Android app
-- `tokıboom/assets/orijinal/ic_launcher-playstore.png` — Google Play listing icon source, deployed with the original artwork and excluded from WebP game-asset conversion.
+- `tokıboom/` — PHP website, API, admin panel, includes, and logs
+- `tokıboom/assets/orijinal/` — retained source-artwork archive; not deployed to the hosting server
+- `app/src/main/assets/game/` — 32 bundled WebP game and UI images
+- `app/src/main/res/drawable-nodpi/tokiboom_world_background.webp` — bundled splash/world background
+- `tokıboom/assets/orijinal/ic_launcher-playstore.png` — Google Play listing icon source, retained in the repository for store publishing.
 
 ## Build
 
@@ -19,16 +20,14 @@ This repository contains the TokıBoom Android application and its PHP website/b
 
 The app uses the HTTPS API base URL configured in `app/build.gradle`. Override it with `-PtokiboomApiBaseUrl=https://your-domain/path` or `TOKIBOOM_API_BASE_URL`.
 
-## Image asset pipeline
+## Image assets
 
-The Android application bundles its launcher artwork and vertical splash background locally so the first frame matches the final splash screen without waiting for a network download. The splash logo reuses the launcher foreground artwork. Game and large UI artwork are downloaded as WebP files from `/api/assets.php`, validated by size and SHA-256 hash, and stored in app-private cache. Small form icons are vector drawables.
+The Android application bundles all 33 game and large UI WebP images locally. Thirty-two files are stored in `app/src/main/assets/game/`; the world/splash background is stored in `app/src/main/res/drawable-nodpi/`. The app copies the bundled files into app-private storage and validates their WebP signatures before use. Gameplay and large UI artwork no longer depend on a server download.
 
-Original PNGs and source WebP images belong in `tokıboom/assets/orijinal/`. FTPS deployment places them on the hosting server under `assets/orijinal/`; direct HTTP access to that directory is denied. After deployment, a one-time protected endpoint uses PHP GD to convert PNGs into WebP and copies already-WebP images into `assets/images/`, validating image type, dimensions, file size and hash before atomic replacement. Existing WebP files are not overwritten unless their source is newer.
-
-To add an image, add its PNG or WebP source to `tokıboom/assets/orijinal/` and add the matching `.webp` filename to the allow-list in `tokıboom/api/assets.php`. A push to `main` or manual workflow run deploys and converts it. Do not place PNGs in Android app assets.
+Original artwork and the Play Store listing icon are retained in `tokıboom/assets/orijinal/` as repository sources only. They are deliberately excluded from FTPS deployment. The server-side WebP directory, asset manifest endpoint, and conversion endpoint have been retired.
 
 ## FTPS deployment
 
-GitHub Actions deploys the PHP website using strict FTPS. The entire server-owned `assets/images/` directory is excluded from synchronization, protecting generated WebP files. The workflow verifies the live manifest and every listed WebP signature, size, and SHA-256 hash after conversion.
+GitHub Actions deploys only the PHP website using strict FTPS. Source artwork folders are excluded from deployment. The workflow also removes the retired server game-image folders and their asset-manifest/conversion endpoints, then verifies those public URLs return 403, 404, or 410. Admin panel images under `admin/assets/` remain in use and are deployed normally.
 
 The hosting account must support FTPS with a valid TLS certificate. Plaintext FTP is not used.
