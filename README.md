@@ -9,6 +9,7 @@ This repository contains the TokıBoom Android application and its PHP website/b
 - `tokıboom/` — PHP website, API, admin panel, includes, logs, and server-managed assets
 - `tokıboom/assets/orijinal/` — original artwork (PNG sources and already-WebP images), deployed to the server and not publicly accessible
 - `tokıboom/assets/images/` — server-generated WebP artwork delivered to the Android app
+- The Google Play listing icon is kept only on the hosting server at `store-assets/ic_launcher-playstore.png`; retrieve it from the server when needed. It is not an Android runtime launcher resource.
 
 ## Build
 
