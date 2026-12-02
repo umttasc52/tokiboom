@@ -92,216 +92,247 @@
                 </LinearLayout>
             </FrameLayout>
 
-            <LinearLayout
+            <FrameLayout
+                android:id="@+id/settings_menu_panel"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
                 android:layout_marginTop="14dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/crystal_panel_bg"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="@dimen/spacing_middle">
+                android:layout_marginEnd="10dp">
+
+                <ImageView
+                    android:id="@+id/settings_menu_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:id="@+id/settings_menu_rows"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp">
 
                 <LinearLayout
                     android:id="@+id/contactBtn"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/spacing_xxxlarge"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingLeft="@dimen/spacing_large"
-                    android:paddingRight="@dimen/spacing_large"
-                    android:focusable="true">
-
-                    <ImageButton
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        app:srcCompat="@drawable/ic_email"
-                        app:tint="@color/white"
-                        android:contentDescription="@string/contact_us" />
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="@dimen/spacing_large"
-                        android:layout_marginRight="@dimen/spacing_large"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="72dp"
+                        android:layout_marginEnd="52dp"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/contact_us"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="@color/white"
-                        app:fontFamily="sans-serif-bold"
-                        android:textStyle="bold"/>
-
+                        android:textColor="#FFFFD45A"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:shadowColor="#99000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="2"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/rateBtn"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/spacing_xxxlarge"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingLeft="@dimen/spacing_large"
-                    android:paddingRight="@dimen/spacing_large"
-                    android:focusable="true">
-
-                    <ImageButton
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        app:srcCompat="@drawable/ic_star_24"
-                        app:tint="@color/white"
-                        android:contentDescription="@string/Rate_Title" />
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="@dimen/spacing_large"
-                        android:layout_marginRight="@dimen/spacing_large"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="72dp"
+                        android:layout_marginEnd="52dp"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/Rate_Title"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="@color/white"
-                        app:fontFamily="sans-serif-medium"
-                        android:textStyle="bold"/>
-
+                        android:textColor="#FFFFD45A"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:shadowColor="#99000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="2"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/shareBtn"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/spacing_xxxlarge"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingLeft="@dimen/spacing_large"
-                    android:paddingRight="@dimen/spacing_large"
-                    android:focusable="true">
-
-                    <ImageButton
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        app:tint="@color/white"
-                        app:srcCompat="@drawable/ic_share_24"
-                        android:contentDescription="@string/share_app" />
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="@dimen/spacing_large"
-                        android:layout_marginRight="@dimen/spacing_large"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="72dp"
+                        android:layout_marginEnd="52dp"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/share_app"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="@color/white"
-                        app:fontFamily="sans-serif-medium"
-                        android:textStyle="bold"/>
-
-
+                        android:textColor="#FFFFD45A"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:shadowColor="#99000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="2"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/privacyBtn"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/spacing_xxxlarge"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingLeft="@dimen/spacing_large"
-                    android:paddingRight="@dimen/spacing_large"
-                    android:focusable="true">
-
-                    <ImageButton
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        app:tint="@color/white"
-                        app:srcCompat="@drawable/ic_privacy"
-                        android:contentDescription="@string/privacy_policy" />
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="@dimen/spacing_large"
-                        android:layout_marginRight="@dimen/spacing_large"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="72dp"
+                        android:layout_marginEnd="52dp"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/privacy_policy"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="@color/white"
-                        app:fontFamily="sans-serif-medium"
-                        android:textStyle="bold"/>
-
+                        android:textColor="#FFFFD45A"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:shadowColor="#99000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="2"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/websiteBtn"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/spacing_xxxlarge"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingLeft="@dimen/spacing_large"
-                    android:paddingRight="@dimen/spacing_large"
-                    android:focusable="true">
-
-                    <ImageButton
-                        android:layout_width="wrap_content"
-                        android:layout_height="match_parent"
-                        android:background="@android:color/transparent"
-                        app:tint="@color/white"
-                        app:srcCompat="@drawable/ic_web"
-                        android:contentDescription="@string/our_website" />
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="@dimen/spacing_large"
-                        android:layout_marginRight="@dimen/spacing_large"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="72dp"
+                        android:layout_marginEnd="52dp"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/our_website"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="@color/white"
-                        app:fontFamily="sans-serif-medium"
-                        android:textStyle="bold"/>
-
+                        android:textColor="#FFFFD45A"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:shadowColor="#99000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="2"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/deleteAccountBtn"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/spacing_xxxlarge"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingLeft="@dimen/spacing_large"
-                    android:paddingRight="@dimen/spacing_large"
-                    android:focusable="true">
-
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        app:tint="@color/white"
-                        app:srcCompat="@drawable/trash"
-                        tools:ignore="ContentDescription" />
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="@dimen/spacing_large"
-                        android:layout_marginRight="@dimen/spacing_large"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:layout_marginStart="72dp"
+                        android:layout_marginEnd="52dp"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         android:text="@string/delete_account"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-                        android:textColor="@color/white"
-                        app:fontFamily="sans-serif-medium"
-                        android:textStyle="bold"/>
-
+                        android:textColor="#FFFFD45A"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed"
+                        android:shadowColor="#99000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="2"
+                        app:autoSizeTextType="uniform"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeStepGranularity="1sp" />
                 </LinearLayout>
-
-            </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
 
             <View
                 android:layout_width="match_parent"
