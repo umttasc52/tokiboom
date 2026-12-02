@@ -36,16 +36,14 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_height="56dp">
 
                 <FrameLayout
                     android:layout_width="156dp"
                     android:layout_height="52dp"
-                    android:layout_marginStart="2dp">
+                    android:layout_gravity="center">
 
                     <ImageView
                         android:id="@+id/wallet_coin_frame_image"
@@ -68,13 +66,13 @@
                     android:id="@+id/about_btn"
                     android:layout_width="42dp"
                     android:layout_height="46dp"
-                    android:layout_marginStart="3dp"
+                    android:layout_gravity="end|center_vertical"
                     android:padding="1dp"
                     android:scaleType="fitCenter"
                     android:contentDescription="@string/about_us"
                     android:clickable="true"
                     android:focusable="true" />
-            </LinearLayout>
+            </FrameLayout>
 
             <FrameLayout
                 android:layout_width="match_parent"
