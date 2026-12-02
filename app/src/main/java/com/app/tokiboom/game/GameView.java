@@ -693,9 +693,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         if (tile <= 0 || alpha <= 0) return;
         int color = tile % 10;
         int specialType = tile / 10;
-        android.graphics.Bitmap bitmap = specialType == 0
+        SpriteSheet.SpriteRegion sprite = specialType == 0
                 ? bitmapForColor(color) : bitmapForSpecial(specialType, color);
-        if (bitmap == null) return;
+        if (sprite == null) return;
 
         Paint paint = candyPaint;
         paint.setAlpha(alpha);
@@ -705,9 +705,9 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
         // Keep the original sprite proportions instead of stretching horizontal rockets.
         float maxSide = Math.max(1f, cellWidth);
-        float scale = maxSide / Math.max(bitmap.getWidth(), bitmap.getHeight());
-        int width = Math.max(1, Math.round(bitmap.getWidth() * scale));
-        int height = Math.max(1, Math.round(bitmap.getHeight() * scale));
+        float scale = maxSide / Math.max(sprite.width, sprite.height);
+        int width = Math.max(1, Math.round(sprite.width * scale));
+        int height = Math.max(1, Math.round(sprite.height * scale));
         int left = x + ((int) cellWidth - width) / 2;
         int top = y + ((int) cellWidth - height) / 2;
         candyDestinationRect.set(left, top, left + width, top + height);
@@ -718,14 +718,14 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             float centerY = top + height * 0.5f;
             canvas.save();
             canvas.scale(pulse, pulse, centerX, centerY);
-            canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
+            spriteSheet.draw(canvas, sprite, candyDestinationRect, paint);
             canvas.restore();
         } else {
-            canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
+            spriteSheet.draw(canvas, sprite, candyDestinationRect, paint);
         }
     }
 
-    private android.graphics.Bitmap bitmapForSpecial(int type, int color) {
+    private SpriteSheet.SpriteRegion bitmapForSpecial(int type, int color) {
         if (color < 1 || color > 6) return null;
         switch (type) {
             case GameRules.SPECIAL_ROCKET_H: return spriteSheet.rocketHorizontal[color];
@@ -736,7 +736,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
     }
 
-    private android.graphics.Bitmap bitmapForColor(int color) {
+    private SpriteSheet.SpriteRegion bitmapForColor(int color) {
         switch (color) {
             case 1: return spriteSheet.candy1;
             case 2: return spriteSheet.candy2;
