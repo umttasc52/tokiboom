@@ -137,6 +137,19 @@ public class GameRulesTest {
     }
 
     @Test
+    public void adjacentRocketsCanBeSwappedAndCombined() {
+        int[][] board = patternedBoard();
+        board[4][4] = 12; // green horizontal rocket
+        board[4][5] = 22; // blue horizontal rocket
+
+        GameRules.Result result = GameRules.playSpecialSwapForTest(board, 4, 4, 4, 5, 13579L);
+
+        assertEquals(1, result.moves);
+        assertTrue("Rocket combo should resolve its cross blasts", result.comboCount >= 1);
+        assertTrue("Both rocket rows and columns should score a large clear", result.score >= 25);
+    }
+
+    @Test
     public void deadBoardIsShuffledIntoPlayableMatchFreeBoard() {
         int[][] dead = patternedBoard();
         assertFalse(GameRules.hasLegalMoveForTest(dead));
