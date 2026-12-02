@@ -1,0 +1,1 @@
+Initial server-side WebP conversion rollout marker. The deploy workflow uses this file to run the one-time GD conversion on the hosting server.\n
