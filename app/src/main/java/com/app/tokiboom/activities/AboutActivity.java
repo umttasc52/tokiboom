@@ -15,6 +15,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.widget.ImageView;
+import android.widget.FrameLayout;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -45,6 +47,7 @@ public class AboutActivity extends AppCompatActivity {
         UiAssetLoader.setImage(this, (ImageView) findViewById(R.id.settings_header_image),
                 "settings_header.webp", 360, 140);
         UiAssetLoader.setLogo(this, (ImageView) findViewById(R.id.image));
+        loadSettingsMenuArtwork();
 
         setToolbar();
         initViews();
@@ -142,6 +145,33 @@ public class AboutActivity extends AppCompatActivity {
                 .setMessage(message)
                 .setPositiveButton("OK", null)
                 .show();
+    }
+
+    private void loadSettingsMenuArtwork() {
+        FrameLayout panel = findViewById(R.id.settings_menu_panel);
+        ImageView artwork = findViewById(R.id.settings_menu_image);
+        LinearLayout rows = findViewById(R.id.settings_menu_rows);
+
+        UiAssetLoader.setImage(this, artwork, "settings_menu_icons_transparent.webp",
+                370, 278, ImageView.ScaleType.FIT_XY);
+
+        // Keep the artwork's original 1446:1087 aspect ratio on every screen width.
+        panel.post(() -> {
+            int width = panel.getWidth();
+            if (width <= 0) return;
+
+            int height = Math.round(width * (1087f / 1446f));
+            ViewGroup.LayoutParams panelParams = panel.getLayoutParams();
+            if (panelParams.height != height) {
+                panelParams.height = height;
+                panel.setLayoutParams(panelParams);
+            }
+
+            int topInset = Math.round(height * 0.068f);
+            int bottomInset = Math.round(height * 0.09f);
+            rows.setPadding(rows.getPaddingLeft(), topInset,
+                    rows.getPaddingRight(), bottomInset);
+        });
     }
 
     private void setToolbar() {
