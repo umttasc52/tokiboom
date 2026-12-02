@@ -383,6 +383,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
     private void drawAnimationTransition(Canvas canvas, int[][] from, int[][] to, float progress) {
+        float easedProgress = easeInOut(progress);
         boolean hasEmptyTarget = false;
         boolean hasEmptySource = false;
         for (int row = 0; row < GameRules.SIZE; row++) {
@@ -393,8 +394,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         }
 
         if (hasEmptyTarget) {
-            // A color bomb sends lightweight lightning arcs to each tile it removes.
-            drawColorBombLightning(canvas, from, to, progress);
+            // Special tiles use restrained, readable activation trails.
+            drawSpecialActivationEffects(canvas, from, to, progress);
             // Matched candies shrink and fade before the refill begins.
             for (int row = 0; row < GameRules.SIZE; row++) {
                 for (int column = 0; column < GameRules.SIZE; column++) {
@@ -411,11 +412,10 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                     float centerX = drawX + column * cellWidth + cellWidth / 2f;
                     float centerY = drawY + row * cellWidth + cellWidth / 2f;
                     float eased = progress * progress * (3f - 2f * progress);
-                    float scale = Math.max(0f,
-                            1f - eased + (float) Math.sin(progress * Math.PI) * 0.10f);
+                    float scale = 1f - eased * 0.18f;
                     int alpha = Math.round(255f * (1f - eased));
                     canvas.save();
-                    canvas.rotate(progress * 32f, centerX, centerY);
+                    canvas.rotate(progress * 4f, centerX, centerY);
                     canvas.scale(scale, scale, centerX, centerY);
                     drawCandy(canvas, color, left, top, alpha);
                     canvas.restore();
@@ -437,12 +437,12 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                     int color = from[row][column];
                     if (color == 0) continue;
                     int destinationRow = emptyCount + oldIndex++;
-                    float y = drawY + (row + (destinationRow - row) * progress) * cellWidth;
+                    float y = drawY + (row + (destinationRow - row) * easedProgress) * cellWidth;
                     drawCandy(canvas, color, (int) (drawX + column * cellWidth), (int) y, 255);
                 }
                 for (int row = 0; row < emptyCount; row++) {
                     float startY = drawY - (emptyCount - row) * cellWidth;
-                    float y = startY + (drawY + row * cellWidth - startY) * progress;
+                    float y = startY + (drawY + row * cellWidth - startY) * easedProgress;
                     drawCandy(canvas, to[row][column], (int) (drawX + column * cellWidth), (int) y, 255);
                 }
             }
@@ -479,13 +479,13 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
                 }
             }
             float firstX = drawX + (firstColumn
-                    + (secondColumn - firstColumn) * progress) * cellWidth;
+                    + (secondColumn - firstColumn) * easedProgress) * cellWidth;
             float firstY = drawY + (firstRow
-                    + (secondRow - firstRow) * progress) * cellWidth;
+                    + (secondRow - firstRow) * easedProgress) * cellWidth;
             float secondX = drawX + (secondColumn
-                    + (firstColumn - secondColumn) * progress) * cellWidth;
+                    + (firstColumn - secondColumn) * easedProgress) * cellWidth;
             float secondY = drawY + (secondRow
-                    + (firstRow - secondRow) * progress) * cellWidth;
+                    + (firstRow - secondRow) * easedProgress) * cellWidth;
             drawCandy(canvas, from[firstRow][firstColumn], (int) firstX, (int) firstY, 255);
             drawCandy(canvas, from[secondRow][secondColumn], (int) secondX, (int) secondY, 255);
             return;
@@ -497,6 +497,97 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     }
 
 
+    private float easeInOut(float progress) {
+        float value = Math.max(0f, Math.min(1f, progress));
+        return value * value * (3f - 2f * value);
+    }
+
+    private void drawSpecialActivationEffects(Canvas canvas, int[][] from, int[][] to,
+                                              float progress) {
+        drawColorBombLightning(canvas, from, to, progress);
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                int tile = from[row][column];
+                if (tile < 10 || to[row][column] != 0) continue;
+
+                int type = tile / 10;
+                if (type == GameRules.SPECIAL_ROCKET_H || type == GameRules.SPECIAL_ROCKET_V) {
+                    drawRocketActivation(canvas, row, column, type, progress);
+                } else if (type == GameRules.SPECIAL_BOMB) {
+                    drawBombActivation(canvas, row, column, progress);
+                }
+            }
+        }
+    }
+
+    private void drawRocketActivation(Canvas canvas, int row, int column,
+                                      int type, float progress) {
+        float centerX = drawX + column * cellWidth + cellWidth * 0.5f;
+        float centerY = drawY + row * cellWidth + cellWidth * 0.5f;
+        float travel = easeInOut(Math.min(1f, progress * 1.12f));
+        float alpha = 118f * (1f - progress * 0.48f);
+        Paint paint = effectPaint;
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+
+        float boardLeft = drawX;
+        float boardTop = drawY;
+        float boardRight = drawX + cellWidth * GameRules.SIZE;
+        float boardBottom = drawY + cellWidth * GameRules.SIZE;
+        float firstX = centerX;
+        float firstY = centerY;
+        float secondX = centerX;
+        float secondY = centerY;
+        if (type == GameRules.SPECIAL_ROCKET_H) {
+            firstX = boardLeft;
+            secondX = boardRight;
+        } else {
+            firstY = boardTop;
+            secondY = boardBottom;
+        }
+
+        paint.setStrokeWidth(Math.max(2f, cellWidth * 0.035f));
+        paint.setColor(0xFF8BDFFF);
+        paint.setAlpha(Math.round(alpha * 0.42f));
+        canvas.drawLine(centerX, centerY,
+                centerX + (firstX - centerX) * travel,
+                centerY + (firstY - centerY) * travel, paint);
+        canvas.drawLine(centerX, centerY,
+                centerX + (secondX - centerX) * travel,
+                centerY + (secondY - centerY) * travel, paint);
+
+        paint.setStrokeWidth(Math.max(1f, cellWidth * 0.012f));
+        paint.setColor(0xFFEAFBFF);
+        paint.setAlpha(Math.round(alpha));
+        canvas.drawLine(centerX, centerY,
+                centerX + (firstX - centerX) * travel,
+                centerY + (firstY - centerY) * travel, paint);
+        canvas.drawLine(centerX, centerY,
+                centerX + (secondX - centerX) * travel,
+                centerY + (secondY - centerY) * travel, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setStrokeCap(Paint.Cap.BUTT);
+        paint.setAlpha(255);
+    }
+
+    private void drawBombActivation(Canvas canvas, int row, int column, float progress) {
+        float centerX = drawX + column * cellWidth + cellWidth * 0.5f;
+        float centerY = drawY + row * cellWidth + cellWidth * 0.5f;
+        float eased = easeInOut(progress);
+        Paint paint = effectPaint;
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeWidth(Math.max(1.4f, cellWidth * 0.022f));
+        paint.setColor(0xFFFFD99A);
+        paint.setAlpha(Math.round(128f * (1f - eased)));
+        canvas.drawCircle(centerX, centerY, cellWidth * (0.18f + 1.38f * eased), paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setStrokeCap(Paint.Cap.BUTT);
+        paint.setAlpha(255);
+    }
+
     private void drawColorBombLightning(Canvas canvas, int[][] from, int[][] to, float progress) {
         int sourceRow = -1;
         int sourceColumn = -1;
@@ -504,7 +595,8 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             for (int column = 0; column < GameRules.SIZE; column++) {
                 int tile = from[row][column];
                 if (tile >= GameRules.SPECIAL_COLOR * 10
-                        && tile < (GameRules.SPECIAL_COLOR + 1) * 10) {
+                        && tile < (GameRules.SPECIAL_COLOR + 1) * 10
+                        && to[row][column] == 0) {
                     sourceRow = row;
                     sourceColumn = column;
                     break;
@@ -515,41 +607,15 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
 
         float startX = drawX + sourceColumn * cellWidth + cellWidth * 0.5f;
         float startY = drawY + sourceRow * cellWidth + cellWidth * 0.5f;
-        float travel = Math.min(1f, progress * 1.18f);
+        float travel = easeInOut(Math.min(1f, progress * 1.12f));
         Paint paint = effectPaint;
         paint.setShader(null);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeCap(Paint.Cap.ROUND);
-        paint.setStrokeWidth(Math.max(1.4f, cellWidth * 0.035f));
-        paint.setColor(0xFF69E9FF);
-        paint.setAlpha(Math.round(225f * (1f - progress * 0.35f)));
+        paint.setStrokeWidth(Math.max(1.2f, cellWidth * 0.022f));
+        paint.setColor(0xFF8DEBFF);
+        paint.setAlpha(Math.round(92f * (1f - progress * 0.40f)));
 
-        for (int row = 0; row < GameRules.SIZE; row++) {
-            for (int column = 0; column < GameRules.SIZE; column++) {
-                if ((row == sourceRow && column == sourceColumn)
-                        || from[row][column] == 0 || to[row][column] != 0) continue;
-                float endX = drawX + column * cellWidth + cellWidth * 0.5f;
-                float endY = drawY + row * cellWidth + cellWidth * 0.5f;
-                float dx = endX - startX;
-                float dy = endY - startY;
-                float bend = (((row * 7 + column * 11) & 1) == 0 ? 1f : -1f)
-                        * cellWidth * 0.10f;
-                float midX = startX + dx * 0.52f - dy * 0.12f + bend;
-                float midY = startY + dy * 0.52f + dx * 0.12f - bend;
-                float tipX = startX + dx * travel;
-                float tipY = startY + dy * travel;
-                float split = Math.min(1f, travel * 1.9f);
-                float firstX = startX + (midX - startX) * split;
-                float firstY = startY + (midY - startY) * split;
-                float secondX = midX + (endX - midX) * Math.max(0f, (travel - 0.48f) / 0.52f);
-                float secondY = midY + (endY - midY) * Math.max(0f, (travel - 0.48f) / 0.52f);
-                canvas.drawLine(startX, startY, firstX, firstY, paint);
-                if (travel > 0.48f) canvas.drawLine(midX, midY, secondX, secondY, paint);
-            }
-        }
-        paint.setStrokeWidth(Math.max(0.8f, cellWidth * 0.012f));
-        paint.setColor(0xFFE8FCFF);
-        paint.setAlpha(Math.round(205f * (1f - progress * 0.45f)));
         for (int row = 0; row < GameRules.SIZE; row++) {
             for (int column = 0; column < GameRules.SIZE; column++) {
                 if ((row == sourceRow && column == sourceColumn)
@@ -566,7 +632,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paint.setAlpha(255);
     }
 
-    private void drawMatchBurst(Canvas canvas, int tile, int row, int column, float progress) {
+        private void drawMatchBurst(Canvas canvas, int tile, int row, int column, float progress) {
         float centerX = drawX + column * cellWidth + cellWidth / 2f;
         float centerY = drawY + row * cellWidth + cellWidth / 2f;
         int candyColor;
@@ -580,80 +646,35 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
             default: candyColor = Color.WHITE;
         }
 
-        // Premium crystal release: a bright flash, layered shock rings and flying shards.
-        float eased = progress * progress * (3f - 2f * progress);
+        float eased = easeInOut(progress);
         float fade = 1f - eased;
         Paint effect = effectPaint;
         effect.setShader(null);
         effect.setStrokeCap(Paint.Cap.ROUND);
-        effect.setStrokeJoin(Paint.Join.ROUND);
-
         effect.setStyle(Paint.Style.STROKE);
-        effect.setStrokeWidth(Math.max(2f, cellWidth * 0.065f));
-        effect.setColor(0xFFFFD66E);
-        effect.setAlpha(Math.round(230f * fade));
-        canvas.drawCircle(centerX, centerY,
-                cellWidth * (0.16f + 0.62f * eased), effect);
+        effect.setStrokeWidth(Math.max(1.1f, cellWidth * 0.018f));
+        effect.setColor(candyColor);
+        effect.setAlpha(Math.round(112f * fade));
+        canvas.drawCircle(centerX, centerY, cellWidth * (0.12f + 0.34f * eased), effect);
 
-        effect.setStrokeWidth(Math.max(1.2f, cellWidth * 0.025f));
-        effect.setColor(Color.WHITE);
-        effect.setAlpha(Math.round(210f * fade));
-        canvas.drawCircle(centerX, centerY,
-                cellWidth * (0.10f + 0.42f * eased), effect);
-
-        // Eight radiant spokes make the first instant of a match feel explosive.
-        effect.setStrokeWidth(Math.max(1f, cellWidth * 0.022f));
-        for (int ray = 0; ray < 6; ray++) {
-            double angle = Math.PI * 2d * ray / 6d + progress * 0.22d;
-            float inner = cellWidth * (0.20f + 0.12f * eased);
-            float outer = cellWidth * (0.34f + 0.52f * eased);
-            effect.setColor(ray % 2 == 0 ? 0xFFFFF4C7 : 0xFFFFB7F2);
-            effect.setAlpha(Math.round(210f * fade));
-            canvas.drawLine(centerX + (float) Math.cos(angle) * inner,
-                    centerY + (float) Math.sin(angle) * inner,
-                    centerX + (float) Math.cos(angle) * outer,
-                    centerY + (float) Math.sin(angle) * outer, effect);
-        }
-
-        // Sixteen faceted splinters spiral outward in the matched gem's own color.
         effect.setStyle(Paint.Style.FILL);
-        for (int particle = 0; particle < 8; particle++) {
-            double angle = Math.PI * 2d * particle / 8d
-                    + ((row * 7 + column * 3) % 9) * 0.11d
-                    + progress * (particle % 2 == 0 ? 0.75d : -0.55d);
-            float travel = cellWidth * (0.16f + 0.70f * eased);
+        for (int particle = 0; particle < 4; particle++) {
+            double angle = Math.PI * 2d * particle / 4d
+                    + ((row * 5 + column * 3) % 7) * 0.08d;
+            float travel = cellWidth * (0.10f + 0.27f * eased);
             float px = centerX + (float) Math.cos(angle) * travel;
             float py = centerY + (float) Math.sin(angle) * travel;
-            float shardSize = Math.max(1.2f,
-                    cellWidth * 0.085f * (1f - progress * 0.72f));
-            effect.setColor(particle % 4 == 0 ? 0xFFFFE9A8
-                    : particle % 4 == 1 ? Color.WHITE
-                    : particle % 4 == 2 ? candyColor : 0xFFFF9FE8);
-            effect.setAlpha(Math.round(255f * fade));
-
-            canvas.save();
-            canvas.translate(px, py);
-            canvas.rotate(35f + particle * 23f + progress * 150f);
-            canvas.drawRoundRect(-shardSize * 0.48f, -shardSize,
-                    shardSize * 0.48f, shardSize, shardSize * 0.22f,
-                    shardSize * 0.22f, effect);
-            canvas.restore();
+            float radius = Math.max(1f, cellWidth * 0.025f * (1f - progress * 0.35f));
+            effect.setColor(particle % 2 == 0 ? Color.WHITE : candyColor);
+            effect.setAlpha(Math.round(138f * fade));
+            canvas.drawCircle(px, py, radius, effect);
         }
-
-        // A four-point star flare collapses into the center as the crystal disappears.
-        effect.setColor(Color.WHITE);
-        effect.setAlpha(Math.round(245f * fade));
-        float flare = Math.max(1f, cellWidth * (0.12f + 0.20f * (1f - progress)));
-        effect.setStyle(Paint.Style.STROKE);
-        effect.setStrokeWidth(Math.max(1.3f, cellWidth * 0.03f));
-        canvas.drawLine(centerX - flare, centerY, centerX + flare, centerY, effect);
-        canvas.drawLine(centerX, centerY - flare, centerX, centerY + flare, effect);
         effect.setStyle(Paint.Style.FILL);
-        canvas.drawCircle(centerX, centerY, Math.max(1f, cellWidth * 0.045f * fade), effect);
+        effect.setStrokeCap(Paint.Cap.BUTT);
         effect.setAlpha(255);
     }
 
-    private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
+        private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
         for (int row = 0; row < GameRules.SIZE; row++) {
             for (int column = 0; column < GameRules.SIZE; column++) {
                 drawCandy(canvas, colors[row][column], (int) (drawX + column * cellWidth),
@@ -684,7 +705,18 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         int left = x + ((int) cellWidth - width) / 2;
         int top = y + ((int) cellWidth - height) / 2;
         candyDestinationRect.set(left, top, left + width, top + height);
-        canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
+        if (specialType > 0) {
+            double phase = System.nanoTime() / 1_800_000_000d + (x + y * 3) * 0.006d;
+            float pulse = 1f + 0.012f * (0.5f + 0.5f * (float) Math.sin(phase));
+            float centerX = left + width * 0.5f;
+            float centerY = top + height * 0.5f;
+            canvas.save();
+            canvas.scale(pulse, pulse, centerX, centerY);
+            canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
+            canvas.restore();
+        } else {
+            canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
+        }
     }
 
     private android.graphics.Bitmap bitmapForSpecial(int type, int color) {
