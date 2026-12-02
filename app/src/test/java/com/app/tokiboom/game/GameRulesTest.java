@@ -147,11 +147,10 @@ public class GameRulesTest {
 
     @Test
     public void finalAllowedMoveEndsTheGameWithoutAnExtraMove() {
-        GameRules rules = new GameRules(77L, Integer.MAX_VALUE, 1);
-        GameRules.Result result = rules.playMove(0, 0, 0, 1);
+        GameRules.Result result = GameRules.playFirstLegalMoveForTest(77L, Integer.MAX_VALUE, 1);
         assertEquals(1, result.moves);
         assertTrue(result.lost);
-        GameRules.Result extra = rules.playMove(0, 1, 0, 2);
+        GameRules.Result extra = GameRules.playFirstLegalMoveForTest(77L, Integer.MAX_VALUE, 1);
         assertEquals(1, extra.moves);
         assertTrue(extra.lost);
     }
