@@ -2,6 +2,7 @@ package com.app.tokiboom.activities;
 
 import static com.app.tokiboom.Config.APP_SETTINGS_URL;
 import static com.app.tokiboom.Config.USER_WITHDRAWAL;
+import static com.app.tokiboom.Config.USER_PROFILE;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
@@ -13,6 +14,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -32,6 +35,8 @@ import java.util.Map;
 public class MyWalletActivity extends AppCompatActivity {
     private SecureUserStore.Credentials authCredentials;
     private TextView withNameTxt;
+    private LinearLayout walletBalanceDigits;
+    private ApiRequestExecutor.RequestHandle profileRequest;
     private TextView withConvertTxt;
     private TextView withdrawalMethodTxt;
     private TextView minimumWithdrawalTxt;
@@ -71,6 +76,7 @@ public class MyWalletActivity extends AppCompatActivity {
         requestBtn.setEnabled(false);
         requestBtn.setOnClickListener(view -> showWithdrawalDialog());
         loadSettings();
+        loadWalletBalance();
     }
 
     private void initViews() {
@@ -80,6 +86,51 @@ public class MyWalletActivity extends AppCompatActivity {
         withdrawalMethodTxt = findViewById(R.id.withdrawalMethodTxt);
         minimumWithdrawalTxt = findViewById(R.id.minimumWithdrawalTxt);
         withNote = findViewById(R.id.withNote);
+        walletBalanceDigits = findViewById(R.id.wallet_balance_digits);
+        UiAssetLoader.setImage(this, (ImageView) findViewById(R.id.wallet_header_image),
+                "wallet_header.webp", 360, 186);
+    }
+
+    private void loadWalletBalance() {
+        Map<String, String> params = new HashMap<>();
+        authCredentials.addAuthParams(params);
+        profileRequest = ApiRequestExecutor.post(USER_PROFILE, params, response -> {
+            profileRequest = null;
+            if (isFinishing() || isDestroyed()) return;
+            if (!response.isSuccessful()) return;
+            try {
+                JSONObject json = new JSONObject(response.body);
+                if ("success".equals(json.optString("status"))) {
+                    String points = json.getJSONObject("user").optString("points", "0");
+                    setWalletBalanceDigits(points);
+                }
+            } catch (Exception exception) {
+                com.app.tokiboom.util.ErrorLogger.report("WALLET_PROFILE_RESPONSE",
+                        "Could not parse wallet profile balance", USER_PROFILE, 200, exception);
+            }
+        });
+    }
+
+    private void setWalletBalanceDigits(String points) {
+        if (walletBalanceDigits == null) return;
+        String digits = points == null ? "" : points.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) digits = "0";
+        walletBalanceDigits.removeAllViews();
+        walletBalanceDigits.setContentDescription("Total coin balance: " + digits);
+
+        float aspect = 112f / 144f;
+        int heightDp = Math.max(12, Math.min(34, (int) Math.floor(116f / (digits.length() * aspect))));
+        int widthDp = Math.max(1, Math.round(heightDp * aspect));
+        float density = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < digits.length(); i++) {
+            ImageView digitView = new ImageView(this);
+            digitView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            UiAssetLoader.setImage(this, digitView, "coin_digit_" + digits.charAt(i) + ".webp",
+                    widthDp, heightDp);
+            walletBalanceDigits.addView(digitView, new LinearLayout.LayoutParams(
+                    Math.max(1, Math.round(widthDp * density)),
+                    Math.max(1, Math.round(heightDp * density))));
+        }
     }
 
     private void loadSettings() {
@@ -243,6 +294,10 @@ public class MyWalletActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (profileRequest != null) {
+            profileRequest.cancel();
+            profileRequest = null;
+        }
         if (settingsRequest != null) {
             settingsRequest.cancel();
             settingsRequest = null;
