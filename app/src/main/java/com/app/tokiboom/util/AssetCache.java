@@ -31,6 +31,16 @@ public final class AssetCache {
             "bomb_purple.webp",
             "bomb_red.webp",
             "bomb_yellow.webp",
+            "coin_digit_0.webp",
+            "coin_digit_1.webp",
+            "coin_digit_2.webp",
+            "coin_digit_3.webp",
+            "coin_digit_4.webp",
+            "coin_digit_5.webp",
+            "coin_digit_6.webp",
+            "coin_digit_7.webp",
+            "coin_digit_8.webp",
+            "coin_digit_9.webp",
             "color_bomb.webp",
             "gem_amethyst.webp",
             "gem_citrine.webp",
@@ -56,6 +66,7 @@ public final class AssetCache {
             "star_gold.webp",
             "star_silver.webp",
             "tokiboom_logo.webp",
+            "wallet_coin_frame.webp",
             "tokiboom_world_background.webp"
     };
 
