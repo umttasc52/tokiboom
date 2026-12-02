@@ -38,34 +38,38 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="12dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/crystal_panel_bg"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/spacing_mxlarge">
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="10dp">
+
+                <ImageView
+                    android:id="@+id/settings_header_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@null" />
 
                 <com.mikhaellopez.circularimageview.CircularImageView
                     android:id="@+id/image"
                     android:layout_width="70dp"
                     android:layout_height="70dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="30dp"
                     app:civ_border="true"
                     app:civ_border_color="@color/colorAccent"
                     app:civ_border_width="1dp"
                     app:civ_shadow="true"
                     app:civ_shadow_radius="1dp" />
 
-                <View
-                    android:layout_width="@dimen/spacing_large"
-                    android:layout_height="0dp" />
-
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical|start"
+                    android:layout_marginStart="122dp"
                     android:orientation="vertical">
 
                     <TextView
@@ -73,21 +77,20 @@
                         android:layout_height="wrap_content"
                         android:text="@string/app_name"
                         android:textSize="22sp"
-                        android:textColor="@color/white"
-                        app:fontFamily="@font/font1" />
+                        android:textColor="#FFFFD45A"
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif-condensed" />
 
                     <TextView
                         android:id="@+id/appVersionTxt"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/app_version"
+                        android:textColor="#FFFFD45A"
                         android:textSize="14sp"
-                        android:textColor="@color/grey_5"
-                        android:fontFamily="@font/font1"/>
-
+                        android:textStyle="bold"
+                        android:fontFamily="sans-serif" />
                 </LinearLayout>
-
-            </LinearLayout>
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
