@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -32,7 +33,8 @@ import java.util.Map;
 public class MainActivity extends AppCompatActivity {
 
     private View aboutBtn, playBtn, withdrawalBtn;
-    private TextView currentLevelTxt, headerPointsTxt, levelProgressLabel;
+    private TextView currentLevelTxt, levelProgressLabel;
+    private LinearLayout coinDigitsContainer;
     private ProgressBar levelProgress;
 
     private com.app.tokiboom.util.SecureUserStore.Credentials authCredentials;
@@ -88,11 +90,10 @@ public class MainActivity extends AppCompatActivity {
         if (hasFocus) applyImmersiveLayout();
     }
 
-    private void initViews()
-    {
+    private void initViews() {
         aboutBtn = findViewById(R.id.about_btn);
         currentLevelTxt = findViewById(R.id.current_level_txt);
-        headerPointsTxt = findViewById(R.id.header_points_txt);
+        coinDigitsContainer = findViewById(R.id.wallet_coin_digits);
         levelProgress = findViewById(R.id.level_progress);
         levelProgressLabel = findViewById(R.id.level_progress_label);
         playBtn = findViewById(R.id.btn_play);
@@ -101,6 +102,39 @@ public class MainActivity extends AppCompatActivity {
         UiAssetLoader.setLogo(this, findViewById(R.id.main_logo));
         UiAssetLoader.setImage(this, (ImageView) playBtn, "play_button.png", 340, 112);
         UiAssetLoader.setImage(this, (ImageView) aboutBtn, "settings.png", 48, 48);
+        UiAssetLoader.setImage(this, (ImageView) findViewById(R.id.wallet_coin_frame_image),
+                "wallet_coin_frame.webp", 156, 52);
+        setCoinDigits("0");
+    }
+
+    private void setCoinDigits(String points) {
+        if (coinDigitsContainer == null) return;
+
+        String digits = points == null ? "" : points.replaceAll("[^0-9]", "");
+        if (digits.isEmpty()) digits = "0";
+
+        coinDigitsContainer.removeAllViews();
+        coinDigitsContainer.setContentDescription("Coins: " + digits);
+
+        final float digitAspectRatio = 112f / 144f;
+        final int availableWidthDp = 80;
+        int digitHeightDp = Math.max(8, Math.min(24,
+                (int) Math.floor(availableWidthDp / (digits.length() * digitAspectRatio))));
+        int digitWidthDp = Math.max(1, Math.round(digitHeightDp * digitAspectRatio));
+        float density = getResources().getDisplayMetrics().density;
+        int digitWidthPx = Math.max(1, Math.round(digitWidthDp * density));
+        int digitHeightPx = Math.max(1, Math.round(digitHeightDp * density));
+
+        for (int index = 0; index < digits.length(); index++) {
+            char digit = digits.charAt(index);
+            ImageView digitView = new ImageView(this);
+            digitView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            digitView.setContentDescription(null);
+            UiAssetLoader.setImage(this, digitView, "coin_digit_" + digit + ".webp",
+                    digitWidthDp, digitHeightDp);
+            coinDigitsContainer.addView(digitView,
+                    new LinearLayout.LayoutParams(digitWidthPx, digitHeightPx));
+        }
     }
 
     @Override
@@ -113,8 +147,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    public void setVolley()
-    {
+    public void setVolley() {
         StringRequest MyStringRequest = new StringRequest(Request.Method.POST, USER_PROFILE, response -> {
             if (isFinishing() || isDestroyed()) return;
             try {
@@ -123,7 +156,7 @@ public class MainActivity extends AppCompatActivity {
                     org.json.JSONObject user = json.getJSONObject("user");
                     String points = user.optString("points", "0");
                     int level = Math.max(1, Math.min(70, user.optInt("level", 1)));
-                    headerPointsTxt.setText(points);
+                    setCoinDigits(points);
                     currentLevelTxt.setText("Seviye " + level);
                     levelProgress.setMax(70);
                     levelProgress.setProgress(level);
@@ -173,8 +206,7 @@ public class MainActivity extends AppCompatActivity {
         com.app.tokiboom.util.SessionManager.expire(this);
     }
 
-    private void blockedAccountDialog()
-    {
+    private void blockedAccountDialog() {
         AlertDialog.Builder build = new AlertDialog.Builder(MainActivity.this);
         build.setTitle(getString(R.string.sorry));
         build.setMessage(getString(R.string.account_blocked));
