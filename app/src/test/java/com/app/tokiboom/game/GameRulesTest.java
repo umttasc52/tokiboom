@@ -79,7 +79,13 @@ public class GameRulesTest {
 
     @Test
     public void simultaneousDifferentColorMatchDoesNotChangeFourMatchRocketColor() {
-        int[][] board = patternedBoard();
+        int[][] board = new int[GameRules.SIZE][GameRules.SIZE];
+        // Use a no-match background so only the two intended runs participate.
+        for (int row = 0; row < GameRules.SIZE; row++) {
+            for (int column = 0; column < GameRules.SIZE; column++) {
+                board[row][column] = ((row * 2 + column) % 6) + 1;
+            }
+        }
         // The swapped/preferred tile belongs to a green triple, while the
         // separate four-run that earns the rocket is blue.
         for (int column = 0; column < 3; column++) board[0][column] = 3;
