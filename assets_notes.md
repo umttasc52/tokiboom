@@ -248,7 +248,7 @@ Her grup ayrı ayrı eklenmeli; her entegrasyondan sonra Android derlemesi ve il
 - Coin, skor, seviye, hedef ve ödül gibi değişken sayılar görsele yazılmamalı; uygulama metni olarak kalmalı.
 - Buton görsellerinde yazı kullanmak yerine mümkünse yazıyı Android tarafında tutmak, farklı dil ve erişilebilirlik açısından daha esnek olur.
 - Dosya adları küçük harf ve snake_case biçiminde olmalı.
-- Uzak asset olarak indirilecek oyun/UI görsellerinin PNG kaynakları kökteki `asset-source/images/` altında tutulmalı; sunucu tarafında WebP'ye dönüştürülerek manifest üzerinden yayımlanmalı. Yerel Android ikonları ve layout görselleri `app/src/main/res/` altında, Android resource adlandırma kurallarına uygun tutulmalı. Uzak asset'ler APK içindeki `app/src/main/assets/images/` klasörüne kopyalanmamalı.
+- Uzak asset olarak indirilecek oyun/UI görsellerinin orijinal PNG kaynakları sunucudaki `tokıboom/assets/images/` klasöründe tutulmalı; aynı klasörde sunucu tarafında üretilen WebP sürümleri manifest üzerinden yayımlanmalı. Bu kaynak PNG'ler GitHub reposuna eklenmemeli. Yerel Android ikonları ve layout görselleri `app/src/main/res/` altında, Android resource adlandırma kurallarına uygun tutulmalı. Uzak asset'ler APK içindeki `app/src/main/assets/images/` klasörüne kopyalanmamalı.
 - Oyun döngüsünde kullanılan bitmap'ler önceden yüklenmeli ve önbelleğe alınmalı.
 - Mevcut kristal setiyle aynı ışık yönü, malzeme hissi, kenar parlaklığı ve mor/altın renk dili korunmalı.
 
