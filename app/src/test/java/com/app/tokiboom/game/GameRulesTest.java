@@ -199,6 +199,23 @@ public class GameRulesTest {
     }
 
     @Test
+    public void colorBombCanBeSwappedWithAnyOfTheSixNormalColors() {
+        for (int color = 1; color <= 6; color++) {
+            int[][] board = patternedBoard();
+            board[4][4] = 42; // color bomb
+            board[4][5] = color; // any ordinary gem color
+
+            GameRules.Result result = GameRules.playSpecialSwapForTest(
+                    board, 4, 4, 4, 5, 300L + color);
+
+            assertEquals("A color bomb should consume exactly one move for color " + color,
+                    1, result.moves);
+            assertTrue("Color bomb should activate with ordinary color " + color,
+                    result.score >= 9);
+        }
+    }
+
+    @Test
     public void twoColorBombsCanBeSwappedAndClearTheBoard() {
         int[][] board = patternedBoard();
         board[4][4] = 42;
