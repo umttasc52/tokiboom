@@ -61,13 +61,16 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    // Filter colors follow the exact same IDs as SpriteSheet's six normal gems:
+    // 1 amethyst/purple, 2 citrine/yellow, 3 emerald/green,
+    // 4 ruby/red, 5 sapphire/blue, 6 topaz/orange.
     private final PorterDuffColorFilter[] specialColorFilters = new PorterDuffColorFilter[]{
             null,
-            new PorterDuffColorFilter(0xFFE83E5B, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFF279FEF, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFA85BEA, PorterDuff.Mode.MULTIPLY),
             new PorterDuffColorFilter(0xFFFFBF24, PorterDuff.Mode.MULTIPLY),
             new PorterDuffColorFilter(0xFF26C77A, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFFA85BEA, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFFE83E5B, PorterDuff.Mode.MULTIPLY),
+            new PorterDuffColorFilter(0xFF279FEF, PorterDuff.Mode.MULTIPLY),
             new PorterDuffColorFilter(0xFFFF8B1F, PorterDuff.Mode.MULTIPLY)
     };
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
