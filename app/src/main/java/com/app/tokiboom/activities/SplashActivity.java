@@ -28,6 +28,7 @@ import android.widget.Toast;
 import com.app.tokiboom.MainActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.ApiRequestExecutor;
+import com.app.tokiboom.util.AssetCache;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
 import android.widget.ImageView;
@@ -45,6 +46,7 @@ public class SplashActivity extends AppCompatActivity {
     private ApiRequestExecutor.RequestHandle sessionUpgradeRequest;
     private SecureUserStore.Credentials storedCredentials;
     private boolean hasSession;
+    private boolean assetsLoading;
 
     private final Runnable startupCheck = () -> {
         if (isFinishing() || isDestroyed()) return;
@@ -123,8 +125,30 @@ public class SplashActivity extends AppCompatActivity {
         if (updateRequired) {
             showDialogNewUpdate(minimumVersion);
         } else {
-            getTheData();
+            prepareAssets();
         }
+    }
+
+    private void prepareAssets() {
+        if (assetsLoading || isFinishing() || isDestroyed()) return;
+        assetsLoading = true;
+        progressBar.setVisibility(View.VISIBLE);
+        AssetCache.prepare(getApplicationContext(), (success, message) -> {
+            assetsLoading = false;
+            if (isFinishing() || isDestroyed()) return;
+            progressBar.setVisibility(View.GONE);
+            if (success) {
+                getTheData();
+            } else {
+                com.app.tokiboom.util.ErrorLogger.report("ASSET_DOWNLOAD",
+                        message, com.app.tokiboom.Config.ASSET_MANIFEST_URL, 0,
+                        new IllegalStateException(message));
+                showNoInternet();
+                Toast.makeText(this,
+                        "Game resources could not be downloaded. Check your connection and retry.",
+                        Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void getTheData() {

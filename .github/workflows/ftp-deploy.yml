@@ -25,6 +25,23 @@ jobs:
         with:
           php-version: '7.4'
 
+      - name: Generate optimized remote WebP assets
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes webp
+          mkdir -p tokıboom/assets/images
+          for source in asset-source/images/*.png; do
+            name="$(basename "$source" .png)"
+            case "$name" in
+              back|health_bar_frame|heart_empty|heart_full|logo|shop) continue ;;
+            esac
+            cwebp -quiet -q 92 -m 6 -alpha_q 100 "$source" -o "tokıboom/assets/images/$name.webp"
+          done
+          test "$(find tokıboom/assets/images -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 31
+          php -r '$_SERVER["REQUEST_METHOD"] = "GET"; require "tokıboom/api/assets.php";' > /tmp/tokiboom-assets-manifest.json
+          php -r '$m = json_decode(file_get_contents("/tmp/tokiboom-assets-manifest.json"), true); if (!is_array($m) || ($m["status"] ?? "") !== "success" || count($m["assets"] ?? []) !== 31) { fwrite(STDERR, "Invalid asset manifest\n"); exit(1); } foreach ($m["assets"] as $a) { $p = "tokıboom/assets/images/" . $a["file"]; if (!is_file($p) || filesize($p) !== $a["size"] || hash_file("sha256", $p) !== $a["sha256"]) { fwrite(STDERR, "Asset integrity check failed: " . $a["file"] . "\n"); exit(1); } }'
+          du -sh tokıboom/assets/images
+
       - name: Lint tracked PHP files
         run: |
           find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l

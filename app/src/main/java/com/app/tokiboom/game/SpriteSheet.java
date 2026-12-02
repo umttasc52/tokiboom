@@ -4,6 +4,10 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Log;
 
+import com.app.tokiboom.util.AssetCache;
+
+import java.io.File;
+
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -40,13 +44,18 @@ public class SpriteSheet {
     }
 
     private Bitmap load(android.content.Context context, String fileName, int targetSize) {
+        File cachedFile = AssetCache.getCachedFile(context, fileName.replace(".png", ".webp"));
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
-        try (InputStream stream = context.getAssets().open("images/" + fileName)) {
-            BitmapFactory.decodeStream(stream, null, bounds);
-        } catch (IOException exception) {
-            Log.e(TAG, "Could not inspect game image: " + fileName, exception);
-            return null;
+        if (cachedFile != null) {
+            BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), bounds);
+        } else {
+            try (InputStream stream = context.getAssets().open("images/" + fileName)) {
+                BitmapFactory.decodeStream(stream, null, bounds);
+            } catch (IOException exception) {
+                Log.e(TAG, "Could not inspect game image: " + fileName, exception);
+                return null;
+            }
         }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             Log.e(TAG, "Invalid game image dimensions: " + fileName);
@@ -62,8 +71,15 @@ public class SpriteSheet {
         options.inPreferredConfig = Bitmap.Config.ARGB_8888;
         options.inScaled = false;
 
-        try (InputStream stream = context.getAssets().open("images/" + fileName)) {
-            Bitmap decoded = BitmapFactory.decodeStream(stream, null, options);
+        try {
+            Bitmap decoded;
+            if (cachedFile != null) {
+                decoded = BitmapFactory.decodeFile(cachedFile.getAbsolutePath(), options);
+            } else {
+                try (InputStream stream = context.getAssets().open("images/" + fileName)) {
+                    decoded = BitmapFactory.decodeStream(stream, null, options);
+                }
+            }
             if (decoded == null) {
                 Log.e(TAG, "Unsupported game image: " + fileName);
                 return null;
