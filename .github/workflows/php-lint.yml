@@ -1,8 +1,8 @@
-name: PHP syntax check (non-deploy branches)
+name: PHP and game rules checks
 
 on:
   push:
-    branches-ignore:
+    branches:
       - main
   pull_request:
 
