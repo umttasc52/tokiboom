@@ -17,8 +17,6 @@ import android.graphics.Path;
 import android.graphics.LinearGradient;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -61,18 +59,6 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
     private final Paint backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint candyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    // Filter colors follow the exact same IDs as SpriteSheet's six normal gems:
-    // 1 amethyst/purple, 2 citrine/yellow, 3 emerald/green,
-    // 4 ruby/red, 5 sapphire/blue, 6 topaz/orange.
-    private final PorterDuffColorFilter[] specialColorFilters = new PorterDuffColorFilter[]{
-            null,
-            new PorterDuffColorFilter(0xFFA85BEA, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFFFFBF24, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFF26C77A, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFFE83E5B, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFF279FEF, PorterDuff.Mode.MULTIPLY),
-            new PorterDuffColorFilter(0xFFFF8B1F, PorterDuff.Mode.MULTIPLY)
-    };
     private final Paint effectPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path ambientGemPath = new Path();
     private final Shader boardFrameShader;
@@ -681,26 +667,32 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         int color = tile % 10;
         int specialType = tile / 10;
         android.graphics.Bitmap bitmap = specialType == 0
-                ? bitmapForColor(color) : bitmapForSpecial(specialType);
+                ? bitmapForColor(color) : bitmapForSpecial(specialType, color);
         if (bitmap == null) return;
+
         Paint paint = candyPaint;
         paint.setAlpha(alpha);
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
-        paint.setColorFilter(specialType == GameRules.SPECIAL_COLOR
-                ? null : (specialType > 0 && color >= 1 && color <= 6
-                ? specialColorFilters[color] : null));
-        candyDestinationRect.set(x, y, x + Math.max(1, (int) cellWidth),
-                y + Math.max(1, (int) cellWidth));
-        canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
         paint.setColorFilter(null);
+
+        // Keep the original sprite proportions instead of stretching horizontal rockets.
+        float maxSide = Math.max(1f, cellWidth);
+        float scale = maxSide / Math.max(bitmap.getWidth(), bitmap.getHeight());
+        int width = Math.max(1, Math.round(bitmap.getWidth() * scale));
+        int height = Math.max(1, Math.round(bitmap.getHeight() * scale));
+        int left = x + ((int) cellWidth - width) / 2;
+        int top = y + ((int) cellWidth - height) / 2;
+        candyDestinationRect.set(left, top, left + width, top + height);
+        canvas.drawBitmap(bitmap, null, candyDestinationRect, paint);
     }
 
-    private android.graphics.Bitmap bitmapForSpecial(int type) {
+    private android.graphics.Bitmap bitmapForSpecial(int type, int color) {
+        if (color < 1 || color > 6) return null;
         switch (type) {
-            case GameRules.SPECIAL_ROCKET_H: return spriteSheet.rocketHorizontal;
-            case GameRules.SPECIAL_ROCKET_V: return spriteSheet.rocketVertical;
-            case GameRules.SPECIAL_BOMB: return spriteSheet.bomb;
+            case GameRules.SPECIAL_ROCKET_H: return spriteSheet.rocketHorizontal[color];
+            case GameRules.SPECIAL_ROCKET_V: return spriteSheet.rocketVertical[color];
+            case GameRules.SPECIAL_BOMB: return spriteSheet.bomb[color];
             case GameRules.SPECIAL_COLOR: return spriteSheet.colorBomb;
             default: return null;
         }
