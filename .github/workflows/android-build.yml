@@ -56,7 +56,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Compile and test without producing an APK
+      - name: Build APK, run unit tests, and verify packaged atlas
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:processDebugResources :app:compileDebugJavaWithJavac :app:testDebugUnitTest
+          ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK_PATH"
+          unzip -Z1 "$APK_PATH" | grep -Fxq "assets/game/atlas/tokiboom_game_atlas.webp"
+          unzip -Z1 "$APK_PATH" | grep -Fxq "assets/game/atlas/tokiboom_game_atlas.json"
+
+          if unzip -Z1 "$APK_PATH" | grep -Eq '^assets/game/(bomb_(blue|green|orange|purple|red|yellow)|color_bomb|gem_(amethyst|citrine|emerald|ruby|sapphire|topaz)|rocket_[hv]_(blue|green|orange|purple|red|yellow))\.webp$'; then
+            echo "A loose gameplay sprite was still packaged beside the atlas."
+            exit 1
+          fi
