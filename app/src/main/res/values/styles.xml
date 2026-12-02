@@ -11,8 +11,6 @@
         <item name="android:windowLightNavigationBar">false</item>
     </style>
 
-    </style>
-
     <style name="EditText.Blue" parent="@style/AppTheme">
         <item name="colorControlActivated">@color/colorAccent</item>
         <item name="colorControlHighlight">@color/colorAccent</item>
