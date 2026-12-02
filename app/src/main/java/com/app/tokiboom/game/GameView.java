@@ -632,7 +632,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         paint.setAlpha(255);
     }
 
-        private void drawMatchBurst(Canvas canvas, int tile, int row, int column, float progress) {
+    private void drawMatchBurst(Canvas canvas, int tile, int row, int column, float progress) {
         float centerX = drawX + column * cellWidth + cellWidth / 2f;
         float centerY = drawY + row * cellWidth + cellWidth / 2f;
         int candyColor;
@@ -674,7 +674,7 @@ public class GameView extends SurfaceView implements SurfaceHolder.Callback {
         effect.setAlpha(255);
     }
 
-        private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
+    private void drawBoardFrame(Canvas canvas, int[][] colors, int alpha) {
         for (int row = 0; row < GameRules.SIZE; row++) {
             for (int column = 0; column < GameRules.SIZE; column++) {
                 drawCandy(canvas, colors[row][column], (int) (drawX + column * cellWidth),
