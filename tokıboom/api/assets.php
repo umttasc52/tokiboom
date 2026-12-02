@@ -1,4 +1,5 @@
 <?php
+// This manifest is generated from WebP files produced by the hosting server's GD converter.
 require_once __DIR__ . '/../includes/api-response.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
