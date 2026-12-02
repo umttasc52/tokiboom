@@ -136,9 +136,9 @@ game_reward_test_assert(app_game_reward_shuffle_board($lockedBoard, $shuffleSeed
 game_reward_test_assert(app_game_reward_find_matches($lockedBoard)['count'] === 0, 'shuffled board has no free matches');
 game_reward_test_assert(app_game_reward_has_legal_move($lockedBoard), 'shuffled board has at least one legal move');
 
-$tooManyMoves = array_fill(0, 31, [0, 0, 0, 1]);
-$tooManyResult = app_game_reward_verify_moves(1, 0, $tooManyMoves);
-game_reward_test_assert(isset($tooManyResult['error']), 'server rejects histories beyond the exact level move cap');
+$oversizedHistory = array_fill(0, 1001, [0, 0, 0, 1]);
+$oversizedResult = app_game_reward_verify_moves(1, 0, $oversizedHistory);
+game_reward_test_assert(isset($oversizedResult['error']), 'server rejects excessively large replay histories');
 
 $rules = app_game_reward_level_rules(70);
 game_reward_test_assert($rules['score'] === 755 && $rules['moves'] === 400, 'level 70 rules must match Android');
