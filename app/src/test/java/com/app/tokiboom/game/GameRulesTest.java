@@ -114,6 +114,29 @@ public class GameRulesTest {
     }
 
     @Test
+    public void fallingCandiesMatchingRocketActivateItInCascade() {
+        int[][] board = patternedBoard();
+
+        // A separate horizontal match clears the gap above the rocket.
+        board[1][3] = 6;
+        board[1][4] = 6;
+        board[1][5] = 6;
+
+        // The green candies are separated before gravity, then become
+        // a vertical three-match with the horizontal green rocket.
+        board[0][4] = 2;
+        board[2][4] = 12; // horizontal rocket, base color green (2)
+        board[3][4] = 2;
+
+        GameRules.Result result = GameRules.resolveMatchesForTest(board, 24680L);
+
+        assertTrue("The initial match and rocket cascade should both resolve",
+                result.comboCount >= 2);
+        assertTrue("The rocket's row blast should clear additional candies",
+                result.score >= 14);
+    }
+
+    @Test
     public void deadBoardIsShuffledIntoPlayableMatchFreeBoard() {
         int[][] dead = patternedBoard();
         assertFalse(GameRules.hasLegalMoveForTest(dead));
