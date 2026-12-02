@@ -136,21 +136,46 @@ public final class GameRules {
                 // Never overwrite an already-existing special tile with a newly
                 // generated one. Existing specials in the match must be queued
                 // below so their effects are activated.
-                if (isMatchedNormal(matches, preferredRow, preferredColumn)) {
+                int preferredColor = isMatchedNormal(matches, preferredRow, preferredColumn)
+                        ? baseColor(board[preferredRow][preferredColumn]) : 0;
+                int targetColor = 0;
+                int targetRow = -1;
+                int targetColumn = -1;
+                if (specialType == SPECIAL_BOMB && matches.intersectionRow >= 0) {
+                    targetRow = matches.intersectionRow;
+                    targetColumn = matches.intersectionColumn;
+                } else if (specialType == SPECIAL_ROCKET_H) {
+                    targetRow = matches.horizontalAnchorRow;
+                    targetColumn = matches.horizontalAnchorColumn;
+                } else if (specialType == SPECIAL_ROCKET_V) {
+                    targetRow = matches.verticalAnchorRow;
+                    targetColumn = matches.verticalAnchorColumn;
+                } else if (specialType == SPECIAL_COLOR) {
+                    if (matches.horizontalMax >= 5) {
+                        targetRow = matches.horizontalAnchorRow;
+                        targetColumn = matches.horizontalAnchorColumn;
+                    }
+                    if (matches.verticalMax >= 5 && (targetRow < 0
+                            || matches.verticalMax > matches.horizontalMax)) {
+                        targetRow = matches.verticalAnchorRow;
+                        targetColumn = matches.verticalAnchorColumn;
+                    }
+                }
+                if (targetRow >= 0 && isMatchedNormal(matches, targetRow, targetColumn)) {
+                    targetColor = baseColor(board[targetRow][targetColumn]);
+                }
+                // A swapped tile may belong to a different simultaneous match.
+                // Only preserve it as the special anchor when its color is the
+                // color of the run/intersection that actually creates this special.
+                if (preferredColor > 0 && (preferredColor == targetColor
+                        || (specialType == SPECIAL_COLOR
+                        && matches.horizontalMax >= 5 && preferredColor == baseColor(board[matches.horizontalAnchorRow][matches.horizontalAnchorColumn])
+                        || matches.verticalMax >= 5 && preferredColor == baseColor(board[matches.verticalAnchorRow][matches.verticalAnchorColumn])))) {
                     anchorRow = preferredRow;
                     anchorColumn = preferredColumn;
-                } else if (specialType == SPECIAL_BOMB
-                        && isMatchedNormal(matches, matches.intersectionRow, matches.intersectionColumn)) {
-                    anchorRow = matches.intersectionRow;
-                    anchorColumn = matches.intersectionColumn;
-                } else if (specialType == SPECIAL_ROCKET_H
-                        && isMatchedNormal(matches, matches.horizontalAnchorRow, matches.horizontalAnchorColumn)) {
-                    anchorRow = matches.horizontalAnchorRow;
-                    anchorColumn = matches.horizontalAnchorColumn;
-                } else if (specialType == SPECIAL_ROCKET_V
-                        && isMatchedNormal(matches, matches.verticalAnchorRow, matches.verticalAnchorColumn)) {
-                    anchorRow = matches.verticalAnchorRow;
-                    anchorColumn = matches.verticalAnchorColumn;
+                } else if (targetRow >= 0 && isMatchedNormal(matches, targetRow, targetColumn)) {
+                    anchorRow = targetRow;
+                    anchorColumn = targetColumn;
                 } else {
                     outer: for (int r = 0; r < SIZE; r++) {
                         for (int c = 0; c < SIZE; c++) {
