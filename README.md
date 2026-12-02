@@ -23,10 +23,10 @@ Include the hosting subdirectory when required; trailing slashes are removed aut
 
 ## Runtime image assets
 
-The Android app downloads game and UI artwork as WebP files from the PHP asset manifest and verifies each file before caching it privately. The 31 original PNG sources are kept in `asset-source/images/`; they are not packaged into the APK. When those sources change, the FTPS workflow temporarily stages them on the host, converts them with the host's PHP GD WebP support, verifies the generated files, and removes the temporary sources and conversion key.
+The Android app downloads game and UI artwork as WebP files from the PHP asset manifest and verifies each file before caching it privately. The 31 original PNG sources are stored on the hosting server in `tokıboom/assets/images/` alongside their optimized WebP versions; they are not packaged into the APK or kept in this repository. The Android app downloads the WebP versions through the manifest and caches them privately. Original PNGs remain on the server for future edits and can be converted again through the protected deployment workflow.
 
 Native Android resources such as launcher graphics, layouts, and icons remain in `app/src/main/res/`.
 
 ## FTPS deployment
 
-GitHub Actions deploys the PHP site from `tokıboom/` over explicit FTPS (port 21), while Android Gradle sources and build files are excluded from the transfer. WebP generation runs on the hosting server only when source PNGs change; ordinary PHP deployments leave the existing WebP files untouched. The hosting account must support FTPS with a valid TLS certificate; plaintext FTP is intentionally not used.
+GitHub Actions deploys the PHP site from `tokıboom/` over explicit FTPS (port 21), while Android Gradle sources and build files are excluded from the transfer. WebP generation runs on the hosting server from the original PNGs already stored in `assets/images/`. Both original PNGs and generated WebP files are excluded from ordinary deployment synchronization so they are not deleted or overwritten. The hosting account must support FTPS with a valid TLS certificate; plaintext FTP is intentionally not used.
