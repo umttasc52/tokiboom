@@ -78,6 +78,29 @@ public class GameRulesTest {
     }
 
     @Test
+    public void simultaneousDifferentColorMatchDoesNotChangeFourMatchRocketColor() {
+        int[][] board = patternedBoard();
+        // The swapped/preferred tile belongs to a green triple, while the
+        // separate four-run that earns the rocket is blue.
+        for (int column = 0; column < 3; column++) board[0][column] = 3;
+        for (int column = 2; column < 6; column++) board[3][column] = 5;
+
+        GameRules.Result result = GameRules.resolveMatchesForTest(board, 24680L);
+        boolean foundBlueRocket = false;
+        boolean foundGreenRocket = false;
+        for (int[][] frame : result.animationFrames) {
+            for (int[] row : frame) {
+                for (int tile : row) {
+                    foundBlueRocket |= tile == 15;
+                    foundGreenRocket |= tile == 13;
+                }
+            }
+        }
+        assertTrue("Four blue gems must create a blue rocket", foundBlueRocket);
+        assertFalse("A separate green match must not recolor the blue rocket", foundGreenRocket);
+    }
+
+    @Test
     public void verticalFourCreatesVerticalRocket() {
         int[][] board = patternedBoard();
         for (int row = 2; row < 6; row++) board[row][2] = 1;
