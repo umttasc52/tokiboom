@@ -3,3 +3,11 @@
 
 # Runtime PHP logs (created by error-logger.php)
 /tokıboom/logs/*.log
+
+# Android Studio / Gradle local files
+/.gradle/
+/app/build/
+/local.properties
+/.idea/
+*.iml
+.DS_Store

@@ -1,10 +1,6 @@
 # Tokiboom — Görsel Kullanım ve Assets Notları
 
-> İnceleme hedefi: `main` branch'indeki Android uygulamasında görsel kullanılabilecek alanları, mevcut görsel bağlantılarını ve önerilen yeni asset'leri belgelemek.
->
-> İncelenen sürüm: `3125f1bb41dbd7b787dea2a83d915b374d030184`
->
-> Bu dosya bir planlama notudur. Burada listelenen yeni dosyaların tamamı henüz üretilmiş veya uygulamaya bağlanmış değildir.
+> Bu dosya TokıBoom arayüzü için görsel yol haritasıdır. Listelenen yeni dosyaların tamamı henüz üretilmiş veya uygulamaya bağlanmış değildir. Teknik uygulama durumunda güncel kod ve `README.md` esas alınmalıdır.
 
 ---
 
@@ -83,7 +79,7 @@ Yeni PNG'ler mümkün olduğunca şeffaf arka planlı hazırlanmalı. Ekran arka
 - Oyun tahtası `GameView` içinde Canvas ile çiziliyor.
 - Skor, seviye, hamle sayısı ve hedef puan ekranın HUD alanlarında gösteriliyor.
 - Hedef kristali şu anda `FantasyGemRenderer` ile kod üzerinden oluşturuluyor.
-- Normal taşlar ve özel taşlar `SpriteSheet.java` tarafından `assets/images` klasöründen yükleniyor.
+- Normal taşlar ve özel taşlar `SpriteSheet.java` tarafından uzak asset manifestinden WebP olarak indirilip `AssetCache` içinde önbelleğe alınıyor. Bu görseller APK içindeki `assets/images` klasöründen yüklenmiyor.
 - Taş eşleştirme, düşme, roket, bomba ve renk bombası efektlerinin çizimi `GameView.java` içinde yapılıyor.
 
 **Önerilen HUD asset'leri**
@@ -252,7 +248,7 @@ Her grup ayrı ayrı eklenmeli; her entegrasyondan sonra Android derlemesi ve il
 - Coin, skor, seviye, hedef ve ödül gibi değişken sayılar görsele yazılmamalı; uygulama metni olarak kalmalı.
 - Buton görsellerinde yazı kullanmak yerine mümkünse yazıyı Android tarafında tutmak, farklı dil ve erişilebilirlik açısından daha esnek olur.
 - Dosya adları küçük harf ve snake_case biçiminde olmalı.
-- Yeni görseller `app/src/main/assets/images/` altında tutulacaksa yükleme kodu da bu yolu kullanmalı; drawable kaynakları olarak ekleneceklerse Android resource adlandırma kurallarına uyulmalı.
+- Uzak asset olarak indirilecek oyun/UI görsellerinin PNG kaynakları kökteki `asset-source/images/` altında tutulmalı; sunucu tarafında WebP'ye dönüştürülerek manifest üzerinden yayımlanmalı. Yerel Android ikonları ve layout görselleri `app/src/main/res/` altında, Android resource adlandırma kurallarına uygun tutulmalı. Uzak asset'ler APK içindeki `app/src/main/assets/images/` klasörüne kopyalanmamalı.
 - Oyun döngüsünde kullanılan bitmap'ler önceden yüklenmeli ve önbelleğe alınmalı.
 - Mevcut kristal setiyle aynı ışık yönü, malzeme hissi, kenar parlaklığı ve mor/altın renk dili korunmalı.
 

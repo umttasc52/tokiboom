@@ -84,11 +84,9 @@ jobs:
           mkdir -p "$stage"
           for source in asset-source/images/*.png; do
             name="$(basename "$source" .png)"
-            case "$name" in
-              back|health_bar_frame|heart_empty|heart_full|logo|shop) continue ;;
-            esac
             cp "$source" "$stage/$name.png"
           done
+          test "$(find asset-source/images -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 31
           test "$(find "$stage" -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 31
           token="$(openssl rand -hex 32)"
           token_hash="$(printf '%s' "$token" | sha256sum | awk '{print $1}')"
