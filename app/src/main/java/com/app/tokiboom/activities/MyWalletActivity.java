@@ -129,9 +129,11 @@ public class MyWalletActivity extends AppCompatActivity {
             digitView.setScaleType(ImageView.ScaleType.FIT_CENTER);
             UiAssetLoader.setImage(this, digitView, "coin_digit_" + digits.charAt(i) + ".webp",
                     widthDp, heightDp);
-            walletBalanceDigits.addView(digitView, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams digitParams = new LinearLayout.LayoutParams(
                     Math.max(1, Math.round(widthDp * density)),
-                    Math.max(1, Math.round(heightDp * density))));
+                    Math.max(1, Math.round(heightDp * density)));
+            if (i > 0) digitParams.leftMargin = -Math.round(3f * density);
+            walletBalanceDigits.addView(digitView, digitParams);
         }
     }
 
@@ -163,13 +165,34 @@ public class MyWalletActivity extends AppCompatActivity {
             }
             minimumWithdrawalTxt.setText(getString(R.string.wallet_minimum_withdrawal,
                     String.format(java.util.Locale.US, "%,d", minimumWithdrawalPoints)));
+            fitPayoutTextToCard();
             withNote.setText(settings.optString("withdrawal_note", ""));
+            fitPayoutTextToCard();
             settingsLoaded = !withdrawalMethodTxt.getText().toString().trim().isEmpty();
             requestBtn.setEnabled(settingsLoaded);
         } catch (Exception exception) {
             setSettingsLoadError();
             Toast.makeText(this, getString(R.string.wallet_settings_load_error), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void fitPayoutTextToCard() {
+        fitText(withNameTxt, 11f, 8f, 10);
+        fitText(withConvertTxt, 10f, 7f, 14);
+        fitText(withdrawalMethodTxt, 11f, 8f, 11);
+        fitText(minimumWithdrawalTxt, 12f, 9f, 16);
+        fitText(withNote, 11f, 9f, 90);
+    }
+
+    private void fitText(TextView view, float normalSize, float minSize, int comfortableChars) {
+        if (view == null || view.getText() == null) return;
+        int length = view.getText().toString().trim().length();
+        float size = length <= comfortableChars ? normalSize
+                : Math.max(minSize, normalSize * comfortableChars / (float) length);
+        view.setSingleLine(view == withNameTxt || view == withConvertTxt
+                || view == withdrawalMethodTxt || view == minimumWithdrawalTxt);
+        view.setTextSize(size);
+        view.setIncludeFontPadding(false);
     }
 
     private void setSettingsLoadError() {
