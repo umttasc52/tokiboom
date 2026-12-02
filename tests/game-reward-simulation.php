@@ -114,10 +114,42 @@ game_reward_test_assert(
     'initial board must contain at least one legal move'
 );
 
-$validAttempt = app_game_reward_verify_moves(1, 0, [[0, 0, 0, 1]]);
+// Find a genuinely legal first swipe on the deterministic seed-0 board.
+$fixtureSeed = 25214903917;
+$fixtureBoard = app_game_reward_initial_board($fixtureSeed);
+$legalSwipe = null;
+for ($row = 0; $row < 9 && $legalSwipe === null; $row++) {
+    for ($column = 0; $column < 9 && $legalSwipe === null; $column++) {
+        foreach ([[0, 1], [1, 0]] as [$dr, $dc]) {
+            $nextRow = $row + $dr;
+            $nextColumn = $column + $dc;
+            if ($nextRow >= 9 || $nextColumn >= 9) continue;
+            $first = $fixtureBoard[$row][$column];
+            $second = $fixtureBoard[$nextRow][$nextColumn];
+            $fixtureBoard[$row][$column] = $second;
+            $fixtureBoard[$nextRow][$nextColumn] = $first;
+            $matches = app_game_reward_find_matches($fixtureBoard);
+            $isSpecialCombo = app_game_reward_is_special($first) && app_game_reward_is_special($second);
+            $isColorBombSwap = app_game_reward_special_type($first) === 4
+                || app_game_reward_special_type($second) === 4;
+            if ($isSpecialCombo || $isColorBombSwap
+                || ($matches['count'] > 0
+                    && ($matches['matrix'][$row][$column] || $matches['matrix'][$nextRow][$nextColumn]))) {
+                $legalSwipe = [$row, $column, $nextRow, $nextColumn];
+                $fixtureBoard[$row][$column] = $first;
+                $fixtureBoard[$nextRow][$nextColumn] = $second;
+                break;
+            }
+            $fixtureBoard[$row][$column] = $first;
+            $fixtureBoard[$nextRow][$nextColumn] = $second;
+        }
+    }
+}
+game_reward_test_assert($legalSwipe !== null, 'deterministic starting board must expose a legal swipe');
+$validAttempt = app_game_reward_verify_moves(1, 0, [$legalSwipe]);
 game_reward_test_assert(
     !empty($validAttempt['moves']) && $validAttempt['moves'] === 1,
-    'a legal swipe must be replayed'
+    'a genuinely legal swipe must be replayed'
 );
 game_reward_test_assert(empty($validAttempt['won']), 'one swipe must not grant an unearned level win');
 
