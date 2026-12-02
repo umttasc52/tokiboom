@@ -42,6 +42,8 @@ public class AboutActivity extends AppCompatActivity {
         this.getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_about);
         UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
+        UiAssetLoader.setImage(this, (ImageView) findViewById(R.id.settings_header_image),
+                "settings_header.webp", 360, 140);
         UiAssetLoader.setLogo(this, (ImageView) findViewById(R.id.image));
 
         setToolbar();
@@ -146,7 +148,7 @@ public class AboutActivity extends AppCompatActivity {
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         TextView toolbarTitle = findViewById(R.id.toolbar_title);
-        toolbarTitle.setText(R.string.toolbar_about);
+        toolbarTitle.setText("");
         ActionBar actionBar = getSupportActionBar();
         actionBar.setDisplayHomeAsUpEnabled(true);
         actionBar.setHomeButtonEnabled(false);
