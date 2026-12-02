@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'tokıboom/**'
+      - 'store-assets/**'
       - '.github/workflows/ftp-deploy.yml'
   workflow_dispatch:
 jobs:
@@ -88,6 +89,25 @@ jobs:
             **/gradle.properties
             **/local.properties
             **/assets/images/**
+      - name: Upload Play Store listing icon to server-only storage
+        if: hashFiles('store-assets/ic_launcher-playstore.png') != ''
+        env:
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/store-assets-check
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
+            --ftp-pasv --ssl-reqd --ftp-create-dirs \
+            --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --upload-file store-assets/ic_launcher-playstore.png \
+            "ftp://cpanel02-web-host-cl.turkticaret.net/store-assets/ic_launcher-playstore.png"
+          curl --fail --silent --show-error --retry 2 --retry-all-errors --max-time 180 \
+            --ftp-pasv --ssl-reqd --user "$FTP_USERNAME:$FTP_PASSWORD" \
+            --output /tmp/store-assets-check/ic_launcher-playstore.png \
+            "ftp://cpanel02-web-host-cl.turkticaret.net/store-assets/ic_launcher-playstore.png"
+          cmp store-assets/ic_launcher-playstore.png /tmp/store-assets-check/ic_launcher-playstore.png
+          echo "PASS: Play Store listing icon uploaded and verified on the server."
       - name: Upload one-time key and convert server originals
         env:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
