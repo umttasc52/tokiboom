@@ -88,16 +88,6 @@ CREATE TABLE `frontend` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `game_user_level_rewards` (
-  `user_id` int(11) NOT NULL,
-  `level` int(10) UNSIGNED NOT NULL,
-  `points` tinyint(3) UNSIGNED NOT NULL,
-  `created_at` datetime NOT NULL,
-  PRIMARY KEY (`user_id`,`level`),
-  KEY `idx_game_user_level_rewards_created` (`created_at`),
-  CONSTRAINT `chk_game_user_level_reward_points` CHECK (`points` BETWEEN 1 AND 50)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE `game_reward_attempts` (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
