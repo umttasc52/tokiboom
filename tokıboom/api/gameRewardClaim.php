@@ -89,7 +89,7 @@ try {
         exit;
     }
     $points = (int)$attempt->reward_points;
-    if ($points !== app_game_reward_get_or_create_points($dbh, (int)$user->id, $level)) {
+    if ($points < 1 || $points > 50) {
         $dbh->rollBack();
         http_response_code(409);
         app_game_reward_json(['error' => 'Reward policy mismatch']);
