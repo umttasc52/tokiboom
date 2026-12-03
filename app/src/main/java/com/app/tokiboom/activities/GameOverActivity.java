@@ -376,7 +376,8 @@ public class GameOverActivity extends AppCompatActivity {
             btnNextLevel.setText(R.string.game_restart_level);
             btnNextLevel.setEnabled(true);
         } else if (code == 409 && normalized.contains("duration too short")) {
-            txtGameResult.setText("At least 60 seconds must pass before claiming this reward. Wait a moment and try again.");
+            // Keep the result panel clean; the retry actions remain available without a warning message.
+            txtGameResult.setText("");
             btnNextLevel.setText(R.string.game_retry_reward);
             btnNextLevel.setEnabled(true);
             btnDoublePoints.setEnabled(true);
