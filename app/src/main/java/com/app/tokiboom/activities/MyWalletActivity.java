@@ -81,6 +81,10 @@ public class MyWalletActivity extends AppCompatActivity {
 
     private void initViews() {
         requestBtn = findViewById(R.id.request_btn);
+        ImageButton closeButton = findViewById(R.id.bt_close);
+        closeButton.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        closeButton.setPadding(0, 0, 0, 0);
+        UiAssetLoader.setImage(this, closeButton, "back_button.png", 36, 36);
         withNameTxt = findViewById(R.id.withNameTxt);
         withConvertTxt = findViewById(R.id.withConvertTxt);
         withdrawalMethodTxt = findViewById(R.id.withdrawalMethodTxt);
