@@ -34,6 +34,8 @@ $degraded = app_rate_limit_check('test-login', '127.0.0.1|degraded@example.test'
 rate_limit_assert($degraded['allowed'] === false, 'storage failures fail closed');
 rate_limit_assert($degraded['degraded'] === true, 'storage failures are marked degraded');
 
+// Restore the working store before checking successful-authentication reset.
+putenv('TOKIBOOM_RATE_LIMIT_DIR=' . $testDirectory);
 app_rate_limit_clear('test-login', '127.0.0.1|user@example.test');
 $afterClear = app_rate_limit_check('test-login', '127.0.0.1|user@example.test', 2, 60);
 rate_limit_assert($afterClear['allowed'] === true, 'successful authentication can clear the counter');
