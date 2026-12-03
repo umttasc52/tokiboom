@@ -18,6 +18,7 @@ if (isset($_POST['submit'])) {
         'appVersion' => 50,
         'supportEmail' => 254,
         'websiteUrl' => 2048,
+        'playStoreUrl' => 2048,
         'admobBannerId' => 80,
         'admobInterstitialId' => 80,
         'admobRewardId' => 80,
@@ -42,6 +43,12 @@ if (isset($_POST['submit'])) {
     $minPoints = $formValues['minPoints'] ?? '';
     if (!preg_match('/^\\d{1,15}$/', $minPoints) || (int) $minPoints < 1) {
         $errors[] = 'Minimum withdrawal must be a positive whole number.';
+    }
+
+    $playStoreUrl = $formValues['playStoreUrl'] ?? '';
+    if (!filter_var($playStoreUrl, FILTER_VALIDATE_URL)
+        || !in_array(strtolower((string)parse_url($playStoreUrl, PHP_URL_SCHEME)), ['https'], true)) {
+        $errors[] = 'Enter a valid Google Play Store URL starting with https://.';
     }
 
     $websiteUrl = $formValues['websiteUrl'] ?? '';
@@ -94,7 +101,7 @@ if (isset($_POST['submit'])) {
             }
             $sql = 'UPDATE settings SET withName=:withdrawalName, withMethod=:withdrawalMethod,
                     withNote=:note, pointsConv=:pointsConvert, appVersion=:appVersion, withMin=:minPoints,
-                    supportEmail=:supportEmail, websiteUrl=:websiteUrl, admobBannerId=:admobBannerId,
+                    supportEmail=:supportEmail, websiteUrl=:websiteUrl, playStoreUrl=:playStoreUrl, admobBannerId=:admobBannerId,
                     admobInterstitialId=:admobInterstitialId, admobRewardId=:admobRewardId,
                     interstitialEvery=:interstitialEvery, interstitialCooldown=:interstitialCooldown
                     WHERE id=1';
@@ -108,6 +115,7 @@ if (isset($_POST['submit'])) {
                 'minPoints' => $formValues['minPoints'],
                 'supportEmail' => $formValues['supportEmail'],
                 'websiteUrl' => $formValues['websiteUrl'],
+                'playStoreUrl' => $formValues['playStoreUrl'],
                 'admobBannerId' => $formValues['admobBannerId'],
                 'admobInterstitialId' => $formValues['admobInterstitialId'],
                 'admobRewardId' => $formValues['admobRewardId'],
@@ -126,7 +134,7 @@ if (isset($_POST['submit'])) {
 }
 
 $settingsQuery = $dbh->prepare(
-    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion, supportEmail, websiteUrl,
+    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion, supportEmail, websiteUrl, playStoreUrl,
      admobBannerId, admobInterstitialId, admobRewardId, interstitialEvery, interstitialCooldown
      FROM settings WHERE id = 1 LIMIT 1'
 );
@@ -142,6 +150,7 @@ if (!$result) {
         'appVersion' => '',
         'supportEmail' => 'support@mobilprof.store',
         'websiteUrl' => 'https://sevapp.store/tok%C4%B1boom',
+        'playStoreUrl' => 'https://play.google.com/store/apps/details?id=com.app.tokiboom',
         'admobBannerId' => 'ca-app-pub-2680848791349501/6488268059',
         'admobInterstitialId' => 'ca-app-pub-2680848791349501/2325982561',
         'admobRewardId' => 'ca-app-pub-2680848791349501/3254378863',
@@ -206,6 +215,11 @@ if (!$result) {
                             <label for="supportEmail">Support email</label>
                             <input id="supportEmail" class="form-control" type="email" name="supportEmail" required maxlength="254" value="<?php echo admin_h($formValues['supportEmail'] ?? $result->supportEmail); ?>">
                             <span class="form-help">This address is used by the app Contact Us action.</span>
+                        </div>
+                        <div>
+                            <label for="playStoreUrl">Google Play Store URL</label>
+                            <input id="playStoreUrl" class="form-control" type="url" name="playStoreUrl" required maxlength="2048" placeholder="https://play.google.com/store/apps/details?id=..." value="<?php echo admin_h($formValues['playStoreUrl'] ?? $result->playStoreUrl); ?>">
+                            <span class="form-help">This link opens when users tap Rate the App / 5 Stars.</span>
                         </div>
                         <div>
                             <label for="websiteUrl">Our Website URL</label>
