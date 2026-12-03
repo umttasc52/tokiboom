@@ -179,7 +179,6 @@
             android:textStyle="bold"
             android:textColor="#FFD54A"
             android:textSize="18sp"
-            android:textStyle="bold"
             android:shadowColor="#B35A00"
             android:shadowRadius="5"
             android:shadowDx="0"
