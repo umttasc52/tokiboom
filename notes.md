@@ -50,10 +50,8 @@
 3. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
 
 ### Yayına hazırlık ve güvenlik
-4. [ ] Privacy Policy kapsamlı ve detaylı şekilde hazırlanacak.
-5. [ ] Play Console için Veri Güvenliği formu hazırlanıp doğru bilgilerle doldurulacak.
-6. [ ] Keystore oluşturulacak ve release APK alınacak.
-7. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
+4. [ ] Keystore oluşturulacak ve release APK alınacak.
+5. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
 
 ## KOD SORUNLARI
 
