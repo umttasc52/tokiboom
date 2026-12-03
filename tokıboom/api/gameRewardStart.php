@@ -50,7 +50,7 @@ try {
     if (!$daily) throw new RuntimeException('Daily lives row could not be locked');
 
     $find = $dbh->prepare(
-        'SELECT id,status,(expires_at > UTC_TIMESTAMP()) AS is_active
+        'SELECT id,status,reward_points,(expires_at > UTC_TIMESTAMP()) AS is_active
          FROM game_reward_attempts WHERE user_id=:uid AND level=:level FOR UPDATE'
     );
     $find->execute(['uid' => $user->id, 'level' => $level]);
@@ -103,7 +103,9 @@ try {
         }
     }
 
-    $points = app_game_reward_get_or_create_points($dbh, (int)$user->id, $level);
+    $points = $existing && (int)$existing->reward_points >= 1 && (int)$existing->reward_points <= 50
+        ? (int)$existing->reward_points
+        : app_game_reward_points($level);
     if ($existing) {
         $update = $dbh->prepare(
             "UPDATE game_reward_attempts
