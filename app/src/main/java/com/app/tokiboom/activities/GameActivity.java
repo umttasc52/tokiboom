@@ -193,6 +193,7 @@ public class GameActivity extends AppCompatActivity {
                 }
                 if (!token.matches("[a-fA-F0-9]{64}") || level != profileLevel
                         || reward != level + 9 || gameSeed < 0L || gameSeed > 281474976710655L) {
+                    startButton.setEnabled(true);
                     closeProgressBar();
                     Toast.makeText(this, "The level or reward information returned by the server is invalid.", Toast.LENGTH_LONG).show();
                     return;
@@ -204,6 +205,7 @@ public class GameActivity extends AppCompatActivity {
                 levelDialog.dismiss();
                 closeProgressBar();
             } catch (Exception e) {
+                startButton.setEnabled(true);
                 closeProgressBar();
                 if (!isFinishing() && !isDestroyed()) {
                     Toast.makeText(this, "The reward response could not be read.", Toast.LENGTH_LONG).show();
