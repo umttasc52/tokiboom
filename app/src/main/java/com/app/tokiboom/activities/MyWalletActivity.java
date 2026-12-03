@@ -215,9 +215,8 @@ public class MyWalletActivity extends AppCompatActivity {
         AlertDialog dialog = new AlertDialog.Builder(this).create();
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_redeem, null);
         ImageButton close = dialogView.findViewById(R.id.bt_close);
-        close.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        close.setPadding(0, 0, 0, 0);
-        UiAssetLoader.setImage(this, close, "back_button.png", 36, 36);
+        setBackButtonImage(close, 40);
+        close.setOnClickListener(view -> dialog.dismiss());
         Button sendButton = dialogView.findViewById(R.id.send_request_btn);
         EditText payoutAddress = dialogView.findViewById(R.id.coinbase_address);
         TextView inputLabel = dialogView.findViewById(R.id.request_input_label);
@@ -225,7 +224,6 @@ public class MyWalletActivity extends AppCompatActivity {
         inputLabel.setText("Your " + payoutMethod);
         payoutAddress.setHint("Enter " + payoutMethod);
 
-        close.setOnClickListener(view -> dialog.dismiss());
         sendButton.setOnClickListener(view -> {
             String value = payoutAddress.getText().toString().trim();
             if (value.isEmpty()) {
@@ -328,10 +326,38 @@ public class MyWalletActivity extends AppCompatActivity {
         toolbarTitle.setText("");
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
-            actionBar.setDisplayHomeAsUpEnabled(true);
+            actionBar.setDisplayHomeAsUpEnabled(false);
             actionBar.setHomeButtonEnabled(false);
             actionBar.setDisplayShowTitleEnabled(false);
         }
+        ImageButton backButton = new ImageButton(this);
+        setBackButtonImage(backButton, 48);
+        Toolbar.LayoutParams params = new Toolbar.LayoutParams(
+                Math.round(48f * getResources().getDisplayMetrics().density),
+                Math.round(48f * getResources().getDisplayMetrics().density),
+                android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+        toolbar.addView(backButton, params);
+        backButton.setOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
+    }
+
+    private void setBackButtonImage(ImageButton button, int sizeDp) {
+        if (button == null) return;
+        button.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        button.setPadding(0, 0, 0, 0);
+        button.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        button.setImageTintList(null);
+        java.io.File asset = com.app.tokiboom.util.AssetCache.getCachedFile(this, "back_button.webp");
+        if (asset == null) {
+            android.util.Log.e("MyWalletActivity", "Back button artwork is not available in the asset cache");
+            return;
+        }
+        android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeFile(asset.getAbsolutePath());
+        if (bitmap == null) return;
+        int size = Math.round(sizeDp * getResources().getDisplayMetrics().density);
+        android.graphics.Bitmap scaled = android.graphics.Bitmap.createScaledBitmap(bitmap, size, size, true);
+        if (scaled != bitmap) bitmap.recycle();
+        button.setImageBitmap(scaled);
+        button.setContentDescription(getString(R.string.close));
     }
 
     @Override
