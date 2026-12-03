@@ -1,36 +1,12 @@
 <?php
 declare(strict_types=1);
 
-/** Returns a random reward in the supported per-level range. */
-function app_game_reward_generate_points(int $level): int {
+/** Generates a per-attempt reward in the supported range. The attempt row keeps it immutable. */
+function app_game_reward_points(int $level): int {
     if ($level < 1 || $level > 200) {
         throw new InvalidArgumentException('Unsupported game level');
     }
     return random_int(1, 50);
-}
-
-/**
- * Gets or creates the immutable reward assigned to one user's level.
- * Call inside the caller's transaction after locking the user row.
- */
-function app_game_reward_get_or_create_points(PDO $dbh, int $userId, int $level): int {
-    if ($userId <= 0 || $level < 1 || $level > 200) {
-        throw new InvalidArgumentException('Invalid user level reward');
-    }
-    $find = $dbh->prepare(
-        'SELECT points FROM game_user_level_rewards WHERE user_id=:uid AND level=:level FOR UPDATE'
-    );
-    $find->execute(['uid' => $userId, 'level' => $level]);
-    $points = $find->fetchColumn();
-    if ($points !== false) return (int)$points;
-
-    $points = app_game_reward_generate_points($level);
-    $insert = $dbh->prepare(
-        'INSERT INTO game_user_level_rewards(user_id,level,points,created_at)
-         VALUES(:uid,:level,:points,UTC_TIMESTAMP())'
-    );
-    $insert->execute(['uid' => $userId, 'level' => $level, 'points' => $points]);
-    return $points;
 }
 
 /** Authoritative win thresholds mirrored by Android Levels.java. */
