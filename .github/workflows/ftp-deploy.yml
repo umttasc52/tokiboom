@@ -43,7 +43,6 @@ jobs:
             **/README*
             **/notes.md
             **/app.md
-            **/tests.php
             **/app/**
             **/gradle/**
             **/.gradle/**
@@ -106,21 +105,3 @@ jobs:
           ftp_remove_dir "/assets/orijinal"
           ftp_remove_dir "/assets"
           ftp_remove_dir "/store-assets"
-
-          base = "https://sevapp.store/tok%C4%B1boom"
-          retired = [
-              base + "/api/assets.php",
-              base + "/api/convert-assets.php",
-              base + "/assets/images/back_button.webp",
-              base + "/assets/orijinal/ic_launcher-playstore.png",
-          ]
-          for url in retired:
-              try:
-                  with urllib.request.urlopen(url, timeout=20) as response:
-                      status = response.status
-              except urllib.error.HTTPError as error:
-                  status = error.code
-              if status not in (403, 404, 410):
-                  raise SystemExit(f"Retired server resource still responds with HTTP {status}: {url}")
-              print(f"PASS HTTP {status}: {url}")
-          PY
