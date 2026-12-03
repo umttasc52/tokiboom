@@ -20,11 +20,11 @@ import android.widget.Toast;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
 import com.app.tokiboom.activities.SplashActivity;
 import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.MyWalletActivity;
+import com.app.tokiboom.util.AppRequestQueue;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
 import com.app.tokiboom.util.UiAssetLoader;
@@ -79,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        requestQueue = Volley.newRequestQueue(getApplicationContext());
+        requestQueue = AppRequestQueue.getInstance(getApplicationContext());
 
         playBtn.setOnClickListener(v -> checkLivesBeforeOpeningGame());
         livesIndicator.setOnClickListener(v -> {
