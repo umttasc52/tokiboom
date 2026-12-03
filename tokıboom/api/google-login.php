@@ -84,14 +84,14 @@ try {
                 app_api_error('google_account_conflict', 409);
                 exit;
             }
-            $dbh->prepare('UPDATE users SET google_sub=:sub WHERE id=:id AND google_sub IS NULL')
+            $dbh->prepare('UPDATE users SET google_sub=:sub,email_verified=1 WHERE id=:id AND google_sub IS NULL')
                 ->execute(['sub' => $sub, 'id' => (int)$user->id]);
             $user->google_sub = $sub;
         } else {
             $randomPassword = password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT);
             $insert = $dbh->prepare(
-                'INSERT INTO users(name,email,password,mocions,deviceinfo,status,level,google_sub)
-                 VALUES(:name,:email,:password,0,:device,1,1,:sub)'
+                'INSERT INTO users(name,email,password,mocions,deviceinfo,status,level,google_sub,email_verified)
+                 VALUES(:name,:email,:password,0,:device,1,1,:sub,1)'
             );
             $insert->execute([
                 'name' => $name, 'email' => $email, 'password' => $randomPassword,
