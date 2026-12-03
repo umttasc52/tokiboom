@@ -26,6 +26,9 @@ jobs:
       - name: Test authentication rate limiter
         run: php tests/rate-limiter.php
 
+      - name: Test daily lives policy
+        run: php tests/game-lives-policy.php
+
       - name: Compare Java and PHP game simulation
         run: |
           mkdir -p /tmp/game-rules-test
