@@ -47,7 +47,7 @@
 
 ### Giriş ve reklam sistemi
 2. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
-3. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
+3. [x] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırıldı.
 
 ### Yayına hazırlık ve güvenlik
 4. [ ] Keystore oluşturulacak ve release APK alınacak.
