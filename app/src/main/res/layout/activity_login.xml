@@ -131,7 +131,8 @@
                 android:background="?attr/selectableItemBackground"
                 android:padding="10dp"
                 android:text="@string/dont_have_account"
-                android:textColor="@color/colorAccent"
+                android:textColor="#FFFFFFFF"
+                android:textStyle="bold"
                 android:textSize="14sp" />
 
         </LinearLayout>
