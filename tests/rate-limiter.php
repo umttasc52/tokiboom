@@ -26,6 +26,14 @@ rate_limit_assert($second['allowed'] === true, 'attempts within the configured l
 rate_limit_assert($third['allowed'] === false, 'attempts beyond the configured limit are blocked');
 rate_limit_assert($third['retry_after'] > 0, 'blocked attempts return a retry delay');
 
+// A broken storage path must not silently disable authentication protection.
+$blockingFile = $testDirectory . '/not-a-directory';
+file_put_contents($blockingFile, 'x');
+putenv('TOKIBOOM_RATE_LIMIT_DIR=' . $blockingFile . '/child');
+$degraded = app_rate_limit_check('test-login', '127.0.0.1|degraded@example.test', 2, 60);
+rate_limit_assert($degraded['allowed'] === false, 'storage failures fail closed');
+rate_limit_assert($degraded['degraded'] === true, 'storage failures are marked degraded');
+
 app_rate_limit_clear('test-login', '127.0.0.1|user@example.test');
 $afterClear = app_rate_limit_check('test-login', '127.0.0.1|user@example.test', 2, 60);
 rate_limit_assert($afterClear['allowed'] === true, 'successful authentication can clear the counter');
