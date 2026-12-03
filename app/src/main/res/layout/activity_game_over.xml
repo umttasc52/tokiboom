@@ -155,7 +155,7 @@
             android:layout_height="42dp"
             android:layout_gravity="top|center_horizontal"
             android:layout_marginTop="132dp"
-            android:background="#44015A" />
+            android:background="@drawable/result_star_cover" />
 
         <TextView
             android:id="@+id/artResultMessage"
