@@ -1,0 +1,12 @@
+M	app
+D	app	lib	androidx.appcompat:appcompat:1.7.1	IMPLEMENTATION	
+D	app	lib	androidx.cardview:cardview:1.0.0	IMPLEMENTATION	
+D	app	lib	com.google.android.material:material:1.13.0	IMPLEMENTATION	
+D	app	lib	androidx.constraintlayout:constraintlayout:2.2.1	IMPLEMENTATION	
+D	app	lib	com.mikhaellopez:circularimageview:4.3.1	IMPLEMENTATION	
+D	app	lib	com.android.volley:volley:1.2.1	IMPLEMENTATION	
+D	app	lib	com.google.android.gms:play-services-ads:25.5.0	IMPLEMENTATION	
+D	app	lib	junit:junit:4.13.2	TEST_IMPLEMENTATION	
+D	app	lib	androidx.test:runner:1.6.2	TEST_IMPLEMENTATION	
+D	app	lib	androidx.test:core:1.6.1	TEST_IMPLEMENTATION	
+D	app	lib	androidx.test.ext:junit:1.2.1	TEST_IMPLEMENTATION	
