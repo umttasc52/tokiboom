@@ -8,6 +8,6 @@ try{
  $q=$dbh->prepare('SELECT id FROM users WHERE email=:email AND email_verified=1 AND status=1 LIMIT 1');$q->execute(['email'=>$email]);$user=$q->fetch(PDO::FETCH_ASSOC);
  if($user){$raw=bin2hex(random_bytes(32));$dbh->prepare('INSERT INTO password_reset_tokens(user_id,token_hash,expires_at,created_at) VALUES(:id,:hash,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 20 MINUTE),UTC_TIMESTAMP())')->execute(['id'=>$user['id'],'hash'=>hash('sha256',$raw)]);
  $html='<div style="font-family:Arial;background:#171326;color:#fff;padding:30px"><h2>TokıBoom şifre yenileme</h2><p>Uygulamadaki şifre yenileme ekranına bu kodu gir:</p><p style="font-size:20px;word-break:break-all;color:#c49aff">'.htmlspecialchars($raw,ENT_QUOTES,'UTF-8').'</p><p>Bu kod 20 dakika geçerlidir. Sen istemediysen yok say.</p></div>';
- app_mail_send($email,'TokıBoom şifre sıfırlama', $html);}
+ if(!app_mail_send($email,'TokıBoom şifre sıfırlama', $html)){error_log('Password reset email delivery failed.');app_api_error('email_delivery_failed',503);exit;}}
  app_api_json(['status'=>'success','message'=>'If the account exists, reset instructions have been sent.']);
 }catch(Throwable $e){error_log('Password reset request failed: '.$e->getMessage());app_api_error('password_reset_unavailable',503);}
