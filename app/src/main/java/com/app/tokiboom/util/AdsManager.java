@@ -8,12 +8,14 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 
 import com.app.tokiboom.R;
+import com.app.tokiboom.BuildConfig;
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
+import com.google.android.gms.ads.RequestConfiguration;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
@@ -21,6 +23,7 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 import com.google.android.gms.ads.rewarded.ServerSideVerificationOptions;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -107,6 +110,15 @@ public class AdsManager {
             android.content.Context appContext = owner.getApplicationContext();
             INIT_EXECUTOR.execute(() -> {
                 try {
+                    // Use test ads on this developer device only; never affect release builds.
+                    if (BuildConfig.DEBUG) {
+                        List<String> testDeviceIds = Arrays.asList(
+                                "E41131CFB10CA7FABB59E48019DE5502");
+                        MobileAds.setRequestConfiguration(
+                                new RequestConfiguration.Builder()
+                                        .setTestDeviceIds(testDeviceIds)
+                                        .build());
+                    }
                     MobileAds.initialize(appContext, status ->
                             MAIN_HANDLER.post(AdsManager::dispatchPendingActions));
                 } catch (RuntimeException exception) {
