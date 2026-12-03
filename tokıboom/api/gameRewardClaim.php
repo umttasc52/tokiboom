@@ -82,14 +82,14 @@ try {
         exit;
     }
     $level = (int)$attempt->level;
-    if ((int)$user->level !== $level || $level < 1 || $level > 70) {
+    if ((int)$user->level !== $level || $level < 1 || $level > 200) {
         $dbh->rollBack();
         http_response_code(409);
         app_game_reward_json(['error' => 'Level does not match current progression']);
         exit;
     }
     $points = (int)$attempt->reward_points;
-    if ($points !== app_game_reward_points($level)) {
+    if ($points !== app_game_reward_get_or_create_points($dbh, (int)$user->id, $level)) {
         $dbh->rollBack();
         http_response_code(409);
         app_game_reward_json(['error' => 'Reward policy mismatch']);
