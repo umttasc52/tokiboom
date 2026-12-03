@@ -3,9 +3,8 @@ package com.app.tokiboom.util;
 import android.os.Handler;
 import android.os.Looper;
 
-import java.io.BufferedReader;
 import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.lang.ref.WeakReference;
 import java.net.HttpURLConnection;
@@ -17,6 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Small lifecycle-safe form POST client.
@@ -25,6 +25,9 @@ import java.util.concurrent.Future;
 public final class ApiRequestExecutor {
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(3);
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final int CONNECT_TIMEOUT_MS = 15000;
+    private static final int READ_TIMEOUT_MS = 15000;
+    private static final int MAX_RESPONSE_BYTES = 1024 * 1024;
 
     private ApiRequestExecutor() { }
 
@@ -51,10 +54,22 @@ public final class ApiRequestExecutor {
     public static final class RequestHandle {
         private volatile Future<?> future;
         private volatile HttpURLConnection connection;
+        private final AtomicBoolean cancelled = new AtomicBoolean(false);
 
         private RequestHandle() { }
 
+        private void setFuture(Future<?> task) {
+            future = task;
+            if (cancelled.get()) task.cancel(true);
+        }
+
+        private void setConnection(HttpURLConnection active) {
+            connection = active;
+            if (cancelled.get()) active.disconnect();
+        }
+
         public void cancel() {
+            if (!cancelled.compareAndSet(false, true)) return;
             HttpURLConnection active = connection;
             if (active != null) active.disconnect();
             Future<?> task = future;
@@ -71,14 +86,15 @@ public final class ApiRequestExecutor {
         final WeakReference<Callback> callbackRef = new WeakReference<>(callback);
         final RequestHandle handle = new RequestHandle();
 
-        handle.future = EXECUTOR.submit(() -> {
+        Future<?> submitted = EXECUTOR.submit(() -> {
             HttpURLConnection connection = null;
             Response response;
             try {
                 connection = (HttpURLConnection) new URL(endpoint).openConnection();
-                handle.connection = connection;
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(15000);
+                handle.setConnection(connection);
+                if (handle.cancelled.get()) return;
+                connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
+                connection.setReadTimeout(READ_TIMEOUT_MS);
                 connection.setRequestMethod("POST");
                 connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8");
                 connection.setRequestProperty("Accept", "application/json");
@@ -117,13 +133,14 @@ public final class ApiRequestExecutor {
                 handle.connection = null;
             }
 
-            if (Thread.currentThread().isInterrupted()) return;
+            if (Thread.currentThread().isInterrupted() || handle.cancelled.get()) return;
             Response completed = response;
             MAIN.post(() -> {
                 Callback target = callbackRef.get();
-                if (target != null) target.onComplete(completed);
+                if (target != null && !handle.cancelled.get()) target.onComplete(completed);
             });
         });
+        handle.setFuture(submitted);
         return handle;
     }
 
@@ -140,12 +157,18 @@ public final class ApiRequestExecutor {
 
     private static String readBody(InputStream stream) throws Exception {
         if (stream == null) return "";
-        StringBuilder result = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) result.append(line);
+        try (InputStream input = stream; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int total = 0;
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                total += read;
+                if (total > MAX_RESPONSE_BYTES) {
+                    throw new java.io.IOException("API response exceeded " + MAX_RESPONSE_BYTES + " bytes");
+                }
+                output.write(buffer, 0, read);
+            }
+            return new String(output.toByteArray(), StandardCharsets.UTF_8);
         }
-        return result.toString();
     }
 }
