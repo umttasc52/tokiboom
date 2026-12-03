@@ -57,7 +57,7 @@ public class AdsManager {
     private Runnable pendingRewardEarned;
     private Runnable pendingRewardUnavailable;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private static final long INTERSTITIAL_LOAD_WAIT_MS = 5000L;
+    private static final long INTERSTITIAL_LOAD_WAIT_MS = 12000L;
 
     public AdsManager(Activity activity) {
         this.activityRef = new WeakReference<>(activity);
@@ -164,6 +164,7 @@ public class AdsManager {
                     public void onAdLoaded(@NonNull InterstitialAd ad) {
                         interstitialLoading = false;
                         if (!isActivityReady()) return;
+                        Log.d("AdMob", "Interstitial ad loaded successfully.");
                         interstitialAd = ad;
                         if (pendingInterstitialContinuation != null) {
                             cancelInterstitialTimeout();
@@ -178,7 +179,7 @@ public class AdsManager {
                     public void onAdFailedToLoad(@NonNull LoadAdError error) {
                         interstitialLoading = false;
                         interstitialAd = null;
-                        Log.w("AdMob", "Interstitial failed to load: " + error);
+                        Log.w("AdMob", "Interstitial failed to load (code=" + error.getCode() + ", domain=" + error.getDomain() + "): " + error.getMessage());
                         continueAfterInterstitialFailure();
                     }
                 });
@@ -263,13 +264,16 @@ public class AdsManager {
                 new RewardedAdLoadCallback() {
                     @Override
                     public void onAdLoaded(@NonNull RewardedAd ad) {
-                        if (isActivityReady()) rewardedAd = ad;
+                        if (isActivityReady()) {
+                            Log.d("AdMob", "Rewarded ad loaded successfully.");
+                            rewardedAd = ad;
+                        }
                     }
 
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError error) {
                         rewardedAd = null;
-                        Log.w("AdMob", "Rewarded ad failed to load: " + error.getMessage());
+                        Log.w("AdMob", "Rewarded ad failed to load (code=" + error.getCode() + ", domain=" + error.getDomain() + "): " + error.getMessage());
                     }
                 });
     }
