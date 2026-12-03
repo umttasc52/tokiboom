@@ -87,7 +87,7 @@ public class MyWalletActivity extends AppCompatActivity {
         minimumWithdrawalTxt = findViewById(R.id.minimumWithdrawalTxt);
         withNote = findViewById(R.id.withNote);
         UiAssetLoader.setImage(this, (ImageView) findViewById(R.id.wallet_payout_image),
-                "wallet_payout_info_large_fields.webp", 360, 390);
+                "payout_information_transparent.webp", 360, 390);
         walletBalanceDigits = findViewById(R.id.wallet_balance_digits);
         UiAssetLoader.setImage(this, (ImageView) findViewById(R.id.wallet_header_image),
                 "wallet_header.webp", 360, 186);
