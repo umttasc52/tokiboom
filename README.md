@@ -13,12 +13,6 @@ This repository contains the TokıBoom Android application and its PHP website/b
 - `tokıboom/assets/orijinal/` — retained source-artwork archive; not deployed to the hosting server
 - `tokıboom/assets/orijinal/ic_launcher-playstore.png` — Google Play listing icon source, retained in the repository for store publishing.
 
-## Build
-
-```bash
-./gradlew assembleDebug
-```
-
 The app uses the HTTPS API base URL configured in `app/build.gradle`. Override it with `-PtokiboomApiBaseUrl=https://your-domain/path` or `TOKIBOOM_API_BASE_URL`.
 
 ## Image assets
@@ -31,4 +25,4 @@ Original artwork and the Play Store listing icon are retained in `tokıboom/asse
 
 ## FTPS deployment
 
-GitHub Actions deploys only the PHP website using strict FTPS. Source artwork folders are excluded from deployment. The workflow also removes the retired server game-image folders and their asset-manifest/conversion endpoints, then verifies those public URLs return 403, 404, or 410. Admin panel images under `admin/assets/` remain in use and are deployed normally.
+GitHub Actions deploys only the PHP website using strict FTPS. Source artwork folders are excluded from deployment. The workflow also removes retired server game-image folders and their asset-manifest/conversion endpoints. Admin panel images under `admin/assets/` remain in use and are deployed normally.
