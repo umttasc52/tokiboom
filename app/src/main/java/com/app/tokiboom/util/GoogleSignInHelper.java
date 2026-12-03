@@ -2,6 +2,8 @@ package com.app.tokiboom.util;
 
 import android.app.Activity;
 import android.util.Base64;
+import android.os.Handler;
+import android.os.Looper;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
@@ -39,7 +41,7 @@ public final class GoogleSignInHelper {
             GetCredentialRequest request = new GetCredentialRequest.Builder()
                     .addCredentialOption(option).build();
             CredentialManager manager = CredentialManager.create(activity);
-            manager.getCredentialAsync(activity, request, null, activity.getMainExecutor(),
+            manager.getCredentialAsync(activity, request, null, command -> new Handler(Looper.getMainLooper()).post(command),
                     new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
                         @Override public void onResult(GetCredentialResponse result) {
                             if (activity.isFinishing() || activity.isDestroyed()) return;
