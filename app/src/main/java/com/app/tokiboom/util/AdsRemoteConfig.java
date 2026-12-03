@@ -104,25 +104,39 @@ public final class AdsRemoteConfig {
     }
 
     public static String bannerId(Context context) {
+        if (com.app.tokiboom.BuildConfig.DEBUG) {
+            return context.getString(com.app.tokiboom.R.string.admob_banner_id);
+        }
         String value = bannerId;
         return remoteConfigured ? value : (value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_banner_id) : value);
     }
 
     public static String interstitialId(Context context) {
+        if (com.app.tokiboom.BuildConfig.DEBUG) {
+            return context.getString(com.app.tokiboom.R.string.admob_interstitial_id);
+        }
         String value = interstitialId;
         return remoteConfigured ? value : (value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_interstitial_id) : value);
     }
 
     public static String rewardedId(Context context) {
+        if (com.app.tokiboom.BuildConfig.DEBUG) {
+            return context.getString(com.app.tokiboom.R.string.admob_reward_id);
+        }
         String value = rewardedId;
         return remoteConfigured ? value : (value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_reward_id) : value);
     }
 
-    public static boolean bannerEnabled() { return !remoteConfigured || !bannerId.isEmpty(); }
-    public static boolean interstitialEnabled(Context context) {
-        return interstitialEvery > 0 && !interstitialId(context).isEmpty();
+    public static boolean bannerEnabled() {
+        return com.app.tokiboom.BuildConfig.DEBUG || !remoteConfigured || !bannerId.isEmpty();
     }
-    public static boolean rewardedEnabled(Context context) { return !rewardedId(context).isEmpty(); }
+    public static boolean interstitialEnabled(Context context) {
+        return (com.app.tokiboom.BuildConfig.DEBUG || interstitialEvery > 0)
+                && !interstitialId(context).isEmpty();
+    }
+    public static boolean rewardedEnabled(Context context) {
+        return !rewardedId(context).isEmpty();
+    }
 
     public static boolean shouldShowInterstitial(Context context) {
         if (!interstitialEnabled(context)) return false;
