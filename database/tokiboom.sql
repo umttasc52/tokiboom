@@ -88,6 +88,37 @@ CREATE TABLE `frontend` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `game_daily_lives` (
+  `user_id` int(11) NOT NULL,
+  `day_date` date NOT NULL,
+  `free_lives_used` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `ad_lives_granted` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `ad_lives_used` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `admin_lives_remaining` tinyint(3) UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  PRIMARY KEY (`user_id`,`day_date`),
+  KEY `idx_game_daily_lives_day` (`day_date`),
+  CONSTRAINT `fk_game_daily_lives_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `game_life_ad_attempts` (
+  `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `day_date` date NOT NULL,
+  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `status` enum('pending','claimed','expired') NOT NULL DEFAULT 'pending',
+  `transaction_id` varchar(128) DEFAULT NULL,
+  `created_at` datetime NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `claimed_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_game_life_ad_token_hash` (`token_hash`),
+  UNIQUE KEY `uq_game_life_ad_transaction` (`transaction_id`),
+  KEY `idx_game_life_ad_user_day_status` (`user_id`,`day_date`,`status`,`expires_at`),
+  CONSTRAINT `fk_game_life_ad_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `game_reward_attempts` (
   `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
