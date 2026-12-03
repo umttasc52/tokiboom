@@ -162,6 +162,11 @@ CREATE TABLE `settings` (
   `withMin` bigint(20) UNSIGNED DEFAULT NULL,
   `appVersion` varchar(50) DEFAULT NULL,
   `supportEmail` varchar(254) NOT NULL DEFAULT 'support@mobilprof.store',
+  `admobBannerId` varchar(80) NOT NULL DEFAULT 'ca-app-pub-2680848791349501/6488268059',
+  `admobInterstitialId` varchar(80) NOT NULL DEFAULT 'ca-app-pub-2680848791349501/2325982561',
+  `admobRewardId` varchar(80) NOT NULL DEFAULT 'ca-app-pub-2680848791349501/3254378863',
+  `interstitialEvery` smallint(5) UNSIGNED NOT NULL DEFAULT 3,
+  `interstitialCooldown` smallint(5) UNSIGNED NOT NULL DEFAULT 120,
   `giftPoints` int(10) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
