@@ -49,14 +49,14 @@
 4. [ ] Logo arka planı düzenlenecek.
 
 ### Giriş ve reklam sistemi
-6. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
-7. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
-8. [ ] Rewarded Ads canlıya alınacak.
+5. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
+6. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
+7. [ ] Rewarded Ads canlıya alınacak.
 
 ### Yayına hazırlık ve güvenlik
-9. [ ] Privacy Policy kapsamlı ve detaylı şekilde hazırlanacak.
-10. [ ] Play Console için Veri Güvenliği formu hazırlanıp doğru bilgilerle doldurulacak.
-11. [ ] Keystore oluşturulacak ve release APK alınacak.
-12. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
+8. [ ] Privacy Policy kapsamlı ve detaylı şekilde hazırlanacak.
+9. [ ] Play Console için Veri Güvenliği formu hazırlanıp doğru bilgilerle doldurulacak.
+10. [ ] Keystore oluşturulacak ve release APK alınacak.
+11. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
 
 ## KOD SORUNLARI
