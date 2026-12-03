@@ -47,7 +47,7 @@
                     android:layout_gravity="start|center_vertical"
                     android:clickable="true"
                     android:focusable="true"
-                    android:contentDescription="Cüzdanım">
+                    android:contentDescription="My Wallet">
 
                     <ImageView
                         android:id="@+id/wallet_coin_frame_image"
