@@ -56,27 +56,6 @@
                 android:contentDescription="TokıBoom"
                 android:scaleType="fitCenter" />
 
-            <TextView
-                android:id="@+id/textView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:fontFamily="sans-serif-black"
-                android:gravity="center"
-                android:text="@string/welcome_to_tokiboom"
-                android:textColor="@color/white"
-                android:textSize="34sp" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:fontFamily="sans-serif"
-                android:gravity="center"
-                android:text="Match brilliant crystals. Build combos. Conquer every level."
-                android:textColor="@color/crystal_muted"
-                android:textSize="15sp" />
-
             <Button
                 android:id="@+id/loginBtn"
                 android:layout_width="match_parent"
