@@ -1,32 +1,17 @@
 plugins { id 'com.android.application' }
 
 // Keep Google sign-in disabled until the production OAuth client is configured.
-// Static values also keep CodeAssist's BuildConfig generator from copying Gradle
-// provider expressions into generated Java source.
-def googleSignInEnabled = false
-def googleServerClientId = ''
-def escapedGoogleServerClientId = googleServerClientId.replace('\\\\', '\\\\\\\\').replace('\\"', '\\\\\"')
-
-def configuredApiBaseUrl = providers.gradleProperty('tokiboomApiBaseUrl')
-        .orElse(providers.environmentVariable('TOKIBOOM_API_BASE_URL'))
-        .getOrElse('https://sevapp.store/tok%C4%B1boom')
-        .trim()
-        .replaceAll('/+$', '')
-
-if (!configuredApiBaseUrl.startsWith('https://')
-        || configuredApiBaseUrl.contains('\\"')
-        || configuredApiBaseUrl.any { Character.isWhitespace(it.charAt(0)) }) {
-    throw new GradleException('TokıBoom API base URL must be an HTTPS URL without quotes or whitespace.')
-}
+// Use literal BuildConfig values because CodeAssist's Gradle compatibility mode
+// may copy complex Groovy expressions into generated Java source.
 
 android {
     namespace "com.app.tokiboom"
     compileSdk 37
     buildFeatures { buildConfig true }
     defaultConfig {
-        buildConfigField "String", "API_BASE_URL", "\"${configuredApiBaseUrl}\""
-        buildConfigField "boolean", "GOOGLE_SIGN_IN_ENABLED", "${googleSignInEnabled}"
-        buildConfigField "String", "GOOGLE_SERVER_CLIENT_ID", "\"${escapedGoogleServerClientId}\""
+        buildConfigField "String", "API_BASE_URL", "\"https://sevapp.store/tok%C4%B1boom\""
+        buildConfigField "boolean", "GOOGLE_SIGN_IN_ENABLED", "false"
+        buildConfigField "String", "GOOGLE_SERVER_CLIENT_ID", "\"\""
         applicationId "com.app.tokiboom"
         minSdk 24
         targetSdk 37
@@ -55,4 +40,5 @@ dependencies {
     implementation 'com.google.android.gms:play-services-ads:25.5.0'
     implementation 'androidx.credentials:credentials:1.6.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
-    implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.1'}
+    implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.1'
+}
