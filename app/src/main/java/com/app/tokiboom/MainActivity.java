@@ -26,7 +26,6 @@ import com.app.tokiboom.activities.MyWalletActivity;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
 import com.app.tokiboom.util.UiAssetLoader;
-import com.app.tokiboom.Config;
 
 import java.util.HashMap;
 import java.util.Map;
