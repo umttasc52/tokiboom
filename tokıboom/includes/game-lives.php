@@ -4,7 +4,7 @@ declare(strict_types=1);
 const APP_DAILY_FREE_LIVES = 5;
 const APP_DAILY_AD_LIVES = 5;
 
-/** Create today's UTC bucket once; the database clock is the only time source. */
+/** Create today's Turkey-local date bucket using the database clock (UTC+3). */
 function app_game_lives_ensure_daily(PDO $dbh, int $userId): void {
     $stmt = $dbh->prepare(
         'INSERT INTO game_daily_lives(user_id,day_date,free_lives_used,ad_lives_granted,ad_lives_used,created_at,updated_at)
