@@ -180,9 +180,19 @@ public class AboutActivity extends AppCompatActivity {
         TextView toolbarTitle = findViewById(R.id.toolbar_title);
         toolbarTitle.setText("");
         ActionBar actionBar = getSupportActionBar();
-        actionBar.setDisplayHomeAsUpEnabled(true);
-        actionBar.setHomeButtonEnabled(false);
-        actionBar.setDisplayShowTitleEnabled(false);
+        if (actionBar != null) {
+            actionBar.setDisplayHomeAsUpEnabled(true);
+            actionBar.setHomeButtonEnabled(false);
+            actionBar.setDisplayShowTitleEnabled(false);
+        }
+        java.io.File backAsset = com.app.tokiboom.util.AssetCache.getCachedFile(this, "back_button.webp");
+        if (backAsset != null) {
+            android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeFile(backAsset.getAbsolutePath());
+            if (bitmap != null) {
+                toolbar.setNavigationIcon(new android.graphics.drawable.BitmapDrawable(getResources(), bitmap));
+                toolbar.setNavigationOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
+            }
+        }
     }
 
     @Override
