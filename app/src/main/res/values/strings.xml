@@ -80,7 +80,7 @@
     <string name="game_menu_button">ANA MENÜ</string>
     <string name="game_retry_button">TEKRAR DENE</string>
     <string name="game_claiming_reward">SAVING REWARD...</string>
-    <string name="game_retry_reward">RETRY REWARD</string>
+    <string name="game_reward_claim_pending">Reward verification is taking longer than expected. Tap Next Level to retry safely.</string>
     <string name="game_restart_level">RESTART LEVEL</string>
     <string name="game_login_button">SIGN IN</string>
     <string name="game_rewarded_pending">VERIFYING BONUS...</string>
