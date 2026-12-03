@@ -42,7 +42,7 @@ try {
 
     app_game_lives_ensure_daily($dbh, (int)$user->id);
     $dailyQuery = $dbh->prepare(
-        'SELECT free_lives_used,ad_lives_granted,ad_lives_used
+        'SELECT free_lives_used,ad_lives_granted,ad_lives_used,admin_lives_remaining
          FROM game_daily_lives WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR)) FOR UPDATE'
     );
     $dailyQuery->execute(['uid' => $user->id]);
@@ -75,7 +75,12 @@ try {
     $lives = app_game_lives_snapshot($daily, (int)$pendingQuery->fetchColumn());
 
     if (!$recovered) {
-        if ($lives['free_remaining'] > 0) {
+        if ($lives['admin_lives_remaining'] > 0) {
+            $dbh->prepare(
+                'UPDATE game_daily_lives SET admin_lives_remaining=admin_lives_remaining-1,updated_at=UTC_TIMESTAMP()
+                 WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR)) AND admin_lives_remaining>0'
+            )->execute(['uid' => $user->id]);
+        } elseif ($lives['free_remaining'] > 0) {
             $dbh->prepare(
                 'UPDATE game_daily_lives SET free_lives_used=free_lives_used+1,updated_at=UTC_TIMESTAMP()
                  WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR)) AND free_lives_used<:limit'
