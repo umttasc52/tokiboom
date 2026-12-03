@@ -108,28 +108,15 @@
                         android:clickable="true"
                         android:focusable="true" />
 
-                    <TextView
-                        android:id="@+id/lives_counter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                    <ImageView
+                        android:id="@+id/lives_indicator"
+                        android:layout_width="190dp"
+                        android:layout_height="62dp"
                         android:layout_marginTop="5dp"
-                        android:text="Can: --/5"
-                        android:textColor="#FFFFFF"
-                        android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:shadowColor="#99000000"
-                        android:shadowDx="1"
-                        android:shadowDy="2"
-                        android:shadowRadius="3" />
-
-                    <Button
-                        android:id="@+id/btn_watch_life_ad"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:text="REKLAM İZLE (+1 CAN)"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Daily lives"
+                        android:clickable="false"
+                        android:focusable="false" />
 
                     <ImageView
                         android:id="@+id/about_btn"
