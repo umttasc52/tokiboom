@@ -1,5 +1,5 @@
 ALTER TABLE users
-  ADD COLUMN email_verified TINYINT(1) NOT NULL DEFAULT 0;
+  ADD COLUMN email_verified TINYINT(1) NOT NULL DEFAULT 1;\n\nUPDATE users SET email_verified=1;
 
 CREATE TABLE email_verification_codes (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
