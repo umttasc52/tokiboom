@@ -14,20 +14,20 @@ function app_rate_limit_update(callable $mutator): array
         : dirname(__DIR__) . '/logs';
     if (!is_dir($directory) && !@mkdir($directory, 0750, true) && !is_dir($directory)) {
         error_log('Rate limiter storage directory is unavailable.');
-        return ['allowed' => true, 'retry_after' => 0, 'degraded' => true];
+        return ['allowed' => false, 'retry_after' => 60, 'degraded' => true];
     }
 
     $path = $directory . '/auth-rate-limit.json';
     $handle = @fopen($path, 'c+');
     if ($handle === false) {
         error_log('Rate limiter storage file could not be opened.');
-        return ['allowed' => true, 'retry_after' => 0, 'degraded' => true];
+        return ['allowed' => false, 'retry_after' => 60, 'degraded' => true];
     }
 
     if (!flock($handle, LOCK_EX)) {
         fclose($handle);
         error_log('Rate limiter storage file could not be locked.');
-        return ['allowed' => true, 'retry_after' => 0, 'degraded' => true];
+        return ['allowed' => false, 'retry_after' => 60, 'degraded' => true];
     }
 
     rewind($handle);
@@ -55,7 +55,7 @@ function app_rate_limit_update(callable $mutator): array
 
     if ($written === false) {
         error_log('Rate limiter counters could not be persisted.');
-        return ['allowed' => true, 'retry_after' => 0, 'degraded' => true];
+        return ['allowed' => false, 'retry_after' => 60, 'degraded' => true];
     }
 
     return is_array($result) ? $result : ['allowed' => true, 'retry_after' => 0, 'degraded' => false];
