@@ -33,27 +33,41 @@ CREATE TABLE IF NOT EXISTS `game_life_ad_attempts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Add the transaction uniqueness constraint only when it is not already present.
-SET @has_transaction_unique := (
-  SELECT COUNT(*) FROM information_schema.statistics
+-- Existing duplicate non-NULL transaction IDs stop the migration instead of silently
+-- leaving the reward callback without its database-level idempotency guarantee.
+DROP PROCEDURE IF EXISTS tokiboom_add_life_transaction_unique;
+DELIMITER //
+CREATE PROCEDURE tokiboom_add_life_transaction_unique()
+BEGIN
+  DECLARE has_unique_index INT DEFAULT 0;
+  DECLARE duplicate_count INT DEFAULT 0;
+
+  SELECT COUNT(*) INTO has_unique_index
+  FROM information_schema.statistics
   WHERE table_schema = DATABASE()
     AND table_name = 'game_life_ad_attempts'
-    AND index_name = 'uq_game_life_ad_transaction'
-);
-SET @duplicate_transactions := (
-  SELECT COUNT(*) FROM (
-    SELECT transaction_id FROM game_life_ad_attempts
-    WHERE transaction_id IS NOT NULL
-    GROUP BY transaction_id HAVING COUNT(*) > 1
-  ) AS duplicate_rows
-);
-SET @migration_sql := IF(
-  @has_transaction_unique = 0 AND @duplicate_transactions = 0,
-  'ALTER TABLE game_life_ad_attempts ADD UNIQUE KEY uq_game_life_ad_transaction (transaction_id)',
-  'SELECT 1'
-);
-PREPARE migration_stmt FROM @migration_sql;
-EXECUTE migration_stmt;
-DEALLOCATE PREPARE migration_stmt;
+    AND index_name = 'uq_game_life_ad_transaction';
 
--- If duplicate non-NULL transaction IDs exist, no rows are modified.
--- Resolve those duplicates manually, then rerun this migration.
+  IF has_unique_index = 0 THEN
+    SELECT COUNT(*) INTO duplicate_count
+    FROM (
+      SELECT transaction_id
+      FROM game_life_ad_attempts
+      WHERE transaction_id IS NOT NULL
+      GROUP BY transaction_id
+      HAVING COUNT(*) > 1
+    ) AS duplicate_rows;
+
+    IF duplicate_count > 0 THEN
+      SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Duplicate AdMob transaction IDs exist; resolve them before adding the unique index';
+    END IF;
+
+    ALTER TABLE game_life_ad_attempts
+      ADD UNIQUE KEY uq_game_life_ad_transaction (transaction_id);
+  END IF;
+END//
+DELIMITER ;
+
+CALL tokiboom_add_life_transaction_unique();
+DROP PROCEDURE tokiboom_add_life_transaction_unique;
