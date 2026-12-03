@@ -230,6 +230,14 @@ public class GameOverActivity extends AppCompatActivity {
                     rewardedInProgress = false;
                     rewardEarned = true;
                     bonusPollAttempts = 0;
+                    if (com.app.tokiboom.BuildConfig.DEBUG) {
+                        // Google's demo/test ad units do not send SSV callbacks.
+                        // Never credit account points from a client-only test callback.
+                        btnDoublePoints.setText(R.string.game_test_ad_completed);
+                        btnDoublePoints.setEnabled(false);
+                        txtGameResult.setText(R.string.game_test_ad_no_credit);
+                        return;
+                    }
                     btnDoublePoints.setText(R.string.game_bonus_verifying);
                     btnDoublePoints.setEnabled(false);
                     txtGameResult.setText("");
