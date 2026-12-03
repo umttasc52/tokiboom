@@ -60,7 +60,7 @@ try {
 
     $insert = $dbh->prepare(
         "INSERT INTO game_life_ad_attempts(user_id,day_date,token_hash,status,created_at,expires_at)
-         VALUES(:uid,UTC_DATE(),:token,'pending',UTC_TIMESTAMP(),
+         VALUES(:uid,DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR)),:token,'pending',UTC_TIMESTAMP(),
                 DATE_ADD(UTC_TIMESTAMP(),INTERVAL 10 MINUTE))"
     );
     $insert->execute(['uid' => $user->id, 'token' => hash('sha256', $token)]);
