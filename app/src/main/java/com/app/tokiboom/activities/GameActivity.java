@@ -88,7 +88,7 @@ public class GameActivity extends AppCompatActivity {
         }
         adsManager = new AdsManager(this);
         adsManager.showBannerAdmobAds();
-        attemptToken = ""; openProgressBar(); getGameLevel();
+        attemptToken = ""; getGameLevel();
     }
 
     private void applyImmersiveLayout() {
