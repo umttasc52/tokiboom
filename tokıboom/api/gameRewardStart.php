@@ -33,7 +33,7 @@ try {
         exit;
     }
     $level = max(1, (int)$user->level);
-    if ($level > 70) {
+    if ($level > 200) {
         $dbh->rollBack();
         http_response_code(409);
         app_game_reward_json(['error' => 'All supported levels completed']);
@@ -103,7 +103,7 @@ try {
         }
     }
 
-    $points = app_game_reward_points($level);
+    $points = app_game_reward_get_or_create_points($dbh, (int)$user->id, $level);
     if ($existing) {
         $update = $dbh->prepare(
             "UPDATE game_reward_attempts
