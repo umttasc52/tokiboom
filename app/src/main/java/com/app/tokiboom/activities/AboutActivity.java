@@ -39,6 +39,7 @@ public class AboutActivity extends AppCompatActivity {
     private ApiRequestExecutor.RequestHandle supportSettingsRequest;
     private String supportEmail = DEFAULT_SUPPORT_EMAIL;
     private String websiteUrl = WEBSITE_HOME_URL;
+    private String playStoreUrl = "";
     private ProgressDialog deletionProgress;
     private final ApiRequestExecutor.Callback deletionCallback = this::handleDeletionResponse;
 
@@ -69,7 +70,7 @@ public class AboutActivity extends AppCompatActivity {
 
         rateBtn.setOnClickListener(v ->
         {
-            Tools.rateAction(this);
+            Tools.rateAction(this, playStoreUrl);
         });
 
         shareBtn.setOnClickListener(v ->
@@ -104,6 +105,12 @@ public class AboutActivity extends AppCompatActivity {
                 String candidate = json.getJSONObject("settings").optString("support_email", "");
                 if (android.util.Patterns.EMAIL_ADDRESS.matcher(candidate).matches()) {
                     supportEmail = candidate;
+                }
+                String candidateStoreUrl = json.getJSONObject("settings").optString("play_store_url", "");
+                Uri storeUri = Uri.parse(candidateStoreUrl);
+                if (storeUri.isHierarchical() && storeUri.getHost() != null
+                        && "https".equalsIgnoreCase(storeUri.getScheme())) {
+                    playStoreUrl = candidateStoreUrl;
                 }
                 String candidateUrl = json.getJSONObject("settings").optString("website_url", "");
                 Uri parsed = Uri.parse(candidateUrl);
