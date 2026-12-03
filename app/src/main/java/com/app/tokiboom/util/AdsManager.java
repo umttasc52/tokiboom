@@ -167,7 +167,8 @@ public class AdsManager {
                             view.setVisibility(android.view.View.GONE);
                             return;
                         }
-                        view.setAdUnitId(AdsRemoteConfig.bannerId(bannerOwner));
+                        // The XML AdView already receives its unit ID during inflation.
+                        // AdMob permits setAdUnitId() only once, so do not overwrite it here.
                         view.loadAd(new AdRequest.Builder().build());
                     }
                 }, INITIAL_BANNER_LOAD_DELAY_MS);
