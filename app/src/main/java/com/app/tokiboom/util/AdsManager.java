@@ -206,7 +206,8 @@ public class AdsManager {
             }
         };
         mainHandler.postDelayed(interstitialTimeout, INTERSTITIAL_LOAD_WAIT_MS);
-        loadInterstitial();
+        if (mobileAdsInitialized) loadInterstitial();
+        else runAfterInitialization(PendingAction.INTERSTITIAL);
     }
 
     private void showLoadedInterstitial(@NonNull InterstitialAd ad, Runnable afterAd) {
