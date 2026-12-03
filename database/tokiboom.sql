@@ -68,6 +68,13 @@ CREATE TABLE `app_sessions` (
   KEY `idx_app_sessions_expiry` (`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `google_auth_token_uses` (
+  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `used_at` datetime NOT NULL,
+  PRIMARY KEY (`token_hash`),
+  KEY `idx_google_auth_token_used_at` (`used_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `deleteduser` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `email` varchar(254) CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL,

@@ -18,6 +18,7 @@ if (!app_google_auth_enabled()) {
 }
 try {
     $dbh->query('SELECT google_sub FROM users LIMIT 0');
+    $dbh->query('SELECT token_hash FROM google_auth_token_uses LIMIT 0');
 } catch (Throwable $schemaError) {
     app_api_error('google_auth_migration_required', 503);
     exit;
@@ -57,6 +58,18 @@ if ($name === '') $name = 'TokıBoom Player';
 
 try {
     $dbh->beginTransaction();
+    $dbh->exec("DELETE FROM google_auth_token_uses WHERE used_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
+    try {
+        $tokenUse = $dbh->prepare('INSERT INTO google_auth_token_uses(token_hash,used_at) VALUES(:hash,UTC_TIMESTAMP())');
+        $tokenUse->execute(['hash' => hash('sha256', $idToken)]);
+    } catch (PDOException $tokenError) {
+        if ((int)($tokenError->errorInfo[1] ?? 0) === 1062) {
+            $dbh->rollBack();
+            app_api_error('google_token_replayed', 401);
+            exit;
+        }
+        throw $tokenError;
+    }
     $query = $dbh->prepare('SELECT id,name,email,password,status,google_sub FROM users WHERE google_sub=:sub LIMIT 1 FOR UPDATE');
     $query->execute(['sub' => $sub]);
     $user = $query->fetch(PDO::FETCH_OBJ);

@@ -24,3 +24,10 @@ SET @google_sub_index_sql = IF(
 PREPARE google_sub_index_stmt FROM @google_sub_index_sql;
 EXECUTE google_sub_index_stmt;
 DEALLOCATE PREPARE google_sub_index_stmt;
+
+CREATE TABLE IF NOT EXISTS google_auth_token_uses (
+    token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    used_at DATETIME NOT NULL,
+    PRIMARY KEY (token_hash),
+    KEY idx_google_auth_token_used_at (used_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
