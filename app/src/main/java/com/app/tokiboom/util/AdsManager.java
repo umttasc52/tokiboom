@@ -169,6 +169,7 @@ public class AdsManager {
                             cancelInterstitialTimeout();
                             Runnable continuation = pendingInterstitialContinuation;
                             pendingInterstitialContinuation = null;
+                            interstitialAd = null;
                             showLoadedInterstitial(ad, continuation);
                         }
                     }
