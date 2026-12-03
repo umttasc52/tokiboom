@@ -46,7 +46,12 @@
 1. [ ] Görseller texture atlas yapısına dönüştürülecek.
 
 ### Giriş ve reklam sistemi
-2. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
+2. [x] Google ile giriş/kayıt altyapısı eklendi (Android Credential Manager, sunucu tarafı ID token doğrulaması, mevcut hesapla ilişkilendirme ve admin panelinde giriş yöntemi bilgisi). Özellik şimdilik pasif; diğer domainde canlıya geçiş aşamasında OAuth bilgileri ve sunucu ayarları girilerek etkinleştirilecek.
+   - Canlı aktivasyon için Google Cloud OAuth Web Client ID, Android uygulama paket adı ve canlıda kullanılacak imzalama sertifikasının SHA-1 bilgisi girilecek.
+   - Android build ayarlarında `tokiboomGoogleSignInEnabled=true` ve `tokiboomGoogleServerClientId` tanımlanacak.
+   - Diğer domainin sunucusunda `TOKIBOOM_GOOGLE_AUTH_ENABLED=1` ve `TOKIBOOM_GOOGLE_CLIENT_ID` ortam değişkenleri tanımlanacak.
+   - Google OAuth izin ekranı/uygulama yapılandırması tamamlanıp canlı domain ve Android uygulamasıyla uçtan uca giriş testi yapılacak.
+   - Google giriş veritabanı alanı ve token tekrar kullanım koruması için migration SQL hazır; diğer domainin veritabanında zaten uygulanmış olduğu canlıya geçişte doğrulanacak.
 
 ### Yayına hazırlık ve güvenlik
 4. [ ] Keystore oluşturulacak ve release APK alınacak.
