@@ -346,17 +346,7 @@ public class MyWalletActivity extends AppCompatActivity {
         button.setPadding(0, 0, 0, 0);
         button.setScaleType(ImageView.ScaleType.FIT_CENTER);
         button.setImageTintList(null);
-        java.io.File asset = com.app.tokiboom.util.AssetCache.getCachedFile(this, "back_button.webp");
-        if (asset == null) {
-            android.util.Log.e("MyWalletActivity", "Back button artwork is not available in the asset cache");
-            return;
-        }
-        android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeFile(asset.getAbsolutePath());
-        if (bitmap == null) return;
-        int size = Math.round(sizeDp * getResources().getDisplayMetrics().density);
-        android.graphics.Bitmap scaled = android.graphics.Bitmap.createScaledBitmap(bitmap, size, size, true);
-        if (scaled != bitmap) bitmap.recycle();
-        button.setImageBitmap(scaled);
+        com.app.tokiboom.util.UiAssetLoader.setImage(this, button, "back_button.webp", sizeDp, sizeDp);
         button.setContentDescription(getString(R.string.close));
     }
 
