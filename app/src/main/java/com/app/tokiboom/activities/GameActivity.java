@@ -207,6 +207,11 @@ public class GameActivity extends AppCompatActivity {
 
             int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
             if (code == 401) { handleExpiredSession(); return; }
+            if (code == 402) {
+                Toast.makeText(this, "Günlük canların bitti. Ana menüden reklam izleyerek ek can alabilirsin.", Toast.LENGTH_LONG).show();
+                finish();
+                return;
+            }
             String message = apiError(error);
             if (code == 409 && message.toLowerCase(java.util.Locale.ROOT).contains("already claimed")) {
                 message = "The reward for this level has already been claimed. Refresh your profile and try again.";
