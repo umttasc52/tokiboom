@@ -87,6 +87,8 @@
     <string name="game_bonus_check">ÖDÜLÜ KONTROL ET</string>
     <string name="game_bonus_verifying">ÖDÜL ONAYLANIYOR...</string>
     <string name="game_bonus_success_message">2X BONUS PUANLARIN HESABINA EKLENDİ!</string>
+    <string name="game_test_ad_completed">TEST REKLAMI TAMAMLANDI</string>
+    <string name="game_test_ad_no_credit">Test reklamı tamamlandı. Google test reklamları sunucuya ödül bildirimi göndermez; hesabına puan eklenmedi.</string>
     <string name="game_bonus_received">2X REWARD RECEIVED</string>
     <string name="game_reward_ad_retry">TRY REWARDED AD AGAIN</string>
     <!-- Game Over Activity -->
