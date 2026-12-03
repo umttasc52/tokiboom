@@ -2,6 +2,8 @@ package com.app.tokiboom.util;
 
 import android.app.Activity;
 import android.util.Log;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 
@@ -48,6 +50,14 @@ public class AdsManager {
     private final WeakReference<Activity> activityRef;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
+    private boolean interstitialLoading;
+    private Runnable pendingInterstitialContinuation;
+    private Runnable interstitialTimeout;
+    private String pendingRewardCustomData;
+    private Runnable pendingRewardEarned;
+    private Runnable pendingRewardUnavailable;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final long INTERSTITIAL_LOAD_WAIT_MS = 5000L;
 
     public AdsManager(Activity activity) {
         this.activityRef = new WeakReference<>(activity);
@@ -141,7 +151,8 @@ public class AdsManager {
     }
 
     private void loadInterstitial() {
-        if (!isActivityReady()) return;
+        if (!isActivityReady() || interstitialLoading || interstitialAd != null) return;
+        interstitialLoading = true;
         Activity owner = getActivity();
         if (owner == null) return;
         InterstitialAd.load(
@@ -151,13 +162,23 @@ public class AdsManager {
                 new InterstitialAdLoadCallback() {
                     @Override
                     public void onAdLoaded(@NonNull InterstitialAd ad) {
-                        if (isActivityReady()) interstitialAd = ad;
+                        interstitialLoading = false;
+                        if (!isActivityReady()) return;
+                        interstitialAd = ad;
+                        if (pendingInterstitialContinuation != null) {
+                            cancelInterstitialTimeout();
+                            Runnable continuation = pendingInterstitialContinuation;
+                            pendingInterstitialContinuation = null;
+                            showLoadedInterstitial(ad, continuation);
+                        }
                     }
 
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError error) {
+                        interstitialLoading = false;
                         interstitialAd = null;
-                        Log.w("AdMob", "Interstitial failed to load: " + error.getMessage());
+                        Log.w("AdMob", "Interstitial failed to load: " + error);
+                        continueAfterInterstitialFailure();
                     }
                 });
     }
@@ -169,24 +190,33 @@ public class AdsManager {
 
     public void showInterstitial(Runnable afterAd) {
         if (!isActivityReady()) return;
-        if (interstitialAd == null) {
-            setInterAds();
-            if (afterAd != null) afterAd.run();
+        if (interstitialAd != null) {
+            InterstitialAd ad = interstitialAd;
+            interstitialAd = null;
+            showLoadedInterstitial(ad, afterAd);
             return;
         }
+        if (afterAd == null) { setInterAds(); return; }
+        pendingInterstitialContinuation = afterAd;
+        cancelInterstitialTimeout();
+        interstitialTimeout = () -> {
+            if (pendingInterstitialContinuation != null) {
+                Log.w("AdMob", "Interstitial was not ready before the transition timeout.");
+                continueAfterInterstitialFailure();
+            }
+        };
+        mainHandler.postDelayed(interstitialTimeout, INTERSTITIAL_LOAD_WAIT_MS);
+        loadInterstitial();
+    }
 
-        InterstitialAd ad = interstitialAd;
-        interstitialAd = null;
+    private void showLoadedInterstitial(@NonNull InterstitialAd ad, Runnable afterAd) {
         ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-            @Override
-            public void onAdDismissedFullScreenContent() {
+            @Override public void onAdDismissedFullScreenContent() {
                 setInterAds();
                 if (afterAd != null && isActivityReady()) afterAd.run();
             }
-
-            @Override
-            public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
-                Log.w("AdMob", "Interstitial failed to show: " + error.getMessage());
+            @Override public void onAdFailedToShowFullScreenContent(@NonNull AdError error) {
+                Log.w("AdMob", "Interstitial failed to show: " + error);
                 setInterAds();
                 if (afterAd != null && isActivityReady()) afterAd.run();
             }
@@ -195,6 +225,16 @@ public class AdsManager {
         if (owner != null && isActivityReady()) ad.show(owner);
     }
 
+    private void cancelInterstitialTimeout() {
+        if (interstitialTimeout != null) { mainHandler.removeCallbacks(interstitialTimeout); interstitialTimeout = null; }
+    }
+
+    private void continueAfterInterstitialFailure() {
+        cancelInterstitialTimeout();
+        Runnable continuation = pendingInterstitialContinuation;
+        pendingInterstitialContinuation = null;
+        if (continuation != null && isActivityReady()) continuation.run();
+    }
     /** Preload a rewarded video. */
     public void setRewardedAd() {
         runAfterInitialization(PendingAction.REWARDED);
@@ -202,6 +242,16 @@ public class AdsManager {
 
     private void loadRewarded() {
         if (!isActivityReady()) return;
+        if (pendingRewardEarned != null && pendingRewardUnavailable != null) {
+            String customData = pendingRewardCustomData;
+            Runnable earned = pendingRewardEarned;
+            Runnable unavailable = pendingRewardUnavailable;
+            pendingRewardCustomData = null;
+            pendingRewardEarned = null;
+            pendingRewardUnavailable = null;
+            loadAndShowRewarded(customData, earned, unavailable);
+            return;
+        }
         Activity owner = getActivity();
         if (owner == null) return;
         RewardedAd.load(
@@ -237,9 +287,10 @@ public class AdsManager {
             if (mobileAdsInitialized) {
                 loadAndShowRewarded(customData, onRewardEarned, onRewardUnavailable);
             } else {
-                // Queue only the preload. UI callbacks are never retained by global state.
+                pendingRewardCustomData = customData;
+                pendingRewardEarned = onRewardEarned;
+                pendingRewardUnavailable = onRewardUnavailable;
                 runAfterInitialization(PendingAction.REWARDED);
-                onRewardUnavailable.run();
             }
             return;
         }
@@ -270,7 +321,7 @@ public class AdsManager {
                     @Override
                     public void onAdFailedToLoad(@NonNull LoadAdError error) {
                         rewardedAd = null;
-                        Log.w("AdMob", "Rewarded retry load failed: " + error.getMessage());
+                        Log.w("AdMob", "Rewarded retry load failed: " + error);
                         if (isActivityReady()) onRewardUnavailable.run();
                     }
                 });
@@ -318,6 +369,11 @@ public class AdsManager {
         synchronized (INIT_LOCK) {
             pendingActions.remove(this);
         }
+        cancelInterstitialTimeout();
+        pendingInterstitialContinuation = null;
+        pendingRewardCustomData = null;
+        pendingRewardEarned = null;
+        pendingRewardUnavailable = null;
         interstitialAd = null;
         rewardedAd = null;
     }
