@@ -68,6 +68,7 @@ public class AdsManager {
 
     public AdsManager(Activity activity) {
         this.activityRef = new WeakReference<>(activity);
+        AdsRemoteConfig.refresh(activity);
     }
 
     private Activity getActivity() { return activityRef.get(); }
@@ -162,6 +163,11 @@ public class AdsManager {
                     if (bannerOwner == null) return;
                     AdView view = bannerOwner.findViewById(R.id.adView);
                     if (view != null) {
+                        if (!AdsRemoteConfig.bannerEnabled()) {
+                            view.setVisibility(android.view.View.GONE);
+                            return;
+                        }
+                        view.setAdUnitId(AdsRemoteConfig.bannerId(bannerOwner));
                         view.loadAd(new AdRequest.Builder().build());
                     }
                 }, INITIAL_BANNER_LOAD_DELAY_MS);
@@ -187,12 +193,14 @@ public class AdsManager {
 
     private void loadInterstitial() {
         if (!isActivityReady() || interstitialLoading || interstitialAd != null) return;
+        Activity configOwner = getActivity();
+        if (configOwner == null || !AdsRemoteConfig.interstitialEnabled(configOwner)) return;
         interstitialLoading = true;
         Activity owner = getActivity();
         if (owner == null) return;
         InterstitialAd.load(
                 owner,
-                owner.getString(R.string.admob_interstitial_id),
+                AdsRemoteConfig.interstitialId(owner),
                 new AdRequest.Builder().build(),
                 new InterstitialAdLoadCallback() {
                     @Override
@@ -227,6 +235,11 @@ public class AdsManager {
 
     public void showInterstitial(Runnable afterAd) {
         if (!isActivityReady()) return;
+        Activity configOwner = getActivity();
+        if (configOwner == null || !AdsRemoteConfig.shouldShowInterstitial(configOwner)) {
+            if (afterAd != null) afterAd.run();
+            return;
+        }
         if (interstitialAd != null) {
             InterstitialAd ad = interstitialAd;
             interstitialAd = null;
@@ -275,6 +288,8 @@ public class AdsManager {
     }
     /** Preload a rewarded video. */
     public void setRewardedAd() {
+        Activity owner = getActivity();
+        if (owner == null || !AdsRemoteConfig.rewardedEnabled(owner)) return;
         runAfterInitialization(PendingAction.REWARDED);
     }
 
@@ -294,7 +309,7 @@ public class AdsManager {
         if (owner == null) return;
         RewardedAd.load(
                 owner,
-                owner.getString(R.string.admob_reward_id),
+                AdsRemoteConfig.rewardedId(owner),
                 new AdRequest.Builder().build(),
                 new RewardedAdLoadCallback() {
                     @Override
@@ -324,6 +339,11 @@ public class AdsManager {
                               @NonNull Runnable onRewardEarned,
                               @NonNull Runnable onRewardUnavailable) {
         if (!isActivityReady()) return;
+        Activity configOwner = getActivity();
+        if (configOwner == null || !AdsRemoteConfig.rewardedEnabled(configOwner)) {
+            onRewardUnavailable.run();
+            return;
+        }
         if (rewardedAd == null) {
             if (mobileAdsInitialized) {
                 loadAndShowRewarded(customData, onRewardEarned, onRewardUnavailable);
