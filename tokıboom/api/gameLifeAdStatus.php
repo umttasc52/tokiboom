@@ -30,7 +30,7 @@ try {
     }
     $dbh->beginTransaction();
     $query = $dbh->prepare(
-        'SELECT id,day_date,status,expires_at
+        'SELECT id,day_date,status,expires_at,(expires_at<=UTC_TIMESTAMP()) AS is_expired
          FROM game_life_ad_attempts
          WHERE user_id=:uid AND token_hash=:token LIMIT 1 FOR UPDATE'
     );
@@ -42,7 +42,7 @@ try {
         app_game_reward_json(['error' => 'Rewarded life request not found']);
         exit;
     }
-    if ($attempt->status === 'pending' && strtotime((string)$attempt->expires_at . ' UTC') <= time()) {
+    if ($attempt->status === 'pending' && (int)$attempt->is_expired === 1) {
         $dbh->prepare(
             "UPDATE game_life_ad_attempts SET status='expired'
              WHERE id=:id AND status='pending'"
