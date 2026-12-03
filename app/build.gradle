@@ -6,7 +6,6 @@ android {
     buildFeatures { buildConfig true }
     defaultConfig {
         buildConfigField "String", "API_BASE_URL", "\"https://sevapp.store/tok%C4%B1boom\""
-        buildConfigField "String", "GOOGLE_SERVER_CLIENT_ID", "\"\""
         applicationId "com.app.tokiboom"
         minSdk 24
         targetSdk 37
