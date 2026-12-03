@@ -1,88 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/crystal_navy"
-    android:fitsSystemWindows="true"
-    android:orientation="vertical"
-    android:padding="18dp">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageButton
-            android:id="@+id/bt_close"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:srcCompat="@drawable/ic_close"
-            app:tint="@color/crystal_muted"
-            tools:ignore="ContentDescription" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="@string/wallet_request"
-            android:fontFamily="sans-serif-bold"
-            android:textColor="@android:color/white"
-            android:textSize="18sp" />
-
-        <View
-            android:layout_width="44dp"
-            android:layout_height="match_parent" />
-    </LinearLayout>
+    android:layout_height="wrap_content"
+    android:padding="10dp"
+    android:background="@android:color/transparent">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
-        android:background="@drawable/crystal_panel_bg"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp"
+        android:background="@drawable/wallet_request_panel">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="64dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="42dp"
+                android:layout_marginEnd="42dp"
+                android:gravity="center"
+                android:background="@drawable/wallet_request_title"
+                android:text="@string/wallet_request"
+                android:textColor="#FFF7D2"
+                android:textSize="21sp"
+                android:fontFamily="sans-serif-black"
+                android:textStyle="bold"
+                android:shadowColor="#A0000000"
+                android:shadowRadius="3"
+                android:shadowDx="0"
+                android:shadowDy="2" />
+
+            <ImageButton
+                android:id="@+id/bt_close"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="@drawable/wallet_request_close"
+                android:padding="10dp"
+                android:src="@drawable/ic_close"
+                android:tint="#FFF4D0"
+                android:contentDescription="@string/close"
+                tools:ignore="TouchTargetSizeCheck" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/request_input_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="18dp"
             android:text="@string/your_coinbase_email"
-            android:textColor="@color/white"
+            android:textColor="#FFF4D0"
             android:textSize="17sp"
-            android:fontFamily="sans-serif-bold" />
+            android:fontFamily="sans-serif-black"
+            android:textStyle="bold" />
 
         <EditText
             android:id="@+id/coinbase_address"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/edittext_bg"
+            android:layout_height="58dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/wallet_request_input"
             android:hint="@string/email_address"
             android:inputType="textEmailAddress"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:textColor="@color/white"
-            android:textColorHint="@color/crystal_muted"
-            android:textSize="15sp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#DAB8F4"
+            android:textSize="16sp"
+            android:singleLine="true"
+            android:fontFamily="sans-serif-medium"
             tools:ignore="Autofill,TextFields" />
 
         <Button
             android:id="@+id/send_request_btn"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="20dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="22dp"
             android:background="@drawable/crystal_button_primary"
-            android:fontFamily="sans-serif-bold"
+            android:fontFamily="sans-serif-black"
             android:text="@string/wallet_send"
             android:textColor="@color/white"
-            android:textSize="15sp"
-            app:backgroundTint="@null" />
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:elevation="3dp" />
 
     </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>
