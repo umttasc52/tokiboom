@@ -16,7 +16,7 @@
         android:layout_width="42dp"
         android:layout_height="38dp"
         android:layout_gravity="top|start"
-        android:layout_marginStart="201dp"
+        android:layout_marginStart="199dp"
         android:layout_marginTop="91dp"
         android:gravity="center"
         android:fontFamily="sans-serif-black"
