@@ -13,7 +13,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $password = (string)($_POST['password'] ?? '');
 $method = trim((string)($_POST['method'] ?? ''));
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $method === '' || strlen($method) > 200) {
+$methodLength = function_exists('mb_strlen') ? mb_strlen($method, 'UTF-8') : strlen($method);
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)
+    || $methodLength < 3
+    || $methodLength > 200
+    || preg_match('/[\\x00-\\x1F\\x7F]/', $method) === 1
+    || !preg_match('//u', $method)) {
     app_api_error('invalid_withdrawal_request', 400);
     exit;
 }
