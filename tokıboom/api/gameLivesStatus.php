@@ -31,13 +31,13 @@ try {
     app_game_lives_ensure_daily($dbh, (int)$user->id);
     $dailyQuery = $dbh->prepare(
         'SELECT free_lives_used,ad_lives_granted,ad_lives_used
-         FROM game_daily_lives WHERE user_id=:uid AND day_date=UTC_DATE() FOR UPDATE'
+         FROM game_daily_lives WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR)) FOR UPDATE'
     );
     $dailyQuery->execute(['uid' => $user->id]);
     $daily = $dailyQuery->fetch(PDO::FETCH_ASSOC);
     $pendingQuery = $dbh->prepare(
         "SELECT COUNT(*) FROM game_life_ad_attempts
-         WHERE user_id=:uid AND day_date=UTC_DATE()
+         WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))
            AND status='pending' AND expires_at>UTC_TIMESTAMP()"
     );
     $pendingQuery->execute(['uid' => $user->id]);
