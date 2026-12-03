@@ -21,6 +21,7 @@
         android:background="#281D328A" />
 
     <ScrollView
+        android:id="@+id/legacyResultContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@+id/adView"
@@ -169,6 +170,106 @@
                 android:textSize="14sp" />
         </LinearLayout>
     </ScrollView>
+
+    <FrameLayout
+        android:id="@+id/resultArtworkPanel"
+        android:layout_width="320dp"
+        android:layout_height="407dp"
+        android:layout_centerInParent="true"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/resultPanelArtwork"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:contentDescription="@string/app_name" />
+
+        <TextView
+            android:id="@+id/artResultMessage"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_gravity="top"
+            android:layout_marginTop="176dp"
+            android:gravity="center"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/white"
+            android:textSize="13sp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp" />
+
+        <ImageView
+            android:id="@+id/artResultStar1"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="102dp"
+            android:layout_marginTop="133dp"
+            android:contentDescription="@null" />
+
+        <ImageView
+            android:id="@+id/artResultStar2"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="133dp"
+            android:contentDescription="@null" />
+
+        <ImageView
+            android:id="@+id/artResultStar3"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="102dp"
+            android:layout_marginTop="133dp"
+            android:contentDescription="@null" />
+
+        <Button
+            android:id="@+id/btn_next_level"
+            android:layout_width="244dp"
+            android:layout_height="43dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="219dp"
+            android:background="@android:color/transparent"
+            android:fontFamily="sans-serif-bold"
+            android:gravity="center"
+            android:paddingStart="48dp"
+            android:paddingEnd="8dp"
+            android:text="@string/next_level"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btn_double_points"
+            android:layout_width="244dp"
+            android:layout_height="39dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="265dp"
+            android:background="@android:color/transparent"
+            android:fontFamily="sans-serif-bold"
+            android:gravity="center"
+            android:paddingStart="48dp"
+            android:paddingEnd="8dp"
+            android:text="@string/game_double_points_button"
+            android:textColor="@color/white"
+            android:textSize="10sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btn_main"
+            android:layout_width="244dp"
+            android:layout_height="39dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="306dp"
+            android:background="@android:color/transparent"
+            android:fontFamily="sans-serif-bold"
+            android:gravity="center"
+            android:paddingStart="48dp"
+            android:paddingEnd="8dp"
+            android:text="@string/menu_main"
+            android:textColor="@color/white"
+            android:textSize="12sp" />
+    </FrameLayout>
 
     <com.google.android.gms.ads.AdView
         android:id="@+id/adView"
