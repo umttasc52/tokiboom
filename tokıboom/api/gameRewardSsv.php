@@ -171,7 +171,7 @@ try {
     // cryptographically verified AdMob SSV callback and rewarded ad unit.
     if (!$attempt) {
         $lifeQuery = $dbh->prepare(
-            'SELECT id,user_id,day_date,status,expires_at,transaction_id
+            'SELECT id,user_id,day_date,status,expires_at,transaction_id,(expires_at<=UTC_TIMESTAMP()) AS is_expired
              FROM game_life_ad_attempts WHERE token_hash=:token FOR UPDATE'
         );
         $lifeQuery->execute(['token' => hash('sha256', $token)]);
@@ -192,7 +192,7 @@ try {
             app_admob_ssv_error(409, 'Rewarded life was already claimed');
             exit;
         }
-        if ($lifeAttempt->status !== 'pending' || strtotime((string)$lifeAttempt->expires_at . ' UTC') <= time()) {
+        if ($lifeAttempt->status !== 'pending' || (int)$lifeAttempt->is_expired === 1) {
             if ($lifeAttempt->status === 'pending') {
                 $dbh->prepare(
                     "UPDATE game_life_ad_attempts SET status='expired' WHERE id=:id AND status='pending'"
