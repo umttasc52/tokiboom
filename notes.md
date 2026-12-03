@@ -61,11 +61,7 @@
 
 ## KOD SORUNLARI
 
-1. **[ORTA] Android ve PHP oyun motorlarının parity test kapsamı genişletilmeli.**  
-   İlgili dosyalar: `app/src/main/java/com/app/tokiboom/game/GameRules.java`, `tokıboom/includes/game-reward.php`, `tests/java/com/app/tokiboom/game/GameRulesParityTest.java`, `tests/game-reward-simulation.php`.  
-   CI zaten temel Java/PHP simülasyon ve karıştırma vektörlerini karşılaştırıyor. Kalan iyileştirme, özel taş kombinasyonları, eşzamanlı eşleşmeler, geçersiz hamleler ve sınır durumları için daha geniş sabit fixture setleri eklemek.
-
-3. **[ORTA] Android CI derleme ve test doğrulaması bu değişiklik grubu için henüz kanıtlanmış değil.**  
+1. **[ORTA] Android CI derleme ve test doğrulaması bu değişiklik grubu için henüz kanıtlanmış değil.**  
    İlgili dosya: `.github/workflows/android-build.yml`.  
    Önceki Actions denemelerinde runner başlatılmadan başarısız sonuçlar görüldü. Son değişikliklerden sonra CI run sonucu alınmadan derleme ve testler başarılı kabul edilmemeli. `./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest` başarılı çalışmalı.
 
