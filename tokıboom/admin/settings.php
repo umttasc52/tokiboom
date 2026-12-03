@@ -33,7 +33,7 @@ if (isset($_POST['submit'])) {
             $raw = '';
         }
         $formValues[$field] = trim($raw);
-        if ($formValues[$field] === '' || strlen($formValues[$field]) > $maxLength) {
+        if ((($formValues[$field] === '') && !in_array($field, ['admobBannerId', 'admobInterstitialId', 'admobRewardId'], true)) || strlen($formValues[$field]) > $maxLength) {
             $errors[] = 'All fields are required and must be within their allowed length.';
         }
     }
