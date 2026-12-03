@@ -39,6 +39,10 @@ import java.util.concurrent.Executors;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
+    public static final String EXTRA_SESSION_EMAIL = "com.app.tokiboom.session.EMAIL";
+    public static final String EXTRA_SESSION_PASSWORD = "com.app.tokiboom.session.PASSWORD";
+    public static final String EXTRA_SESSION_TOKEN = "com.app.tokiboom.session.TOKEN";
+
     private ImageView logo;
     private ProgressBar progressBar;
     private LinearLayout noConnectionLayout;
@@ -202,7 +206,13 @@ public class SplashActivity extends AppCompatActivity {
 
     private void openMainActivity() {
         if (isFinishing() || isDestroyed()) return;
-        startActivity(new Intent(this, MainActivity.class));
+        Intent intent = new Intent(this, MainActivity.class);
+        if (storedCredentials != null) {
+            intent.putExtra(EXTRA_SESSION_EMAIL, storedCredentials.email);
+            intent.putExtra(EXTRA_SESSION_PASSWORD, storedCredentials.password);
+            intent.putExtra(EXTRA_SESSION_TOKEN, storedCredentials.accessToken);
+        }
+        startActivity(intent);
         finish();
     }
 
