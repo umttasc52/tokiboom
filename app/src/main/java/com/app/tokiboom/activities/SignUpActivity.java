@@ -52,6 +52,7 @@ public class SignUpActivity extends AppCompatActivity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_sign_up);
         UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
+        UiAssetLoader.setLogo(this, findViewById(R.id.app_logo));
 
         nameTxt = findViewById(R.id.name_edittext);
         emailTxt = findViewById(R.id.email_edittext);
