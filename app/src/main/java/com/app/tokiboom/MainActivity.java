@@ -9,7 +9,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -39,8 +38,7 @@ public class MainActivity extends AppCompatActivity {
     AdsManager adsManager;
     private RequestQueue requestQueue;
     private final Object requestTag = new Object();
-    private TextView livesText;
-    private Button watchLifeAdButton;
+    private ImageView livesIndicator;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable lifePollRunnable;
     private int lifePollAttempts;
@@ -76,7 +74,9 @@ public class MainActivity extends AppCompatActivity {
         requestQueue = Volley.newRequestQueue(getApplicationContext());
 
         playBtn.setOnClickListener(v -> Tools.goToActivity(this, GameActivity.class));
-        watchLifeAdButton.setOnClickListener(v -> requestLifeAd());
+        livesIndicator.setOnClickListener(v -> {
+            if (livesIndicator.isClickable() && !lifeAdInProgress) requestLifeAd();
+        });
 
         walletCoinButton.setOnClickListener(v ->
                 Tools.goToActivity(this, MyWalletActivity.class));
@@ -101,9 +101,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void initViews() {
         aboutBtn = findViewById(R.id.about_btn);
-        livesText = findViewById(R.id.lives_counter);
-        watchLifeAdButton = findViewById(R.id.btn_watch_life_ad);
-        watchLifeAdButton.setVisibility(View.GONE);
+        livesIndicator = findViewById(R.id.lives_indicator);
         coinDigitsContainer = findViewById(R.id.wallet_coin_digits);
         playBtn = findViewById(R.id.btn_play);
         walletCoinButton = findViewById(R.id.wallet_coin_button);
@@ -222,15 +220,15 @@ public class MainActivity extends AppCompatActivity {
                         if (!"success".equals(json.optString("status"))) return;
                         int available = json.optInt("lives_available", 0);
                         int adSlots = json.optInt("ad_slots_remaining", 0);
-                        livesText.setText("Can: " + available + "/5");
-                        boolean showAd = available == 0 && adSlots > 0 && !lifeAdInProgress;
-                        watchLifeAdButton.setVisibility(showAd ? View.VISIBLE : View.GONE);
-                        watchLifeAdButton.setEnabled(showAd);
-                        if (showAd) {
-                            watchLifeAdButton.setText("REKLAM İZLE (+1 CAN) · " + adSlots + " HAK");
-                        } else if (available == 0 && adSlots == 0) {
-                            livesText.setText("Can: 0/5 · Günlük hakların bitti");
-                        }
+                        int displayedLives = Math.max(0, Math.min(5, available));
+                        UiAssetLoader.setImage(this, livesIndicator,
+                                "lives_" + displayedLives + ".webp", 190, 62);
+                        boolean canWatchAd = displayedLives == 0 && adSlots > 0 && !lifeAdInProgress;
+                        livesIndicator.setClickable(canWatchAd);
+                        livesIndicator.setFocusable(canWatchAd);
+                        livesIndicator.setContentDescription(canWatchAd
+                                ? "No lives remaining. Tap to watch an ad for one extra life."
+                                : "Lives remaining: " + displayedLives + " of 5");
                     } catch (Exception exception) {
                         com.app.tokiboom.util.ErrorLogger.report("LIVES_RESPONSE",
                                 "Could not parse lives status response", Config.USER_GAME_LIVES_STATUS_URL, 200, exception);
@@ -256,8 +254,7 @@ public class MainActivity extends AppCompatActivity {
     private void requestLifeAd() {
         if (lifeAdInProgress || adsManager == null || authCredentials == null || !authCredentials.isValid()) return;
         lifeAdInProgress = true;
-        watchLifeAdButton.setEnabled(false);
-        watchLifeAdButton.setText("REKLAM HAZIRLANIYOR...");
+        livesIndicator.setClickable(false);
         StringRequest request = new StringRequest(Request.Method.POST, Config.USER_GAME_LIFE_AD_START_URL,
                 response -> {
                     if (isFinishing() || isDestroyed()) return;
@@ -270,14 +267,13 @@ public class MainActivity extends AppCompatActivity {
                                     if (isFinishing() || isDestroyed()) return;
                                     pendingLifeAdToken = token;
                                     lifePollAttempts = 0;
-                                    watchLifeAdButton.setText("CAN DOĞRULANIYOR...");
+                                    livesIndicator.setContentDescription("Rewarded ad completed. Verifying extra life.");
                                     pollLifeAdStatus(token);
                                 },
                                 () -> {
                                     if (isFinishing() || isDestroyed()) return;
                                     lifeAdInProgress = false;
-                                    watchLifeAdButton.setEnabled(true);
-                                    watchLifeAdButton.setText("REKLAM İZLE (+1 CAN)");
+                                    livesIndicator.setClickable(true);
                                     Toast.makeText(this, "Reklam şu anda açılamıyor. Tekrar deneyebilirsin.", Toast.LENGTH_LONG).show();
                                     refreshLives();
                                 });
