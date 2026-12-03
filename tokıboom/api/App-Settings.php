@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 try {
-    $query = $dbh->query('SELECT withName, pointsConv, withMethod, withNote, withMin, supportEmail, admobBannerId, admobInterstitialId, admobRewardId, interstitialEvery, interstitialCooldown FROM settings WHERE id=1 LIMIT 1');
+    $query = $dbh->query('SELECT withName, pointsConv, withMethod, withNote, withMin, supportEmail, websiteUrl, admobBannerId, admobInterstitialId, admobRewardId, interstitialEvery, interstitialCooldown FROM settings WHERE id=1 LIMIT 1');
     $result = $query->fetch(PDO::FETCH_OBJ);
     if (!$result) {
         app_api_error('settings_unavailable', 503);
@@ -30,6 +30,7 @@ try {
             'withdrawal_note' => (string)$result->withNote,
             'minimum_withdrawal_points' => $minimumText,
             'support_email' => (string)$result->supportEmail,
+            'website_url' => (string)$result->websiteUrl,
             'ads' => [
                 'banner_id' => (string)$result->admobBannerId,
                 'interstitial_id' => (string)$result->admobInterstitialId,
