@@ -192,8 +192,10 @@ public class SplashActivity extends AppCompatActivity {
             try {
                 org.json.JSONObject json = new org.json.JSONObject(response.body);
                 String accessToken = json.optString("access_token", "");
-                if (accessToken.matches("[a-fA-F0-9]{64}")) {
-                    SecureUserStore.saveToken(this, storedCredentials.email, accessToken);
+                if (accessToken.matches("[a-fA-F0-9]{64}")
+                        && SecureUserStore.saveToken(this, storedCredentials.email, accessToken)) {
+                    storedCredentials = SecureUserStore.Credentials.fromValues(
+                            storedCredentials.email, "", accessToken);
                 }
             } catch (Exception exception) {
                 com.app.tokiboom.util.ErrorLogger.report("SESSION_UPGRADE_RESPONSE",
