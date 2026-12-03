@@ -173,13 +173,18 @@ public class SignUpActivity extends AppCompatActivity {
 
 
     private void showVerificationDialog() {
-        EditText codeInput = new EditText(this);
-        codeInput.setHint("6-digit email code");
-        codeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        new AlertDialog.Builder(this).setTitle("Verify your email")
-                .setMessage("Enter the 6-digit code sent to " + email)
-                .setView(codeInput).setCancelable(false)
-                .setPositiveButton("Verify", (dialog, which) -> {
+        android.widget.LinearLayout panel = com.app.tokiboom.util.AuthDialogStyle.panel(this);
+        panel.addView(com.app.tokiboom.util.AuthDialogStyle.title(this, "Verify your email"));
+        panel.addView(com.app.tokiboom.util.AuthDialogStyle.message(this,
+                "Enter the 6-digit code sent to " + email));
+        EditText codeInput = com.app.tokiboom.util.AuthDialogStyle.input(this, "6-digit email code",
+                android.text.InputType.TYPE_CLASS_NUMBER);
+        codeInput.setLetterSpacing(0.25f);
+        codeInput.setGravity(android.view.Gravity.CENTER);
+        codeInput.setTextSize(22);
+        panel.addView(codeInput);
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(panel).setCancelable(false)
+                .setPositiveButton("Verify", (dialogInterface, which) -> {
                     String code = codeInput.getText().toString().trim();
                     if (!code.matches("\\d{6}")) {
                         Toast.makeText(this, "Enter the 6-digit code.", Toast.LENGTH_LONG).show();
@@ -190,7 +195,9 @@ public class SignUpActivity extends AppCompatActivity {
                     Map<String,String> params = new HashMap<>();
                     params.put("email", email); params.put("code", code);
                     requestHandle = ApiRequestExecutor.post(Config.USER_VERIFY_EMAIL, params, verifyCallback);
-                }).setNegativeButton("Cancel", (dialog, which) -> signUpButton.setEnabled(true)).show();
+                }).setNegativeButton("Cancel", (dialogInterface, which) -> signUpButton.setEnabled(true)).create();
+        com.app.tokiboom.util.AuthDialogStyle.apply(dialog, this);
+        dialog.show();
     }
 
     private void handleVerifyResponse(ApiRequestExecutor.Response result) {
