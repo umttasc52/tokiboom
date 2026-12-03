@@ -28,6 +28,7 @@
 18. Admin giriş adresi: https://sevapp.store/tokıboom/admin
 19. Kullanıcı istemedikçe `notes.md` dosyasında `KOD SORUNLARI` bölümü dışında değişiklik yapma. Bu bölüm yalnızca 5. ve 6. kurallara göre güncellenebilir.
 20. Kodlarda gereksiz dosya veya kod bırakma.
+21. GPT, mümkün olduğunca kodları temiz, düzenli, sürdürülebilir ve ilgili dosyanın/projenin mimarisine uygun tutar; gereksiz tekrarları, kullanılmayan kodları ve gereksiz dosyaları bırakmaz. Mevcut işlevleri bozmadan, yalnızca gerekli ve güvenli temizlikleri yapar.
 21. Bir işi yaparken o işten bağımsız başka bir sorun bulursan `KOD SORUNLARI` bölümüne ekle.
 22. `notes.md` dosyasını ilk okuduğunda `PROJE`, `ÇALIŞMA ŞEKLİ` ve `ANDROID BUILD` bölümlerini oku; bu bölümlerdeki bilgileri ve kuralları çalışma boyunca belleğinde tutarak uygula.
 
