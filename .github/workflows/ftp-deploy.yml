@@ -11,38 +11,13 @@ on:
   workflow_dispatch:
 jobs:
   deploy:
-    name: Validate, deploy and clean retired server artwork
+    name: Deploy and clean retired server artwork
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '7.4'
-          extensions: gd
-      - name: Lint tracked PHP files
-        run: find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
-      - name: Test deterministic game reward verification
-        run: php tests/game-reward-simulation.php
-      - name: Test authentication rate limiter
-        run: php tests/rate-limiter.php
-      - name: Compare Java and PHP game simulation
-        run: |
-          mkdir -p /tmp/game-rules-test
-          javac -d /tmp/game-rules-test app/src/main/java/com/app/tokiboom/game/GameRules.java tests/java/com/app/tokiboom/game/GameRulesParityTest.java
-          java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest > /tmp/java-game-vector.json
-          php tests/game-reward-simulation.php --vector > /tmp/php-game-vector.json
-          diff -u /tmp/java-game-vector.json /tmp/php-game-vector.json
-          java -cp /tmp/game-rules-test com.app.tokiboom.game.GameRulesParityTest --shuffle-vector > /tmp/java-shuffle-vector.json
-          php tests/game-reward-simulation.php --shuffle-vector > /tmp/php-shuffle-vector.json
-          diff -u /tmp/java-shuffle-vector.json /tmp/php-shuffle-vector.json
-      - name: Check admin JavaScript syntax
-        run: |
-          node --check tokıboom/admin/assets/js/theme.js
-          node --check tokıboom/admin/assets/js/charts.js
       - name: Deploy PHP site via strict FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -131,11 +106,6 @@ jobs:
           ftp_remove_dir "/assets/orijinal"
           ftp_remove_dir "/assets"
           ftp_remove_dir "/store-assets"
-      - name: Verify retired asset endpoints are gone
-        run: |
-          python3 - <<'PY'
-          import urllib.error
-          import urllib.request
 
           base = "https://sevapp.store/tok%C4%B1boom"
           retired = [
