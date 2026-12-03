@@ -1,38 +1,48 @@
 <?php
 declare(strict_types=1);
 
-/** Server-owned reward curve matching the Android reward policy. */
-function app_game_reward_points(int $level): int {
-    if ($level < 1 || $level > 70) {
+/** Returns a random reward in the supported per-level range. */
+function app_game_reward_generate_points(int $level): int {
+    if ($level < 1 || $level > 200) {
         throw new InvalidArgumentException('Unsupported game level');
     }
-    return $level + 9;
+    return random_int(1, 50);
 }
 
-/** Authoritative win thresholds copied from the Android level definitions. */
+/**
+ * Gets or creates the immutable reward assigned to one user's level.
+ * Call inside the caller's transaction after locking the user row.
+ */
+function app_game_reward_get_or_create_points(PDO $dbh, int $userId, int $level): int {
+    if ($userId <= 0 || $level < 1 || $level > 200) {
+        throw new InvalidArgumentException('Invalid user level reward');
+    }
+    $find = $dbh->prepare(
+        'SELECT points FROM game_user_level_rewards WHERE user_id=:uid AND level=:level FOR UPDATE'
+    );
+    $find->execute(['uid' => $userId, 'level' => $level]);
+    $points = $find->fetchColumn();
+    if ($points !== false) return (int)$points;
+
+    $points = app_game_reward_generate_points($level);
+    $insert = $dbh->prepare(
+        'INSERT INTO game_user_level_rewards(user_id,level,points,created_at)
+         VALUES(:uid,:level,:points,UTC_TIMESTAMP())'
+    );
+    $insert->execute(['uid' => $userId, 'level' => $level, 'points' => $points]);
+    return $points;
+}
+
+/** Authoritative win thresholds mirrored by Android Levels.java. */
 function app_game_reward_level_rules(int $level): array {
-    static $scores = [
-        50,100,130,140,150,160,170,180,190,200,
-        210,220,230,240,250,260,270,280,290,300,
-        310,320,330,340,350,360,370,380,390,400,
-        410,420,430,440,450,460,470,480,490,500,
-        510,520,530,540,550,560,570,580,590,600,
-        610,620,630,640,650,660,670,680,690,700,
-        705,710,715,720,725,730,735,740,750,755
-    ];
-    static $moves = [
-        30,40,45,50,60,70,80,80,80,80,
-        80,80,85,85,85,90,90,90,90,90,
-        90,90,100,100,120,120,120,120,120,120,
-        120,130,130,130,150,150,150,160,170,200,
-        210,220,230,240,250,250,250,250,250,260,
-        270,280,290,300,315,315,310,310,310,320,
-        330,340,350,360,370,380,390,400,400,400
-    ];
-    if ($level < 1 || $level > 70) {
+    if ($level < 1 || $level > 200) {
         throw new InvalidArgumentException('Unsupported game level');
     }
-    return ['score' => $scores[$level - 1], 'moves' => $moves[$level - 1]];
+    $progress = $level - 1;
+    return [
+        'score' => 50 + intdiv($progress * 99, 199),
+        'moves' => 30 - intdiv($progress * 10, 199)
+    ];
 }
 
 /**
