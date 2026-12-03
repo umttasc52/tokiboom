@@ -161,6 +161,7 @@ CREATE TABLE `settings` (
   `pointsConv` varchar(300) DEFAULT NULL,
   `withMin` bigint(20) UNSIGNED DEFAULT NULL,
   `appVersion` varchar(50) DEFAULT NULL,
+  `supportEmail` varchar(254) NOT NULL DEFAULT 'support@mobilprof.store',
   `giftPoints` int(10) UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
