@@ -230,9 +230,9 @@ public class GameOverActivity extends AppCompatActivity {
                     rewardedInProgress = false;
                     rewardEarned = true;
                     bonusPollAttempts = 0;
-                    btnDoublePoints.setText(R.string.game_rewarded_pending);
+                    btnDoublePoints.setText(R.string.game_bonus_verifying);
                     btnDoublePoints.setEnabled(false);
-                    txtGameResult.setText(R.string.game_reward_ad_pending);
+                    txtGameResult.setText("");
                     requestBonusStatus();
                 },
                 () -> {
@@ -402,11 +402,7 @@ public class GameOverActivity extends AppCompatActivity {
                             long balance = json.optLong("balance", 0L);
                             btnDoublePoints.setText(R.string.game_bonus_received);
                             btnDoublePoints.setEnabled(false);
-                            txtGameResult.setText(
-                                    "Base reward: " + basePoints + " + bonus: " + bonusPoints
-                                            + " = " + (basePoints + bonusPoints) + " points\n"
-                                            + "Total balance: " + balance
-                            );
+                            txtGameResult.setText(R.string.game_bonus_success_message);
                             return;
                         }
 
@@ -461,7 +457,7 @@ public class GameOverActivity extends AppCompatActivity {
     private void finishBonusPolling() {
         btnDoublePoints.setText(R.string.game_bonus_check);
         btnDoublePoints.setEnabled(true);
-        txtGameResult.setText(R.string.game_bonus_waiting);
+        txtGameResult.setText("");
     }
 
     private void returnToMenu() {
