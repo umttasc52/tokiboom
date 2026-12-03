@@ -131,6 +131,8 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:layout_centerHorizontal="true"
+        ads:adUnitId="@string/admob_banner_id"
+        
         ads:adSize="BANNER" />
 
 </RelativeLayout>
