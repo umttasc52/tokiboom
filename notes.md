@@ -61,13 +61,9 @@
 
 ## KOD SORUNLARI
 
-1. **[YÜKSEK] Android ve PHP oyun motorlarının kuralları zamanla birbirinden ayrılabilir.**  
+1. **[ORTA] Android ve PHP oyun motorlarının parity test kapsamı genişletilmeli.**  
    İlgili dosyalar: `app/src/main/java/com/app/tokiboom/game/GameRules.java`, `tokıboom/includes/game-reward.php`, `tests/java/com/app/tokiboom/game/GameRulesParityTest.java`, `tests/game-reward-simulation.php`.  
-   Android ve PHP tarafında rastgele tahta üretimi, özel taşlar, zincirleme patlamalar, yerçekimi ve hamle tekrar oynatma kuralları ayrı ayrı uygulanıyor. Küçük bir kural değişikliği iki tarafı ayırırsa geçerli kazanımlar reddedilebilir veya istemci/sunucu davranışı farklılaşabilir. Ortak sabit tohum/hamle fixture setleriyle tüm özel taş kombinasyonları, eşzamanlı eşleşmeler, geçersiz hamleler ve sınır durumları CI'da zorunlu parity testi olmalı.
-
-2. **[ORTA] Hata raporlama kuyruğunda eşzamanlı gönderim ve veri kaybı riski incelenmeli.**  
-   İlgili dosya: `app/src/main/java/com/app/tokiboom/util/ErrorLogger.java`.  
-   `flushPending()` her çağrıda yeni Thread başlatıyor. Birden fazla rapor aynı anda gönderildiğinde aynı SharedPreferences kuyruğunu paralel okuyup güncelleyebilir; bu da yarış koşulu ve rapor kaybı riski doğurur. Tekil bir upload executor/kuyruk ve eşzamanlı rapor ekleme-gönderme testi eklenmeli. Hata mesajı/stack içeriğinde kişisel veri veya kimlik bilgisi bulunmadığı da doğrulanmalı.
+   CI zaten temel Java/PHP simülasyon ve karıştırma vektörlerini karşılaştırıyor. Kalan iyileştirme, özel taş kombinasyonları, eşzamanlı eşleşmeler, geçersiz hamleler ve sınır durumları için daha geniş sabit fixture setleri eklemek.
 
 3. **[ORTA] Android CI derleme ve test doğrulaması bu değişiklik grubu için henüz kanıtlanmış değil.**  
    İlgili dosya: `.github/workflows/android-build.yml`.  
