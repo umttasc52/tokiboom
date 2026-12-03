@@ -84,11 +84,11 @@
     <string name="game_restart_level">RESTART LEVEL</string>
     <string name="game_login_button">SIGN IN</string>
     <string name="game_rewarded_pending">VERIFYING BONUS...</string>
-    <string name="game_bonus_check">CHECK BONUS</string>
+    <string name="game_bonus_check">ÖDÜLÜ KONTROL ET</string>
+    <string name="game_bonus_verifying">ÖDÜL ONAYLANIYOR...</string>
+    <string name="game_bonus_success_message">2X BONUS PUANLARIN HESABINA EKLENDİ!</string>
     <string name="game_bonus_received">2X REWARD RECEIVED</string>
     <string name="game_reward_ad_retry">TRY REWARDED AD AGAIN</string>
-    <string name="game_reward_ad_pending">The ad is complete. Your bonus is being verified by the server; your level progress is saved.</string>
-    <string name="game_bonus_waiting">The bonus has not yet been verified by the server. Please check again shortly.</string>
     <!-- Game Over Activity -->
     <!-- Profile -->
     <!-- New App Update String -->
