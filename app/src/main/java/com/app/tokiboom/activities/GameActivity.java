@@ -119,12 +119,9 @@ public class GameActivity extends AppCompatActivity {
         gameLevelTxt = dialog.findViewById(R.id.gameLevelTxt);
         gameLevelRequireTxt = dialog.findViewById(R.id.gameLevelRequireTxt);
         gameLevelMovesTxt = dialog.findViewById(R.id.gameLevelMovesTxt);
-        ImageView levelGem = dialog.findViewById(R.id.levelGem);
-        ImageView levelStarsFrame = dialog.findViewById(R.id.levelStarsFrame);
-        UiAssetLoader.setImage(this, levelStarsFrame, "level_stars_frame.png", 276, 82);
-        levelGem.setImageBitmap(FantasyGemRenderer.createGem(
-                Math.round(88f * getResources().getDisplayMetrics().density), 5));
-        gameLevelTxt.setText("SEVİYE " + level);
+        ImageView panelArtwork = dialog.findViewById(R.id.levelPanelArtwork);
+        UiAssetLoader.setImage(this, panelArtwork, "tokiboom_level_panel_transparent.webp", 312, 374);
+        gameLevelTxt.setText(level);
         dialog.findViewById(R.id.bt_ok).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.bt_close).setOnClickListener(v -> {
             cancelRewardAttempt();
