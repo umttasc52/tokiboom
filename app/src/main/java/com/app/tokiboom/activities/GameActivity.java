@@ -77,7 +77,6 @@ public class GameActivity extends AppCompatActivity {
         ImageView backButton = findViewById(R.id.btnGameBack);
         UiAssetLoader.setImage(this, backButton, "back_button.png", 48, 48);
         backButton.setOnClickListener(v -> onBackPressed());
-        findViewById(R.id.btnGameSettings).setVisibility(View.GONE);
         rootLayout = findViewById(R.id.root_layout);
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
