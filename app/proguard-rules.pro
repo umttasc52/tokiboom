@@ -22,3 +22,7 @@
 
 -dontwarn android.media.LoudnessCodecController$OnLoudnessCodecUpdateListener
 -dontwarn android.media.LoudnessCodecController
+# Volley keeps optional legacy HTTP stack implementations for older integrations.
+# TokıBoom uses the platform URLConnection stack, so these optional APIs are not needed.
+-dontwarn android.net.http.AndroidHttpClient
+-dontwarn org.apache.http.**
