@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.app.tokiboom.MainActivity;
+import com.app.tokiboom.Config;
 import com.app.tokiboom.activities.SplashActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.ApiRequestExecutor;
