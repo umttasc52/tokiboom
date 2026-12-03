@@ -368,20 +368,17 @@ public class MainActivity extends AppCompatActivity {
                         org.json.JSONObject json = new org.json.JSONObject(response);
                         String token = json.optString("ad_token", "");
                         if (!token.matches("[a-fA-F0-9]{64}")) throw new Exception("Invalid ad token");
+                        pendingLifeAdToken = token;
                         adsManager.showRewardsAs(token,
                                 () -> {
                                     if (isFinishing() || isDestroyed()) return;
-                                    pendingLifeAdToken = token;
                                     lifePollAttempts = 0;
                                     livesIndicator.setContentDescription("Rewarded ad completed. Verifying extra life.");
                                     pollLifeAdStatus(token);
                                 },
                                 () -> {
                                     if (isFinishing() || isDestroyed()) return;
-                                    lifeAdInProgress = false;
-                                    livesIndicator.setClickable(true);
-                                    Toast.makeText(this, "Reklam şu anda açılamıyor. Tekrar deneyebilirsin.", Toast.LENGTH_LONG).show();
-                                    refreshLives();
+                                    cancelLifeAdAttempt(token);
                                 });
                     } catch (Exception exception) {
                         lifeAdInProgress = false;
@@ -399,6 +396,42 @@ public class MainActivity extends AppCompatActivity {
             @Override protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<>();
                 authCredentials.addAuthParams(params);
+                return params;
+            }
+        };
+        request.setShouldCache(false);
+        request.setTag(requestTag);
+        requestQueue.add(request);
+    }
+
+    private void cancelLifeAdAttempt(String token) {
+        if (token == null || !token.matches("[a-fA-F0-9]{64}")) return;
+        StringRequest request = new StringRequest(Request.Method.POST, Config.USER_GAME_LIFE_AD_CANCEL_URL,
+                response -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    pendingLifeAdToken = "";
+                    lifeAdInProgress = false;
+                    refreshLives();
+                    Toast.makeText(this, "Reklam açılamadı. Günlük can alma hakkın korunuyor.",
+                            Toast.LENGTH_LONG).show();
+                },
+                error -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
+                    if (code == 401) {
+                        handleExpiredProfileSession();
+                    } else {
+                        // The server-side attempt expires automatically after ten minutes.
+                        lifeAdInProgress = false;
+                        refreshLives();
+                        Toast.makeText(this, "Reklam açılamadı. Hakkın kısa süre içinde otomatik geri verilecek.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                }) {
+            @Override protected Map<String, String> getParams() {
+                Map<String, String> params = new HashMap<>();
+                authCredentials.addAuthParams(params);
+                params.put("ad_token", token);
                 return params;
             }
         };
