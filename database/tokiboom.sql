@@ -163,6 +163,7 @@ CREATE TABLE `settings` (
   `appVersion` varchar(50) DEFAULT NULL,
   `supportEmail` varchar(254) NOT NULL DEFAULT 'support@mobilprof.store',
   `websiteUrl` varchar(2048) NOT NULL DEFAULT 'https://sevapp.store/tok%C4%B1boom',
+  `playStoreUrl` varchar(2048) NOT NULL DEFAULT 'https://play.google.com/store/apps/details?id=com.app.tokiboom',
   `admobBannerId` varchar(80) NOT NULL DEFAULT 'ca-app-pub-2680848791349501/6488268059',
   `admobInterstitialId` varchar(80) NOT NULL DEFAULT 'ca-app-pub-2680848791349501/2325982561',
   `admobRewardId` varchar(80) NOT NULL DEFAULT 'ca-app-pub-2680848791349501/3254378863',
