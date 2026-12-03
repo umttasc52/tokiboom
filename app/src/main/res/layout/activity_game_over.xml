@@ -75,41 +75,6 @@
                 android:textColor="@color/colorAccent"
                 android:textSize="21sp" />
 
-            <FrameLayout
-                android:id="@+id/resultStarsPanel"
-                android:layout_width="match_parent"
-                android:layout_height="78dp"
-                android:layout_marginTop="8dp">
-                <ImageView
-                    android:id="@+id/resultStarsBackground"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="fitCenter"
-                    android:contentDescription="@null" />
-                <ImageView
-                    android:id="@+id/resultStar1"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="42dp"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:id="@+id/resultStar2"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no" />
-                <ImageView
-                    android:id="@+id/resultStar3"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="42dp"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no" />
-            </FrameLayout>
 
             <View
                 android:layout_width="44dp"
