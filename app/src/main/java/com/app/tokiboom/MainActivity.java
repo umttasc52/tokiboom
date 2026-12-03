@@ -21,6 +21,7 @@ import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.activities.AboutActivity;
+import com.app.tokiboom.activities.SplashActivity;
 import com.app.tokiboom.activities.GameActivity;
 import com.app.tokiboom.activities.MyWalletActivity;
 import com.app.tokiboom.util.AdsManager;
@@ -63,9 +64,14 @@ public class MainActivity extends AppCompatActivity {
         adsManager.showBannerAdmobAds();
         adsManager.setRewardedAd();
 
-        com.app.tokiboom.util.SecureUserStore.Credentials credentials =
-                com.app.tokiboom.util.SecureUserStore.read(this);
-        authCredentials = credentials;
+        // SplashActivity already decrypts the session on a worker thread.
+        // Reuse that result instead of repeating Keystore I/O on the UI thread.
+        Intent launchIntent = getIntent();
+        authCredentials = com.app.tokiboom.util.SecureUserStore.Credentials.fromValues(
+                launchIntent.getStringExtra(SplashActivity.EXTRA_SESSION_EMAIL),
+                launchIntent.getStringExtra(SplashActivity.EXTRA_SESSION_PASSWORD),
+                launchIntent.getStringExtra(SplashActivity.EXTRA_SESSION_TOKEN));
+        com.app.tokiboom.util.SecureUserStore.Credentials credentials = authCredentials;
         if (!credentials.isValid()) {
             Tools.goToActivity(this, com.app.tokiboom.activities.WelcomeActivity.class);
             finish();
