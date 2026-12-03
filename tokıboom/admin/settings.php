@@ -17,6 +17,7 @@ if (isset($_POST['submit'])) {
         'minPoints' => 100,
         'appVersion' => 50,
         'supportEmail' => 254,
+        'websiteUrl' => 2048,
         'admobBannerId' => 80,
         'admobInterstitialId' => 80,
         'admobRewardId' => 80,
@@ -41,6 +42,12 @@ if (isset($_POST['submit'])) {
     $minPoints = $formValues['minPoints'] ?? '';
     if (!preg_match('/^\\d{1,15}$/', $minPoints) || (int) $minPoints < 1) {
         $errors[] = 'Minimum withdrawal must be a positive whole number.';
+    }
+
+    $websiteUrl = $formValues['websiteUrl'] ?? '';
+    if (!filter_var($websiteUrl, FILTER_VALIDATE_URL)
+        || !in_array(strtolower((string)parse_url($websiteUrl, PHP_URL_SCHEME)), ['http', 'https'], true)) {
+        $errors[] = 'Enter a valid website URL starting with https:// or http://.';
     }
 
     $supportEmail = $formValues['supportEmail'] ?? '';
@@ -87,7 +94,7 @@ if (isset($_POST['submit'])) {
             }
             $sql = 'UPDATE settings SET withName=:withdrawalName, withMethod=:withdrawalMethod,
                     withNote=:note, pointsConv=:pointsConvert, appVersion=:appVersion, withMin=:minPoints,
-                    supportEmail=:supportEmail, admobBannerId=:admobBannerId,
+                    supportEmail=:supportEmail, websiteUrl=:websiteUrl, admobBannerId=:admobBannerId,
                     admobInterstitialId=:admobInterstitialId, admobRewardId=:admobRewardId,
                     interstitialEvery=:interstitialEvery, interstitialCooldown=:interstitialCooldown
                     WHERE id=1';
@@ -100,6 +107,7 @@ if (isset($_POST['submit'])) {
                 'appVersion' => $formValues['appVersion'],
                 'minPoints' => $formValues['minPoints'],
                 'supportEmail' => $formValues['supportEmail'],
+                'websiteUrl' => $formValues['websiteUrl'],
                 'admobBannerId' => $formValues['admobBannerId'],
                 'admobInterstitialId' => $formValues['admobInterstitialId'],
                 'admobRewardId' => $formValues['admobRewardId'],
@@ -118,7 +126,7 @@ if (isset($_POST['submit'])) {
 }
 
 $settingsQuery = $dbh->prepare(
-    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion, supportEmail,
+    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion, supportEmail, websiteUrl,
      admobBannerId, admobInterstitialId, admobRewardId, interstitialEvery, interstitialCooldown
      FROM settings WHERE id = 1 LIMIT 1'
 );
@@ -133,6 +141,7 @@ if (!$result) {
         'withMin' => '',
         'appVersion' => '',
         'supportEmail' => 'support@mobilprof.store',
+        'websiteUrl' => 'https://sevapp.store/tok%C4%B1boom',
         'admobBannerId' => 'ca-app-pub-2680848791349501/6488268059',
         'admobInterstitialId' => 'ca-app-pub-2680848791349501/2325982561',
         'admobRewardId' => 'ca-app-pub-2680848791349501/3254378863',
@@ -197,6 +206,11 @@ if (!$result) {
                             <label for="supportEmail">Support email</label>
                             <input id="supportEmail" class="form-control" type="email" name="supportEmail" required maxlength="254" value="<?php echo admin_h($formValues['supportEmail'] ?? $result->supportEmail); ?>">
                             <span class="form-help">This address is used by the app Contact Us action.</span>
+                        </div>
+                        <div>
+                            <label for="websiteUrl">Our Website URL</label>
+                            <input id="websiteUrl" class="form-control" type="url" name="websiteUrl" required maxlength="2048" placeholder="https://example.com" value="<?php echo admin_h($formValues['websiteUrl'] ?? $result->websiteUrl); ?>">
+                            <span class="form-help">This link opens when users tap Our Website in the app.</span>
                         </div>
                         <div>
                             <label for="admobBannerId">AdMob Banner Unit ID</label>
