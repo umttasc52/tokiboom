@@ -3,6 +3,8 @@ package com.app.tokiboom.activities;
 
 import static com.app.tokiboom.Config.WEBSITE_HOME_URL;
 import static com.app.tokiboom.Config.DELETE_ACCOUNT_URL;
+import static com.app.tokiboom.Config.APP_SETTINGS_URL;
+import static com.app.tokiboom.Config.DEFAULT_SUPPORT_EMAIL;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
@@ -34,6 +36,8 @@ public class AboutActivity extends AppCompatActivity {
     TextView appVersionTxt;
     LinearLayout contactBtn, rateBtn, shareBtn, privacyBtn, websiteBtn, deleteAccountBtn;
     private ApiRequestExecutor.RequestHandle deletionRequest;
+    private ApiRequestExecutor.RequestHandle supportSettingsRequest;
+    private String supportEmail = DEFAULT_SUPPORT_EMAIL;
     private ProgressDialog deletionProgress;
     private final ApiRequestExecutor.Callback deletionCallback = this::handleDeletionResponse;
 
@@ -52,12 +56,14 @@ public class AboutActivity extends AppCompatActivity {
         setToolbar();
         initViews();
 
+        loadSupportEmail();
+
         // App Version Name
         appVersionTxt.setText(getString(R.string.app_version) + " " + Tools.getVersionName(this));
 
         contactBtn.setOnClickListener(v ->
         {
-            Tools.contactAction(this);
+            Tools.contactAction(this, supportEmail);
         });
 
         rateBtn.setOnClickListener(v ->
@@ -89,6 +95,21 @@ public class AboutActivity extends AppCompatActivity {
                     {
                         deleteAccount();
                     });
+        });
+    }
+
+    private void loadSupportEmail() {
+        supportSettingsRequest = ApiRequestExecutor.post(APP_SETTINGS_URL, new HashMap<>(), response -> {
+            supportSettingsRequest = null;
+            if (isFinishing() || isDestroyed() || !response.isSuccessful()) return;
+            try {
+                JSONObject json = new JSONObject(response.body);
+                if (!"success".equals(json.optString("status"))) return;
+                String candidate = json.getJSONObject("settings").optString("support_email", "");
+                if (android.util.Patterns.EMAIL_ADDRESS.matcher(candidate).matches()) {
+                    supportEmail = candidate;
+                }
+            } catch (Exception ignored) { }
         });
     }
 
@@ -201,6 +222,10 @@ public class AboutActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (supportSettingsRequest != null) {
+            supportSettingsRequest.cancel();
+            supportSettingsRequest = null;
+        }
         if (deletionRequest != null) {
             deletionRequest.cancel();
             deletionRequest = null;
