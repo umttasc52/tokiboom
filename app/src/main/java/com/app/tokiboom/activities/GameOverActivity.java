@@ -88,9 +88,9 @@ public class GameOverActivity extends AppCompatActivity {
 
         txtGameResult = findViewById(R.id.txt_game_result);
         boardTitle = findViewById(R.id.boardTxt);
-        btnNextLevel = findViewById(R.id.btn_next_level);
-        btnDoublePoints = findViewById(R.id.btn_double_points);
-        btnMenuMain = findViewById(R.id.btn_main);
+        btnNextLevel = findViewById(R.id.btn_art_next_level);
+        btnDoublePoints = findViewById(R.id.btn_art_double_points);
+        btnMenuMain = findViewById(R.id.btn_art_main);
 
         Bundle extras = getIntent().getExtras();
         status = extras == null ? "lose" : extras.getString("gameStatus", "lose");
