@@ -16,6 +16,7 @@ if (isset($_POST['submit'])) {
         'note' => 500,
         'minPoints' => 100,
         'appVersion' => 50,
+        'supportEmail' => 254,
     ];
     $formValues = [];
     $errors = [];
@@ -35,6 +36,11 @@ if (isset($_POST['submit'])) {
     $minPoints = $formValues['minPoints'] ?? '';
     if (!preg_match('/^\\d{1,15}$/', $minPoints) || (int) $minPoints < 1) {
         $errors[] = 'Minimum withdrawal must be a positive whole number.';
+    }
+
+    $supportEmail = $formValues['supportEmail'] ?? '';
+    if (!filter_var($supportEmail, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'Enter a valid support email address.';
     }
 
     $appVersion = $formValues['appVersion'] ?? '';
@@ -62,7 +68,8 @@ if (isset($_POST['submit'])) {
                 throw new RuntimeException('Required settings row id=1 is missing.');
             }
             $sql = 'UPDATE settings SET withName=:withdrawalName, withMethod=:withdrawalMethod,
-                    withNote=:note, pointsConv=:pointsConvert, appVersion=:appVersion, withMin=:minPoints
+                    withNote=:note, pointsConv=:pointsConvert, appVersion=:appVersion, withMin=:minPoints,
+                    supportEmail=:supportEmail
                     WHERE id=1';
             $query = $dbh->prepare($sql);
             $query->execute([
@@ -72,6 +79,7 @@ if (isset($_POST['submit'])) {
                 'pointsConvert' => $formValues['pointsConvert'],
                 'appVersion' => $formValues['appVersion'],
                 'minPoints' => $formValues['minPoints'],
+                'supportEmail' => $formValues['supportEmail'],
             ]);
             $dbh->commit();
             $msg = 'Settings updated successfully.';
@@ -85,7 +93,7 @@ if (isset($_POST['submit'])) {
 }
 
 $settingsQuery = $dbh->prepare(
-    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion
+    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion, supportEmail
      FROM settings WHERE id = 1 LIMIT 1'
 );
 $settingsQuery->execute();
@@ -98,6 +106,7 @@ if (!$result) {
         'withNote' => '',
         'withMin' => '',
         'appVersion' => '',
+        'supportEmail' => 'support@mobilprof.store',
     ];
 }
 ?>
@@ -152,6 +161,11 @@ if (!$result) {
                         <div>
                             <label for="minPoints">Minimum withdrawal</label>
                             <input id="minPoints" class="form-control" type="number" name="minPoints" min="1" max="999999999999999" step="1" required value="<?php echo admin_h($formValues['minPoints'] ?? $result->withMin); ?>">
+                        </div>
+                        <div>
+                            <label for="supportEmail">Support email</label>
+                            <input id="supportEmail" class="form-control" type="email" name="supportEmail" required maxlength="254" value="<?php echo admin_h($formValues['supportEmail'] ?? $result->supportEmail); ?>">
+                            <span class="form-help">This address is used by the app Contact Us action.</span>
                         </div>
                         <div>
                             <label for="appVersion">App version</label>
