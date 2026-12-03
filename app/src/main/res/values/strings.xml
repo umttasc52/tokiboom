@@ -73,7 +73,9 @@
 
     <!-- Game Strings -->
     <string name="game_over">Game Over</string>
-    <string name="game_complete_title">SEVİYE TAMAMLANDI!</string>
+    <string name="game_complete_title">LEVEL COMPLETED!</string>
+    <string name="game_level_number">LEVEL %1$d</string>
+    <string name="game_reward_points">Reward: %1$d points</string>
     <string name="game_over_title">OYUN BİTTİ</string>
     <string name="game_next_level_button">SONRAKİ SEVİYE</string>
     <string name="game_double_points_button">2 KAT PUAN KAZAN — REKLAM İZLE</string>
