@@ -20,6 +20,7 @@ function app_game_lives_snapshot(array $row, int $pendingAds = 0): array {
     $adGranted = max(0, min(APP_DAILY_AD_LIVES, (int)($row['ad_lives_granted'] ?? 0)));
     $adUsed = max(0, min($adGranted, (int)($row['ad_lives_used'] ?? 0)));
     $pendingAds = max(0, $pendingAds);
+    $adminRemaining = max(0, (int)($row['admin_lives_remaining'] ?? 0));
     $freeRemaining = APP_DAILY_FREE_LIVES - $freeUsed;
     $adAvailable = $adGranted - $adUsed;
     $adSlotsRemaining = max(0, APP_DAILY_AD_LIVES - $adGranted - $pendingAds);
@@ -27,7 +28,8 @@ function app_game_lives_snapshot(array $row, int $pendingAds = 0): array {
     return [
         'free_remaining' => $freeRemaining,
         'ad_lives_available' => $adAvailable,
-        'lives_available' => $freeRemaining + $adAvailable,
+        'admin_lives_remaining' => $adminRemaining,
+        'lives_available' => $freeRemaining + $adAvailable + $adminRemaining,
         'ad_slots_remaining' => $adSlotsRemaining,
         'can_watch_ad' => $freeRemaining === 0 && $adAvailable === 0 && $adSlotsRemaining > 0
     ];
