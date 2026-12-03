@@ -17,6 +17,11 @@ import com.app.tokiboom.Config;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ErrorLogger {
     private static final String TAG = "TokıBoomErrorLogger";
@@ -24,6 +29,10 @@ public final class ErrorLogger {
     private static final long MAX_BYTES = 1024L * 1024L;
     private static boolean installed = false;
     private static Context appContext;
+    private static final Object QUEUE_LOCK = new Object();
+    private static final ExecutorService UPLOAD_EXECUTOR = Executors.newSingleThreadExecutor(r ->
+            new Thread(r, "android-error-upload"));
+    private static final AtomicBoolean UPLOAD_SCHEDULED = new AtomicBoolean(false);
 
     private ErrorLogger() {}
 
@@ -96,14 +105,16 @@ public final class ErrorLogger {
             item.put("android", Build.VERSION.RELEASE);
             item.put("app_version", getVersion(context));
             SharedPreferences prefs = context.getSharedPreferences("app_error_reports", Context.MODE_PRIVATE);
-            JSONArray queue = new JSONArray(prefs.getString("pending", "[]"));
-            if (queue.length() >= 25) {
-                JSONArray trimmed = new JSONArray();
-                for (int i = Math.max(0, queue.length() - 24); i < queue.length(); i++) trimmed.put(queue.get(i));
-                queue = trimmed;
+            synchronized (QUEUE_LOCK) {
+                JSONArray queue = new JSONArray(prefs.getString("pending", "[]"));
+                if (queue.length() >= 25) {
+                    JSONArray trimmed = new JSONArray();
+                    for (int i = Math.max(0, queue.length() - 24); i < queue.length(); i++) trimmed.put(queue.get(i));
+                    queue = trimmed;
+                }
+                queue.put(item);
+                prefs.edit().putString("pending", queue.toString()).apply();
             }
-            queue.put(item);
-            prefs.edit().putString("pending", queue.toString()).apply();
             log(context, area, message + "; HTTP " + status, error);
             flushPending();
         } catch (Exception ignored) { log(context, area, message, error); }
@@ -113,20 +124,57 @@ public final class ErrorLogger {
         try { return new java.net.URL(endpoint).getPath(); } catch (Exception ignored) { return ""; }
     }
 
-    private static synchronized void flushPending() {
+    private static void flushPending() {
         final Context context = appContext;
         if (context == null) return;
-        new Thread(() -> {
+        if (!UPLOAD_SCHEDULED.compareAndSet(false, true)) return;
+
+        UPLOAD_EXECUTOR.execute(() -> {
+            JSONArray snapshot;
             SharedPreferences prefs = context.getSharedPreferences("app_error_reports", Context.MODE_PRIVATE);
-            JSONArray old;
-            try { old = new JSONArray(prefs.getString("pending", "[]")); } catch (Exception e) { old = new JSONArray(); }
-            JSONArray remaining = new JSONArray();
-            for (int i = 0; i < old.length(); i++) {
-                JSONObject item = old.optJSONObject(i);
-                if (item == null || !sendReport(item)) { if (item != null) remaining.put(item); }
+            synchronized (QUEUE_LOCK) {
+                try {
+                    snapshot = new JSONArray(prefs.getString("pending", "[]"));
+                } catch (Exception exception) {
+                    snapshot = new JSONArray();
+                }
             }
-            prefs.edit().putString("pending", remaining.toString()).apply();
-        }, "android-error-upload").start();
+
+            Set<String> snapshotItems = new HashSet<>();
+            Set<String> sentItems = new HashSet<>();
+            for (int i = 0; i < snapshot.length(); i++) {
+                JSONObject item = snapshot.optJSONObject(i);
+                if (item == null) continue;
+                String serialized = item.toString();
+                snapshotItems.add(serialized);
+                if (sendReport(item)) sentItems.add(serialized);
+            }
+
+            boolean newItemsArrived = false;
+            synchronized (QUEUE_LOCK) {
+                JSONArray latest;
+                try {
+                    latest = new JSONArray(prefs.getString("pending", "[]"));
+                } catch (Exception exception) {
+                    latest = new JSONArray();
+                }
+                JSONArray remaining = new JSONArray();
+                for (int i = 0; i < latest.length(); i++) {
+                    JSONObject item = latest.optJSONObject(i);
+                    if (item == null) continue;
+                    String serialized = item.toString();
+                    if (sentItems.contains(serialized)) continue;
+                    remaining.put(item);
+                    if (!snapshotItems.contains(serialized)) newItemsArrived = true;
+                }
+                prefs.edit().putString("pending", remaining.toString()).apply();
+            }
+
+            UPLOAD_SCHEDULED.set(false);
+            // Retry only when a new report arrived during this upload. Failed older
+            // reports remain queued for the next app start or newly generated report.
+            if (newItemsArrived) flushPending();
+        });
     }
 
     private static boolean sendReport(JSONObject item) {
