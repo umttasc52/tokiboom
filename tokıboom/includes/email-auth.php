@@ -7,14 +7,17 @@ declare(strict_types=1);
  * TOKIBOOM_SMTP_PASS, TOKIBOOM_SMTP_FROM (optional).
  */
 function app_mail_send(string $to, string $subject, string $html): bool {
+    // API endpoints load includes/config.php before this helper. Prefer its local
+    // constants so credentials never need to be committed to the repository.
     $privateConfig = dirname(__DIR__, 3) . '/private/tokiboom-mail.php';
     $mailConfig = is_file($privateConfig) ? require $privateConfig : [];
     if (!is_array($mailConfig)) $mailConfig = [];
-    $host = trim((string)($mailConfig['host'] ?? getenv('TOKIBOOM_SMTP_HOST'))) ?: 'smtp.turkticaret.net';
-    $port = (int)($mailConfig['port'] ?? getenv('TOKIBOOM_SMTP_PORT') ?: 465);
-    $user = trim((string)($mailConfig['username'] ?? getenv('TOKIBOOM_SMTP_USER')));
-    $pass = (string)($mailConfig['password'] ?? getenv('TOKIBOOM_SMTP_PASS'));
-    $from = trim((string)($mailConfig['from'] ?? getenv('TOKIBOOM_SMTP_FROM'))) ?: $user;
+    $host = trim((string)($mailConfig['host'] ?? (defined('TOKIBOOM_SMTP_HOST') ? TOKIBOOM_SMTP_HOST : getenv('TOKIBOOM_SMTP_HOST')))) ?: 'smtp.turkticaret.net';
+    $portValue = $mailConfig['port'] ?? (defined('TOKIBOOM_SMTP_PORT') ? TOKIBOOM_SMTP_PORT : getenv('TOKIBOOM_SMTP_PORT'));
+    $port = (int)($portValue ?: 465);
+    $user = trim((string)($mailConfig['username'] ?? (defined('TOKIBOOM_SMTP_USER') ? TOKIBOOM_SMTP_USER : getenv('TOKIBOOM_SMTP_USER'))));
+    $pass = (string)($mailConfig['password'] ?? (defined('TOKIBOOM_SMTP_PASS') ? TOKIBOOM_SMTP_PASS : getenv('TOKIBOOM_SMTP_PASS')));
+    $from = trim((string)($mailConfig['from'] ?? (defined('TOKIBOOM_SMTP_FROM') ? TOKIBOOM_SMTP_FROM : getenv('TOKIBOOM_SMTP_FROM')))) ?: $user;
     if ($user === '' || $pass === '' || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
         error_log('TokıBoom SMTP is not configured.');
         return false;
