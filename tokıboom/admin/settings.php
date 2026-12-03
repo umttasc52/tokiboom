@@ -17,6 +17,11 @@ if (isset($_POST['submit'])) {
         'minPoints' => 100,
         'appVersion' => 50,
         'supportEmail' => 254,
+        'admobBannerId' => 80,
+        'admobInterstitialId' => 80,
+        'admobRewardId' => 80,
+        'interstitialEvery' => 3,
+        'interstitialCooldown' => 120,
     ];
     $formValues = [];
     $errors = [];
@@ -41,6 +46,19 @@ if (isset($_POST['submit'])) {
     $supportEmail = $formValues['supportEmail'] ?? '';
     if (!filter_var($supportEmail, FILTER_VALIDATE_EMAIL)) {
         $errors[] = 'Enter a valid support email address.';
+    }
+
+    foreach (['admobBannerId', 'admobInterstitialId', 'admobRewardId'] as $adIdField) {
+        $adId = $formValues[$adIdField] ?? '';
+        if ($adId !== '' && !preg_match('/^ca-app-pub-[0-9]{16}\\/[0-9]{10}$/', $adId)) {
+            $errors[] = 'Enter a valid AdMob ad unit ID or leave it empty to disable that format.';
+        }
+    }
+    foreach (['interstitialEvery', 'interstitialCooldown'] as $frequencyField) {
+        $value = $formValues[$frequencyField] ?? '';
+        if (!preg_match('/^\\d{1,4}$/', $value) || (int)$value < 0 || (int)$value > 3600) {
+            $errors[] = 'Ad frequency values must be between 0 and 3600.';
+        }
     }
 
     $appVersion = $formValues['appVersion'] ?? '';
@@ -80,6 +98,11 @@ if (isset($_POST['submit'])) {
                 'appVersion' => $formValues['appVersion'],
                 'minPoints' => $formValues['minPoints'],
                 'supportEmail' => $formValues['supportEmail'],
+                'admobBannerId' => $formValues['admobBannerId'],
+                'admobInterstitialId' => $formValues['admobInterstitialId'],
+                'admobRewardId' => $formValues['admobRewardId'],
+                'interstitialEvery' => $formValues['interstitialEvery'],
+                'interstitialCooldown' => $formValues['interstitialCooldown'],
             ]);
             $dbh->commit();
             $msg = 'Settings updated successfully.';
@@ -107,6 +130,11 @@ if (!$result) {
         'withMin' => '',
         'appVersion' => '',
         'supportEmail' => 'support@mobilprof.store',
+        'admobBannerId' => 'ca-app-pub-2680848791349501/6488268059',
+        'admobInterstitialId' => 'ca-app-pub-2680848791349501/2325982561',
+        'admobRewardId' => 'ca-app-pub-2680848791349501/3254378863',
+        'interstitialEvery' => '3',
+        'interstitialCooldown' => '120',
     ];
 }
 ?>
@@ -166,6 +194,28 @@ if (!$result) {
                             <label for="supportEmail">Support email</label>
                             <input id="supportEmail" class="form-control" type="email" name="supportEmail" required maxlength="254" value="<?php echo admin_h($formValues['supportEmail'] ?? $result->supportEmail); ?>">
                             <span class="form-help">This address is used by the app Contact Us action.</span>
+                        </div>
+                        <div>
+                            <label for="admobBannerId">AdMob Banner Unit ID</label>
+                            <input id="admobBannerId" class="form-control" type="text" name="admobBannerId" maxlength="80" value="<?php echo admin_h($formValues['admobBannerId'] ?? $result->admobBannerId); ?>">
+                        </div>
+                        <div>
+                            <label for="admobInterstitialId">AdMob Interstitial Unit ID</label>
+                            <input id="admobInterstitialId" class="form-control" type="text" name="admobInterstitialId" maxlength="80" value="<?php echo admin_h($formValues['admobInterstitialId'] ?? $result->admobInterstitialId); ?>">
+                        </div>
+                        <div>
+                            <label for="admobRewardId">AdMob Rewarded Unit ID</label>
+                            <input id="admobRewardId" class="form-control" type="text" name="admobRewardId" maxlength="80" value="<?php echo admin_h($formValues['admobRewardId'] ?? $result->admobRewardId); ?>">
+                        </div>
+                        <div>
+                            <label for="interstitialEvery">Interstitial frequency (after how many calls)</label>
+                            <input id="interstitialEvery" class="form-control" type="number" name="interstitialEvery" min="0" max="3600" step="1" required value="<?php echo admin_h($formValues['interstitialEvery'] ?? $result->interstitialEvery); ?>">
+                            <span class="form-help">0 disables interstitial ads. Default: 3.</span>
+                        </div>
+                        <div>
+                            <label for="interstitialCooldown">Interstitial minimum interval (seconds)</label>
+                            <input id="interstitialCooldown" class="form-control" type="number" name="interstitialCooldown" min="0" max="3600" step="1" required value="<?php echo admin_h($formValues['interstitialCooldown'] ?? $result->interstitialCooldown); ?>">
+                            <span class="form-help">0 disables the time limit. Default: 120 seconds.</span>
                         </div>
                         <div>
                             <label for="appVersion">App version</label>
