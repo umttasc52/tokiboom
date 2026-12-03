@@ -189,7 +189,11 @@ public class AboutActivity extends AppCompatActivity {
         if (backAsset != null) {
             android.graphics.Bitmap bitmap = android.graphics.BitmapFactory.decodeFile(backAsset.getAbsolutePath());
             if (bitmap != null) {
-                toolbar.setNavigationIcon(new android.graphics.drawable.BitmapDrawable(getResources(), bitmap));
+                int iconSize = Math.round(48f * getResources().getDisplayMetrics().density);
+                android.graphics.Bitmap scaled = android.graphics.Bitmap.createScaledBitmap(
+                        bitmap, iconSize, iconSize, true);
+                if (scaled != bitmap) bitmap.recycle();
+                toolbar.setNavigationIcon(new android.graphics.drawable.BitmapDrawable(getResources(), scaled));
                 toolbar.setNavigationOnClickListener(view -> getOnBackPressedDispatcher().onBackPressed());
             }
         }
