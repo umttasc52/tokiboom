@@ -218,7 +218,15 @@ public class GameOverActivity extends AppCompatActivity {
     }
 
     private void onDoublePointsClicked() {
-        if (!claimDone || authFailed || rewardedInProgress || bonusCredited) {
+        if (authFailed || rewardedInProgress || bonusCredited) {
+            return;
+        }
+
+        if (!claimDone) {
+            if (!claimBusy && !expired) {
+                txtGameResult.setText("Checking the level reward before opening the bonus ad.");
+                claimReward();
+            }
             return;
         }
 
@@ -371,6 +379,7 @@ public class GameOverActivity extends AppCompatActivity {
             txtGameResult.setText("At least 60 seconds must pass before claiming this reward. Wait a moment and try again.");
             btnNextLevel.setText(R.string.game_retry_reward);
             btnNextLevel.setEnabled(true);
+            btnDoublePoints.setEnabled(true);
         } else if (code == 401) {
             com.app.tokiboom.util.SessionManager.expire(this);
         } else if (code == 503) {
