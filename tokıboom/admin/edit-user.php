@@ -191,7 +191,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$query = $dbh->prepare('SELECT id,name,email,mocions,deviceinfo FROM users WHERE id=:id LIMIT 1');
+$googleAuthColumnAvailable = false;
+try {
+    $dbh->query('SELECT google_sub FROM users LIMIT 0');
+    $googleAuthColumnAvailable = true;
+} catch (Throwable $schemaError) {
+    // Keep the account editor usable before the additive migration is applied.
+}
+$providerColumn = $googleAuthColumnAvailable ? 'google_sub' : 'NULL AS google_sub';
+$query = $dbh->prepare('SELECT id,name,email,mocions,deviceinfo,' . $providerColumn . ' FROM users WHERE id=:id LIMIT 1');
 $query->execute(['id' => $id]);
 $user = $query->fetch(PDO::FETCH_OBJ);
 if (!$user) {
@@ -257,6 +265,7 @@ Admin: <?php echo (int)$dailyLives['admin_lives_remaining']; ?>)</p>
 <div class="mb-3"><label>Email</label><input class="form-control" type="email" name="email" value="<?php echo $value('email'); ?>" required maxlength="254"></div>
 <div class="mb-3"><label>Points (whole number)</label><input class="form-control" type="number" min="0" max="999999999999999999" step="1" name="mocions" value="<?php echo $value('mocions'); ?>" required></div>
 <div class="mb-3"><label>Device info</label><input class="form-control" name="deviceinfo" value="<?php echo $value('deviceinfo'); ?>" maxlength="120"></div>
+<div class="mb-3"><label>Sign-in method</label><input class="form-control" value="<?php echo !empty($user->google_sub) ? 'Google' : 'Email and password'; ?>" readonly></div>
 <div class="mb-3"><label>Balance change reason (required if points change)</label><textarea class="form-control" name="reason" maxlength="500" rows="3"><?php echo $value('reason'); ?></textarea></div>
 <button class="btn btn-primary" type="submit">Save user</button> <a class="btn btn-outline-secondary" href="users-list.php">Back</a>
 </form></div></div></div></div></div>

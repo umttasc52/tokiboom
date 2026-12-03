@@ -170,8 +170,10 @@ CREATE TABLE `users` (
   `achiev_1` varchar(1) DEFAULT NULL,
   `achiev_2` varchar(1) DEFAULT NULL,
   `achiev_3` varchar(1) DEFAULT NULL,
+  `google_sub` varchar(255) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uq_users_email` (`email`)
+  UNIQUE KEY `uq_users_email` (`email`),
+  UNIQUE KEY `uq_users_google_sub` (`google_sub`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `game_daily_lives` (

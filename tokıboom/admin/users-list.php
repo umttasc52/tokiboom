@@ -159,8 +159,16 @@ $totalPages = max(1, (int) ceil($total / $limit));
 $page = min($page, $totalPages);
 $offset = ($page - 1) * $limit;
 
+$googleAuthColumnAvailable = false;
+try {
+    $dbh->query('SELECT google_sub FROM users LIMIT 0');
+    $googleAuthColumnAvailable = true;
+} catch (Throwable $schemaError) {
+    // Keep user management available until the additive Google-auth migration is applied.
+}
+$providerColumn = $googleAuthColumnAvailable ? 'google_sub' : 'NULL AS google_sub';
 $listQuery = $dbh->prepare(
-    'SELECT id, name, email, mocions, level, deviceinfo, status
+    'SELECT id, name, email, mocions, level, deviceinfo, status, ' . $providerColumn . '
      FROM users' . $where . '
      ORDER BY id DESC
      LIMIT :offset, :limit'
@@ -215,12 +223,12 @@ $users = $listQuery->fetchAll(PDO::FETCH_OBJ);
                         <thead>
                             <tr>
                                 <th>ID</th><th>Name</th><th>Email</th><th>Points</th>
-                                <th>Level</th><th>Device</th><th>Status</th><th>Actions</th>
+                                <th>Level</th><th>Device</th><th>Sign-in</th><th>Status</th><th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                         <?php if (!$users): ?>
-                            <tr><td colspan="8" class="text-center">No users found.</td></tr>
+                            <tr><td colspan="9" class="text-center">No users found.</td></tr>
                         <?php else: ?>
                             <?php foreach ($users as $user): ?>
                                 <tr>
@@ -230,6 +238,7 @@ $users = $listQuery->fetchAll(PDO::FETCH_OBJ);
                                     <td><?php echo admin_h($user->mocions); ?></td>
                                     <td><?php echo admin_h($user->level); ?></td>
                                     <td class="device-cell"><?php echo admin_h($user->deviceinfo); ?></td>
+                                    <td><?php echo !empty($user->google_sub) ? 'Google' : 'Email'; ?></td>
                                     <td><?php echo (int) $user->status === 1 ? '<span class="status-pill status-active">Active</span>' : '<span class="status-pill status-disabled">Disabled</span>'; ?></td>
                                     <td>
                                         <a class="btn btn-sm btn-outline-primary mb-1" href="edit-user.php?edit=<?php echo (int) $user->id; ?>">Edit</a>
