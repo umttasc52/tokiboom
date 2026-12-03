@@ -39,7 +39,7 @@ try {
         exit;
     }
     $tokenHash = hash('sha256', $token);
-    $find = $dbh->prepare('SELECT id,level,reward_points,status,(expires_at > UTC_TIMESTAMP()) AS is_valid,TIMESTAMPDIFF(SECOND,started_at,UTC_TIMESTAMP()) AS elapsed FROM game_reward_attempts WHERE user_id=:uid AND token_hash=:token FOR UPDATE');
+    $find = $dbh->prepare('SELECT id,level,reward_points,status,(expires_at > UTC_TIMESTAMP()) AS is_valid FROM game_reward_attempts WHERE user_id=:uid AND token_hash=:token FOR UPDATE');
     $find->execute(['uid' => $user->id, 'token' => $tokenHash]);
     $attempt = $find->fetch(PDO::FETCH_OBJ);
     if (!$attempt) {
@@ -73,12 +73,6 @@ try {
         $dbh->commit();
         http_response_code(410);
         app_game_reward_json(['error' => 'Reward attempt expired']);
-        exit;
-    }
-    if ((int)$attempt->elapsed < 60) {
-        $dbh->rollBack();
-        http_response_code(409);
-        app_game_reward_json(['error' => 'Attempt duration too short']);
         exit;
     }
     $level = (int)$attempt->level;
