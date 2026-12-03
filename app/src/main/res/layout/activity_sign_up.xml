@@ -59,15 +59,6 @@
                 android:textColor="@color/white"
                 android:textSize="34sp" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:text="Create your player profile and start matching."
-                android:textColor="@color/crystal_muted"
-                android:textSize="14sp" />
-
             <EditText
                 android:id="@+id/name_edittext"
                 android:layout_width="match_parent"
@@ -155,7 +146,8 @@
                 android:background="?attr/selectableItemBackground"
                 android:padding="10dp"
                 android:text="@string/have_account_login"
-                android:textColor="@color/colorAccent"
+                android:textColor="#FFFFFFFF"
+                android:textStyle="bold"
                 android:textSize="14sp" />
 
         </LinearLayout>
