@@ -41,6 +41,7 @@ public class Config {
     public static final String USER_GAME_LIVES_STATUS_URL = API_URL + "/api/gameLivesStatus.php";
     public static final String USER_GAME_LIFE_AD_START_URL = API_URL + "/api/gameLifeAdStart.php";
     public static final String USER_GAME_LIFE_AD_STATUS_URL = API_URL + "/api/gameLifeAdStatus.php";
+    public static final String USER_GAME_LIFE_AD_CANCEL_URL = API_URL + "/api/gameLifeAdCancel.php";
     public static final String USER_GAME_REWARD_CLAIM_URL = API_URL + "/api/gameRewardClaim.php";
     public static final String USER_GAME_REWARD_CANCEL_URL = API_URL + "/api/gameRewardCancel.php";
     public static final String USER_GAME_REWARD_BONUS_STATUS_URL = API_URL + "/api/gameRewardBonusStatus.php";
