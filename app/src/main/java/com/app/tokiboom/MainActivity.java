@@ -26,6 +26,7 @@ import com.app.tokiboom.activities.MyWalletActivity;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.Tools;
 import com.app.tokiboom.util.UiAssetLoader;
+import com.app.tokiboom.Config;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -39,6 +40,14 @@ public class MainActivity extends AppCompatActivity {
     AdsManager adsManager;
     private RequestQueue requestQueue;
     private final Object requestTag = new Object();
+    private TextView livesText;
+    private Button watchLifeAdButton;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private Runnable lifePollRunnable;
+    private int lifePollAttempts;
+    private boolean lifeAdInProgress;
+    private static final int MAX_LIFE_POLLS = 15;
+    private static final long LIFE_POLL_DELAY_MS = 2000L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +62,7 @@ public class MainActivity extends AppCompatActivity {
         // Ads
         adsManager = new AdsManager(this);
         adsManager.showBannerAdmobAds();
+        adsManager.setRewardedAd();
 
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
@@ -66,6 +76,7 @@ public class MainActivity extends AppCompatActivity {
         requestQueue = Volley.newRequestQueue(getApplicationContext());
 
         playBtn.setOnClickListener(v -> Tools.goToActivity(this, GameActivity.class));
+        watchLifeAdButton.setOnClickListener(v -> requestLifeAd());
 
         walletCoinButton.setOnClickListener(v ->
                 Tools.goToActivity(this, MyWalletActivity.class));
@@ -90,6 +101,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void initViews() {
         aboutBtn = findViewById(R.id.about_btn);
+        livesText = findViewById(R.id.lives_counter);
+        watchLifeAdButton = findViewById(R.id.btn_watch_life_ad);
+        watchLifeAdButton.setVisibility(View.GONE);
         coinDigitsContainer = findViewById(R.id.wallet_coin_digits);
         playBtn = findViewById(R.id.btn_play);
         walletCoinButton = findViewById(R.id.wallet_coin_button);
@@ -139,6 +153,7 @@ public class MainActivity extends AppCompatActivity {
                 && !isFinishing() && !isDestroyed()) {
             requestQueue.cancelAll(requestTag);
             setVolley();
+            refreshLives();
         }
     }
 
@@ -192,6 +207,152 @@ public class MainActivity extends AppCompatActivity {
         requestQueue.add(MyStringRequest);
     }
 
+    private void refreshLives() {
+        StringRequest request = new StringRequest(Request.Method.POST, Config.USER_GAME_LIVES_STATUS_URL,
+                response -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    try {
+                        org.json.JSONObject json = new org.json.JSONObject(response);
+                        if (!"success".equals(json.optString("status"))) return;
+                        int available = json.optInt("lives_available", 0);
+                        int adSlots = json.optInt("ad_slots_remaining", 0);
+                        livesText.setText("Can: " + available + "/5");
+                        boolean showAd = available == 0 && adSlots > 0 && !lifeAdInProgress;
+                        watchLifeAdButton.setVisibility(showAd ? View.VISIBLE : View.GONE);
+                        watchLifeAdButton.setEnabled(showAd);
+                        if (showAd) {
+                            watchLifeAdButton.setText("REKLAM İZLE (+1 CAN) · " + adSlots + " HAK");
+                        } else if (available == 0 && adSlots == 0) {
+                            livesText.setText("Can: 0/5 · Günlük hakların bitti");
+                        }
+                    } catch (Exception exception) {
+                        com.app.tokiboom.util.ErrorLogger.report("LIVES_RESPONSE",
+                                "Could not parse lives status response", Config.USER_GAME_LIVES_STATUS_URL, 200, exception);
+                    }
+                },
+                error -> {
+                    int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
+                    if (code == 401) handleExpiredProfileSession();
+                    else com.app.tokiboom.util.ErrorLogger.report("LIVES_NETWORK",
+                            "Could not load daily lives", Config.USER_GAME_LIVES_STATUS_URL, code, error);
+                }) {
+            @Override protected Map<String, String> getParams() {
+                Map<String, String> params = new HashMap<>();
+                authCredentials.addAuthParams(params);
+                return params;
+            }
+        };
+        request.setShouldCache(false);
+        request.setTag(requestTag);
+        requestQueue.add(request);
+    }
+
+    private void requestLifeAd() {
+        if (lifeAdInProgress || adsManager == null || authCredentials == null || !authCredentials.isValid()) return;
+        lifeAdInProgress = true;
+        watchLifeAdButton.setEnabled(false);
+        watchLifeAdButton.setText("REKLAM HAZIRLANIYOR...");
+        StringRequest request = new StringRequest(Request.Method.POST, Config.USER_GAME_LIFE_AD_START_URL,
+                response -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    try {
+                        org.json.JSONObject json = new org.json.JSONObject(response);
+                        String token = json.optString("ad_token", "");
+                        if (!token.matches("[a-fA-F0-9]{64}")) throw new Exception("Invalid ad token");
+                        adsManager.showRewardsAs(token,
+                                () -> {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    lifePollAttempts = 0;
+                                    watchLifeAdButton.setText("CAN DOĞRULANIYOR...");
+                                    pollLifeAdStatus(token);
+                                },
+                                () -> {
+                                    if (isFinishing() || isDestroyed()) return;
+                                    lifeAdInProgress = false;
+                                    watchLifeAdButton.setEnabled(true);
+                                    watchLifeAdButton.setText("REKLAM İZLE (+1 CAN)");
+                                    Toast.makeText(this, "Reklam şu anda açılamıyor. Tekrar deneyebilirsin.", Toast.LENGTH_LONG).show();
+                                    refreshLives();
+                                });
+                    } catch (Exception exception) {
+                        lifeAdInProgress = false;
+                        refreshLives();
+                        Toast.makeText(this, "Reklam isteği doğrulanamadı.", Toast.LENGTH_LONG).show();
+                    }
+                },
+                error -> {
+                    lifeAdInProgress = false;
+                    refreshLives();
+                    int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
+                    if (code == 401) handleExpiredProfileSession();
+                    else Toast.makeText(this, "Ek can reklamı başlatılamadı.", Toast.LENGTH_LONG).show();
+                }) {
+            @Override protected Map<String, String> getParams() {
+                Map<String, String> params = new HashMap<>();
+                authCredentials.addAuthParams(params);
+                return params;
+            }
+        };
+        request.setShouldCache(false);
+        request.setTag(requestTag);
+        requestQueue.add(request);
+    }
+
+    private void pollLifeAdStatus(String token) {
+        if (isFinishing() || isDestroyed()) return;
+        StringRequest request = new StringRequest(Request.Method.POST, Config.USER_GAME_LIFE_AD_STATUS_URL,
+                response -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    try {
+                        org.json.JSONObject json = new org.json.JSONObject(response);
+                        String status = json.optString("status");
+                        if ("success".equals(status)) {
+                            lifeAdInProgress = false;
+                            refreshLives();
+                            Toast.makeText(this, "Ek can hesabına eklendi!", Toast.LENGTH_LONG).show();
+                        } else if ("pending".equals(status)) {
+                            scheduleLifePoll(token);
+                        } else {
+                            lifeAdInProgress = false;
+                            refreshLives();
+                            Toast.makeText(this, "Reklam ödülü doğrulanamadı. Biraz sonra tekrar deneyebilirsin.", Toast.LENGTH_LONG).show();
+                        }
+                    } catch (Exception exception) {
+                        scheduleLifePoll(token);
+                    }
+                },
+                error -> {
+                    if (error.networkResponse != null && error.networkResponse.statusCode == 401) {
+                        handleExpiredProfileSession();
+                    } else {
+                        scheduleLifePoll(token);
+                    }
+                }) {
+            @Override protected Map<String, String> getParams() {
+                Map<String, String> params = new HashMap<>();
+                authCredentials.addAuthParams(params);
+                params.put("ad_token", token);
+                return params;
+            }
+        };
+        request.setShouldCache(false);
+        request.setTag(requestTag);
+        requestQueue.add(request);
+    }
+
+    private void scheduleLifePoll(String token) {
+        if (lifePollAttempts >= MAX_LIFE_POLLS) {
+            lifeAdInProgress = false;
+            refreshLives();
+            Toast.makeText(this, "Ödül sunucu tarafından henüz doğrulanmadı. Biraz sonra tekrar kontrol et.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        lifePollAttempts++;
+        if (lifePollRunnable != null) mainHandler.removeCallbacks(lifePollRunnable);
+        lifePollRunnable = () -> pollLifeAdStatus(token);
+        mainHandler.postDelayed(lifePollRunnable, LIFE_POLL_DELAY_MS);
+    }
+
     private void handleExpiredProfileSession() {
         com.app.tokiboom.util.SessionManager.expire(this);
     }
@@ -229,6 +390,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        if (lifePollRunnable != null) mainHandler.removeCallbacks(lifePollRunnable);
         if (requestQueue != null) requestQueue.cancelAll(requestTag);
         if (adsManager != null) {
             adsManager.destroy();
