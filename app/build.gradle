@@ -24,9 +24,9 @@ android {
     compileSdk 37
     buildFeatures { buildConfig true }
     defaultConfig {
-        buildConfigField "String", "API_BASE_URL", "\\"\u0024{configuredApiBaseUrl}\\""
-        buildConfigField "boolean", "GOOGLE_SIGN_IN_ENABLED", "\u0024{googleSignInEnabled}"
-        buildConfigField "String", "GOOGLE_SERVER_CLIENT_ID", "\\"\u0024{escapedGoogleServerClientId}\\""
+        buildConfigField "String", "API_BASE_URL", "\\"${configuredApiBaseUrl}\\""
+        buildConfigField "boolean", "GOOGLE_SIGN_IN_ENABLED", "${googleSignInEnabled}"
+        buildConfigField "String", "GOOGLE_SERVER_CLIENT_ID", "\\"${escapedGoogleServerClientId}\\""
         applicationId "com.app.tokiboom"
         minSdk 24
         targetSdk 37
