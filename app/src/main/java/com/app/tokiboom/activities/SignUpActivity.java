@@ -5,6 +5,7 @@ import static com.app.tokiboom.Config.USER_REGISTER;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.ProgressDialog;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -41,6 +42,7 @@ public class SignUpActivity extends AppCompatActivity {
     private String email;
     private String password;
     private final ApiRequestExecutor.Callback signUpCallback = this::handleSignUpResponse;
+    private final ApiRequestExecutor.Callback verifyCallback = this::handleVerifyResponse;
     private final ApiRequestExecutor.Callback googleSignUpCallback = this::handleGoogleSignUpResponse;
 
     @Override
@@ -108,16 +110,23 @@ public class SignUpActivity extends AppCompatActivity {
 
         String accessToken = "";
         String sessionMode = "";
+        String responseStatus = "";
         String errorCode = result.networkError ? "network_error" : "registration_failed";
         boolean apiSuccess = false;
         try {
             JSONObject response = new JSONObject(result.body);
+            responseStatus = response.optString("status", "");
             accessToken = response.optString("access_token", "");
             sessionMode = response.optString("session_mode", "");
             errorCode = response.optString("error", errorCode);
-            apiSuccess = "success".equals(response.optString("status"));
+            apiSuccess = "success".equals(responseStatus);
         } catch (Exception ignored) {
             errorCode = "invalid_server_response";
+        }
+
+        if (result.isSuccessful() && "verification_required".equals(responseStatus)) {
+            showVerificationDialog();
+            return;
         }
 
         if (result.isSuccessful() && apiSuccess
@@ -160,6 +169,54 @@ public class SignUpActivity extends AppCompatActivity {
         else if ("registration_rate_limited".equals(errorCode)) message = "Too many registration attempts. Please try again later.";
         else message = "Registration failed. (" + errorCode + ")";
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+
+    private void showVerificationDialog() {
+        EditText codeInput = new EditText(this);
+        codeInput.setHint("6-digit email code");
+        codeInput.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        new AlertDialog.Builder(this).setTitle("Verify your email")
+                .setMessage("Enter the 6-digit code sent to " + email)
+                .setView(codeInput).setCancelable(false)
+                .setPositiveButton("Verify", (dialog, which) -> {
+                    String code = codeInput.getText().toString().trim();
+                    if (!code.matches("\\d{6}")) {
+                        Toast.makeText(this, "Enter the 6-digit code.", Toast.LENGTH_LONG).show();
+                        showVerificationDialog();
+                        return;
+                    }
+                    openProgressDialog();
+                    Map<String,String> params = new HashMap<>();
+                    params.put("email", email); params.put("code", code);
+                    requestHandle = ApiRequestExecutor.post(Config.USER_VERIFY_EMAIL, params, verifyCallback);
+                }).setNegativeButton("Cancel", (dialog, which) -> signUpButton.setEnabled(true)).show();
+    }
+
+    private void handleVerifyResponse(ApiRequestExecutor.Response result) {
+        requestHandle = null;
+        if (isFinishing() || isDestroyed()) return;
+        closeProgressDialog();
+        try {
+            JSONObject json = new JSONObject(result.body);
+            String token = json.optString("access_token", "");
+            if (result.isSuccessful() && "success".equals(json.optString("status"))
+                    && token.matches("[a-fA-F0-9]{64}")) {
+                if (!SecureUserStore.saveToken(this, email, token)) {
+                    Toast.makeText(this, getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show();
+                    signUpButton.setEnabled(true); return;
+                }
+                Intent intent = new Intent(this, MainActivity.class);
+                intent.putExtra(SplashActivity.EXTRA_SESSION_EMAIL, email);
+                intent.putExtra(SplashActivity.EXTRA_SESSION_TOKEN, token);
+                startActivity(intent); finish(); return;
+            }
+            String error = json.optString("error", "verification_failed");
+            Toast.makeText(this, "Verification failed. (" + error + ")", Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Invalid server response.", Toast.LENGTH_LONG).show();
+        }
+        signUpButton.setEnabled(true);
     }
 
     private void startGoogleSignIn() {
