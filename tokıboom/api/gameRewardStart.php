@@ -103,6 +103,7 @@ try {
         }
     }
 
+    // The unique user/level attempt row is the persistent reward schedule; never reroll a valid assignment.
     $points = $existing && (int)$existing->reward_points >= 1 && (int)$existing->reward_points <= 50
         ? (int)$existing->reward_points
         : app_game_reward_points($level);
