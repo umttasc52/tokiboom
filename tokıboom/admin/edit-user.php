@@ -49,9 +49,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'UPDATE game_daily_lives
                          SET admin_lives_remaining=admin_lives_remaining+:amount,updated_at=UTC_TIMESTAMP()
                          WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))
-                           AND admin_lives_remaining<=255-:amount'
+                           AND admin_lives_remaining<=255-:amount_limit'
                     );
-                    $update->execute(['amount' => $amount, 'uid' => $id]);
+                    $update->execute(['amount' => $amount, 'amount_limit' => $amount, 'uid' => $id]);
                     if ($update->rowCount() !== 1) throw new RuntimeException('Daily admin life limit reached');
                 } else {
                     $remainingToRemove = abs($amount);
