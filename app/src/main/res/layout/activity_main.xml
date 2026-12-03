@@ -44,7 +44,7 @@
                     android:id="@+id/wallet_coin_button"
                     android:layout_width="156dp"
                     android:layout_height="52dp"
-                    android:layout_gravity="center"
+                    android:layout_gravity="start|center_vertical"
                     android:clickable="true"
                     android:focusable="true"
                     android:contentDescription="Cüzdanım">
