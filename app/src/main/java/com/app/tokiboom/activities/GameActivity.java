@@ -65,19 +65,19 @@ public class GameActivity extends AppCompatActivity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
         screenWidth = dm.widthPixels;
-        cellWidth = screenWidth / 9; drawX = (float)(screenWidth - cellWidth * 9) / 2; drawY = cellWidth * 6.6f;
+        cellWidth = screenWidth / 9; drawX = (float)(screenWidth - cellWidth * 9) / 2; drawY = screenWidth * 0.78f;
         setContentView(R.layout.activity_game);
         applyImmersiveLayout();
         requestQueue = Volley.newRequestQueue(getApplicationContext());
         scoreTxt = findViewById(R.id.scoreTxt); moveTxt = findViewById(R.id.moveTxt); levelTxt = findViewById(R.id.levelTxt);
         goalTxt = findViewById(R.id.goalTxt); goalProgress = findViewById(R.id.goalProgress);
-        goalPanel = findViewById(R.id.goalPanel);
+        goalPanel = findViewById(R.id.gameHud);
+        ImageView hudArtwork = findViewById(R.id.gameHudArtwork);
+        UiAssetLoader.setImage(this, hudArtwork, "tokiboom_game_hud_transparent.webp", 384, 256);
         ImageView backButton = findViewById(R.id.btnGameBack);
         UiAssetLoader.setImage(this, backButton, "back_button.png", 48, 48);
         backButton.setOnClickListener(v -> onBackPressed());
         findViewById(R.id.btnGameSettings).setVisibility(View.GONE);
-        ImageView goalGem = findViewById(R.id.goalGem);
-        goalGem.setImageBitmap(FantasyGemRenderer.createGem(Math.round(44f * getResources().getDisplayMetrics().density), 3));
         rootLayout = findViewById(R.id.root_layout);
         com.app.tokiboom.util.SecureUserStore.Credentials credentials =
                 com.app.tokiboom.util.SecureUserStore.read(this);
