@@ -43,22 +43,21 @@
 ## YAPILACAKLAR
 
 ### Oyun ve görsel geliştirmeleri
-1. [ ] Can sistemi eklenecek.
-2. [ ] Görseller texture atlas yapısına dönüştürülecek.
-3. [ ] Loading çerçevesi hazırlanacak ve uygulamaya eklenecek.
-4. [ ] Bölümlerin zorluk seviyesi artırılacak.
-5. [ ] Bölümlerin hamle sayıları azaltılacak. Bu madde, 4. maddeyle birlikte dengelenerek yapılabilir.
-6. [ ] Logo arka planı düzenlenecek.
+1. [ ] Görseller texture atlas yapısına dönüştürülecek.
+2. [ ] Loading çerçevesi hazırlanacak ve uygulamaya eklenecek.
+3. [ ] Bölümlerin zorluk seviyesi artırılacak.
+4. [ ] Bölümlerin hamle sayıları azaltılacak. Bu madde, 3. maddeyle birlikte dengelenerek yapılabilir.
+5. [ ] Logo arka planı düzenlenecek.
 
 ### Giriş ve reklam sistemi
-7. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
-8. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
-9. [ ] Rewarded Ads canlıya alınacak.
+6. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
+7. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
+8. [ ] Rewarded Ads canlıya alınacak.
 
 ### Yayına hazırlık ve güvenlik
-10. [ ] Privacy Policy kapsamlı ve detaylı şekilde hazırlanacak.
-11. [ ] Play Console için Veri Güvenliği formu hazırlanıp doğru bilgilerle doldurulacak.
-12. [ ] Keystore oluşturulacak ve release APK alınacak.
-13. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
+9. [ ] Privacy Policy kapsamlı ve detaylı şekilde hazırlanacak.
+10. [ ] Play Console için Veri Güvenliği formu hazırlanıp doğru bilgilerle doldurulacak.
+11. [ ] Keystore oluşturulacak ve release APK alınacak.
+12. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
 
 ## KOD SORUNLARI
