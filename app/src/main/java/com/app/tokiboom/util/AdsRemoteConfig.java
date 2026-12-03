@@ -29,6 +29,7 @@ public final class AdsRemoteConfig {
     private static volatile int interstitialEvery = 3;
     private static volatile int interstitialCooldownSeconds = 120;
     private static volatile boolean loaded;
+    private static volatile boolean remoteConfigured;
     private static volatile boolean refreshing;
 
     private AdsRemoteConfig() {}
@@ -43,6 +44,7 @@ public final class AdsRemoteConfig {
                 rewardedId = prefs.getString("rewarded_id", "");
                 interstitialEvery = Math.max(0, prefs.getInt("interstitial_every", 3));
                 interstitialCooldownSeconds = Math.max(0, prefs.getInt("interstitial_cooldown", 120));
+                remoteConfigured = prefs.getBoolean("configured", false);
                 loaded = true;
             }
             long updated = prefs.getLong("updated_at", 0L);
@@ -89,7 +91,9 @@ public final class AdsRemoteConfig {
                         .putString("rewarded_id", newRewarded)
                         .putInt("interstitial_every", newEvery)
                         .putInt("interstitial_cooldown", newCooldown)
+                        .putBoolean("configured", true)
                         .putLong("updated_at", System.currentTimeMillis()).apply();
+                remoteConfigured = true;
             } catch (Exception exception) {
                 Log.w("AdMob", "Remote ad settings could not be refreshed; cached settings remain active.", exception);
             } finally {
@@ -101,20 +105,20 @@ public final class AdsRemoteConfig {
 
     public static String bannerId(Context context) {
         String value = bannerId;
-        return value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_banner_id) : value;
+        return remoteConfigured ? value : (value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_banner_id) : value);
     }
 
     public static String interstitialId(Context context) {
         String value = interstitialId;
-        return value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_interstitial_id) : value;
+        return remoteConfigured ? value : (value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_interstitial_id) : value);
     }
 
     public static String rewardedId(Context context) {
         String value = rewardedId;
-        return value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_reward_id) : value;
+        return remoteConfigured ? value : (value.isEmpty() ? context.getString(com.app.tokiboom.R.string.admob_reward_id) : value);
     }
 
-    public static boolean bannerEnabled() { return !bannerId.isEmpty() || !loaded; }
+    public static boolean bannerEnabled() { return !remoteConfigured || !bannerId.isEmpty(); }
     public static boolean interstitialEnabled(Context context) {
         return interstitialEvery > 0 && !interstitialId(context).isEmpty();
     }
