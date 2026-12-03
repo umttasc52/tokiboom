@@ -162,14 +162,16 @@ public class LoginActivity extends AppCompatActivity {
 
 
     private void showForgotPasswordDialog() {
-        EditText emailInput = new EditText(this);
-        emailInput.setSingleLine(true);
-        emailInput.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        emailInput.setHint("Email address");
+        android.widget.LinearLayout panel = com.app.tokiboom.util.AuthDialogStyle.panel(this);
+        panel.addView(com.app.tokiboom.util.AuthDialogStyle.title(this, "Reset password"));
+        panel.addView(com.app.tokiboom.util.AuthDialogStyle.message(this,
+                "We will send a one-time reset code to your email."));
+        EditText emailInput = com.app.tokiboom.util.AuthDialogStyle.input(this, "Email address",
+                android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         if (emailEdtTxt != null) emailInput.setText(emailEdtTxt.getText().toString().trim());
-        new AlertDialog.Builder(this).setTitle("Reset password")
-                .setMessage("We will send a one-time reset code to your email.")
-                .setView(emailInput).setPositiveButton("Send code", (d,w) -> {
+        panel.addView(emailInput);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(panel).setPositiveButton("Send code", (d,w) -> {
                     String address=emailInput.getText().toString().trim();
                     if(!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()){
                         Toast.makeText(this,"Enter a valid email address.",Toast.LENGTH_LONG).show();return;
@@ -177,7 +179,9 @@ public class LoginActivity extends AppCompatActivity {
                     openProgressDialog();
                     Map<String,String> params=new HashMap<>();params.put("email",address);
                     requestHandle=ApiRequestExecutor.post(Config.USER_FORGOT_PASSWORD,params,forgotCallback);
-                }).setNegativeButton("Cancel",null).show();
+                }).setNegativeButton("Cancel",null).create();
+        com.app.tokiboom.util.AuthDialogStyle.apply(dialog, this);
+        dialog.show();
     }
 
     private void handleForgotResponse(ApiRequestExecutor.Response result) {
@@ -190,20 +194,24 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void showResetTokenDialog() {
-        android.widget.LinearLayout layout=new android.widget.LinearLayout(this);
-        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int pad=(int)(20*getResources().getDisplayMetrics().density);
-        layout.setPadding(pad,pad,pad,pad);
-        EditText tokenInput=new EditText(this);tokenInput.setHint("Reset code from email");tokenInput.setSingleLine(true);
-        EditText newPassword=new EditText(this);newPassword.setHint("New password (10+ characters)");newPassword.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        layout.addView(tokenInput);layout.addView(newPassword);
-        new AlertDialog.Builder(this).setTitle("Choose a new password").setView(layout)
+        android.widget.LinearLayout layout = com.app.tokiboom.util.AuthDialogStyle.panel(this);
+        layout.addView(com.app.tokiboom.util.AuthDialogStyle.title(this, "Choose a new password"));
+        layout.addView(com.app.tokiboom.util.AuthDialogStyle.message(this,
+                "Enter the reset code from your email and choose a new password."));
+        EditText tokenInput = com.app.tokiboom.util.AuthDialogStyle.input(this, "Reset code from email",
+                android.text.InputType.TYPE_CLASS_TEXT);
+        EditText newPassword = com.app.tokiboom.util.AuthDialogStyle.input(this, "New password (10+ characters)",
+                android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        layout.addView(tokenInput); layout.addView(newPassword);
+        AlertDialog dialog = new AlertDialog.Builder(this).setView(layout)
                 .setPositiveButton("Update password",(d,w)->{
                     String token=tokenInput.getText().toString().trim();String pass=newPassword.getText().toString();
                     if(!token.matches("[a-fA-F0-9]{64}")||pass.length()<10){Toast.makeText(this,"Check the reset code and password.",Toast.LENGTH_LONG).show();return;}
                     openProgressDialog();Map<String,String> params=new HashMap<>();params.put("token",token);params.put("password",pass);
                     requestHandle=ApiRequestExecutor.post(Config.USER_RESET_PASSWORD,params,resetCallback);
-                }).setNegativeButton("Cancel",null).show();
+                }).setNegativeButton("Cancel",null).create();
+        com.app.tokiboom.util.AuthDialogStyle.apply(dialog, this);
+        dialog.show();
     }
 
     private void handleResetResponse(ApiRequestExecutor.Response result) {
