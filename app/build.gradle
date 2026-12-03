@@ -1,9 +1,11 @@
 plugins { id 'com.android.application' }
 
-def googleSignInEnabled = providers.gradleProperty('tokiboomGoogleSignInEnabled').orElse(providers.environmentVariable('TOKIBOOM_GOOGLE_SIGN_IN_ENABLED')).getOrElse('false').toBoolean()
-def googleServerClientId = providers.gradleProperty('tokiboomGoogleServerClientId').orElse(providers.environmentVariable('TOKIBOOM_GOOGLE_SERVER_CLIENT_ID')).getOrElse('').trim()
-if (googleSignInEnabled && googleServerClientId.isEmpty()) throw new GradleException('Set tokiboomGoogleServerClientId before enabling Google sign-in.')
-def escapedGoogleServerClientId = googleServerClientId.replace('\\', '\\\\').replace('\"', '\\\"')
+// Keep Google sign-in disabled until the production OAuth client is configured.
+// Static values also keep CodeAssist's BuildConfig generator from copying Gradle
+// provider expressions into generated Java source.
+def googleSignInEnabled = false
+def googleServerClientId = ''
+def escapedGoogleServerClientId = googleServerClientId.replace('\\\\', '\\\\\\\\').replace('\\"', '\\\\\"')
 
 def configuredApiBaseUrl = providers.gradleProperty('tokiboomApiBaseUrl')
         .orElse(providers.environmentVariable('TOKIBOOM_API_BASE_URL'))
@@ -12,7 +14,7 @@ def configuredApiBaseUrl = providers.gradleProperty('tokiboomApiBaseUrl')
         .replaceAll('/+$', '')
 
 if (!configuredApiBaseUrl.startsWith('https://')
-        || configuredApiBaseUrl.contains('\"')
+        || configuredApiBaseUrl.contains('\\"')
         || configuredApiBaseUrl.any { Character.isWhitespace(it.charAt(0)) }) {
     throw new GradleException('TokıBoom API base URL must be an HTTPS URL without quotes or whitespace.')
 }
@@ -22,9 +24,9 @@ android {
     compileSdk 37
     buildFeatures { buildConfig true }
     defaultConfig {
-        buildConfigField "String", "API_BASE_URL", "\"${configuredApiBaseUrl}\""
-        buildConfigField "boolean", "GOOGLE_SIGN_IN_ENABLED", "${googleSignInEnabled}"
-        buildConfigField "String", "GOOGLE_SERVER_CLIENT_ID", "\"${escapedGoogleServerClientId}\""
+        buildConfigField "String", "API_BASE_URL", "\\"\u0024{configuredApiBaseUrl}\\""
+        buildConfigField "boolean", "GOOGLE_SIGN_IN_ENABLED", "\u0024{googleSignInEnabled}"
+        buildConfigField "String", "GOOGLE_SERVER_CLIENT_ID", "\\"\u0024{escapedGoogleServerClientId}\\""
         applicationId "com.app.tokiboom"
         minSdk 24
         targetSdk 37
