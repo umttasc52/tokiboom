@@ -188,14 +188,17 @@
         <TextView
             android:id="@+id/artResultMessage"
             android:layout_width="match_parent"
-            android:layout_height="42dp"
+            android:layout_height="48dp"
             android:layout_gravity="top"
             android:layout_marginTop="176dp"
             android:gravity="center"
             android:fontFamily="sans-serif-medium"
             android:textColor="@color/white"
-            android:textSize="13sp"
-            android:paddingStart="24dp"
+            android:textSize="11sp"
+            android:maxLines="3"
+            android:lineSpacingExtra="0dp"
+            android:includeFontPadding="false"
+            android:paddingStart="18dp"
             android:paddingEnd="24dp" />
 
         <ImageView
@@ -225,24 +228,32 @@
             android:contentDescription="@null" />
 
         <Button
-            android:id="@+id/btn_next_level"
+            android:id="@+id/btn_art_next_level"
             android:layout_width="244dp"
             android:layout_height="43dp"
+            android:minHeight="0dp"
+            android:minWidth="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="219dp"
+            android:layout_marginTop="220dp"
             android:background="@android:color/transparent"
             android:fontFamily="sans-serif-bold"
             android:gravity="center"
-            android:paddingStart="48dp"
-            android:paddingEnd="8dp"
+            android:paddingStart="52dp"
+            android:paddingEnd="4dp"
             android:text="@string/next_level"
             android:textColor="@color/white"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <Button
-            android:id="@+id/btn_double_points"
+            android:id="@+id/btn_art_double_points"
             android:layout_width="244dp"
             android:layout_height="39dp"
+            android:minHeight="0dp"
+            android:minWidth="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:layout_gravity="top|center_horizontal"
             android:layout_marginTop="265dp"
             android:background="@android:color/transparent"
@@ -256,7 +267,7 @@
             android:visibility="gone" />
 
         <Button
-            android:id="@+id/btn_main"
+            android:id="@+id/btn_art_main"
             android:layout_width="244dp"
             android:layout_height="39dp"
             android:layout_gravity="top|center_horizontal"
