@@ -39,6 +39,13 @@ try {
         exit;
     }
 
+    $verified = $dbh->prepare('SELECT email_verified FROM users WHERE id=:id LIMIT 1');
+    $verified->execute(['id' => (int)$user->id]);
+    if ((int)$verified->fetchColumn() !== 1) {
+        app_api_error('email_not_verified', 403);
+        exit;
+    }
+
     app_rate_limit_clear('user-login-account', $accountIdentity);
 
     try {
