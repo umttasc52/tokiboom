@@ -16,7 +16,7 @@
         android:layout_width="42dp"
         android:layout_height="38dp"
         android:layout_gravity="top|start"
-        android:layout_marginStart="205dp"
+        android:layout_marginStart="201dp"
         android:layout_marginTop="91dp"
         android:gravity="center"
         android:fontFamily="sans-serif-black"
@@ -33,7 +33,7 @@
         android:gravity="center"
         android:fontFamily="sans-serif-black"
         android:textColor="@android:color/white"
-        android:textSize="25sp"
+        android:textSize="23sp"
         android:includeFontPadding="false" />
 
     <TextView
@@ -45,7 +45,7 @@
         android:gravity="center"
         android:fontFamily="sans-serif-black"
         android:textColor="@android:color/white"
-        android:textSize="25sp"
+        android:textSize="23sp"
         android:includeFontPadding="false" />
 
     <View
