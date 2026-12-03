@@ -49,15 +49,13 @@
                 android:textColor="@color/colorAccent"
                 android:textSize="10sp" />
 
-            <TextView
-                android:id="@+id/textView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:gravity="center"
-                android:text="@string/create_account"
-                android:textColor="@color/white"
-                android:textSize="34sp" />
+            <ImageView
+                android:id="@+id/app_logo"
+                android:layout_width="230dp"
+                android:layout_height="165dp"
+                android:layout_marginBottom="18dp"
+                android:contentDescription="TokıBoom"
+                android:scaleType="fitCenter" />
 
             <EditText
                 android:id="@+id/name_edittext"
