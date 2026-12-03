@@ -1,7 +1,5 @@
 package com.app.tokiboom.util;
 
-import static com.app.tokiboom.Config.EMAIL_ADDRESS;
-
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
@@ -88,10 +86,12 @@ public class Tools {
         activity.startActivity(Intent.createChooser(sharingIntent, "share"));
     }
 
-    public static void contactAction(Activity activity)
+    public static void contactAction(Activity activity, String supportEmail)
     {
         Intent email = new Intent(Intent.ACTION_SEND);
-        email.putExtra(Intent.EXTRA_EMAIL, new String[]{EMAIL_ADDRESS});
+        String recipient = supportEmail == null ? "" : supportEmail.trim();
+        if (!android.util.Patterns.EMAIL_ADDRESS.matcher(recipient).matches()) return;
+        email.putExtra(Intent.EXTRA_EMAIL, new String[]{recipient});
         email.putExtra(Intent.EXTRA_SUBJECT, activity.getString(R.string.app_name));
         email.putExtra(Intent.EXTRA_TEXT, "Text");
         email.setType("message/rfc822");
