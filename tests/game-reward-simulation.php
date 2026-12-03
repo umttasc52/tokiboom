@@ -172,8 +172,18 @@ $oversizedHistory = array_fill(0, 1001, [0, 0, 0, 1]);
 $oversizedResult = app_game_reward_verify_moves(1, 0, $oversizedHistory);
 game_reward_test_assert(isset($oversizedResult['error']), 'server rejects excessively large replay histories');
 
-$rules = app_game_reward_level_rules(70);
-game_reward_test_assert($rules['score'] === 755 && $rules['moves'] === 400, 'level 70 rules must match Android');
-game_reward_test_assert(app_game_reward_points(70) === 79, 'level 70 reward must remain unchanged');
+$rules = app_game_reward_level_rules(1);
+game_reward_test_assert($rules['score'] === 50 && $rules['moves'] === 30, 'level 1 rules must match Android');
+$middleRules = app_game_reward_level_rules(100);
+game_reward_test_assert($middleRules['score'] === 99 && $middleRules['moves'] === 26, 'level 100 rules must match Android');
+$finalRules = app_game_reward_level_rules(200);
+game_reward_test_assert($finalRules['score'] === 149 && $finalRules['moves'] === 20, 'level 200 rules must match Android');
+game_reward_test_assert(app_game_reward_generate_points(1) >= 1 && app_game_reward_generate_points(1) <= 50, 'random level reward must be between 1 and 50');
+try {
+    app_game_reward_level_rules(201);
+    game_reward_test_assert(false, 'level 201 must be rejected');
+} catch (InvalidArgumentException $expected) {
+    game_reward_test_assert(true, 'level 201 is outside supported range');
+}
 
 echo "Game reward simulation tests passed." . PHP_EOL;
