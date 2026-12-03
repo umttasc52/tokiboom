@@ -178,7 +178,7 @@ $middleRules = app_game_reward_level_rules(100);
 game_reward_test_assert($middleRules['score'] === 99 && $middleRules['moves'] === 26, 'level 100 rules must match Android');
 $finalRules = app_game_reward_level_rules(200);
 game_reward_test_assert($finalRules['score'] === 149 && $finalRules['moves'] === 20, 'level 200 rules must match Android');
-game_reward_test_assert(app_game_reward_generate_points(1) >= 1 && app_game_reward_generate_points(1) <= 50, 'random level reward must be between 1 and 50');
+game_reward_test_assert(app_game_reward_points(1) >= 1 && app_game_reward_points(1) <= 50, 'random level reward must be between 1 and 50');
 try {
     app_game_reward_level_rules(201);
     game_reward_test_assert(false, 'level 201 must be rejected');
