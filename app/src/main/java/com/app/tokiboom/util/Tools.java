@@ -67,12 +67,18 @@ public class Tools {
     }
 
     public static void rateAction(Activity activity) {
-        Uri uri = Uri.parse("market://details?id=" + activity.getPackageName());
-        Intent goToMarket = new Intent(Intent.ACTION_VIEW, uri);
+        rateAction(activity, "https://play.google.com/store/apps/details?id=" + activity.getPackageName());
+    }
+
+    public static void rateAction(Activity activity, String storeUrl) {
+        String destination = storeUrl == null || storeUrl.trim().isEmpty()
+                ? "https://play.google.com/store/apps/details?id=" + activity.getPackageName()
+                : storeUrl.trim();
         try {
-            activity.startActivity(goToMarket);
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(destination)));
         } catch (ActivityNotFoundException e) {
-            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getPackageName())));
+            activity.startActivity(new Intent(Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=" + activity.getPackageName())));
         }
     }
 
