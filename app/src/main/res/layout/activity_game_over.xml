@@ -195,7 +195,7 @@
             android:fontFamily="sans-serif-bold"
             android:textStyle="bold"
             android:textColor="@color/white"
-            android:textSize="11sp"
+            android:textSize="9sp"
             android:maxLines="3"
             android:lineSpacingExtra="0dp"
             android:includeFontPadding="false"
