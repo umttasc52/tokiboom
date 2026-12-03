@@ -61,6 +61,7 @@ public class AdsManager {
     private Runnable pendingRewardUnavailable;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static final long INTERSTITIAL_LOAD_WAIT_MS = 12000L;
+    private static final long INITIAL_BANNER_LOAD_DELAY_MS = 900L;
 
     public AdsManager(Activity activity) {
         this.activityRef = new WeakReference<>(activity);
@@ -142,12 +143,16 @@ public class AdsManager {
         if (!isActivityReady()) return;
         switch (action) {
             case BANNER:
-                Activity owner = getActivity();
-                if (owner == null) return;
-                AdView view = owner.findViewById(R.id.adView);
-                if (view != null) {
-                    view.loadAd(new AdRequest.Builder().build());
-                }
+                // Let the first screen frame render before the banner initializes WebView.
+                mainHandler.postDelayed(() -> {
+                    if (!isActivityReady()) return;
+                    Activity bannerOwner = getActivity();
+                    if (bannerOwner == null) return;
+                    AdView view = bannerOwner.findViewById(R.id.adView);
+                    if (view != null) {
+                        view.loadAd(new AdRequest.Builder().build());
+                    }
+                }, INITIAL_BANNER_LOAD_DELAY_MS);
                 break;
             case INTERSTITIAL:
                 loadInterstitial();
