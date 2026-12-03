@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/error-logger.php';
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/game-reward.php';
+require_once __DIR__ . '/../includes/game-lives.php';
 
 /**
  * AdMob Server-Side Verification callback.
@@ -166,7 +167,98 @@ try {
     $attemptQuery->execute(['token' => hash('sha256', $token)]);
     $attempt = $attemptQuery->fetch(PDO::FETCH_OBJ);
 
-    if (!$attempt || $attempt->status !== 'claimed') {
+    // Life-ad tokens are separate from level-reward tokens but use the same
+    // cryptographically verified AdMob SSV callback and rewarded ad unit.
+    if (!$attempt) {
+        $lifeQuery = $dbh->prepare(
+            'SELECT id,user_id,day_date,status,expires_at,transaction_id
+             FROM game_life_ad_attempts WHERE token_hash=:token FOR UPDATE'
+        );
+        $lifeQuery->execute(['token' => hash('sha256', $token)]);
+        $lifeAttempt = $lifeQuery->fetch(PDO::FETCH_OBJ);
+
+        if (!$lifeAttempt) {
+            $dbh->rollBack();
+            app_admob_ssv_error(404, 'Rewarded life request was not found');
+            exit;
+        }
+        if ($lifeAttempt->status === 'claimed') {
+            if (hash_equals((string)$lifeAttempt->transaction_id, $transactionId)) {
+                $dbh->commit();
+                app_game_reward_json(['status' => 'success', 'duplicate' => true, 'reward' => 'life']);
+                exit;
+            }
+            $dbh->rollBack();
+            app_admob_ssv_error(409, 'Rewarded life was already claimed');
+            exit;
+        }
+        if ($lifeAttempt->status !== 'pending' || strtotime((string)$lifeAttempt->expires_at . ' UTC') <= time()) {
+            if ($lifeAttempt->status === 'pending') {
+                $dbh->prepare(
+                    "UPDATE game_life_ad_attempts SET status='expired' WHERE id=:id AND status='pending'"
+                )->execute(['id' => $lifeAttempt->id]);
+                $dbh->commit();
+            } else {
+                $dbh->rollBack();
+            }
+            app_admob_ssv_error(410, 'Rewarded life request expired');
+            exit;
+        }
+
+        $usedTransaction = $dbh->prepare(
+            'SELECT id FROM game_life_ad_attempts WHERE transaction_id=:transaction LIMIT 1'
+        );
+        $usedTransaction->execute(['transaction' => $transactionId]);
+        if ($usedTransaction->fetch()) {
+            $dbh->rollBack();
+            app_admob_ssv_error(409, 'AdMob transaction was already used');
+            exit;
+        }
+
+        $dailyQuery = $dbh->prepare(
+            'SELECT ad_lives_granted FROM game_daily_lives
+             WHERE user_id=:uid AND day_date=:day FOR UPDATE'
+        );
+        $dailyQuery->execute(['uid' => $lifeAttempt->user_id, 'day' => $lifeAttempt->day_date]);
+        $daily = $dailyQuery->fetch(PDO::FETCH_OBJ);
+        if (!$daily || (int)$daily->ad_lives_granted >= APP_DAILY_AD_LIVES) {
+            $dbh->rollBack();
+            app_admob_ssv_error(409, 'Daily rewarded life limit reached');
+            exit;
+        }
+
+        $markLife = $dbh->prepare(
+            "UPDATE game_life_ad_attempts
+             SET status='claimed',transaction_id=:transaction,claimed_at=UTC_TIMESTAMP()
+             WHERE id=:id AND status='pending' AND expires_at>UTC_TIMESTAMP()"
+        );
+        $markLife->execute(['transaction' => $transactionId, 'id' => $lifeAttempt->id]);
+        if ($markLife->rowCount() !== 1) {
+            $dbh->rollBack();
+            app_admob_ssv_error(409, 'Rewarded life request was already processed');
+            exit;
+        }
+        $grantLife = $dbh->prepare(
+            'UPDATE game_daily_lives
+             SET ad_lives_granted=ad_lives_granted+1,updated_at=UTC_TIMESTAMP()
+             WHERE user_id=:uid AND day_date=:day AND ad_lives_granted<:limit'
+        );
+        $grantLife->execute([
+            'uid' => $lifeAttempt->user_id,
+            'day' => $lifeAttempt->day_date,
+            'limit' => APP_DAILY_AD_LIVES
+        ]);
+        if ($grantLife->rowCount() !== 1) {
+            $dbh->rollBack();
+            app_admob_ssv_error(409, 'Daily rewarded life limit reached');
+            exit;
+        }
+        $dbh->commit();
+        app_game_reward_json(['status' => 'success', 'duplicate' => false, 'reward' => 'life']);
+        exit;
+    }
+
+    if ($attempt->status !== 'claimed') {
         $dbh->rollBack();
         app_admob_ssv_error(409, 'Completed game reward was not found');
         exit;
