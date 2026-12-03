@@ -36,6 +36,7 @@ public final class AssetCache {
             "coin_digit_8.webp",
             "coin_digit_9.webp",
             "level_stars_frame.webp",
+            "tokiboom_level_panel_transparent.webp",
             "play_button.webp",
             "settings.webp",
             "settings_header.webp",
