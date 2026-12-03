@@ -167,32 +167,6 @@
             android:paddingStart="14dp"
             android:paddingEnd="14dp" />
 
-        <ImageView
-            android:id="@+id/artResultStar1"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_gravity="top|start"
-            android:layout_marginStart="102dp"
-            android:layout_marginTop="133dp"
-            android:contentDescription="@null" />
-
-        <ImageView
-            android:id="@+id/artResultStar2"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_gravity="top|center_horizontal"
-            android:layout_marginTop="133dp"
-            android:contentDescription="@null" />
-
-        <ImageView
-            android:id="@+id/artResultStar3"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:layout_gravity="top|end"
-            android:layout_marginEnd="102dp"
-            android:layout_marginTop="133dp"
-            android:contentDescription="@null" />
-
         <Button
             android:id="@+id/btn_art_next_level"
             android:layout_width="244dp"
