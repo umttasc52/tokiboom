@@ -44,17 +44,16 @@
 
 ### Oyun ve görsel geliştirmeleri
 1. [ ] Görseller texture atlas yapısına dönüştürülecek.
-2. [ ] Logo arka planı düzenlenecek.
 
 ### Giriş ve reklam sistemi
-3. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
-4. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
+2. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
+3. [ ] Bölüm geçişlerindeki "Sonraki" butonuna bağlı zorunlu reklam kaldırılacak.
 
 ### Yayına hazırlık ve güvenlik
-5. [ ] Privacy Policy kapsamlı ve detaylı şekilde hazırlanacak.
-6. [ ] Play Console için Veri Güvenliği formu hazırlanıp doğru bilgilerle doldurulacak.
-7. [ ] Keystore oluşturulacak ve release APK alınacak.
-8. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
+4. [ ] Privacy Policy kapsamlı ve detaylı şekilde hazırlanacak.
+5. [ ] Play Console için Veri Güvenliği formu hazırlanıp doğru bilgilerle doldurulacak.
+6. [ ] Keystore oluşturulacak ve release APK alınacak.
+7. [ ] Uygulama `mobilprof.store/tokııboom` web adresi üzerinden canlı sürüme alınacak.
 
 ## KOD SORUNLARI
 
