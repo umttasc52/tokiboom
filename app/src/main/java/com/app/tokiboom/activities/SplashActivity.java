@@ -34,6 +34,8 @@ import com.app.tokiboom.util.Tools;
 import android.widget.ImageView;
 
 import java.util.Collections;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {
@@ -42,6 +44,7 @@ public class SplashActivity extends AppCompatActivity {
     private LinearLayout noConnectionLayout;
     private View noInternetOverlay;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService credentialExecutor = Executors.newSingleThreadExecutor();
     private ApiRequestExecutor.RequestHandle updateRequest;
     private ApiRequestExecutor.RequestHandle sessionUpgradeRequest;
     private SecureUserStore.Credentials storedCredentials;
@@ -83,10 +86,18 @@ public class SplashActivity extends AppCompatActivity {
 
         Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
         logo.startAnimation(fadeIn);
-        storedCredentials = SecureUserStore.read(this);
-        hasSession = storedCredentials.isValid();
-
-        mainHandler.postDelayed(startupCheck, 450L);
+        // Android Keystore access and encrypted preference reads can block on some devices.
+        // Read credentials on a worker thread so the splash screen remains responsive.
+        credentialExecutor.execute(() -> {
+            SecureUserStore.Credentials credentials =
+                    SecureUserStore.read(getApplicationContext());
+            mainHandler.post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                storedCredentials = credentials;
+                hasSession = credentials.isValid();
+                mainHandler.postDelayed(startupCheck, 450L);
+            });
+        });
         noConnectionLayout.setOnClickListener(view -> {
             if (updateRequest != null) return;
             progressBar.setVisibility(View.VISIBLE);
@@ -241,6 +252,7 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         mainHandler.removeCallbacksAndMessages(null);
+        credentialExecutor.shutdownNow();
         if (updateRequest != null) {
             updateRequest.cancel();
             updateRequest = null;
