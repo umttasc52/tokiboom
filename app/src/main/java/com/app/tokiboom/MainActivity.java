@@ -45,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
     private Runnable lifePollRunnable;
     private int lifePollAttempts;
     private boolean lifeAdInProgress;
+    private String pendingLifeAdToken = "";
     private static final int MAX_LIFE_POLLS = 15;
     private static final long LIFE_POLL_DELAY_MS = 2000L;
 
@@ -153,6 +154,12 @@ public class MainActivity extends AppCompatActivity {
             requestQueue.cancelAll(requestTag);
             setVolley();
             refreshLives();
+            if (!pendingLifeAdToken.isEmpty()) {
+                lifeAdInProgress = true;
+                lifePollAttempts = 0;
+                if (lifePollRunnable != null) mainHandler.removeCallbacks(lifePollRunnable);
+                pollLifeAdStatus(pendingLifeAdToken);
+            }
         }
     }
 
@@ -261,6 +268,7 @@ public class MainActivity extends AppCompatActivity {
                         adsManager.showRewardsAs(token,
                                 () -> {
                                     if (isFinishing() || isDestroyed()) return;
+                                    pendingLifeAdToken = token;
                                     lifePollAttempts = 0;
                                     watchLifeAdButton.setText("CAN DOĞRULANIYOR...");
                                     pollLifeAdStatus(token);
@@ -307,12 +315,14 @@ public class MainActivity extends AppCompatActivity {
                         String status = json.optString("status");
                         if ("success".equals(status)) {
                             lifeAdInProgress = false;
+                            pendingLifeAdToken = "";
                             refreshLives();
                             Toast.makeText(this, "Ek can hesabına eklendi!", Toast.LENGTH_LONG).show();
                         } else if ("pending".equals(status)) {
                             scheduleLifePoll(token);
                         } else {
                             lifeAdInProgress = false;
+                            pendingLifeAdToken = "";
                             refreshLives();
                             Toast.makeText(this, "Reklam ödülü doğrulanamadı. Biraz sonra tekrar deneyebilirsin.", Toast.LENGTH_LONG).show();
                         }
