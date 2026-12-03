@@ -38,6 +38,7 @@ public class AboutActivity extends AppCompatActivity {
     private ApiRequestExecutor.RequestHandle deletionRequest;
     private ApiRequestExecutor.RequestHandle supportSettingsRequest;
     private String supportEmail = DEFAULT_SUPPORT_EMAIL;
+    private String websiteUrl = WEBSITE_HOME_URL;
     private ProgressDialog deletionProgress;
     private final ApiRequestExecutor.Callback deletionCallback = this::handleDeletionResponse;
 
@@ -81,12 +82,7 @@ public class AboutActivity extends AppCompatActivity {
             Tools.goToActivity(this, PrivacyActivity.class);
         });
 
-        websiteBtn.setOnClickListener(v ->
-        {
-            Intent website = new Intent(Intent.ACTION_VIEW);
-            website.setData(Uri.parse(WEBSITE_HOME_URL));
-            startActivity(website);
-        });
+        websiteBtn.setOnClickListener(v -> openWebsite());
 
         deleteAccountBtn.setOnClickListener(v ->
         {
@@ -109,8 +105,24 @@ public class AboutActivity extends AppCompatActivity {
                 if (android.util.Patterns.EMAIL_ADDRESS.matcher(candidate).matches()) {
                     supportEmail = candidate;
                 }
+                String candidateUrl = json.getJSONObject("settings").optString("website_url", "");
+                Uri parsed = Uri.parse(candidateUrl);
+                String scheme = parsed.getScheme();
+                if (parsed.isHierarchical() && parsed.getHost() != null
+                        && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))) {
+                    websiteUrl = candidateUrl;
+                }
             } catch (Exception ignored) { }
         });
+    }
+
+    private void openWebsite() {
+        try {
+            Intent website = new Intent(Intent.ACTION_VIEW, Uri.parse(websiteUrl));
+            startActivity(website);
+        } catch (android.content.ActivityNotFoundException exception) {
+            android.widget.Toast.makeText(this, "No browser app is available.", android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     private void deleteAccount() {
