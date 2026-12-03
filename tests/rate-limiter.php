@@ -40,6 +40,7 @@ rate_limit_assert($afterClear['allowed'] === true, 'successful authentication ca
 
 $store = $testDirectory . '/auth-rate-limit.json';
 if (is_file($store)) unlink($store);
+if (is_file($blockingFile)) unlink($blockingFile);
 rmdir($testDirectory);
 putenv('TOKIBOOM_RATE_LIMIT_DIR');
 
