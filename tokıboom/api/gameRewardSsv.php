@@ -162,7 +162,7 @@ try {
     $dbh->beginTransaction();
 
     $attemptQuery = $dbh->prepare(
-        'SELECT id,user_id,level,status FROM game_reward_attempts WHERE token_hash=:token FOR UPDATE'
+        'SELECT id,user_id,level,reward_points,status FROM game_reward_attempts WHERE token_hash=:token FOR UPDATE'
     );
     $attemptQuery->execute(['token' => hash('sha256', $token)]);
     $attempt = $attemptQuery->fetch(PDO::FETCH_OBJ);
@@ -276,7 +276,7 @@ try {
     }
 
     $bonusPoints = (int)$baseReward->points;
-    if ($bonusPoints <= 0 || $bonusPoints !== app_game_reward_points((int)$attempt->level)) {
+    if ($bonusPoints <= 0 || $bonusPoints !== (int)$attempt->reward_points) {
         $dbh->rollBack();
         app_admob_ssv_error(409, 'Reward policy mismatch');
         exit;
