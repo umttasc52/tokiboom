@@ -81,10 +81,6 @@ public class MyWalletActivity extends AppCompatActivity {
 
     private void initViews() {
         requestBtn = findViewById(R.id.request_btn);
-        ImageButton closeButton = findViewById(R.id.bt_close);
-        closeButton.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        closeButton.setPadding(0, 0, 0, 0);
-        UiAssetLoader.setImage(this, closeButton, "back_button.png", 36, 36);
         withNameTxt = findViewById(R.id.withNameTxt);
         withConvertTxt = findViewById(R.id.withConvertTxt);
         withdrawalMethodTxt = findViewById(R.id.withdrawalMethodTxt);
@@ -219,6 +215,9 @@ public class MyWalletActivity extends AppCompatActivity {
         AlertDialog dialog = new AlertDialog.Builder(this).create();
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_redeem, null);
         ImageButton close = dialogView.findViewById(R.id.bt_close);
+        close.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+        close.setPadding(0, 0, 0, 0);
+        UiAssetLoader.setImage(this, close, "back_button.png", 36, 36);
         Button sendButton = dialogView.findViewById(R.id.send_request_btn);
         EditText payoutAddress = dialogView.findViewById(R.id.coinbase_address);
         TextView inputLabel = dialogView.findViewById(R.id.request_input_label);
