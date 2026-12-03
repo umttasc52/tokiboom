@@ -22,6 +22,10 @@ public class SpriteSheet {
             "game/atlas/tokiboom_game_atlas.webp";
     private static final String ATLAS_METADATA =
             "game/atlas/tokiboom_game_atlas.json";
+    private static final Object ATLAS_LOCK = new Object();
+    // The atlas is immutable and shared by every game session in this app process.
+    // Keeping one decoded copy avoids repeating asset I/O and a 1360x1360 bitmap decode.
+    private static volatile Bitmap sharedAtlas;
 
     public static final class SpriteRegion {
         public final Rect sourceRect;
@@ -131,18 +135,28 @@ public class SpriteSheet {
     }
 
     private Bitmap loadAtlas(Context context) {
-        BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
-        options.inScaled = false;
-        try (InputStream input = context.getAssets().open(ATLAS_IMAGE)) {
-            Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
-            if (bitmap == null) {
-                Log.e(TAG, "Android could not decode the gameplay atlas image: " + ATLAS_IMAGE);
+        Bitmap cached = sharedAtlas;
+        if (cached != null && !cached.isRecycled()) return cached;
+
+        synchronized (ATLAS_LOCK) {
+            cached = sharedAtlas;
+            if (cached != null && !cached.isRecycled()) return cached;
+
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            options.inScaled = false;
+            try (InputStream input = context.getAssets().open(ATLAS_IMAGE)) {
+                Bitmap bitmap = BitmapFactory.decodeStream(input, null, options);
+                if (bitmap == null) {
+                    Log.e(TAG, "Android could not decode the gameplay atlas image: " + ATLAS_IMAGE);
+                    return null;
+                }
+                sharedAtlas = bitmap;
+                return bitmap;
+            } catch (Exception exception) {
+                Log.e(TAG, "Could not load gameplay atlas image from " + ATLAS_IMAGE, exception);
+                return null;
             }
-            return bitmap;
-        } catch (Exception exception) {
-            Log.e(TAG, "Could not load gameplay atlas image from " + ATLAS_IMAGE, exception);
-            return null;
         }
     }
 }
