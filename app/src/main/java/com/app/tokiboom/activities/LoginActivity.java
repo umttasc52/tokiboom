@@ -14,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.app.tokiboom.MainActivity;
+import com.app.tokiboom.activities.SplashActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.ApiRequestExecutor;
 import com.app.tokiboom.util.ErrorLogger;
@@ -104,7 +105,10 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.makeText(this, getString(R.string.secure_storage_error), Toast.LENGTH_LONG).show();
                 return;
             }
-            startActivity(new Intent(this, MainActivity.class));
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra(SplashActivity.EXTRA_SESSION_EMAIL, email);
+            intent.putExtra(SplashActivity.EXTRA_SESSION_TOKEN, accessToken);
+            startActivity(intent);
             finish();
             return;
         }
@@ -115,7 +119,10 @@ public class LoginActivity extends AppCompatActivity {
             Toast.makeText(this,
                     "Secure token sessions are unavailable; your password was stored encrypted on this device.",
                     Toast.LENGTH_LONG).show();
-            startActivity(new Intent(this, MainActivity.class));
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra(SplashActivity.EXTRA_SESSION_EMAIL, email);
+            intent.putExtra(SplashActivity.EXTRA_SESSION_PASSWORD, password);
+            startActivity(intent);
             finish();
             return;
         }
