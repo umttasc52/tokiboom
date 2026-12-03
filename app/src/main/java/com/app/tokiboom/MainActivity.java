@@ -328,7 +328,7 @@ public class MainActivity extends AppCompatActivity {
                         int adSlots = json.optInt("ad_slots_remaining", 0);
                         int displayedLives = Math.max(0, Math.min(5, available));
                         UiAssetLoader.setImage(this, livesIndicator,
-                                "lives_" + displayedLives + ".webp", 190, 62);
+                                "lives_" + displayedLives + ".webp", 140, 46);
                         boolean canWatchAd = displayedLives == 0 && adSlots > 0 && !lifeAdInProgress;
                         livesIndicator.setClickable(canWatchAd);
                         livesIndicator.setFocusable(canWatchAd);
