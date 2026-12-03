@@ -150,12 +150,19 @@
             android:scaleType="fitXY"
             android:contentDescription="@string/app_name" />
 
-        <View
+        <TextView
+            android:id="@+id/artLevelNumber"
             android:layout_width="205dp"
             android:layout_height="42dp"
             android:layout_gravity="top|center_horizontal"
             android:layout_marginTop="132dp"
-            android:background="@drawable/result_star_cover" />
+            android:background="@drawable/result_star_cover"
+            android:gravity="center"
+            android:fontFamily="sans-serif-black"
+            android:includeFontPadding="false"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/artResultMessage"
@@ -167,8 +174,8 @@
             android:fontFamily="sans-serif-bold"
             android:textStyle="bold"
             android:textColor="@color/white"
-            android:textSize="9sp"
-            android:maxLines="3"
+            android:textSize="11sp"
+            android:maxLines="1"
             android:lineSpacingExtra="0dp"
             android:includeFontPadding="false"
             android:paddingStart="14dp"
