@@ -11,11 +11,13 @@ function game_lives_assert(bool $condition, string $message): void {
 $initial = app_game_lives_snapshot([
     'free_lives_used' => 0,
     'ad_lives_granted' => 0,
-    'ad_lives_used' => 0
+    'ad_lives_used' => 0,
+    'admin_lives_remaining' => 0
 ]);
 game_lives_assert($initial['lives_available'] === 5, 'new day starts with five free lives');
 game_lives_assert($initial['free_remaining'] === 5, 'all five free lives are available');
 game_lives_assert($initial['ad_slots_remaining'] === 5, 'five rewarded lives may be claimed');
+game_lives_assert($initial['admin_lives_remaining'] === 0, 'admin adjustment starts at zero');
 
 $spentFree = app_game_lives_snapshot([
     'free_lives_used' => 5,
