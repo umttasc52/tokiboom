@@ -73,7 +73,7 @@ public class MainActivity extends AppCompatActivity {
 
         requestQueue = Volley.newRequestQueue(getApplicationContext());
 
-        playBtn.setOnClickListener(v -> Tools.goToActivity(this, GameActivity.class));
+        playBtn.setOnClickListener(v -> checkLivesBeforeOpeningGame());
         livesIndicator.setOnClickListener(v -> {
             if (livesIndicator.isClickable() && !lifeAdInProgress) requestLifeAd();
         });
@@ -209,6 +209,65 @@ public class MainActivity extends AppCompatActivity {
 
         MyStringRequest.setTag(requestTag);
         requestQueue.add(MyStringRequest);
+    }
+
+    private void checkLivesBeforeOpeningGame() {
+        if (playBtn == null || requestQueue == null || authCredentials == null
+                || !authCredentials.isValid()) return;
+
+        playBtn.setEnabled(false);
+        StringRequest request = new StringRequest(Request.Method.POST, Config.USER_GAME_LIVES_STATUS_URL,
+                response -> {
+                    playBtn.setEnabled(true);
+                    if (isFinishing() || isDestroyed()) return;
+                    try {
+                        org.json.JSONObject json = new org.json.JSONObject(response);
+                        if (!"success".equals(json.optString("status"))) {
+                            Toast.makeText(this, "Can bilgisi şu anda kontrol edilemiyor. Tekrar dene.",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        int available = Math.max(0, json.optInt("lives_available", 0));
+                        if (available <= 0) {
+                            new AlertDialog.Builder(this)
+                                    .setTitle("Canın kalmadı!")
+                                    .setMessage("Oyuna başlamak için canın olmalı. Ana ekrandaki kalp simgesine dokunarak reklam izleyip ek can kazanabilirsin.")
+                                    .setPositiveButton(getString(R.string.Ok), null)
+                                    .show();
+                            refreshLives();
+                            return;
+                        }
+                        refreshLives();
+                        Tools.goToActivity(this, GameActivity.class);
+                    } catch (Exception exception) {
+                        com.app.tokiboom.util.ErrorLogger.report("LIVES_PLAY_CHECK",
+                                "Could not parse lives before opening game",
+                                Config.USER_GAME_LIVES_STATUS_URL, 200, exception);
+                        Toast.makeText(this, "Can bilgisi okunamadı. Tekrar dene.", Toast.LENGTH_LONG).show();
+                    }
+                },
+                error -> {
+                    playBtn.setEnabled(true);
+                    int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
+                    if (code == 401) {
+                        handleExpiredProfileSession();
+                    } else {
+                        com.app.tokiboom.util.ErrorLogger.report("LIVES_PLAY_CHECK",
+                                "Could not verify lives before opening game",
+                                Config.USER_GAME_LIVES_STATUS_URL, code, error);
+                        Toast.makeText(this, "Can bilgisi kontrol edilemedi. İnternet bağlantını kontrol et.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                }) {
+            @Override protected Map<String, String> getParams() {
+                Map<String, String> params = new HashMap<>();
+                authCredentials.addAuthParams(params);
+                return params;
+            }
+        };
+        request.setShouldCache(false);
+        request.setTag(requestTag);
+        requestQueue.add(request);
     }
 
     private void refreshLives() {
