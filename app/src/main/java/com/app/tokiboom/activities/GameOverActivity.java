@@ -353,10 +353,10 @@ public class GameOverActivity extends AppCompatActivity {
             btnNextLevel.setEnabled(true);
         } else if (code == 409 && normalized.contains("duration too short")) {
             // Keep the result panel clean; the retry actions remain available without a warning message.
-            txtGameResult.setText("");
-            btnNextLevel.setText(R.string.game_retry_reward);
+            txtGameResult.setText(R.string.game_reward_claim_pending);
+            btnNextLevel.setText(R.string.game_next_level_button);
             btnNextLevel.setEnabled(true);
-            btnDoublePoints.setEnabled(true);
+            btnDoublePoints.setEnabled(false);
         } else if (code == 401) {
             com.app.tokiboom.util.SessionManager.expire(this);
         } else if (code == 503) {
@@ -370,7 +370,7 @@ public class GameOverActivity extends AppCompatActivity {
 
     private void showClaimRetry(String message) {
         txtGameResult.setText(message);
-        btnNextLevel.setText(R.string.game_retry_reward);
+        btnNextLevel.setText(R.string.game_next_level_button);
         btnNextLevel.setEnabled(true);
         btnDoublePoints.setEnabled(false);
         btnMenuMain.setEnabled(true);
