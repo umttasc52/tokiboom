@@ -100,6 +100,9 @@ public class GameOverActivity extends AppCompatActivity {
         bindResultStar(R.id.resultStar1, earnedStars >= 1);
         bindResultStar(R.id.resultStar2, earnedStars >= 2);
         bindResultStar(R.id.resultStar3, earnedStars >= 3);
+        bindResultStar(R.id.artResultStar1, earnedStars >= 1);
+        bindResultStar(R.id.artResultStar2, earnedStars >= 2);
+        bindResultStar(R.id.artResultStar3, earnedStars >= 3);
         ImageView resultGem = findViewById(R.id.resultGem);
         if (resultGem != null) {
             int crystalColor = "won".equals(status) ? 3 : 1;
@@ -123,7 +126,15 @@ public class GameOverActivity extends AppCompatActivity {
         btnMenuMain.setText(R.string.game_menu_button);
         btnMenuMain.setOnClickListener(view -> returnToMenu());
 
+        FrameLayout resultArtworkPanel = findViewById(R.id.resultArtworkPanel);
+        ScrollView legacyResultContent = findViewById(R.id.legacyResultContent);
+        ImageView resultPanelArtwork = findViewById(R.id.resultPanelArtwork);
+        UiAssetLoader.setImage(this, resultPanelArtwork, "tokiboom_level_completed_panel.webp", 320, 407);
+        TextView artResultMessage = findViewById(R.id.artResultMessage);
+
         if ("won".equals(status)) {
+            resultArtworkPanel.setVisibility(View.VISIBLE);
+            legacyResultContent.setVisibility(View.GONE);
             boardTitle.setText(R.string.game_complete_title);
             btnDoublePoints.setVisibility(View.VISIBLE);
             btnDoublePoints.setText(R.string.game_double_points_button);
@@ -138,6 +149,8 @@ public class GameOverActivity extends AppCompatActivity {
                 claimReward();
             }
         } else {
+            resultArtworkPanel.setVisibility(View.GONE);
+            legacyResultContent.setVisibility(View.VISIBLE);
             boardTitle.setText(R.string.game_over_title);
             txtGameResult.setText(R.string.you_lose);
             btnNextLevel.setText(R.string.game_retry_button);
