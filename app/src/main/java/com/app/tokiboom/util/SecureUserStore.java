@@ -44,6 +44,15 @@ public final class SecureUserStore {
             this.accessToken = accessToken;
         }
 
+        /** Rebuilds credentials passed from the splash Activity within the app process. */
+        public static Credentials fromValues(String email, String password, String accessToken) {
+            String safeEmail = email == null ? "" : email;
+            String safePassword = password == null ? "" : password;
+            String safeToken = accessToken == null ? "" : accessToken;
+            if (!safeToken.isEmpty() && !safeToken.matches("[a-fA-F0-9]{64}")) safeToken = "";
+            return new Credentials(safeEmail, safePassword, safeToken);
+        }
+
         public boolean isValid() {
             return email != null && !email.isEmpty()
                     && ((accessToken != null && !accessToken.isEmpty())
