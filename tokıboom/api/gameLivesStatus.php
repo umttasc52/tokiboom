@@ -30,7 +30,7 @@ try {
     $dbh->beginTransaction();
     app_game_lives_ensure_daily($dbh, (int)$user->id);
     $dailyQuery = $dbh->prepare(
-        'SELECT free_lives_used,ad_lives_granted,ad_lives_used
+        'SELECT free_lives_used,ad_lives_granted,ad_lives_used,admin_lives_remaining
          FROM game_daily_lives WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR)) FOR UPDATE'
     );
     $dailyQuery->execute(['uid' => $user->id]);
