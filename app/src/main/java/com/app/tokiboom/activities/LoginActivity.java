@@ -109,7 +109,7 @@ public class LoginActivity extends AppCompatActivity {
             errorCode = "invalid_server_response";
         }
 
-        if (result.isSuccessful() && "email_not_verified".equals(errorCode)) {
+        if ("email_not_verified".equals(errorCode)) {
             Toast.makeText(this, "Please verify your email before signing in.", Toast.LENGTH_LONG).show();
             loginButton.setEnabled(true);
             return;
