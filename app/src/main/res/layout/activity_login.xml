@@ -106,7 +106,7 @@
                 android:background="?attr/selectableItemBackground"
                 android:padding="8dp"
                 android:text="Forgot password?"
-                android:textColor="#FFE082"
+                android:textColor="#FFFFFFFF"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
