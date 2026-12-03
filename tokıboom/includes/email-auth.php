@@ -40,6 +40,7 @@ function app_mail_send(string $to, string $subject, string $html): bool {
     if ((int)substr($greeting,0,3) !== 220
         || !$send('EHLO sevapp.store',[250])
         || ($port !== 465 && (!$send('STARTTLS',[220]) || !stream_socket_enable_crypto($socket,true,STREAM_CRYPTO_METHOD_TLS_CLIENT)))
+        || ($port !== 465 && !$send('EHLO sevapp.store',[250]))
         || !$send('AUTH LOGIN',[334])
         || !$send(base64_encode($user),[334])
         || !$send(base64_encode($pass),[235])
