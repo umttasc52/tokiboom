@@ -32,6 +32,9 @@ public class Config {
     public static final String PRIVACY_POLICY_URL = API_URL + "/privacy_policy.php";
     public static final String USER_PROFILE = API_URL + "/api/profile.php";
     public static final String USER_LOGIN = API_URL + "/api/login.php";
+    public static final String USER_GOOGLE_LOGIN = API_URL + "/api/google-login.php";
+    public static final boolean GOOGLE_SIGN_IN_ENABLED = BuildConfig.GOOGLE_SIGN_IN_ENABLED;
+    public static final String GOOGLE_SERVER_CLIENT_ID = BuildConfig.GOOGLE_SERVER_CLIENT_ID;
     public static final String USER_WITHDRAWAL = API_URL + "/api/withdrawal.php";
     public static final String DELETE_ACCOUNT_URL = API_URL + "/api/delete-account.php";
     public static final String USER_REGISTER = API_URL + "/api/register.php";

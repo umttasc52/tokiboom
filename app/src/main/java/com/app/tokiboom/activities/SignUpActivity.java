@@ -15,10 +15,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.app.tokiboom.MainActivity;
+import com.app.tokiboom.Config;
 import com.app.tokiboom.activities.SplashActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.util.ApiRequestExecutor;
 import com.app.tokiboom.util.ErrorLogger;
+import com.app.tokiboom.util.GoogleSignInHelper;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.UiAssetLoader;
 
@@ -32,12 +34,14 @@ public class SignUpActivity extends AppCompatActivity {
     private EditText emailTxt;
     private EditText passwordTxt;
     private Button signUpButton;
+    private Button googleSignInButton;
     private ProgressDialog progressDialog;
     private ApiRequestExecutor.RequestHandle requestHandle;
     private String name;
     private String email;
     private String password;
     private final ApiRequestExecutor.Callback signUpCallback = this::handleSignUpResponse;
+    private final ApiRequestExecutor.Callback googleSignUpCallback = this::handleGoogleSignUpResponse;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +55,9 @@ public class SignUpActivity extends AppCompatActivity {
         emailTxt = findViewById(R.id.email_edittext);
         passwordTxt = findViewById(R.id.password_edittext);
         signUpButton = findViewById(R.id.signupBtn);
+        googleSignInButton = findViewById(R.id.googleSignInBtn);
+        if (Config.GOOGLE_SIGN_IN_ENABLED && !Config.GOOGLE_SERVER_CLIENT_ID.isEmpty()) googleSignInButton.setOnClickListener(view -> startGoogleSignIn());
+        else googleSignInButton.setVisibility(android.view.View.GONE);
         TextView signIn = findViewById(R.id.signInBtn);
 
         signUpButton.setOnClickListener(view -> submitRegistration());
@@ -153,6 +160,62 @@ public class SignUpActivity extends AppCompatActivity {
         else if ("registration_rate_limited".equals(errorCode)) message = "Too many registration attempts. Please try again later.";
         else message = "Registration failed. (" + errorCode + ")";
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+    private void startGoogleSignIn() {
+        if (requestHandle != null) return;
+        signUpButton.setEnabled(false);
+        googleSignInButton.setEnabled(false);
+        openProgressDialog();
+        GoogleSignInHelper.start(this, new GoogleSignInHelper.Callback() {
+            @Override public void onToken(String idToken, String nonce) {
+                if (isFinishing() || isDestroyed()) return;
+                Map<String, String> params = new HashMap<>();
+                params.put("id_token", idToken);
+                params.put("nonce", nonce);
+                params.put("deviceinfo", Build.MANUFACTURER + " " + Build.MODEL);
+                requestHandle = ApiRequestExecutor.post(Config.USER_GOOGLE_LOGIN, params, googleSignUpCallback);
+            }
+            @Override public void onError(String message) {
+                if (isFinishing() || isDestroyed()) return;
+                closeProgressDialog();
+                signUpButton.setEnabled(true);
+                googleSignInButton.setEnabled(true);
+                Toast.makeText(SignUpActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void handleGoogleSignUpResponse(ApiRequestExecutor.Response result) {
+        requestHandle = null;
+        if (isFinishing() || isDestroyed()) return;
+        closeProgressDialog();
+        String token = "";
+        String email = "";
+        String error = result.networkError ? "network_error" : "google_auth_failed";
+        boolean success = false;
+        try {
+            JSONObject json = new JSONObject(result.body);
+            token = json.optString("access_token", "");
+            email = json.optString("email", "");
+            error = json.optString("error", error);
+            success = "success".equals(json.optString("status"));
+        } catch (Exception ignored) { error = "invalid_server_response"; }
+        if (result.isSuccessful() && success && token.matches("[a-fA-F0-9]{64}")
+                && android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
+                && SecureUserStore.saveToken(this, email, token)) {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.putExtra(SplashActivity.EXTRA_SESSION_EMAIL, email);
+            intent.putExtra(SplashActivity.EXTRA_SESSION_TOKEN, token);
+            startActivity(intent);
+            finish();
+            return;
+        }
+        signUpButton.setEnabled(true);
+        googleSignInButton.setEnabled(true);
+        ErrorLogger.log(this, "GOOGLE_SIGNUP", "Google sign-in failed; code=" + error);
+        Toast.makeText(this, result.networkError ? "Could not connect to the server."
+                : ("google_sign_in_disabled".equals(error) ? "Google sign-in is not available yet." : "Google sign-in failed. (" + error + ")"), Toast.LENGTH_LONG).show();
     }
 
     private void openProgressDialog() {
