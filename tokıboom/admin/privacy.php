@@ -71,7 +71,7 @@ try {
                     <?php echo admin_csrf_field(); ?>
                     <label for="policy_content">Page text</label>
                     <textarea id="policy_content" name="policy_content" rows="28" maxlength="200000" class="form-control" required><?php echo admin_h($policy); ?></textarea>
-                    <p class="form-help">Düz metin ve satır boşlukları korunur. HTML ve script çalıştırılmaz.</p>
+                    <p class="form-help">Plain text and line breaks are preserved. HTML and scripts are not executed.</p>
                     <div class="mb-3">
                         <button class="btn btn-primary" type="submit">Save privacy policy</button>
                     </div>
