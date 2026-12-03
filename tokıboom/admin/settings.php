@@ -87,7 +87,9 @@ if (isset($_POST['submit'])) {
             }
             $sql = 'UPDATE settings SET withName=:withdrawalName, withMethod=:withdrawalMethod,
                     withNote=:note, pointsConv=:pointsConvert, appVersion=:appVersion, withMin=:minPoints,
-                    supportEmail=:supportEmail
+                    supportEmail=:supportEmail, admobBannerId=:admobBannerId,
+                    admobInterstitialId=:admobInterstitialId, admobRewardId=:admobRewardId,
+                    interstitialEvery=:interstitialEvery, interstitialCooldown=:interstitialCooldown
                     WHERE id=1';
             $query = $dbh->prepare($sql);
             $query->execute([
@@ -116,7 +118,8 @@ if (isset($_POST['submit'])) {
 }
 
 $settingsQuery = $dbh->prepare(
-    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion, supportEmail
+    'SELECT withName, withMethod, pointsConv, withNote, withMin, appVersion, supportEmail,
+     admobBannerId, admobInterstitialId, admobRewardId, interstitialEvery, interstitialCooldown
      FROM settings WHERE id = 1 LIMIT 1'
 );
 $settingsQuery->execute();
