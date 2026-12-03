@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/../includes/admin-security.php';
 require_once __DIR__.'/../includes/config.php';
+require_once __DIR__.'/../includes/game-lives.php';
 admin_require_login();
 
 
@@ -17,6 +18,95 @@ if ($id < 1) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_verify_csrf();
+    if ((string)($_POST['action'] ?? '') === 'adjust_lives') {
+        $amountText = trim((string)($_POST['life_amount'] ?? ''));
+        $lifeReason = trim((string)($_POST['life_reason'] ?? ''));
+        if (!preg_match('/^-?\d{1,2}$/', $amountText) || (int)$amountText === 0
+            || abs((int)$amountText) > 99 || $lifeReason === '' || strlen($lifeReason) > 500) {
+            $error = 'Enter a life adjustment from -99 to 99 and a reason.';
+        } else {
+            try {
+                $dbh->beginTransaction();
+                $userLock = $dbh->prepare('SELECT id FROM users WHERE id=:id FOR UPDATE');
+                $userLock->execute(['id' => $id]);
+                if (!$userLock->fetch()) throw new RuntimeException('User not found');
+                app_game_lives_ensure_daily($dbh, $id);
+                $lifeQuery = $dbh->prepare(
+                    'SELECT free_lives_used,ad_lives_granted,ad_lives_used,admin_lives_remaining
+                     FROM game_daily_lives
+                     WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))
+                     FOR UPDATE'
+                );
+                $lifeQuery->execute(['uid' => $id]);
+                $daily = $lifeQuery->fetch(PDO::FETCH_ASSOC);
+                if (!$daily) throw new RuntimeException('Daily lives record not found');
+                $before = app_game_lives_snapshot($daily)['lives_available'];
+                $amount = (int)$amountText;
+                if ($amount > 0) {
+                    $update = $dbh->prepare(
+                        'UPDATE game_daily_lives
+                         SET admin_lives_remaining=admin_lives_remaining+:amount,updated_at=UTC_TIMESTAMP()
+                         WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))
+                           AND admin_lives_remaining<=255-:amount'
+                    );
+                    $update->execute(['amount' => $amount, 'uid' => $id]);
+                    if ($update->rowCount() !== 1) throw new RuntimeException('Daily admin life limit reached');
+                } else {
+                    $remainingToRemove = abs($amount);
+                    $take = min($remainingToRemove, max(0, (int)$daily['admin_lives_remaining']));
+                    if ($take > 0) {
+                        $dbh->prepare(
+                            'UPDATE game_daily_lives SET admin_lives_remaining=admin_lives_remaining-:take,
+                             updated_at=UTC_TIMESTAMP() WHERE user_id=:uid
+                             AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))'
+                        )->execute(['take' => $take, 'uid' => $id]);
+                        $remainingToRemove -= $take;
+                    }
+                    $take = min($remainingToRemove, max(0, (int)$daily['ad_lives_granted'] - (int)$daily['ad_lives_used']));
+                    if ($take > 0) {
+                        $dbh->prepare(
+                            'UPDATE game_daily_lives SET ad_lives_used=ad_lives_used+:take,
+                             updated_at=UTC_TIMESTAMP() WHERE user_id=:uid
+                             AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))'
+                        )->execute(['take' => $take, 'uid' => $id]);
+                        $remainingToRemove -= $take;
+                    }
+                    $take = min($remainingToRemove, max(0, APP_DAILY_FREE_LIVES - (int)$daily['free_lives_used']));
+                    if ($take > 0) {
+                        $dbh->prepare(
+                            'UPDATE game_daily_lives SET free_lives_used=free_lives_used+:take,
+                             updated_at=UTC_TIMESTAMP() WHERE user_id=:uid
+                             AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))'
+                        )->execute(['take' => $take, 'uid' => $id]);
+                        $remainingToRemove -= $take;
+                    }
+                    if ($remainingToRemove > 0) throw new InvalidArgumentException('User does not have enough lives to remove.');
+                }
+                $lifeQuery->execute(['uid' => $id]);
+                $after = app_game_lives_snapshot($lifeQuery->fetch(PDO::FETCH_ASSOC) ?: [])['lives_available'];
+                $audit = $dbh->prepare(
+                    "INSERT INTO admin_audit_log(admin_username,action,entity_type,entity_id,details)
+                     VALUES(:admin,'user_lives_adjusted','user',:id,:details)"
+                );
+                $audit->execute([
+                    'admin' => (string)$_SESSION['alogin'],
+                    'id' => $id,
+                    'details' => 'Daily lives changed from '.$before.' to '.$after.'. Adjustment: '.$amount.'. Reason: '.$lifeReason
+                ]);
+                $dbh->commit();
+                $_SESSION['admin_notice'] = 'User lives updated: '.$before.' -> '.$after.'.';
+                header('Location: edit-user.php?edit='.$id);
+                exit;
+            } catch (InvalidArgumentException $exception) {
+                if ($dbh->inTransaction()) $dbh->rollBack();
+                $error = $exception->getMessage();
+            } catch (Throwable $exception) {
+                if ($dbh->inTransaction()) $dbh->rollBack();
+                error_log('Admin life adjustment failed: '.$exception->getMessage());
+                $error = 'User lives could not be updated. Apply the daily lives migration and try again.';
+            }
+        }
+    } else {
     foreach (['name','email','mocions','deviceinfo','reason'] as $field) {
         $raw = $_POST[$field] ?? '';
         $form[$field] = is_string($raw) ? trim($raw) : '';
@@ -96,6 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+    }
 }
 
 $query = $dbh->prepare('SELECT id,name,email,mocions,deviceinfo FROM users WHERE id=:id LIMIT 1');
@@ -105,6 +196,22 @@ if (!$user) {
     http_response_code(404);
     exit('User not found');
 }
+$dailyLives = null;
+try {
+    app_game_lives_ensure_daily($dbh, $id);
+    $lifeQuery = $dbh->prepare(
+        'SELECT free_lives_used,ad_lives_granted,ad_lives_used,admin_lives_remaining
+         FROM game_daily_lives
+         WHERE user_id=:uid AND day_date=DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR))'
+    );
+    $lifeQuery->execute(['uid' => $id]);
+    $dailyLives = app_game_lives_snapshot($lifeQuery->fetch(PDO::FETCH_ASSOC) ?: []);
+} catch (Throwable $exception) {
+    error_log('Admin user lives load failed: '.$exception->getMessage());
+    $error = 'Daily lives unavailable. Apply the daily lives migration first.';
+}
+$notice = (string)($_SESSION['admin_notice'] ?? '');
+unset($_SESSION['admin_notice']);
 $value = function($field) use ($user, $form) {
     return admin_h($form[$field] ?? ($user->$field ?? ''));
 };
@@ -118,7 +225,27 @@ $value = function($field) use ($user, $form) {
 <body><div id="wrapper"><?php include('../includes/leftbar.php'); ?>
 <div class="container-fluid"><h3 class="mb-4">Edit User #<?php echo (int)$user->id; ?></h3>
 <?php if ($message): ?><div class="alert alert-success"><?php echo admin_h($message); ?></div><?php endif; ?>
+<?php if ($notice): ?><div class="alert alert-success"><?php echo admin_h($notice); ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert-danger"><?php echo admin_h($error); ?></div><?php endif; ?>
+<div class="card mb-4"><div class="card-body">
+<h4>Daily lives</h4>
+<?php if ($dailyLives !== null): ?>
+<p>Available: <strong><?php echo (int)$dailyLives['lives_available']; ?></strong>
+(Free: <?php echo (int)$dailyLives['free_remaining']; ?>,
+Rewarded: <?php echo (int)$dailyLives['ad_lives_available']; ?>,
+Admin: <?php echo (int)$dailyLives['admin_lives_remaining']; ?>)</p>
+<form method="post" class="row g-2">
+<?php echo admin_csrf_field(); ?>
+<input type="hidden" name="id" value="<?php echo (int)$user->id; ?>">
+<input type="hidden" name="action" value="adjust_lives">
+<div class="col-md-3"><label>Lives (+ add / - remove)</label>
+<input class="form-control" type="number" name="life_amount" min="-99" max="99" step="1" required></div>
+<div class="col-md-6"><label>Reason</label>
+<input class="form-control" name="life_reason" maxlength="500" required></div>
+<div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary" type="submit">Adjust lives</button></div>
+</form>
+<?php endif; ?>
+</div></div>
 <div class="card"><div class="card-body"><form method="post">
 <?php echo admin_csrf_field(); ?><input type="hidden" name="id" value="<?php echo (int)$user->id; ?>">
 <div class="mb-3"><label>Name</label><input class="form-control" name="name" value="<?php echo $value('name'); ?>" required maxlength="50"></div>
