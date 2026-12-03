@@ -186,6 +186,7 @@ CREATE TABLE `users` (
   `achiev_2` varchar(1) DEFAULT NULL,
   `achiev_3` varchar(1) DEFAULT NULL,
   `google_sub` varchar(255) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+  `email_verified` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`),
   UNIQUE KEY `uq_users_google_sub` (`google_sub`)
