@@ -153,7 +153,7 @@ public class GameOverActivity extends AppCompatActivity {
             } else {
                 btnNextLevel.setText(R.string.game_claiming_reward);
                 btnNextLevel.setEnabled(false);
-                txtGameResult.setText(R.string.game_claiming_reward);
+                txtGameResult.setText("");
                 claimReward();
             }
         } else {
@@ -228,7 +228,7 @@ public class GameOverActivity extends AppCompatActivity {
         rewardedInProgress = true;
         btnDoublePoints.setEnabled(false);
         btnDoublePoints.setText("LOADING AD...");
-        txtGameResult.setText("Looking for a rewarded ad. Please wait.");
+        txtGameResult.setText("");
         adsManager.showRewardsAs(
                 token,
                 () -> {
