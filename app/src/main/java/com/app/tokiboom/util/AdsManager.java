@@ -32,6 +32,9 @@ public class AdsManager {
     private enum PendingAction { BANNER, INTERSTITIAL, REWARDED }
 
     private static final Object INIT_LOCK = new Object();
+    private static final java.util.concurrent.ExecutorService INIT_EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     private static volatile boolean mobileAdsInitialized;
     private static volatile boolean mobileAdsInitializing;
     // Weak keys prevent a pending SDK initialization from keeping a finished Activity alive.
@@ -91,7 +94,7 @@ public class AdsManager {
         if (runNow) {
             perform(action);
         } else if (startInitialization) {
-            // Use the process Application context; this callback does not capture an Activity.
+            // SDK initialization can perform disk and provider work. Keep it off the UI thread.
             Activity owner = getActivity();
             if (owner == null) {
                 synchronized (INIT_LOCK) {
@@ -100,23 +103,38 @@ public class AdsManager {
                 }
                 return;
             }
-            MobileAds.initialize(owner.getApplicationContext(), status -> {
-                List<PendingCall> calls = new ArrayList<>();
-                synchronized (INIT_LOCK) {
-                    mobileAdsInitialized = true;
-                    mobileAdsInitializing = false;
-                    for (Map.Entry<AdsManager, EnumSet<PendingAction>> entry : pendingActions.entrySet()) {
-                        AdsManager manager = entry.getKey();
-                        if (manager != null) calls.add(new PendingCall(manager, entry.getValue()));
-                    }
-                    pendingActions.clear();
-                }
-                for (PendingCall call : calls) {
-                    AdsManager manager = call.manager.get();
-                    if (manager == null || !manager.isActivityReady()) continue;
-                    for (PendingAction pending : call.actions) manager.perform(pending);
+            android.content.Context appContext = owner.getApplicationContext();
+            INIT_EXECUTOR.execute(() -> {
+                try {
+                    MobileAds.initialize(appContext, status ->
+                            MAIN_HANDLER.post(AdsManager::dispatchPendingActions));
+                } catch (RuntimeException exception) {
+                    Log.e("AdMob", "Mobile Ads SDK initialization failed.", exception);
+                    MAIN_HANDLER.post(() -> {
+                        synchronized (INIT_LOCK) {
+                            mobileAdsInitializing = false;
+                        }
+                    });
                 }
             });
+        }
+    }
+
+    private static void dispatchPendingActions() {
+        List<PendingCall> calls = new ArrayList<>();
+        synchronized (INIT_LOCK) {
+            mobileAdsInitialized = true;
+            mobileAdsInitializing = false;
+            for (Map.Entry<AdsManager, EnumSet<PendingAction>> entry : pendingActions.entrySet()) {
+                AdsManager manager = entry.getKey();
+                if (manager != null) calls.add(new PendingCall(manager, entry.getValue()));
+            }
+            pendingActions.clear();
+        }
+        for (PendingCall call : calls) {
+            AdsManager manager = call.manager.get();
+            if (manager == null || !manager.isActivityReady()) continue;
+            for (PendingAction pending : call.actions) manager.perform(pending);
         }
     }
 
