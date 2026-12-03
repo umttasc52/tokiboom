@@ -172,7 +172,7 @@ CREATE TABLE `users` (
   `achiev_3` varchar(1) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_email` (`email`)
-7342) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `game_daily_lives` (
   `user_id` int(11) NOT NULL,
@@ -184,7 +184,7 @@ CREATE TABLE `game_daily_lives` (
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
   PRIMARY KEY (`user_id`,`day_date`),
-  KEY `idx_game_daily_lives_day` (`day_date`),
+  KEY `idx_game_daily_lives_day` (`day_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `game_life_ad_attempts` (
@@ -200,7 +200,7 @@ CREATE TABLE `game_life_ad_attempts` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_game_life_ad_token_hash` (`token_hash`),
   UNIQUE KEY `uq_game_life_ad_transaction` (`transaction_id`),
-  KEY `idx_game_life_ad_user_day_status` (`user_id`,`day_date`,`status`,`expires_at`),
+  KEY `idx_game_life_ad_user_day_status` (`user_id`,`day_date`,`status`,`expires_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 ALTER TABLE `game_daily_lives`
