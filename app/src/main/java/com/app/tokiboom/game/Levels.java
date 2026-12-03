@@ -178,10 +178,10 @@ public final class Levels {
         }
 
         if (GameActivity.gameLevelRequireTxt != null) {
-            GameActivity.gameLevelRequireTxt.setText("⭐  " + requirements.targetScore);
+            GameActivity.gameLevelRequireTxt.setText(String.valueOf(requirements.targetScore));
         }
         if (GameActivity.gameLevelMovesTxt != null) {
-            GameActivity.gameLevelMovesTxt.setText("↔  " + requirements.maxMoves);
+            GameActivity.gameLevelMovesTxt.setText(String.valueOf(requirements.maxMoves));
         }
 
         GameActivity.levelScore = requirements.targetScore;
