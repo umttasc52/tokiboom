@@ -41,6 +41,7 @@ import java.util.Map;
 public class GameOverActivity extends AppCompatActivity {
     private TextView txtGameResult;
     private TextView boardTitle;
+    private TextView artLevelNumber;
     private Button btnNextLevel;
     private Button btnDoublePoints;
     private Button btnMenuMain;
@@ -134,11 +135,14 @@ public class GameOverActivity extends AppCompatActivity {
         ImageView resultPanelArtwork = findViewById(R.id.resultPanelArtwork);
         UiAssetLoader.setImage(this, resultPanelArtwork, "tokiboom_level_completed_panel.webp", 320, 407);
         TextView artResultMessage = findViewById(R.id.artResultMessage);
+        artLevelNumber = findViewById(R.id.artLevelNumber);
 
         if ("won".equals(status)) {
             resultArtworkPanel.setVisibility(View.VISIBLE);
             legacyResultContent.setVisibility(View.GONE);
             txtGameResult = artResultMessage;
+            artLevelNumber.setText("");
+            txtGameResult.setText("");
             boardTitle.setText(R.string.game_complete_title);
             btnDoublePoints.setVisibility(View.VISIBLE);
             btnDoublePoints.setText(R.string.game_double_points_button);
@@ -166,7 +170,11 @@ public class GameOverActivity extends AppCompatActivity {
 
     private void showLoginRequired() {
         authFailed = true;
-        txtGameResult.setText(R.string.session_expired);
+        if ("won".equals(status)) {
+            txtGameResult.setText("");
+        } else {
+            txtGameResult.setText(R.string.session_expired);
+        }
         btnNextLevel.setText(R.string.game_login_button);
         btnNextLevel.setEnabled(true);
         btnDoublePoints.setVisibility(View.GONE);
@@ -200,7 +208,6 @@ public class GameOverActivity extends AppCompatActivity {
 
         if (!claimDone) {
             if (!claimBusy && !expired) {
-                txtGameResult.setText("Checking the level reward before opening the bonus ad.");
                 claimReward();
             }
             return;
@@ -215,7 +222,6 @@ public class GameOverActivity extends AppCompatActivity {
         }
 
         if (!token.matches("[a-fA-F0-9]{64}")) {
-            txtGameResult.setText("The game attempt token is invalid. The bonus cannot be claimed.");
             return;
         }
 
@@ -235,7 +241,7 @@ public class GameOverActivity extends AppCompatActivity {
                         // Never credit account points from a client-only test callback.
                         btnDoublePoints.setText(R.string.game_test_ad_completed);
                         btnDoublePoints.setEnabled(false);
-                        txtGameResult.setText(R.string.game_test_ad_no_credit);
+                        txtGameResult.setText(getString(R.string.game_reward_points, basePoints));
                         return;
                     }
                     btnDoublePoints.setText(R.string.game_bonus_verifying);
@@ -248,7 +254,7 @@ public class GameOverActivity extends AppCompatActivity {
                     rewardedInProgress = false;
                     btnDoublePoints.setEnabled(true);
                     btnDoublePoints.setText(R.string.game_reward_ad_retry);
-                    txtGameResult.setText("The ad could not be loaded. Try again to reload and open the ad.");
+                    txtGameResult.setText(getString(R.string.game_reward_points, basePoints));
                 }
         );
     }
@@ -278,7 +284,7 @@ public class GameOverActivity extends AppCompatActivity {
 
         if (!token.matches("[a-fA-F0-9]{64}")) {
             expired = true;
-            txtGameResult.setText("The game attempt token is missing. Restart this level.");
+            txtGameResult.setText("");
             btnNextLevel.setText(R.string.game_restart_level);
             btnNextLevel.setEnabled(true);
             btnDoublePoints.setEnabled(false);
@@ -313,11 +319,8 @@ public class GameOverActivity extends AppCompatActivity {
                         completedLevel = Math.max(1, nextLevel - 1);
                         long balance = json.optLong("balance", 0L);
 
-                        txtGameResult.setText(
-                                "LEVEL " + completedLevel + " COMPLETED\n"
-                                        + "Base reward: " + basePoints + " points\n"
-                                        + "Watch an ad to earn the same amount as a bonus."
-                        );
+                        artLevelNumber.setText(getString(R.string.game_level_number, completedLevel));
+                        txtGameResult.setText(getString(R.string.game_reward_points, basePoints));
                         btnNextLevel.setText(R.string.game_next_level_button);
                         btnNextLevel.setEnabled(true);
                         btnDoublePoints.setText(R.string.game_double_points_button);
@@ -356,12 +359,12 @@ public class GameOverActivity extends AppCompatActivity {
 
         if (code == 410) {
             expired = true;
-            txtGameResult.setText("The game attempt expired. You can restart this level.");
+            txtGameResult.setText("");
             btnNextLevel.setText(R.string.game_restart_level);
             btnNextLevel.setEnabled(true);
         } else if (code == 409 && normalized.contains("duration too short")) {
             // Keep the result panel clean; the retry actions remain available without a warning message.
-            txtGameResult.setText(R.string.game_reward_claim_pending);
+            txtGameResult.setText("");
             btnNextLevel.setText(R.string.game_next_level_button);
             btnNextLevel.setEnabled(true);
             btnDoublePoints.setEnabled(false);
@@ -377,7 +380,7 @@ public class GameOverActivity extends AppCompatActivity {
     }
 
     private void showClaimRetry(String message) {
-        txtGameResult.setText(message);
+        txtGameResult.setText("won".equals(status) ? "" : message);
         btnNextLevel.setText(R.string.game_next_level_button);
         btnNextLevel.setEnabled(true);
         btnDoublePoints.setEnabled(false);
@@ -410,7 +413,7 @@ public class GameOverActivity extends AppCompatActivity {
                             long balance = json.optLong("balance", 0L);
                             btnDoublePoints.setText(R.string.game_bonus_received);
                             btnDoublePoints.setEnabled(false);
-                            txtGameResult.setText(R.string.game_bonus_success_message);
+                            txtGameResult.setText(getString(R.string.game_reward_points, basePoints + bonusPoints));
                             return;
                         }
 
@@ -465,7 +468,7 @@ public class GameOverActivity extends AppCompatActivity {
     private void finishBonusPolling() {
         btnDoublePoints.setText(R.string.game_bonus_check);
         btnDoublePoints.setEnabled(true);
-        txtGameResult.setText("");
+        txtGameResult.setText(getString(R.string.game_reward_points, basePoints));
     }
 
     private void returnToMenu() {
