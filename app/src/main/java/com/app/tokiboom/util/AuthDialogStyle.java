@@ -5,6 +5,8 @@ import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -72,11 +74,33 @@ public final class AuthDialogStyle {
             if (dialog.getWindow() != null) {
                 dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
             }
-            if (dialog.getButton(AlertDialog.BUTTON_POSITIVE) != null)
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(accent);
-            if (dialog.getButton(AlertDialog.BUTTON_NEGATIVE) != null)
-                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(white);
+            android.widget.Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (positive != null) {
+                positive.setTextColor(white);
+                positive.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                positive.setAllCaps(false);
+                positive.setPadding(dp(context, 20), dp(context, 10), dp(context, 20), dp(context, 10));
+                positive.setBackground(buttonBackground(0xFF8257FF, 0xFFB69BFF, true, context));
+            }
+
+            android.widget.Button negative = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            if (negative != null) {
+                negative.setTextColor(0xFFD8CCFF);
+                negative.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+                negative.setAllCaps(false);
+                negative.setPadding(dp(context, 16), dp(context, 10), dp(context, 16), dp(context, 10));
+                negative.setBackground(buttonBackground(0x332A2144, 0xFF8064C8, false, context));
+            }
         });
+    }
+
+    private static GradientDrawable buttonBackground(int fill, int stroke, boolean filled, Context context) {
+        GradientDrawable background = new GradientDrawable();
+        background.setShape(GradientDrawable.RECTANGLE);
+        background.setCornerRadius(dp(context, 18));
+        background.setColor(fill);
+        background.setStroke(dp(context, filled ? 1 : 2), stroke);
+        return background;
     }
 
     private static int dp(Context context, int value) {
