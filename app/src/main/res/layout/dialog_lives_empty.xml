@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/lives_dialog_panel"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="25dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="22dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-black"
+        android:letterSpacing="0.06"
+        android:text="MACERA DURMASIN!"
+        android:textColor="#FFE9A6"
+        android:textSize="12sp" />
+
+    <ImageView
+        android:id="@+id/lives_empty_artwork"
+        android:layout_width="174dp"
+        android:layout_height="66dp"
+        android:layout_marginTop="12dp"
+        android:contentDescription="Empty lives"
+        android:scaleType="fitCenter" />
+
+    <TextView
+        android:id="@+id/lives_empty_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="sans-serif-black"
+        android:gravity="center"
+        android:text="CANIN TÜKENDİ!"
+        android:textColor="#FFF1B8"
+        android:textSize="23sp" />
+
+    <TextView
+        android:id="@+id/lives_empty_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:lineSpacingExtra="3dp"
+        android:textColor="#F4E9FF"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/lives_empty_limit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center"
+        android:textColor="#FFE9A6"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/lives_empty_watch_ad"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/crystal_button_primary"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="sans-serif-black"
+        android:gravity="center"
+        android:text="REKLAM İZLE  •  +1 CAN"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/lives_empty_close"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="9dp"
+        android:background="@drawable/crystal_button_secondary"
+        android:clickable="true"
+        android:focusable="true"
+        android:fontFamily="sans-serif-bold"
+        android:gravity="center"
+        android:text="DAHA SONRA"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp" />
+
+</LinearLayout>
