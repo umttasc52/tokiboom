@@ -38,6 +38,9 @@ public class Config {
     public static final String USER_WITHDRAWAL = API_URL + "/api/withdrawal.php";
     public static final String DELETE_ACCOUNT_URL = API_URL + "/api/delete-account.php";
     public static final String USER_REGISTER = API_URL + "/api/register.php";
+    public static final String USER_VERIFY_EMAIL = API_URL + "/api/verify-email.php";
+    public static final String USER_FORGOT_PASSWORD = API_URL + "/api/forgot-password.php";
+    public static final String USER_RESET_PASSWORD = API_URL + "/api/reset-password.php";
     public static final String APP_SETTINGS_URL = API_URL + "/api/App-Settings.php";
     public static final String APP_UPDATE = API_URL + "/api/appUpdate.php";
     public static final String USER_GAME_REWARD_START_URL = API_URL + "/api/gameRewardStart.php";
