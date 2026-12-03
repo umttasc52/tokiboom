@@ -50,6 +50,7 @@ public class LoginActivity extends AppCompatActivity {
                 WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_login);
         UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
+        UiAssetLoader.setLogo(this, findViewById(R.id.app_logo));
 
         emailEdtTxt = findViewById(R.id.name_edittext);
         passwordEdtTxt = findViewById(R.id.password_edittext);
