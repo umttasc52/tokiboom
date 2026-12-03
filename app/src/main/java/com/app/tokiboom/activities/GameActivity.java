@@ -146,7 +146,7 @@ public class GameActivity extends AppCompatActivity {
                     return;
                 }
                 int level = json.getJSONObject("user").optInt("level", 0);
-                if (level < 1 || level > 70) {
+                if (level < 1 || level > 200) {
                     closeProgressBar();
                     Toast.makeText(this, "All supported levels have been completed.", Toast.LENGTH_LONG).show();
                     return;
@@ -192,7 +192,7 @@ public class GameActivity extends AppCompatActivity {
                     return;
                 }
                 if (!token.matches("[a-fA-F0-9]{64}") || level != profileLevel
-                        || reward != level + 9 || gameSeed < 0L || gameSeed > 281474976710655L) {
+                        || reward < 1 || reward > 50 || gameSeed < 0L || gameSeed > 281474976710655L) {
                     startButton.setEnabled(true);
                     closeProgressBar();
                     Toast.makeText(this, "The level or reward information returned by the server is invalid.", Toast.LENGTH_LONG).show();
