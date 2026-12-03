@@ -23,10 +23,10 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.app.tokiboom.MainActivity;
 import com.app.tokiboom.R;
 import com.app.tokiboom.game.FantasyGemRenderer;
+import com.app.tokiboom.util.AppRequestQueue;
 import com.app.tokiboom.util.AdsManager;
 import com.app.tokiboom.util.SecureUserStore;
 import com.app.tokiboom.util.Tools;
@@ -85,7 +85,7 @@ public class GameOverActivity extends AppCompatActivity {
         );
         setContentView(R.layout.activity_game_over);
         UiAssetLoader.setFullScreenBackground(this, findViewById(R.id.world_background));
-        requestQueue = Volley.newRequestQueue(getApplicationContext());
+        requestQueue = AppRequestQueue.getInstance(getApplicationContext());
 
         txtGameResult = findViewById(R.id.txt_game_result);
         boardTitle = findViewById(R.id.boardTxt);
