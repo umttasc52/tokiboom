@@ -223,7 +223,7 @@ public class GameActivity extends AppCompatActivity {
             int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
             if (code == 401) { handleExpiredSession(); return; }
             if (code == 402) {
-                Toast.makeText(this, "Günlük canların bitti. Ana menüden reklam izleyerek ek can alabilirsin.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "You have used all your daily lives. Watch an ad from the main menu to get extra lives.", Toast.LENGTH_LONG).show();
                 levelDialog.dismiss();
                 finish();
                 return;
