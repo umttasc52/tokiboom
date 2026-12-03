@@ -368,7 +368,7 @@ public class AdsManager {
         if (owner == null) return;
         RewardedAd.load(
                 owner,
-                owner.getString(R.string.admob_reward_id),
+                AdsRemoteConfig.rewardedId(owner),
                 new AdRequest.Builder().build(),
                 new RewardedAdLoadCallback() {
                     @Override
