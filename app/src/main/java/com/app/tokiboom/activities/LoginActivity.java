@@ -5,6 +5,7 @@ import static com.app.tokiboom.Config.USER_LOGIN;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.ProgressDialog;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -38,6 +39,8 @@ public class LoginActivity extends AppCompatActivity {
     private Button googleSignInButton;
     private ApiRequestExecutor.RequestHandle requestHandle;
     private final ApiRequestExecutor.Callback loginCallback = this::handleLoginResponse;
+    private final ApiRequestExecutor.Callback forgotCallback = this::handleForgotResponse;
+    private final ApiRequestExecutor.Callback resetCallback = this::handleResetResponse;
     private final ApiRequestExecutor.Callback googleLoginCallback = this::handleGoogleLoginResponse;
 
     @Override
@@ -52,6 +55,7 @@ public class LoginActivity extends AppCompatActivity {
         passwordEdtTxt = findViewById(R.id.password_edittext);
         TextView signUp = findViewById(R.id.sign_up);
         loginButton = findViewById(R.id.loginBtn);
+        findViewById(R.id.forgot_password).setOnClickListener(view -> showForgotPasswordDialog());
         googleSignInButton = findViewById(R.id.googleSignInBtn);
         if (Config.GOOGLE_SIGN_IN_ENABLED && !Config.GOOGLE_SERVER_CLIENT_ID.isEmpty()) googleSignInButton.setOnClickListener(view -> startGoogleSignIn());
         else googleSignInButton.setVisibility(android.view.View.GONE);
@@ -105,6 +109,12 @@ public class LoginActivity extends AppCompatActivity {
             errorCode = "invalid_server_response";
         }
 
+        if (result.isSuccessful() && "email_not_verified".equals(errorCode)) {
+            Toast.makeText(this, "Please verify your email before signing in.", Toast.LENGTH_LONG).show();
+            loginButton.setEnabled(true);
+            return;
+        }
+
         if (result.isSuccessful() && apiSuccess
                 && accessToken.matches("[a-fA-F0-9]{64}")) {
             if (!SecureUserStore.saveToken(this, email, accessToken)) {
@@ -148,6 +158,62 @@ public class LoginActivity extends AppCompatActivity {
             message = "Sign-in failed. (" + errorCode + ")";
         }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+    }
+
+
+    private void showForgotPasswordDialog() {
+        EditText emailInput = new EditText(this);
+        emailInput.setSingleLine(true);
+        emailInput.setInputType(android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        emailInput.setHint("Email address");
+        if (emailEdtTxt != null) emailInput.setText(emailEdtTxt.getText().toString().trim());
+        new AlertDialog.Builder(this).setTitle("Reset password")
+                .setMessage("We will send a one-time reset code to your email.")
+                .setView(emailInput).setPositiveButton("Send code", (d,w) -> {
+                    String address=emailInput.getText().toString().trim();
+                    if(!android.util.Patterns.EMAIL_ADDRESS.matcher(address).matches()){
+                        Toast.makeText(this,"Enter a valid email address.",Toast.LENGTH_LONG).show();return;
+                    }
+                    openProgressDialog();
+                    Map<String,String> params=new HashMap<>();params.put("email",address);
+                    requestHandle=ApiRequestExecutor.post(Config.USER_FORGOT_PASSWORD,params,forgotCallback);
+                }).setNegativeButton("Cancel",null).show();
+    }
+
+    private void handleForgotResponse(ApiRequestExecutor.Response result) {
+        requestHandle=null; closeProgressDialog();
+        if(isFinishing()||isDestroyed())return;
+        if(!result.isSuccessful()){
+            Toast.makeText(this,"Could not request password reset. Try again later.",Toast.LENGTH_LONG).show();return;
+        }
+        showResetTokenDialog();
+    }
+
+    private void showResetTokenDialog() {
+        android.widget.LinearLayout layout=new android.widget.LinearLayout(this);
+        layout.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad=(int)(20*getResources().getDisplayMetrics().density);
+        layout.setPadding(pad,pad,pad,pad);
+        EditText tokenInput=new EditText(this);tokenInput.setHint("Reset code from email");tokenInput.setSingleLine(true);
+        EditText newPassword=new EditText(this);newPassword.setHint("New password (10+ characters)");newPassword.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        layout.addView(tokenInput);layout.addView(newPassword);
+        new AlertDialog.Builder(this).setTitle("Choose a new password").setView(layout)
+                .setPositiveButton("Update password",(d,w)->{
+                    String token=tokenInput.getText().toString().trim();String pass=newPassword.getText().toString();
+                    if(!token.matches("[a-fA-F0-9]{64}")||pass.length()<10){Toast.makeText(this,"Check the reset code and password.",Toast.LENGTH_LONG).show();return;}
+                    openProgressDialog();Map<String,String> params=new HashMap<>();params.put("token",token);params.put("password",pass);
+                    requestHandle=ApiRequestExecutor.post(Config.USER_RESET_PASSWORD,params,resetCallback);
+                }).setNegativeButton("Cancel",null).show();
+    }
+
+    private void handleResetResponse(ApiRequestExecutor.Response result) {
+        requestHandle=null;closeProgressDialog();if(isFinishing()||isDestroyed())return;
+        try{JSONObject json=new JSONObject(result.body);
+            if(result.isSuccessful()&&"success".equals(json.optString("status"))){
+                Toast.makeText(this,"Password updated. You can sign in now.",Toast.LENGTH_LONG).show();return;
+            }
+            Toast.makeText(this,"Password reset failed. ("+json.optString("error","unknown")+")",Toast.LENGTH_LONG).show();
+        }catch(Exception e){Toast.makeText(this,"Invalid server response.",Toast.LENGTH_LONG).show();}
     }
 
     private void startGoogleSignIn() {
