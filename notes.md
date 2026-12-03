@@ -44,10 +44,9 @@
 
 ### Oyun ve görsel geliştirmeleri
 1. [ ] Görseller texture atlas yapısına dönüştürülecek.
-2. [ ] Loading çerçevesi hazırlanacak ve uygulamaya eklenecek.
-3. [ ] Bölümlerin zorluk seviyesi artırılacak.
-4. [ ] Bölümlerin hamle sayıları azaltılacak. Bu madde, 3. maddeyle birlikte dengelenerek yapılabilir.
-5. [ ] Logo arka planı düzenlenecek.
+2. [ ] Bölümlerin zorluk seviyesi artırılacak.
+3. [ ] Bölümlerin hamle sayıları azaltılacak. Bu madde, 2. maddeyle birlikte dengelenerek yapılabilir.
+4. [ ] Logo arka planı düzenlenecek.
 
 ### Giriş ve reklam sistemi
 6. [ ] Google ile giriş/kayıt altyapısı eklenecek; özellik şimdilik pasif tutulacak.
