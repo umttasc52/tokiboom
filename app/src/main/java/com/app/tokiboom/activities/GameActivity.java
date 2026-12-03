@@ -118,6 +118,10 @@ public class GameActivity extends AppCompatActivity {
         gameLevelTxt = dialog.findViewById(R.id.gameLevelTxt);
         gameLevelRequireTxt = dialog.findViewById(R.id.gameLevelRequireTxt);
         gameLevelMovesTxt = dialog.findViewById(R.id.gameLevelMovesTxt);
+        // Level rules were calculated before this dialog was created; bind the
+        // already-computed values now that the dialog TextViews exist.
+        gameLevelRequireTxt.setText(String.valueOf(levelScore));
+        gameLevelMovesTxt.setText(String.valueOf(levelMoves));
         ImageView panelArtwork = dialog.findViewById(R.id.levelPanelArtwork);
         UiAssetLoader.setImage(this, panelArtwork, "tokiboom_level_panel_transparent.webp", 312, 374);
         gameLevelTxt.setText(level);
