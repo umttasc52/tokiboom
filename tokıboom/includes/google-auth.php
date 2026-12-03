@@ -31,23 +31,14 @@ function app_google_verify_id_token(string $token, string $nonce, string $client
         'http' => ['timeout' => 6, 'header' => "Accept: application/json\r\n"],
         'ssl' => ['verify_peer' => true, 'verify_peer_name' => true]
     ]);
-    $response = @file_get_contents('https://www.googleapis.com/oauth2/v3/certs', false, $context);
+    $response = @file_get_contents('https://www.googleapis.com/oauth2/v1/certs', false, $context);
     if (!is_string($response) || $response === '') return null;
-    $data = json_decode($response, true);
-    $keys = is_array($data) ? ($data['keys'] ?? null) : null;
-    if (!is_array($keys)) return null;
-
-    $publicKey = null;
-    foreach ($keys as $key) {
-        if (!is_array($key) || ($key['kid'] ?? '') !== $header['kid']) continue;
-        $x5c = $key['x5c'][0] ?? '';
-        if (!is_string($x5c) || $x5c === '') return null;
-        $pem = "-----BEGIN CERTIFICATE-----\n" . chunk_split($x5c, 64, "\n") . "-----END CERTIFICATE-----\n";
-        $certificate = @openssl_x509_read($pem);
-        if ($certificate === false) return null;
-        $publicKey = @openssl_pkey_get_public($certificate);
-        break;
-    }
+    $certificates = json_decode($response, true);
+    if (!is_array($certificates) || !isset($certificates[$header['kid']])
+        || !is_string($certificates[$header['kid']])) return null;
+    $certificate = @openssl_x509_read($certificates[$header['kid']]);
+    if ($certificate === false) return null;
+    $publicKey = @openssl_pkey_get_public($certificate);
     if ($publicKey === false || $publicKey === null) return null;
     if (openssl_verify($parts[0] . '.' . $parts[1], $signature, $publicKey, OPENSSL_ALGO_SHA256) !== 1) return null;
 

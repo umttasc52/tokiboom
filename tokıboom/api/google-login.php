@@ -44,6 +44,11 @@ if (!$claims) {
 }
 
 $email = $claims['email'];
+$emailDomain = substr($email, strrpos($email, '@') + 1);
+if (strtolower($emailDomain) !== 'gmail.com' && empty($claims['hd'])) {
+    app_api_error('google_email_not_authoritative', 403);
+    exit;
+}
 $sub = $claims['sub'];
 $name = trim((string)($claims['name'] ?? ''));
 if ($name === '') $name = strstr($email, '@', true) ?: 'TokıBoom Player';
