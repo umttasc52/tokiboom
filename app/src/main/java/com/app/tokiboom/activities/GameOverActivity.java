@@ -14,6 +14,8 @@ import android.os.Looper;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ScrollView;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -135,6 +137,7 @@ public class GameOverActivity extends AppCompatActivity {
         if ("won".equals(status)) {
             resultArtworkPanel.setVisibility(View.VISIBLE);
             legacyResultContent.setVisibility(View.GONE);
+            txtGameResult = artResultMessage;
             boardTitle.setText(R.string.game_complete_title);
             btnDoublePoints.setVisibility(View.VISIBLE);
             btnDoublePoints.setText(R.string.game_double_points_button);
