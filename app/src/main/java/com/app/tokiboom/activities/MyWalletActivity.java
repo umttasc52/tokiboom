@@ -237,6 +237,17 @@ public class MyWalletActivity extends AppCompatActivity {
 
         dialog.setView(dialogView);
         dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            WindowManager.LayoutParams windowParams = dialog.getWindow().getAttributes();
+            windowParams.dimAmount = 0.76f;
+            dialog.getWindow().setAttributes(windowParams);
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
     }
 
     private void submitWithdrawal(String payoutDetails) {
