@@ -34,30 +34,11 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                android:background="@drawable/menu_pill_bg"
-                android:fontFamily="sans-serif-bold"
-                android:letterSpacing="0.14"
-                android:paddingStart="14dp"
-                android:paddingTop="7dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="7dp"
-                android:text="✦  PLAYER ACCESS  ✦"
-                android:textColor="@color/colorAccent"
-                android:textSize="10sp" />
-
-            <TextView
-                android:id="@+id/textView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-black"
-                android:gravity="center"
-                android:text="@string/welcome_back"
-                android:textColor="@color/white"
-                android:textSize="34sp" />
+            <com.mikhaellopez.circularimageview.CircularImageView
+                android:id="@+id/app_logo"
+                android:layout_width="132dp"
+                android:layout_height="132dp"
+                android:layout_marginBottom="18dp" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -125,8 +106,9 @@
                 android:background="?attr/selectableItemBackground"
                 android:padding="8dp"
                 android:text="Forgot password?"
-                android:textColor="@color/colorAccent"
-                android:textSize="14sp" />
+                android:textColor="#FFE082"
+                android:textStyle="bold"
+                android:textSize="15sp" />
 
             <Button
                 android:id="@+id/googleSignInBtn"
