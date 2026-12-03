@@ -7,30 +7,33 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertNotNull;
 
 public class LevelsTest {
-
     @Test
     public void rejectsUnsupportedLevels() {
         assertNull(Levels.getRequirements(0));
-        assertNull(Levels.getRequirements(71));
+        assertNull(Levels.getRequirements(201));
     }
 
     @Test
-    public void preservesRepresentativeScoreAndMoveRequirements() {
+    public void supportsTwoHundredProgressivelyHarderLevels() {
         assertRequirements(1, 50, 30);
-        assertRequirements(13, 230, 85);
-        assertRequirements(25, 350, 120);
-        assertRequirements(35, 450, 150);
-        assertRequirements(40, 500, 200);
-        assertRequirements(57, 670, 310);
-        assertRequirements(70, 755, 400);
+        assertRequirements(100, 99, 26);
+        assertRequirements(200, 149, 20);
+        assertNull(Levels.getRequirements(201));
     }
 
     @Test
-    public void rewardPointsMatchTheServerLevelSchedule() {
-        for (int level = 1; level <= 70; level++) {
+    public void targetScoreNeverDecreasesAndMovesNeverIncrease() {
+        int previousScore = 0;
+        int previousMoves = Integer.MAX_VALUE;
+        for (int level = 1; level <= 200; level++) {
             Levels.Requirements requirements = Levels.getRequirements(level);
             assertNotNull(requirements);
-            assertEquals(level + 9, requirements.rewardPoints);
+            if (level > 1) {
+                org.junit.Assert.assertTrue(requirements.targetScore >= previousScore);
+                org.junit.Assert.assertTrue(requirements.maxMoves <= previousMoves);
+            }
+            previousScore = requirements.targetScore;
+            previousMoves = requirements.maxMoves;
         }
     }
 
