@@ -4,6 +4,7 @@ import static com.app.tokiboom.Config.USER_PROFILE;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -229,11 +230,7 @@ public class MainActivity extends AppCompatActivity {
                         }
                         int available = Math.max(0, json.optInt("lives_available", 0));
                         if (available <= 0) {
-                            new AlertDialog.Builder(this)
-                                    .setTitle("Canın kalmadı!")
-                                    .setMessage("Oyuna başlamak için canın olmalı. Ana ekrandaki kalp simgesine dokunarak reklam izleyip ek can kazanabilirsin.")
-                                    .setPositiveButton(getString(R.string.Ok), null)
-                                    .show();
+                            showNoLivesDialog(Math.max(0, json.optInt("ad_slots_remaining", 0)));
                             refreshLives();
                             return;
                         }
@@ -268,6 +265,56 @@ public class MainActivity extends AppCompatActivity {
         request.setShouldCache(false);
         request.setTag(requestTag);
         requestQueue.add(request);
+    }
+
+    private void showNoLivesDialog(int adSlotsRemaining) {
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.dialog_lives_empty);
+        dialog.setCancelable(true);
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+            params.dimAmount = 0.68f;
+            dialog.getWindow().setAttributes(params);
+        }
+
+        ImageView heartArtwork = dialog.findViewById(R.id.lives_empty_artwork);
+        TextView title = dialog.findViewById(R.id.lives_empty_title);
+        TextView message = dialog.findViewById(R.id.lives_empty_message);
+        TextView dailyLimit = dialog.findViewById(R.id.lives_empty_limit);
+        View watchAdButton = dialog.findViewById(R.id.lives_empty_watch_ad);
+        View closeButton = dialog.findViewById(R.id.lives_empty_close);
+
+        UiAssetLoader.setImage(this, heartArtwork, "lives_0.webp", 174, 66);
+        title.setText("CANIN TÜKENDİ!");
+        message.setText("Kristal macerana devam etmek için yeni bir cana ihtiyacın var.");
+        dailyLimit.setVisibility(adSlotsRemaining > 0 ? View.GONE : View.VISIBLE);
+        dailyLimit.setText("Bugünkü reklamla kazanabileceğin ek can hakkın doldu. Yarın tekrar görüşürüz!");
+
+        watchAdButton.setVisibility(adSlotsRemaining > 0 ? View.VISIBLE : View.GONE);
+        watchAdButton.setOnClickListener(v -> {
+            dialog.dismiss();
+            requestLifeAd();
+        });
+        closeButton.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.setOnShowListener(ignored -> {
+            if (dialog.getWindow() != null) {
+                float density = getResources().getDisplayMetrics().density;
+                int screenWidth = getResources().getDisplayMetrics().widthPixels;
+                int width = Math.min(Math.round(360 * density), screenWidth - Math.round(40 * density));
+                dialog.getWindow().setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+            }
+        });
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            float density = getResources().getDisplayMetrics().density;
+            int screenWidth = getResources().getDisplayMetrics().widthPixels;
+            int width = Math.min(Math.round(360 * density), screenWidth - Math.round(40 * density));
+            dialog.getWindow().setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     private void refreshLives() {
