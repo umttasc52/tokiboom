@@ -8,7 +8,7 @@ const APP_DAILY_AD_LIVES = 5;
 function app_game_lives_ensure_daily(PDO $dbh, int $userId): void {
     $stmt = $dbh->prepare(
         'INSERT INTO game_daily_lives(user_id,day_date,free_lives_used,ad_lives_granted,ad_lives_used,created_at,updated_at)
-         VALUES(:uid,UTC_DATE(),0,0,0,UTC_TIMESTAMP(),UTC_TIMESTAMP())
+         VALUES(:uid,DATE(DATE_ADD(UTC_TIMESTAMP(),INTERVAL 3 HOUR)),0,0,0,UTC_TIMESTAMP(),UTC_TIMESTAMP())
          ON DUPLICATE KEY UPDATE user_id=VALUES(user_id)'
     );
     $stmt->execute(['uid' => $userId]);
