@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Small cross-request rate limiter for shared hosting.
  * Counters are stored outside the public web root in /logs and protected by flock.
- * Storage failures fail open to avoid locking legitimate users out; they are logged.
+ * Storage failures fail closed for authentication checks to prevent brute-force protection from silently disabling.
  */
 function app_rate_limit_update(callable $mutator): array
 {
