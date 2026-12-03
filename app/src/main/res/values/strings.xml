@@ -41,7 +41,6 @@
     <string name="create_account">Create \nAccount</string>
     <string name="dont_have_account">Don\'t have an account? Sign up</string>
     <string name="have_account_login">Have account? Login</string>
-    <string name="continue_with_google">Continue with Google</string>
 
 
     <!-- My Wallet Activity -->
