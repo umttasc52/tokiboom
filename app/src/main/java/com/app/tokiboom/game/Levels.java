@@ -2,7 +2,6 @@ package com.app.tokiboom.game;
 
 import android.content.Context;
 
-import com.app.tokiboom.R;
 import com.app.tokiboom.activities.GameActivity;
 
 /** Supplies the client-side display requirements for the 200 supported levels. */
