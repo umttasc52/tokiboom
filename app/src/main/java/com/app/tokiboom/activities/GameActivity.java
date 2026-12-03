@@ -106,7 +106,7 @@ public class GameActivity extends AppCompatActivity {
     }
 
     @SuppressLint("SetTextI18n")
-    private void showDialogGameLevel(String level) {
+    private void showDialogGameLevel(String level, int profileLevel) {
         Dialog dialog = new Dialog(this, R.style.CustomDialog);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_game_level);
@@ -121,7 +121,12 @@ public class GameActivity extends AppCompatActivity {
         ImageView panelArtwork = dialog.findViewById(R.id.levelPanelArtwork);
         UiAssetLoader.setImage(this, panelArtwork, "tokiboom_level_panel_transparent.webp", 312, 374);
         gameLevelTxt.setText(level);
-        dialog.findViewById(R.id.bt_ok).setOnClickListener(v -> dialog.dismiss());
+        View startButton = dialog.findViewById(R.id.bt_ok);
+        startButton.setOnClickListener(v -> {
+            startButton.setEnabled(false);
+            openProgressBar();
+            requestRewardAttempt(profileLevel, dialog, startButton);
+        });
         dialog.findViewById(R.id.bt_close).setOnClickListener(v -> {
             cancelRewardAttempt();
             dialog.dismiss();
@@ -146,7 +151,15 @@ public class GameActivity extends AppCompatActivity {
                     Toast.makeText(this, "All supported levels have been completed.", Toast.LENGTH_LONG).show();
                     return;
                 }
-                requestRewardAttempt(level);
+                Levels.setGameLevelDetails(getApplicationContext(), level);
+                levelTxt.setText(String.valueOf(level));
+                scoreTxt.setText("0");
+                moveTxt.setText(String.valueOf(levelMoves));
+                goalTxt.setText("0 / " + levelScore);
+                goalProgress.setMax(Math.max(1, levelScore));
+                goalProgress.setProgress(0);
+                closeProgressBar();
+                showDialogGameLevel(String.valueOf(level), level);
             } catch (Exception e) {
                 closeProgressBar();
                 Toast.makeText(this, "The profile response could not be read.", Toast.LENGTH_LONG).show();
@@ -166,7 +179,7 @@ public class GameActivity extends AppCompatActivity {
         req.setShouldCache(false); req.setTag(requestTag); requestQueue.add(req);
     }
 
-    private void requestRewardAttempt(final int profileLevel) {
+    private void requestRewardAttempt(final int profileLevel, final Dialog levelDialog, final View startButton) {
         StringRequest req = new StringRequest(Request.Method.POST, USER_GAME_REWARD_START_URL, response -> {
             try {
                 JSONObject json = new JSONObject(response);
@@ -186,15 +199,10 @@ public class GameActivity extends AppCompatActivity {
                 }
                 attemptToken = token;
                 levelTxt.setText(String.valueOf(level));
-                showDialogGameLevel(String.valueOf(level));
-                Levels.setGameLevelDetails(getApplicationContext(), level);
-                scoreTxt.setText("0");
-                moveTxt.setText(String.valueOf(levelMoves));
-                goalTxt.setText("0 / " + levelScore);
-                goalProgress.setMax(Math.max(1, levelScore));
-                goalProgress.setProgress(0);
                 GameView.userPoints = reward;
-                attachGameView(gameSeed); closeProgressBar();
+                attachGameView(gameSeed);
+                levelDialog.dismiss();
+                closeProgressBar();
             } catch (Exception e) {
                 closeProgressBar();
                 if (!isFinishing() && !isDestroyed()) {
@@ -204,11 +212,13 @@ public class GameActivity extends AppCompatActivity {
         }, error -> {
             closeProgressBar();
             if (isFinishing() || isDestroyed()) return;
+            startButton.setEnabled(true);
 
             int code = error.networkResponse == null ? 0 : error.networkResponse.statusCode;
             if (code == 401) { handleExpiredSession(); return; }
             if (code == 402) {
                 Toast.makeText(this, "Günlük canların bitti. Ana menüden reklam izleyerek ek can alabilirsin.", Toast.LENGTH_LONG).show();
+                levelDialog.dismiss();
                 finish();
                 return;
             }
