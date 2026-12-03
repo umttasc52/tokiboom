@@ -150,6 +150,13 @@
             android:scaleType="fitXY"
             android:contentDescription="@string/app_name" />
 
+        <View
+            android:layout_width="205dp"
+            android:layout_height="42dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="132dp"
+            android:background="#44015A" />
+
         <TextView
             android:id="@+id/artResultMessage"
             android:layout_width="match_parent"
