@@ -52,8 +52,8 @@ function app_mail_send(string $to, string $subject, string $html): bool {
         || !$send('DATA',[354])) {
         fclose($socket); return false;
     }
-    $boundary = 'tokiboom_' . bin2hex(random_bytes(12));
-    $headers = "From: TokıBoom <{$from}>\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n";
+    $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    $headers = "From: TokıBoom <{$from}>\r\nTo: <{$to}>\r\nSubject: {$encodedSubject}\r\nDate: " . date(DATE_RFC2822) . "\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n";
     $message = $headers . "\r\n" . chunk_split(base64_encode($html));
     $message = preg_replace('/(^|\r\n)\./', '$1..', $message);
     fwrite($socket, $message . "\r\n.\r\n");
