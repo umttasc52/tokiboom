@@ -20,10 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_verify_csrf();
     if ((string)($_POST['action'] ?? '') === 'adjust_lives') {
         $amountText = trim((string)($_POST['life_amount'] ?? ''));
+        $lifeDirection = (string)($_POST['life_direction'] ?? '');
         $lifeReason = trim((string)($_POST['life_reason'] ?? ''));
-        if (!preg_match('/^-?\d{1,2}$/', $amountText) || (int)$amountText === 0
-            || abs((int)$amountText) > 99 || $lifeReason === '' || strlen($lifeReason) > 500) {
-            $error = 'Enter a life adjustment from -99 to 99 and a reason.';
+        if (!preg_match('/^\d{1,2}$/', $amountText) || (int)$amountText < 1
+            || (int)$amountText > 99 || !in_array($lifeDirection, ['add', 'remove'], true)
+            || $lifeReason === '' || strlen($lifeReason) > 500) {
+            $error = 'Choose Add or Remove, enter 1 to 99 lives, and provide a reason.';
         } else {
             try {
                 $dbh->beginTransaction();
@@ -41,8 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $daily = $lifeQuery->fetch(PDO::FETCH_ASSOC);
                 if (!$daily) throw new RuntimeException('Daily lives record not found');
                 $before = app_game_lives_snapshot($daily)['lives_available'];
-                $amount = (int)$amountText;
-                if ($amount > 0) {
+                $amount = (int)$amountText * ($lifeDirection === 'add' ? 1 : -1);
+                if ($lifeDirection === 'add') {
                     $update = $dbh->prepare(
                         'UPDATE game_daily_lives
                          SET admin_lives_remaining=admin_lives_remaining+:amount,updated_at=UTC_TIMESTAMP()
@@ -238,11 +240,14 @@ Admin: <?php echo (int)$dailyLives['admin_lives_remaining']; ?>)</p>
 <?php echo admin_csrf_field(); ?>
 <input type="hidden" name="id" value="<?php echo (int)$user->id; ?>">
 <input type="hidden" name="action" value="adjust_lives">
-<div class="col-md-3"><label>Lives (+ add / - remove)</label>
-<input class="form-control" type="number" name="life_amount" min="-99" max="99" step="1" required></div>
-<div class="col-md-6"><label>Reason</label>
+<div class="col-md-4"><label>Amount of lives</label>
+<input class="form-control" type="number" name="life_amount" min="1" max="99" step="1" inputmode="numeric" placeholder="e.g. 5" required></div>
+<div class="col-md-8"><label>Reason</label>
 <input class="form-control" name="life_reason" maxlength="500" required></div>
-<div class="col-md-3 d-flex align-items-end"><button class="btn btn-primary" type="submit">Adjust lives</button></div>
+<div class="col-12 d-flex flex-wrap gap-2 mt-3">
+<button class="btn btn-success" type="submit" name="life_direction" value="add">＋ Add lives</button>
+<button class="btn btn-danger" type="submit" name="life_direction" value="remove">－ Remove lives</button>
+</div>
 </form>
 <?php endif; ?>
 </div></div>
