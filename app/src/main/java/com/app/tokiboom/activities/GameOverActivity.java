@@ -88,12 +88,24 @@ public class GameOverActivity extends AppCompatActivity {
 
         txtGameResult = findViewById(R.id.txt_game_result);
         boardTitle = findViewById(R.id.boardTxt);
-        btnNextLevel = findViewById(R.id.btn_art_next_level);
-        btnDoublePoints = findViewById(R.id.btn_art_double_points);
-        btnMenuMain = findViewById(R.id.btn_art_main);
-
         Bundle extras = getIntent().getExtras();
         status = extras == null ? "lose" : extras.getString("gameStatus", "lose");
+
+        if ("won".equals(status)) {
+            btnNextLevel = findViewById(R.id.btn_art_next_level);
+            btnDoublePoints = findViewById(R.id.btn_art_double_points);
+            btnMenuMain = findViewById(R.id.btn_art_main);
+        } else {
+            btnNextLevel = findViewById(R.id.btn_next_level);
+            btnDoublePoints = findViewById(R.id.btn_double_points);
+            btnMenuMain = findViewById(R.id.btn_main);
+        }
+
+        android.graphics.Typeface actionTypeface =
+                android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL);
+        btnNextLevel.setTypeface(actionTypeface);
+        btnDoublePoints.setTypeface(actionTypeface);
+        btnMenuMain.setTypeface(actionTypeface);
         int gameScore = extras == null ? 0 : extras.getInt("gameScore", 0);
         int targetScore = extras == null ? 0 : extras.getInt("targetScore", 0);
         int earnedStars = "won".equals(status) ? calculateEarnedStars(gameScore, targetScore) : 0;
